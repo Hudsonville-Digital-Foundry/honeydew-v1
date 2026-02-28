@@ -19,11 +19,11 @@ This is a **Next.js 16 app** (React 19, TypeScript, App Router) serving as a com
 
 ### Key structural decisions
 
-- **`@/*` path alias** maps to the repo root (not `src/`)
-- **`app/`** — Next.js App Router pages and layouts. `app/page.tsx` simply renders `<ComponentExample />` — the entire app is a component demo page.
-- **`components/ui/`** — shadcn/ui components, customized with the `radix-mira` style. These are NOT standard shadcn components; they use `@base-ui/react` for primitives (e.g., Combobox uses `@base-ui/react` instead of cmdk).
-- **`components/example.tsx`** — `ExampleWrapper` and `Example` layout helpers for the demo page.
-- **`lib/utils.ts`** — single `cn()` utility (clsx + tailwind-merge).
+- **`@/*` path alias** maps to `src/`
+- **`src/app/`** — Next.js App Router pages and layouts. `src/app/page.tsx` simply renders `<ComponentExample />` — the entire app is a component demo page.
+- **`src/components/ui/`** — shadcn/ui components, customized with the `radix-mira` style. These are NOT standard shadcn components; they use `@base-ui/react` for primitives (e.g., Combobox uses `@base-ui/react` instead of cmdk).
+- **`src/components/example.tsx`** — `ExampleWrapper` and `Example` layout helpers for the demo page.
+- **`src/lib/utils.ts`** — single `cn()` utility (clsx + tailwind-merge).
 
 ### UI library stack
 
@@ -39,8 +39,8 @@ This is a **Next.js 16 app** (React 19, TypeScript, App Router) serving as a com
 bunx shadcn add <component>
 ```
 
-The `components.json` config will place UI components in `components/ui/` with the `radix-mira` style.
+The `components.json` config will place UI components in `src/components/ui/` with the `radix-mira` style.
 
 ### CSS/theming
 
-Colors use OKLCH values and are defined as CSS variables in `app/globals.css`. Dark mode uses the `.dark` class selector (`@custom-variant dark (&:is(.dark *))`). There is no dark mode toggle wired up yet.
+Colors use OKLCH values and are defined as CSS variables in `src/app/globals.css`. Dark mode uses the `.dark` class selector (`@custom-variant dark (&:is(.dark *))`). There is no dark mode toggle wired up yet.
