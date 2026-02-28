@@ -15,11 +15,18 @@ export async function completeOnboarding({
   inviteEmails,
 }: {
   name: string
-  address: string
+  address: string | undefined
   inviteEmails: string[]
 }) {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session) redirect("/login")
+
+  const validEmails = inviteEmails
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+
+  // Collect invite tokens to send emails after the transaction
+  const pendingEmails: { email: string; token: string; homeName: string }[] = []
 
   await db.transaction(async (tx) => {
     // 1. Create home
@@ -27,7 +34,7 @@ export async function completeOnboarding({
       .insert(homes)
       .values({
         name: name.trim(),
-        address: address.trim() || null,
+        address: address?.trim() || null,
       })
       .returning()
 
@@ -50,11 +57,7 @@ export async function completeOnboarding({
       }))
     )
 
-    // 4. Create invite records and send emails
-    const validEmails = inviteEmails
-      .map((e) => e.trim().toLowerCase())
-      .filter(Boolean)
-
+    // 4. Insert invite records (no email sending here)
     for (const email of validEmails) {
       const token = randomUUID()
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
@@ -67,14 +70,19 @@ export async function completeOnboarding({
         expiresAt,
       })
 
-      await resend.emails.send({
-        from: process.env.RESEND_FROM_EMAIL!,
-        to: email,
-        subject: `${session.user.name} invited you to join their home on Honeydew`,
-        html: `<p>${session.user.name} invited you to collaborate on <strong>${home.name}</strong> in Honeydew.</p><p><a href="${process.env.NEXT_PUBLIC_APP_URL}/invite/${token}">Accept invitation</a></p><p>This link expires in 7 days.</p>`,
-      })
+      pendingEmails.push({ email, token, homeName: home.name })
     }
   })
+
+  // 5. Send emails after transaction commits (outside DB transaction)
+  for (const { email, token, homeName } of pendingEmails) {
+    await resend.emails.send({
+      from: process.env.RESEND_FROM_EMAIL!,
+      to: email,
+      subject: `${session.user.name} invited you to join their home on Honeydew`,
+      html: `<p>${session.user.name} invited you to collaborate on <strong>${homeName}</strong> in Honeydew.</p><p><a href="${process.env.NEXT_PUBLIC_APP_URL}/invite/${token}">Accept invitation</a></p><p>This link expires in 7 days.</p>`,
+    })
+  }
 
   redirect("/dashboard")
 }
