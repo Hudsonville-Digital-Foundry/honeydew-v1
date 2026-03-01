@@ -1,15 +1,19 @@
 "use client"
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { authClient } from "@/lib/auth-client"
+import { acceptInvite } from "@/features/home/actions"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Field, FieldLabel, FieldError } from "@/components/ui/field"
 
-export default function RegisterPage() {
+function RegisterForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const inviteToken = searchParams.get("invite")
+
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -25,12 +29,14 @@ export default function RegisterPage() {
       name,
       email,
       password,
-      callbackURL: "/onboarding",
+      callbackURL: inviteToken ? `/invite/${inviteToken}` : "/onboarding",
     })
 
     if (error) {
       setError(error.message ?? "Something went wrong")
       setLoading(false)
+    } else if (inviteToken) {
+      await acceptInvite(inviteToken)
     } else {
       router.push("/onboarding")
     }
@@ -42,7 +48,9 @@ export default function RegisterPage() {
         <span className="text-2xl font-bold tracking-tight">🍈 Honeydew</span>
         <h1 className="mt-1 text-lg font-semibold">Create your account</h1>
         <p className="text-muted-foreground text-sm">
-          Start organizing your home
+          {inviteToken
+            ? "Create an account to accept your invitation"
+            : "Start organizing your home"}
         </p>
       </div>
 
@@ -92,12 +100,22 @@ export default function RegisterPage() {
       <div className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}
         <Link
-          href="/login"
+          href={
+            inviteToken ? `/login?callbackUrl=/invite/${inviteToken}` : "/login"
+          }
           className="underline underline-offset-4 transition-colors hover:text-foreground"
         >
           Sign in
         </Link>
       </div>
     </div>
+  )
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense>
+      <RegisterForm />
+    </Suspense>
   )
 }
