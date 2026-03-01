@@ -1,4 +1,5 @@
 import { pgTable, uuid, text, timestamp, primaryKey } from "drizzle-orm/pg-core"
+import { relations } from "drizzle-orm"
 import { homes } from "./homes"
 
 export const tasks = pgTable("tasks", {
@@ -45,3 +46,22 @@ export const taskTagMap = pgTable(
   },
   (t) => [primaryKey({ columns: [t.taskId, t.tagId] })]
 )
+
+export const tasksRelations = relations(tasks, ({ many }) => ({
+  taskTagMaps: many(taskTagMap),
+}))
+
+export const taskTagsRelations = relations(taskTags, ({ many }) => ({
+  taskTagMaps: many(taskTagMap),
+}))
+
+export const taskTagMapRelations = relations(taskTagMap, ({ one }) => ({
+  task: one(tasks, {
+    fields: [taskTagMap.taskId],
+    references: [tasks.id],
+  }),
+  tag: one(taskTags, {
+    fields: [taskTagMap.tagId],
+    references: [taskTags.id],
+  }),
+}))
