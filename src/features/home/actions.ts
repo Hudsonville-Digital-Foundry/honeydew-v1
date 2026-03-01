@@ -3,6 +3,7 @@
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { randomUUID } from "crypto"
+import { eq } from "drizzle-orm"
 import { auth } from "@/lib/auth"
 import { db } from "@/db"
 import { homes, homeMembers, maintenanceItems, invites } from "@/db/schema"
@@ -83,6 +84,34 @@ export async function completeOnboarding({
       html: `<p>${session.user.name} invited you to collaborate on <strong>${homeName}</strong> in Honeydew.</p><p><a href="${process.env.NEXT_PUBLIC_APP_URL}/invite/${token}">Accept invitation</a></p><p>This link expires in 7 days.</p>`,
     })
   }
+
+  redirect("/dashboard")
+}
+
+export async function acceptInvite(token: string, _formData?: FormData) {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session) redirect(`/register?invite=${token}`)
+
+  const invite = await db.query.invites.findFirst({
+    where: eq(invites.token, token),
+  })
+
+  if (!invite) redirect("/login?error=invalid-invite")
+  if (invite.acceptedAt) redirect("/dashboard")
+  if (invite.expiresAt < new Date()) redirect("/login?error=expired-invite")
+
+  await db.transaction(async (tx) => {
+    await tx.insert(homeMembers).values({
+      homeId: invite.homeId,
+      userId: session.user.id,
+      role: invite.role as "owner" | "member" | "guest",
+    })
+
+    await tx
+      .update(invites)
+      .set({ acceptedAt: new Date() })
+      .where(eq(invites.token, token))
+  })
 
   redirect("/dashboard")
 }
