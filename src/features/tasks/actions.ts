@@ -1,6 +1,6 @@
 "use server"
 
-import { eq, and } from "drizzle-orm"
+import { eq, and, sql } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { db } from "@/db"
 import { tasks, taskTags, taskTagMap } from "@/db/schema"
@@ -86,24 +86,50 @@ export async function createTag(name: string) {
   const trimmed = name.trim()
   if (!trimmed) throw new Error("Tag name is required")
 
-  // Check for existing tag (case-insensitive)
-  const existing = await db
+  // Case-insensitive lookup in SQL — avoids loading all tags into JS
+  const [existing] = await db
     .select()
+    .from(taskTags)
+    .where(
+      and(
+        eq(taskTags.homeId, homeId),
+        sql`lower(${taskTags.name}) = lower(${trimmed})`
+      )
+    )
+    .limit(1)
+  if (existing) return existing
+
+  // Count existing tags to assign a color
+  const [{ count }] = await db
+    .select({ count: sql<number>`count(*)::int` })
     .from(taskTags)
     .where(eq(taskTags.homeId, homeId))
 
-  const match = existing.find(
-    (t) => t.name.toLowerCase() === trimmed.toLowerCase()
-  )
-  if (match) return match
-
   // Auto-assign color based on count
-  const color = TAG_COLORS[existing.length % TAG_COLORS.length]
+  const color = TAG_COLORS[count % TAG_COLORS.length]
 
+  // Insert with conflict handling for concurrent requests hitting the unique index
   const [tag] = await db
     .insert(taskTags)
     .values({ homeId, name: trimmed, color })
+    .onConflictDoNothing()
     .returning()
+
+  if (!tag) {
+    // Concurrent request inserted the same tag; return the existing one
+    const [conflict] = await db
+      .select()
+      .from(taskTags)
+      .where(
+        and(
+          eq(taskTags.homeId, homeId),
+          sql`lower(${taskTags.name}) = lower(${trimmed})`
+        )
+      )
+      .limit(1)
+    if (!conflict) throw new Error("Failed to create or find tag")
+    return conflict
+  }
 
   revalidatePath("/tasks")
   return tag

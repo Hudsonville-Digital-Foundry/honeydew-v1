@@ -1,5 +1,5 @@
-import { pgTable, uuid, text, timestamp, primaryKey } from "drizzle-orm/pg-core"
-import { relations } from "drizzle-orm"
+import { pgTable, uuid, text, timestamp, primaryKey, uniqueIndex } from "drizzle-orm/pg-core"
+import { relations, sql } from "drizzle-orm"
 import { homes } from "./homes"
 
 export const tasks = pgTable("tasks", {
@@ -25,14 +25,23 @@ export const tasks = pgTable("tasks", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 })
 
-export const taskTags = pgTable("task_tags", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  homeId: uuid("home_id")
-    .notNull()
-    .references(() => homes.id, { onDelete: "cascade" }),
-  name: text("name").notNull(),
-  color: text("color").notNull().default("#6b7280"),
-})
+export const taskTags = pgTable(
+  "task_tags",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    homeId: uuid("home_id")
+      .notNull()
+      .references(() => homes.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    color: text("color").notNull().default("#6b7280"),
+  },
+  (t) => [
+    uniqueIndex("task_tags_home_id_name_unique").on(
+      t.homeId,
+      sql`lower(${t.name})`
+    ),
+  ]
+)
 
 export const taskTagMap = pgTable(
   "task_tag_map",

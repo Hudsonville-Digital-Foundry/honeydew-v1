@@ -22,6 +22,13 @@
       "when": 1772313790310,
       "tag": "0002_handy_greymalkin",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1772424220932,
+      "tag": "0003_lonely_nehzno",
+      "breakpoints": true
     }
   ]
 }
