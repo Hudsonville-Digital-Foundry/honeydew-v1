@@ -32,13 +32,19 @@ export async function createTask(title: string) {
   return task
 }
 
+const VALID_STATUSES = ["todo", "in_progress", "waiting", "done"] as const
+const VALID_PRIORITIES = ["none", "low", "medium", "high"] as const
+
+type TaskStatus = (typeof VALID_STATUSES)[number]
+type TaskPriority = (typeof VALID_PRIORITIES)[number]
+
 export async function updateTask(
   id: string,
   fields: {
     title?: string
     description?: string | null
-    status?: string
-    priority?: string
+    status?: TaskStatus
+    priority?: TaskPriority
     assigneeId?: string | null
     dueDate?: Date | null
   }
@@ -46,21 +52,34 @@ export async function updateTask(
   const { homeId, role } = await requireAuth()
   if (role === "guest") throw new Error("Guests cannot edit tasks")
 
+  if (fields.status !== undefined && !VALID_STATUSES.includes(fields.status)) {
+    throw new Error(`Invalid status: ${fields.status}`)
+  }
+  if (fields.priority !== undefined && !VALID_PRIORITIES.includes(fields.priority)) {
+    throw new Error(`Invalid priority: ${fields.priority}`)
+  }
+  if (fields.title !== undefined && fields.title.trim() === "") {
+    throw new Error("Title cannot be empty")
+  }
+
   // Verify task belongs to this home
   const existing = await db.query.tasks.findFirst({
     where: and(eq(tasks.id, id), eq(tasks.homeId, homeId)),
   })
   if (!existing) throw new Error("Task not found")
 
-  const updateData: Record<string, unknown> = { updatedAt: new Date() }
-  if (fields.title !== undefined) updateData.title = fields.title.trim()
-  if (fields.description !== undefined) updateData.description = fields.description
-  if (fields.status !== undefined) updateData.status = fields.status
-  if (fields.priority !== undefined) updateData.priority = fields.priority
-  if (fields.assigneeId !== undefined) updateData.assigneeId = fields.assigneeId
-  if (fields.dueDate !== undefined) updateData.dueDate = fields.dueDate
-
-  await db.update(tasks).set(updateData).where(eq(tasks.id, id))
+  await db
+    .update(tasks)
+    .set({
+      ...(fields.title !== undefined && { title: fields.title.trim() }),
+      ...(fields.description !== undefined && { description: fields.description }),
+      ...(fields.status !== undefined && { status: fields.status }),
+      ...(fields.priority !== undefined && { priority: fields.priority }),
+      ...(fields.assigneeId !== undefined && { assigneeId: fields.assigneeId }),
+      ...(fields.dueDate !== undefined && { dueDate: fields.dueDate }),
+      updatedAt: new Date(),
+    })
+    .where(eq(tasks.id, id))
 
   revalidatePath("/tasks")
 }
