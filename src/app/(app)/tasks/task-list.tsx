@@ -29,13 +29,11 @@ export function TaskList({
   tasks,
   tags,
   members,
-  filters,
   selectedTask,
 }: {
   tasks: TaskWithTags[]
   tags: { id: string; name: string; color: string }[]
   members: { userId: string; role: string }[]
-  filters: Record<string, string | undefined>
   selectedTask?: TaskWithTags | null
 }) {
   const router = useRouter()

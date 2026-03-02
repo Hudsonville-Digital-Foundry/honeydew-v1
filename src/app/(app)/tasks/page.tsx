@@ -43,7 +43,6 @@ export default async function TasksPage({
           tasks={tasksData}
           tags={tags}
           members={members}
-          filters={params}
           selectedTask={selectedTask}
         />
       </Suspense>

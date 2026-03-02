@@ -81,6 +81,25 @@ export function FilterBar({
         </SelectContent>
       </Select>
 
+      {members.length > 1 && (
+        <Select
+          value={searchParams.get("assignee") ?? "all"}
+          onValueChange={(v) => setFilter("assignee", v)}
+        >
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All assignees</SelectItem>
+            {members.map((m) => (
+              <SelectItem key={m.userId} value={m.userId}>
+                {m.userId}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+
       {tags.length > 0 && (
         <Select
           value={searchParams.get("tag") ?? "all"}

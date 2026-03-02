@@ -132,6 +132,11 @@ export async function removeTagFromTask(taskId: string, tagId: string) {
   const { homeId, role } = await requireAuth()
   if (role === "guest") throw new Error("Guests cannot modify tasks")
 
+  const task = await db.query.tasks.findFirst({
+    where: and(eq(tasks.id, taskId), eq(tasks.homeId, homeId)),
+  })
+  if (!task) throw new Error("Task not found")
+
   await db
     .delete(taskTagMap)
     .where(and(eq(taskTagMap.taskId, taskId), eq(taskTagMap.tagId, tagId)))

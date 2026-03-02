@@ -71,7 +71,7 @@ export function TaskDetailSheet({
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [isPending, startTransition] = useTransition()
+  const [, startTransition] = useTransition()
   const [title, setTitle] = useState(task.title)
   const [description, setDescription] = useState(task.description ?? "")
   const [tagSearch, setTagSearch] = useState("")
