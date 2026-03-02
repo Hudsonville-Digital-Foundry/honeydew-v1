@@ -113,7 +113,7 @@ export async function addTagToTask(taskId: string, tagId: string) {
   const { homeId, role } = await requireAuth()
   if (role === "guest") throw new Error("Guests cannot modify tasks")
 
-  // Verify both belong to this home
+  // Verify both task and tag belong to this home
   const [task, tag] = await Promise.all([
     db.query.tasks.findFirst({
       where: and(eq(tasks.id, taskId), eq(tasks.homeId, homeId)),

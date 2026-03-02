@@ -1,21 +1,21 @@
-"use client"
+"use client";
 
-import { useState, useTransition } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { createTask, updateTask } from "@/features/tasks/actions"
-import type { TaskWithTags } from "@/features/tasks/queries"
-import { FilterBar } from "./filter-bar"
-import { TaskDetailSheet } from "./task-detail-sheet"
+import { useState, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { createTask, updateTask } from "@/features/tasks/actions";
+import type { TaskWithTags } from "@/features/tasks/queries";
+import { FilterBar } from "./filter-bar";
+import { TaskDetailSheet } from "./task-detail-sheet";
 
 function formatDate(date: Date | null) {
-  if (!date) return null
+  if (!date) return null;
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
-  }).format(new Date(date))
+  }).format(new Date(date));
 }
 
 const PRIORITY_COLORS: Record<string, string> = {
@@ -23,7 +23,7 @@ const PRIORITY_COLORS: Record<string, string> = {
   medium:
     "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
   low: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-}
+};
 
 export function TaskList({
   tasks,
@@ -31,42 +31,42 @@ export function TaskList({
   members,
   selectedTask,
 }: {
-  tasks: TaskWithTags[]
-  tags: { id: string; name: string; color: string }[]
-  members: { userId: string; role: string }[]
-  selectedTask?: TaskWithTags | null
+  tasks: TaskWithTags[];
+  tags: { id: string; name: string; color: string }[];
+  members: { userId: string; role: string }[];
+  selectedTask?: TaskWithTags | null;
 }) {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const [newTitle, setNewTitle] = useState("")
-  const [isPending, startTransition] = useTransition()
-  const [showCompleted, setShowCompleted] = useState(false)
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [newTitle, setNewTitle] = useState("");
+  const [isPending, startTransition] = useTransition();
+  const [showCompleted, setShowCompleted] = useState(false);
 
-  const activeTasks = tasks.filter((t) => t.status !== "done")
-  const completedTasks = tasks.filter((t) => t.status === "done")
+  const activeTasks = tasks.filter((t) => t.status !== "done");
+  const completedTasks = tasks.filter((t) => t.status === "done");
 
   async function handleQuickAdd(e: React.FormEvent) {
-    e.preventDefault()
-    const title = newTitle.trim()
-    if (!title) return
+    e.preventDefault();
+    const title = newTitle.trim();
+    if (!title) return;
 
-    setNewTitle("")
+    setNewTitle("");
     startTransition(async () => {
-      await createTask(title)
-    })
+      await createTask(title);
+    });
   }
 
   function handleToggleDone(task: TaskWithTags) {
-    const newStatus = task.status === "done" ? "todo" : "done"
+    const newStatus = task.status === "done" ? "todo" : "done";
     startTransition(async () => {
-      await updateTask(task.id, { status: newStatus })
-    })
+      await updateTask(task.id, { status: newStatus });
+    });
   }
 
   function openDetail(taskId: string) {
-    const params = new URLSearchParams(searchParams.toString())
-    params.set("id", taskId)
-    router.push(`/tasks?${params.toString()}`, { scroll: false })
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("id", taskId);
+    router.push(`/tasks?${params.toString()}`, { scroll: false });
   }
 
   return (
@@ -93,16 +93,15 @@ export function TaskList({
 
       <div className="flex flex-col">
         {activeTasks.map((task) => (
-          <button
+          <div
             key={task.id}
-            type="button"
             onClick={() => openDetail(task.id)}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-muted/50 transition-colors text-left w-full group"
+            className="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-muted/50 transition-colors text-left w-full group"
           >
             <div
               onClick={(e) => {
-                e.stopPropagation()
-                handleToggleDone(task)
+                e.stopPropagation();
+                handleToggleDone(task);
               }}
             >
               <Checkbox checked={false} />
@@ -134,7 +133,7 @@ export function TaskList({
                 {formatDate(task.dueDate)}
               </span>
             )}
-          </button>
+          </div>
         ))}
       </div>
 
@@ -146,8 +145,8 @@ export function TaskList({
             onClick={() => setShowCompleted(!showCompleted)}
             className="text-sm text-muted-foreground hover:text-foreground transition-colors py-2 text-center"
           >
-            {showCompleted ? "Hide" : "Show"} completed (
-            {completedTasks.length})
+            {showCompleted ? "Hide" : "Show"} completed ({completedTasks.length}
+            )
           </button>
 
           {showCompleted && (
@@ -161,8 +160,8 @@ export function TaskList({
                 >
                   <div
                     onClick={(e) => {
-                      e.stopPropagation()
-                      handleToggleDone(task)
+                      e.stopPropagation();
+                      handleToggleDone(task);
                     }}
                   >
                     <Checkbox checked={true} />
@@ -178,8 +177,13 @@ export function TaskList({
       )}
 
       {selectedTask && (
-        <TaskDetailSheet key={selectedTask.id} task={selectedTask} tags={tags} members={members} />
+        <TaskDetailSheet
+          key={selectedTask.id}
+          task={selectedTask}
+          tags={tags}
+          members={members}
+        />
       )}
     </div>
-  )
+  );
 }
