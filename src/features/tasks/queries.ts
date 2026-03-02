@@ -94,7 +94,7 @@ export async function getTask(id: string) {
     .select({ tag: taskTags })
     .from(taskTagMap)
     .innerJoin(taskTags, eq(taskTagMap.tagId, taskTags.id))
-    .where(eq(taskTagMap.taskId, id))
+    .where(and(eq(taskTagMap.taskId, id), eq(taskTags.homeId, homeId)))
 
   return {
     ...task,
