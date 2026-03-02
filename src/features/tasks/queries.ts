@@ -66,7 +66,7 @@ export async function getTasks(filters?: {
     })
     .from(taskTagMap)
     .innerJoin(taskTags, eq(taskTagMap.tagId, taskTags.id))
-    .where(inArray(taskTagMap.taskId, allTaskIds))
+    .where(and(inArray(taskTagMap.taskId, allTaskIds), eq(taskTags.homeId, homeId)))
 
   const tagsByTaskId = new Map<string, (typeof taskTags.$inferSelect)[]>()
   for (const row of tagMaps) {
