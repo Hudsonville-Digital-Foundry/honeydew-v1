@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { createTask, updateTask } from "@/features/tasks/actions"
 import type { TaskWithTags } from "@/features/tasks/queries"
+import { FilterBar } from "./filter-bar"
 
 function formatDate(date: Date | null) {
   if (!date) return null
@@ -69,6 +70,8 @@ export function TaskList({
 
   return (
     <div className="flex flex-col gap-4">
+      <FilterBar tags={tags} members={members} />
+
       {/* Quick-add input */}
       <form onSubmit={handleQuickAdd}>
         <Input
