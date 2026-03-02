@@ -1,5 +1,5 @@
 import { Suspense } from "react"
-import { getTasks, getTags, getHomeMembers } from "@/features/tasks/queries"
+import { getTasks, getTags, getHomeMembers, getTask } from "@/features/tasks/queries"
 import { TaskList } from "./task-list"
 
 export default async function TasksPage({
@@ -31,6 +31,8 @@ export default async function TasksPage({
     getHomeMembers(),
   ])
 
+  const selectedTask = params.id ? await getTask(params.id) : null
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -43,6 +45,7 @@ export default async function TasksPage({
           tags={tags}
           members={members}
           filters={params}
+          selectedTask={selectedTask}
         />
       </Suspense>
     </div>

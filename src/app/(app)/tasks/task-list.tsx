@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { createTask, updateTask } from "@/features/tasks/actions"
 import type { TaskWithTags } from "@/features/tasks/queries"
 import { FilterBar } from "./filter-bar"
+import { TaskDetailSheet } from "./task-detail-sheet"
 
 function formatDate(date: Date | null) {
   if (!date) return null
@@ -29,11 +30,13 @@ export function TaskList({
   tags,
   members,
   filters,
+  selectedTask,
 }: {
   tasks: TaskWithTags[]
   tags: { id: string; name: string; color: string }[]
   members: { userId: string; role: string }[]
   filters: Record<string, string | undefined>
+  selectedTask?: TaskWithTags | null
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -174,6 +177,10 @@ export function TaskList({
             </div>
           )}
         </div>
+      )}
+
+      {selectedTask && (
+        <TaskDetailSheet task={selectedTask} tags={tags} members={members} />
       )}
     </div>
   )
