@@ -1,20 +1,20 @@
-"use client"
+"use client";
 
-import { useState, useTransition } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useState, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet"
+} from "@/components/ui/sheet";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/select";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,100 +25,100 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover"
-import { Calendar } from "@/components/ui/calendar"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
-import { CalendarIcon, XIcon } from "lucide-react"
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { CalendarIcon, XIcon } from "lucide-react";
 import {
   updateTask,
   deleteTask,
   createTag,
   addTagToTask,
   removeTagFromTask,
-} from "@/features/tasks/actions"
-import type { TaskWithTags } from "@/features/tasks/queries"
+} from "@/features/tasks/actions";
+import type { TaskWithTags } from "@/features/tasks/queries";
 
 const STATUS_LABELS: Record<string, string> = {
   todo: "To Do",
   in_progress: "In Progress",
   waiting: "Waiting",
   done: "Done",
-}
+};
 
 const PRIORITY_LABELS: Record<string, string> = {
   none: "None",
   low: "Low",
   medium: "Medium",
   high: "High",
-}
+};
 
 export function TaskDetailSheet({
   task,
   tags: allTags,
   members,
 }: {
-  task: TaskWithTags
-  tags: { id: string; name: string; color: string }[]
-  members: { userId: string; role: string }[]
+  task: TaskWithTags;
+  tags: { id: string; name: string; color: string }[];
+  members: { userId: string; role: string }[];
 }) {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const [, startTransition] = useTransition()
-  const [title, setTitle] = useState(task.title)
-  const [description, setDescription] = useState(task.description ?? "")
-  const [tagSearch, setTagSearch] = useState("")
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [, startTransition] = useTransition();
+  const [title, setTitle] = useState(task.title);
+  const [description, setDescription] = useState(task.description ?? "");
+  const [tagSearch, setTagSearch] = useState("");
 
   function close() {
-    const params = new URLSearchParams(searchParams.toString())
-    params.delete("id")
-    router.push(`/tasks?${params.toString()}`, { scroll: false })
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("id");
+    router.push(`/tasks?${params.toString()}`, { scroll: false });
   }
 
   function handleFieldUpdate(fields: Parameters<typeof updateTask>[1]) {
     startTransition(async () => {
-      await updateTask(task.id, fields)
-    })
+      await updateTask(task.id, fields);
+    });
   }
 
   function handleDelete() {
     startTransition(async () => {
-      await deleteTask(task.id)
-      close()
-    })
+      await deleteTask(task.id);
+      close();
+    });
   }
 
   function handleAddTag(tagName: string) {
-    setTagSearch("")
+    setTagSearch("");
     startTransition(async () => {
-      const tag = await createTag(tagName)
-      await addTagToTask(task.id, tag.id)
-    })
+      const tag = await createTag(tagName);
+      await addTagToTask(task.id, tag.id);
+    });
   }
 
   function handleRemoveTag(tagId: string) {
     startTransition(async () => {
-      await removeTagFromTask(task.id, tagId)
-    })
+      await removeTagFromTask(task.id, tagId);
+    });
   }
 
   const filteredTags = allTags.filter(
     (t) =>
       !task.tags.some((tt) => tt.id === t.id) &&
-      t.name.toLowerCase().includes(tagSearch.toLowerCase())
-  )
+      t.name.toLowerCase().includes(tagSearch.toLowerCase()),
+  );
   const showCreateOption =
     tagSearch.trim() &&
     !allTags.some(
-      (t) => t.name.toLowerCase() === tagSearch.trim().toLowerCase()
-    )
+      (t) => t.name.toLowerCase() === tagSearch.trim().toLowerCase(),
+    );
 
   return (
     <Sheet open onOpenChange={(open) => !open && close()}>
@@ -127,14 +127,14 @@ export function TaskDetailSheet({
           <SheetTitle className="sr-only">Task details</SheetTitle>
         </SheetHeader>
 
-        <div className="flex flex-col gap-6 py-4">
+        <div className="flex flex-col overflow-y-auto gap-6 px-4">
           {/* Title */}
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onBlur={() => {
               if (title.trim() && title !== task.title) {
-                handleFieldUpdate({ title })
+                handleFieldUpdate({ title });
               }
             }}
             className="text-lg font-semibold border-none shadow-none px-0 focus-visible:ring-0"
@@ -142,7 +142,9 @@ export function TaskDetailSheet({
 
           {/* Status */}
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">Status</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              Status
+            </span>
             <Select
               value={task.status}
               onValueChange={(v) => handleFieldUpdate({ status: v })}
@@ -162,7 +164,9 @@ export function TaskDetailSheet({
 
           {/* Priority */}
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">Priority</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              Priority
+            </span>
             <Select
               value={task.priority}
               onValueChange={(v) => handleFieldUpdate({ priority: v })}
@@ -182,7 +186,9 @@ export function TaskDetailSheet({
 
           {/* Assignee */}
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">Assignee</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              Assignee
+            </span>
             <Select
               value={task.assigneeId ?? "unassigned"}
               onValueChange={(v) =>
@@ -207,11 +213,17 @@ export function TaskDetailSheet({
 
           {/* Due date */}
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">Due date</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              Due date
+            </span>
             <div className="flex items-center gap-2">
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" size="sm" className="justify-start gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="justify-start gap-2"
+                  >
                     <CalendarIcon className="size-3.5" />
                     {task.dueDate
                       ? new Intl.DateTimeFormat("en-US", {
@@ -246,7 +258,9 @@ export function TaskDetailSheet({
 
           {/* Tags */}
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">Tags</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              Tags
+            </span>
             <div className="flex flex-wrap gap-1.5">
               {task.tags.map((tag) => (
                 <Badge
@@ -274,8 +288,8 @@ export function TaskDetailSheet({
                 onChange={(e) => setTagSearch(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && tagSearch.trim()) {
-                    e.preventDefault()
-                    handleAddTag(tagSearch.trim())
+                    e.preventDefault();
+                    handleAddTag(tagSearch.trim());
                   }
                 }}
               />
@@ -287,10 +301,10 @@ export function TaskDetailSheet({
                       type="button"
                       className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
                       onClick={() => {
-                        setTagSearch("")
+                        setTagSearch("");
                         startTransition(async () => {
-                          await addTagToTask(task.id, tag.id)
-                        })
+                          await addTagToTask(task.id, tag.id);
+                        });
                       }}
                     >
                       <span
@@ -316,7 +330,9 @@ export function TaskDetailSheet({
 
           {/* Description */}
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">Description</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              Description
+            </span>
             <Textarea
               placeholder="Add a description..."
               value={description}
@@ -325,7 +341,7 @@ export function TaskDetailSheet({
                 if (description !== (task.description ?? "")) {
                   handleFieldUpdate({
                     description: description || null,
-                  })
+                  });
                 }
               }}
               rows={4}
@@ -334,14 +350,18 @@ export function TaskDetailSheet({
 
           {/* Stubbed sections */}
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">Documents</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              Documents
+            </span>
             <p className="text-sm text-muted-foreground">
               No documents linked. Coming soon.
             </p>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground">Contractors</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              Contractors
+            </span>
             <p className="text-sm text-muted-foreground">
               No contractors linked. Coming soon.
             </p>
@@ -382,5 +402,5 @@ export function TaskDetailSheet({
         </div>
       </SheetContent>
     </Sheet>
-  )
+  );
 }
