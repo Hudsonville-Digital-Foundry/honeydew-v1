@@ -95,10 +95,12 @@ export function TaskDetailSheet({
     })
   }
 
-  async function handleAddTag(tagName: string) {
+  function handleAddTag(tagName: string) {
     setTagSearch("")
-    const tag = await createTag(tagName)
-    await addTagToTask(task.id, tag.id)
+    startTransition(async () => {
+      const tag = await createTag(tagName)
+      await addTagToTask(task.id, tag.id)
+    })
   }
 
   function handleRemoveTag(tagId: string) {

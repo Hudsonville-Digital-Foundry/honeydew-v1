@@ -25,13 +25,12 @@ export default async function TasksPage({
     tagId: params.tag,
   }
 
-  const [tasksData, tags, members] = await Promise.all([
+  const [tasksData, tags, members, selectedTask] = await Promise.all([
     getTasks(filters),
     getTags(),
     getHomeMembers(),
+    params.id ? getTask(params.id) : Promise.resolve(null),
   ])
-
-  const selectedTask = params.id ? await getTask(params.id) : null
 
   return (
     <div className="flex flex-col gap-6">

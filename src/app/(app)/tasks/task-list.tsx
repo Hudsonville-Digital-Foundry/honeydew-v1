@@ -180,7 +180,7 @@ export function TaskList({
       )}
 
       {selectedTask && (
-        <TaskDetailSheet task={selectedTask} tags={tags} members={members} />
+        <TaskDetailSheet key={selectedTask.id} task={selectedTask} tags={tags} members={members} />
       )}
     </div>
   )
