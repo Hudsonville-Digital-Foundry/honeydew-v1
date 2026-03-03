@@ -1,5 +1,6 @@
 import { requireAuth } from "@/lib/require-auth"
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { Separator } from "@/components/ui/separator"
 import { AppSidebar } from "@/components/app-sidebar"
 import { BottomTabBar } from "@/components/bottom-tab-bar"
@@ -12,6 +13,7 @@ export default async function AppLayout({
   const { user } = await requireAuth()
 
   return (
+    <TooltipProvider>
     <SidebarProvider>
       <AppSidebar user={{ name: user.name, email: user.email }} />
       <SidebarInset>
@@ -23,5 +25,6 @@ export default async function AppLayout({
       </SidebarInset>
       <BottomTabBar />
     </SidebarProvider>
+    </TooltipProvider>
   )
 }
