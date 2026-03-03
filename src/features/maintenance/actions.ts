@@ -60,6 +60,17 @@ export async function createMaintenanceItem(data: {
   const trimmed = data.title.trim()
   if (!trimmed) throw new Error("Title is required")
 
+  if (
+    (data.intervalType === "days" || data.intervalType === "months") &&
+    (!data.intervalValue || data.intervalValue <= 0)
+  ) {
+    throw new Error("A positive interval value is required for days/months schedules")
+  }
+
+  if (data.intervalType === "seasonal" && !data.season) {
+    throw new Error("A season is required for seasonal schedules")
+  }
+
   const nextDueAt = calculateNextDueAt(
     data.intervalType,
     data.intervalValue ?? null,
@@ -116,6 +127,18 @@ export async function updateMaintenanceItem(
     const intervalType = fields.intervalType ?? existing.intervalType
     const intervalValue = fields.intervalValue !== undefined ? fields.intervalValue : existing.intervalValue
     const season = fields.season !== undefined ? fields.season : existing.season
+
+    if (
+      (intervalType === "days" || intervalType === "months") &&
+      (!intervalValue || intervalValue <= 0)
+    ) {
+      throw new Error("A positive interval value is required for days/months schedules")
+    }
+
+    if (intervalType === "seasonal" && !season) {
+      throw new Error("A season is required for seasonal schedules")
+    }
+
     const fromDate = existing.lastCompletedAt ?? new Date()
     updateData.nextDueAt = calculateNextDueAt(
       intervalType as "days" | "months" | "seasonal",
