@@ -165,6 +165,7 @@ export async function completeMaintenanceItem(id: string) {
     await tx.insert(maintenanceCompletions).values({
       maintenanceItemId: id,
       completedById: user.id,
+      completedAt: now,
     })
 
     await tx
