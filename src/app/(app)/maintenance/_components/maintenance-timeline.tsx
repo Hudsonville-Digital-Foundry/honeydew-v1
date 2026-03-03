@@ -159,6 +159,14 @@ export function MaintenanceTimeline({
               <div
                 key={item.id}
                 onClick={() => openDetail(item.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault()
+                    openDetail(item.id)
+                  }
+                }}
                 className="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-muted/50 transition-colors w-full group"
               >
                 <Button
