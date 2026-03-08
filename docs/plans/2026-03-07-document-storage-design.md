@@ -30,7 +30,7 @@ The UI follows the established table + detail sheet pattern used by tasks.
 | id | uuid | PK, auto-generated |
 | homeId | uuid | FK → homes.id, cascade delete |
 | title | text | User-editable |
-| fileUrl | text | Full R2 URL |
+| fileUrl | text | R2 object key (e.g. `{homeId}/{documentId}/{filename}`), resolved to a presigned URL via helpers like `getDownloadUrl` |
 | fileSize | integer | Bytes |
 | mimeType | text | e.g., application/pdf |
 | category | enum | warranty, manual, receipt, permit, other |
