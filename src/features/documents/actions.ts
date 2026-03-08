@@ -29,6 +29,32 @@ const ALLOWED_MIME_TYPES = [
   "text/plain",
 ]
 
+// Maps known file extensions to their MIME types so that files whose
+// browser-reported type is blank (sent as "application/octet-stream") can
+// still be validated and stored with the correct content type.
+const EXTENSION_MIME_MAP: Record<string, string> = {
+  pdf: "application/pdf",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  txt: "text/plain",
+}
+
+function resolveEffectiveMimeType(filename: string, mimeType: string): string {
+  if (mimeType !== "application/octet-stream") return mimeType
+  // Strip any directory components to avoid path traversal during lookup
+  const base = filename.split(/[\\/]/).pop() ?? ""
+  const dotIndex = base.lastIndexOf(".")
+  if (dotIndex === -1) return mimeType
+  const ext = base.slice(dotIndex + 1).toLowerCase()
+  return EXTENSION_MIME_MAP[ext] ?? mimeType
+}
+
 type DocumentCategory = (typeof VALID_CATEGORIES)[number]
 
 export async function requestUpload(input: {
@@ -41,7 +67,8 @@ export async function requestUpload(input: {
   const { homeId, role } = await requireAuth()
   if (role === "guest") throw new Error("Guests cannot upload documents")
 
-  if (!ALLOWED_MIME_TYPES.includes(input.mimeType)) {
+  const effectiveMimeType = resolveEffectiveMimeType(input.filename, input.mimeType)
+  if (!ALLOWED_MIME_TYPES.includes(effectiveMimeType)) {
     throw new Error("File type not allowed")
   }
 
@@ -75,7 +102,7 @@ export async function requestUpload(input: {
 
   const docId = randomUUID()
   const r2Key = `${homeId}/${docId}/${input.filename}`
-  const uploadUrl = await getUploadUrl(r2Key, input.mimeType)
+  const uploadUrl = await getUploadUrl(r2Key, effectiveMimeType)
 
   await db
     .insert(documents)
@@ -85,7 +112,7 @@ export async function requestUpload(input: {
       title,
       fileUrl: r2Key,
       fileSize: input.fileSize,
-      mimeType: input.mimeType,
+      mimeType: effectiveMimeType,
       category,
       uploadStatus: "pending",
     })
