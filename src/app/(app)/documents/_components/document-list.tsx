@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { FileText } from "lucide-react"
 import type { Document, DocumentWithLinks } from "@/features/documents/queries"
+import { formatBytes } from "@/features/documents/constants"
 import { DocumentDetailSheet } from "./document-detail-sheet"
 
 const CATEGORY_OPTIONS = [
@@ -32,15 +33,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   other: "bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400",
 }
 
-function formatBytes(bytes: number | null): string {
-  if (!bytes) return "—"
-  const k = 1024
-  const sizes = ["B", "KB", "MB", "GB"]
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`
-}
-
-function formatRelativeDate(date: Date): string {
+function formatDate(date: Date): string {
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
@@ -144,7 +137,7 @@ export function DocumentList({
                 {formatBytes(doc.fileSize)}
               </span>
               <span className="text-xs text-muted-foreground shrink-0">
-                {formatRelativeDate(doc.createdAt)}
+                {formatDate(doc.createdAt)}
               </span>
             </div>
           ))}

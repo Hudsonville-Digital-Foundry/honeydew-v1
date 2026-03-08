@@ -1,6 +1,7 @@
 "use server"
 
 import { eq, and, sum } from "drizzle-orm"
+import { randomUUID } from "crypto"
 import { revalidatePath } from "next/cache"
 import { db } from "@/db"
 import {
@@ -8,12 +9,13 @@ import {
   taskDocuments,
   maintenanceDocuments,
   contractorDocuments,
+  tasks,
+  maintenanceItems,
+  contractors,
 } from "@/db/schema"
 import { requireAuth } from "@/lib/require-auth"
 import { getUploadUrl, getDownloadUrl, deleteObject } from "@/lib/r2"
-
-const FREE_TIER_LIMIT = 100 * 1024 * 1024 // 100 MB
-const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10 MB
+import { FREE_TIER_LIMIT, MAX_FILE_SIZE, VALID_CATEGORIES } from "@/features/documents/constants"
 
 const ALLOWED_MIME_TYPES = [
   "application/pdf",
@@ -26,14 +28,6 @@ const ALLOWED_MIME_TYPES = [
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "text/plain",
 ]
-
-const VALID_CATEGORIES = [
-  "warranty",
-  "manual",
-  "receipt",
-  "permit",
-  "other",
-] as const
 
 type DocumentCategory = (typeof VALID_CATEGORIES)[number]
 
@@ -79,28 +73,24 @@ export async function requestUpload(input: {
 
   const title = input.title?.trim() || input.filename.replace(/\.[^/.]+$/, "")
 
-  const [doc] = await db
+  const docId = randomUUID()
+  const r2Key = `${homeId}/${docId}/${input.filename}`
+  const uploadUrl = await getUploadUrl(r2Key, input.mimeType)
+
+  await db
     .insert(documents)
     .values({
+      id: docId,
       homeId,
       title,
-      fileUrl: "",
+      fileUrl: r2Key,
       fileSize: input.fileSize,
       mimeType: input.mimeType,
       category,
       uploadStatus: "pending",
     })
-    .returning()
 
-  const r2Key = `${homeId}/${doc.id}/${input.filename}`
-  const uploadUrl = await getUploadUrl(r2Key, input.mimeType)
-
-  await db
-    .update(documents)
-    .set({ fileUrl: r2Key })
-    .where(eq(documents.id, doc.id))
-
-  return { documentId: doc.id, uploadUrl }
+  return { documentId: docId, uploadUrl }
 }
 
 export async function confirmUpload(documentId: string) {
@@ -217,18 +207,36 @@ export async function linkDocument(
   if (!doc) throw new Error("Document not found")
 
   if (link.taskId) {
+    const task = await db.query.tasks.findFirst({
+      where: and(eq(tasks.id, link.taskId), eq(tasks.homeId, homeId)),
+    })
+    if (!task) throw new Error("Task not found")
     await db
       .insert(taskDocuments)
       .values({ taskId: link.taskId, documentId })
       .onConflictDoNothing()
   }
   if (link.maintenanceItemId) {
+    const item = await db.query.maintenanceItems.findFirst({
+      where: and(
+        eq(maintenanceItems.id, link.maintenanceItemId),
+        eq(maintenanceItems.homeId, homeId)
+      ),
+    })
+    if (!item) throw new Error("Maintenance item not found")
     await db
       .insert(maintenanceDocuments)
       .values({ maintenanceItemId: link.maintenanceItemId, documentId })
       .onConflictDoNothing()
   }
   if (link.contractorId) {
+    const contractor = await db.query.contractors.findFirst({
+      where: and(
+        eq(contractors.id, link.contractorId),
+        eq(contractors.homeId, homeId)
+      ),
+    })
+    if (!contractor) throw new Error("Contractor not found")
     await db
       .insert(contractorDocuments)
       .values({ contractorId: link.contractorId, documentId })

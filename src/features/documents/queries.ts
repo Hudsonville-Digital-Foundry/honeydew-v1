@@ -10,6 +10,7 @@ import {
   contractors,
 } from "@/db/schema"
 import { requireAuth } from "@/lib/require-auth"
+import { FREE_TIER_LIMIT } from "@/features/documents/constants"
 
 export type Document = typeof documents.$inferSelect
 
@@ -101,8 +102,6 @@ export async function getStorageUsage(): Promise<{
         eq(documents.uploadStatus, "complete")
       )
     )
-
-  const FREE_TIER_LIMIT = 100 * 1024 * 1024 // 100 MB
 
   return {
     usedBytes: Number(result?.total ?? 0),

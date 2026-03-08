@@ -38,22 +38,7 @@ import {
   unlinkDocument,
 } from "@/features/documents/actions"
 import type { DocumentWithLinks } from "@/features/documents/queries"
-
-const CATEGORY_LABELS: Record<string, string> = {
-  warranty: "Warranty",
-  manual: "Manual",
-  receipt: "Receipt",
-  permit: "Permit",
-  other: "Other",
-}
-
-function formatBytes(bytes: number | null): string {
-  if (!bytes) return "Unknown"
-  const k = 1024
-  const sizes = ["B", "KB", "MB", "GB"]
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`
-}
+import { CATEGORY_LABELS, formatBytes } from "@/features/documents/constants"
 
 export function DocumentDetailSheet({
   document: doc,
@@ -71,6 +56,7 @@ export function DocumentDetailSheet({
   const [, startTransition] = useTransition()
   const [title, setTitle] = useState(doc.title)
   const [downloading, setDownloading] = useState(false)
+  const [downloadError, setDownloadError] = useState<string | null>(null)
 
   function close() {
     const params = new URLSearchParams(searchParams.toString())
@@ -93,11 +79,12 @@ export function DocumentDetailSheet({
 
   async function handleDownload() {
     setDownloading(true)
+    setDownloadError(null)
     try {
       const { url } = await getDocumentDownloadUrl(doc.id)
       window.open(url, "_blank")
     } catch {
-      // Download URL generation failed
+      setDownloadError("Failed to generate download link. Please try again.")
     } finally {
       setDownloading(false)
     }
@@ -191,14 +178,19 @@ export function DocumentDetailSheet({
           </div>
 
           {/* Download */}
-          <Button
-            variant="outline"
-            onClick={handleDownload}
-            disabled={downloading}
-          >
-            <Download className="size-4" data-icon="inline-start" />
-            {downloading ? "Preparing..." : "Download"}
-          </Button>
+          <div className="flex flex-col gap-1.5">
+            <Button
+              variant="outline"
+              onClick={handleDownload}
+              disabled={downloading}
+            >
+              <Download className="size-4" data-icon="inline-start" />
+              {downloading ? "Preparing..." : "Download"}
+            </Button>
+            {downloadError && (
+              <p className="text-sm text-destructive">{downloadError}</p>
+            )}
+          </div>
 
           {/* Linked Tasks */}
           <div className="flex flex-col gap-1.5">

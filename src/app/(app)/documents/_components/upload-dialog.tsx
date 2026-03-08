@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { Upload, FileIcon, XIcon } from "lucide-react"
 import { requestUpload, confirmUpload } from "@/features/documents/actions"
+import { CATEGORY_LABELS, MAX_FILE_SIZE, formatBytes } from "@/features/documents/constants"
 
 const ALLOWED_EXTENSIONS = [
   ".pdf",
@@ -33,24 +34,6 @@ const ALLOWED_EXTENSIONS = [
   ".xlsx",
   ".txt",
 ]
-
-const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10 MB
-
-const CATEGORY_LABELS: Record<string, string> = {
-  warranty: "Warranty",
-  manual: "Manual",
-  receipt: "Receipt",
-  permit: "Permit",
-  other: "Other",
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes === 0) return "0 B"
-  const k = 1024
-  const sizes = ["B", "KB", "MB", "GB"]
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`
-}
 
 export function UploadDialog({
   usedBytes,
