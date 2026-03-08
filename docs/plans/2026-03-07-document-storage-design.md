@@ -38,7 +38,7 @@ The UI follows the established table + detail sheet pattern used by tasks.
 
 ### Schema addition
 
-- `uploadStatus` column: `text('upload_status', { enum: ['pending', 'complete'] }).notNull().default('pending')`
+- `uploadStatus` column: `text('upload_status', { enum: ['pending', 'complete'] }).notNull().default('complete')`
 
 ### R2 key pattern
 
