@@ -1,5 +1,12 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+
+export const metadata: Metadata = {
+  title: "About — Honeydew | Simplifying Home Management",
+  description:
+    "Learn why Honeydew was built to simplify the invisible work of keeping a home running. Simple, reliable, collaborative home management.",
+}
 
 const values = [
   {
@@ -36,29 +43,26 @@ export default function AboutPage() {
       {/* Founder story */}
       <section className="border-t bg-muted/30">
         <div className="mx-auto max-w-3xl px-4 py-16 md:py-24">
-          <div className="flex flex-col items-center gap-6 md:flex-row md:items-start md:gap-10">
-            {/* Avatar placeholder */}
-            <div className="size-24 shrink-0 rounded-full bg-muted border flex items-center justify-center text-2xl">
-              👤
-            </div>
-            <div className="flex flex-col gap-4">
-              <h2 className="text-xl font-bold">The story behind Honeydew</h2>
-              <p className="text-sm text-muted-foreground">
-                Every homeowner knows the feeling: a filter that should have been
-                changed months ago, a warranty you can&apos;t find, a contractor&apos;s
-                number buried in old texts. We&apos;ve all been there.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Honeydew started as a simple idea — what if there was one place to
-                track everything about your home? Not a complex enterprise tool,
-                but something as natural as a shared to-do list that actually
-                remembers the things you forget.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Today, Honeydew helps homeowners stay on top of tasks, maintenance,
-                documents, and contractors — all in one warm, friendly place.
-              </p>
-            </div>
+          <div className="flex flex-col gap-4">
+            <h2 className="text-xl font-bold">The story behind Honeydew</h2>
+            <p className="text-sm text-muted-foreground">
+              Every homeowner knows the feeling: a filter that should have been
+              changed months ago, a warranty you can&apos;t find, a
+              contractor&apos;s number buried in old texts. We&apos;ve all been
+              there.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Honeydew started as a simple idea — what if there was one place to
+              track everything about your home? Not a complex enterprise tool,
+              but something as natural as a shared to-do list that actually
+              remembers the things you forget.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Today, Honeydew helps homeowners stay on top of tasks,
+              maintenance, documents, and contractors — all in one warm, friendly
+              place. Your data is encrypted and stored securely, because peace of
+              mind starts with knowing your information is safe.
+            </p>
           </div>
         </div>
       </section>
@@ -66,7 +70,9 @@ export default function AboutPage() {
       {/* Values */}
       <section className="border-t">
         <div className="mx-auto max-w-5xl px-4 py-16 md:py-24">
-          <h2 className="text-center text-2xl font-bold">What we stand for</h2>
+          <h2 className="text-center text-2xl font-bold">
+            What we stand for
+          </h2>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {values.map((value) => (
               <div
@@ -86,9 +92,11 @@ export default function AboutPage() {
       {/* CTA */}
       <section className="border-t bg-primary/5">
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-4 py-16 text-center md:py-24">
-          <h2 className="text-2xl font-bold">Ready to simplify your home?</h2>
+          <h2 className="text-2xl font-bold">
+            Ready to get it Honey Done?
+          </h2>
           <p className="text-sm text-muted-foreground">
-            Join homeowners who are getting it Honey Done.
+            Free to start. No credit card required.
           </p>
           <Button size="lg" asChild>
             <Link href="/register">Sign up for free</Link>

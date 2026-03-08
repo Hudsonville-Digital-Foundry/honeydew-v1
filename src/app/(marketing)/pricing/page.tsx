@@ -1,13 +1,20 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { Check, Minus } from "lucide-react"
 import { Button } from "@/components/ui/button"
+
+export const metadata: Metadata = {
+  title: "Pricing — Honeydew | Free & Pro Plans for Home Management",
+  description:
+    "Start managing your home for free with Honeydew. Upgrade to Pro for unlimited homes, tasks, 10 GB storage, and priority support at $9/month.",
+}
 
 const tiers = [
   {
     name: "Free",
     price: "$0",
     period: "forever",
-    description: "For getting started with home management.",
+    description: "Everything you need to get started.",
     cta: "Get Started",
     features: [
       { label: "1 home", included: true },
@@ -25,7 +32,7 @@ const tiers = [
     price: "$9",
     period: "/month",
     description: "For homeowners who want the full picture.",
-    cta: "Start Free Trial",
+    cta: "Start 14-Day Free Trial",
     highlighted: true,
     features: [
       { label: "Unlimited homes", included: true },
@@ -37,6 +44,34 @@ const tiers = [
       { label: "Notification preferences", included: true },
       { label: "Priority support", included: true },
     ],
+  },
+]
+
+const faqs = [
+  {
+    question: "How long is the free trial?",
+    answer:
+      "The Pro plan comes with a 14-day free trial. No credit card required to start — you only pay if you decide to continue after the trial.",
+  },
+  {
+    question: "Can I cancel anytime?",
+    answer:
+      "Yes, you can cancel your Pro subscription at any time. You'll keep access until the end of your billing period.",
+  },
+  {
+    question: "What happens when I hit the Free plan limits?",
+    answer:
+      "You can keep using Honeydew on the Free plan — you just won't be able to add more tasks or homes beyond the limits. Upgrade to Pro anytime to unlock everything.",
+  },
+  {
+    question: "Is my data secure?",
+    answer:
+      "Your data is encrypted and stored securely. We never share your information with third parties.",
+  },
+  {
+    question: "Can I switch plans later?",
+    answer:
+      "Absolutely. You can upgrade to Pro or downgrade to Free at any time from your account settings.",
   },
 ]
 
@@ -61,14 +96,12 @@ export default function PricingPage() {
               <div
                 key={tier.name}
                 className={`flex flex-col rounded-xl border bg-card p-6 ${
-                  tier.highlighted
-                    ? "ring-2 ring-primary"
-                    : ""
+                  tier.highlighted ? "ring-2 ring-primary" : ""
                 }`}
               >
                 {tier.highlighted && (
                   <span className="mb-3 inline-flex self-start rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-                    Most popular
+                    Recommended
                   </span>
                 )}
                 <h3 className="text-lg font-bold">{tier.name}</h3>
@@ -115,6 +148,40 @@ export default function PricingPage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="border-t">
+        <div className="mx-auto max-w-3xl px-4 py-16 md:py-24">
+          <h2 className="text-center text-2xl font-bold">
+            Frequently asked questions
+          </h2>
+          <div className="mt-10 flex flex-col gap-6">
+            {faqs.map((faq) => (
+              <div key={faq.question} className="rounded-lg border bg-card p-5">
+                <h3 className="text-sm font-semibold">{faq.question}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {faq.answer}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="border-t bg-primary/5">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-4 py-16 text-center md:py-24">
+          <h2 className="text-2xl font-bold">
+            Ready to get it Honey Done?
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Free to start. No credit card required.
+          </p>
+          <Button size="lg" asChild>
+            <Link href="/register">Sign up for free</Link>
+          </Button>
         </div>
       </section>
     </div>

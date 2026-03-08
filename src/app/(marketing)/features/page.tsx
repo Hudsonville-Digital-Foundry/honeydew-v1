@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import {
   CheckSquare,
@@ -8,55 +9,66 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
+export const metadata: Metadata = {
+  title: "Features — Honeydew | Tasks, Maintenance, Documents & Contractors",
+  description:
+    "Explore Honeydew's home management features: task tracking, maintenance scheduling, document storage, contractor management, and household collaboration.",
+}
+
 const sections = [
   {
     icon: CheckSquare,
     title: "Task Management",
-    description: "Keep your household running smoothly with a flexible task system designed for homes.",
+    description:
+      "Keep your household running smoothly with a shared task system everyone can use.",
     bullets: [
-      "Create tasks with priorities (low, medium, high) and statuses (to-do, in progress, waiting, done)",
-      "Tag and filter tasks to find what you need instantly",
-      "Assign tasks to household members with role-based access",
+      "Organize your to-do list your way — set priorities, track progress, and stay on top of what matters",
+      "Tag and filter tasks to find what you need in seconds",
+      "Assign tasks to household members so everyone knows their part",
     ],
   },
   {
     icon: Wrench,
     title: "Maintenance Scheduling",
-    description: "Set it and forget it. Honeydew tracks recurring maintenance so you never miss a beat.",
+    description:
+      "Set it and forget it. Honeydew tracks recurring maintenance so you never miss a beat.",
     bullets: [
       "Schedule recurring maintenance by days, weeks, months, or years",
-      "Get reminders before items are due",
-      "Track completion history and auto-schedule next occurrence",
+      "Get reminders before items are due — no more surprise breakdowns",
+      "Track what you've done and automatically schedule what's next",
     ],
   },
   {
     icon: FileText,
     title: "Document Storage",
-    description: "Every warranty, manual, and receipt — organized and always at your fingertips.",
+    description:
+      "Every warranty, manual, and receipt — organized and always at your fingertips.",
     bullets: [
-      "Upload and store documents with cloud-based storage",
-      "Link documents to tasks, maintenance items, and contractors",
-      "Search and filter to find what you need fast",
+      "Upload and store documents securely in the cloud",
+      "Link documents to tasks, maintenance items, and contractors so everything stays connected",
+      "Find what you need fast with search and filters",
     ],
   },
   {
     icon: HardHat,
     title: "Contractor Management",
-    description: "Keep your trusted contacts organized and connected to the work they do.",
+    description:
+      "Keep your trusted contacts organized and connected to the work they do.",
     bullets: [
-      "Store contact details, company info, and specialties",
-      "Link contractors to tasks and maintenance items",
-      "Add notes to remember important details about each contractor",
+      "Store contact details, company info, and specialties in one place",
+      "Link contractors to tasks and maintenance items for easy reference",
+      "Add notes so you remember the details that matter",
     ],
   },
   {
     icon: Users,
     title: "Household Collaboration",
-    description: "Get the whole family on the same page with shared access and roles.",
+    description:
+      "Get the whole family on the same page with shared access for everyone.",
     bullets: [
-      "Invite members via email with role-based permissions",
-      "Owner, member, and guest roles for flexible access control",
-      "Everyone sees the same tasks, schedules, and documents",
+      "Invite household members by email — they're set up in seconds",
+      "Give everyone the right level of access, from full control to view-only",
+      "Everyone sees the same tasks, schedules, and documents — no more miscommunication",
     ],
   },
 ]
@@ -123,12 +135,14 @@ export default function FeaturesPage() {
       {/* CTA */}
       <section className="border-t bg-primary/5">
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-4 py-16 text-center md:py-24">
-          <h2 className="text-2xl font-bold">See it in action</h2>
+          <h2 className="text-2xl font-bold">
+            Ready to get organized?
+          </h2>
           <p className="text-sm text-muted-foreground">
-            Start managing your home for free today.
+            Free to start. No credit card required.
           </p>
           <Button size="lg" asChild>
-            <Link href="/register">Get Started</Link>
+            <Link href="/register">Sign up for free</Link>
           </Button>
         </div>
       </section>
