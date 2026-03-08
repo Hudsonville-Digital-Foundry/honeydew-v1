@@ -120,10 +120,11 @@ export function DocumentList({
       ) : (
         <div className="flex flex-col">
           {documents.map((doc) => (
-            <div
+            <button
               key={doc.id}
+              type="button"
               onClick={() => openDetail(doc.id)}
-              className="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-muted/50 transition-colors"
+              className="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-muted/50 transition-colors w-full text-left"
             >
               <FileText className="size-4 text-muted-foreground shrink-0" />
               <span className="flex-1 text-sm truncate">{doc.title}</span>
@@ -139,7 +140,7 @@ export function DocumentList({
               <span className="text-xs text-muted-foreground shrink-0">
                 {formatDate(doc.createdAt)}
               </span>
-            </div>
+            </button>
           ))}
         </div>
       )}

@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useRef, useCallback } from "react"
+import { useState, useRef } from "react"
+import { useRouter } from "next/navigation"
 import {
   Dialog,
   DialogContent,
@@ -44,6 +45,7 @@ export function UploadDialog({
   limitBytes: number
   children: React.ReactNode
 }) {
+  const router = useRouter()
   const [open, setOpen] = useState(false)
   const [file, setFile] = useState<File | null>(null)
   const [title, setTitle] = useState("")
@@ -101,16 +103,12 @@ export function UploadDialog({
     if (f) selectFile(f)
   }
 
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault()
-      setDragOver(false)
-      const f = e.dataTransfer.files[0]
-      if (f) selectFile(f)
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [title, usedBytes, limitBytes]
-  )
+  function handleDrop(e: React.DragEvent) {
+    e.preventDefault()
+    setDragOver(false)
+    const f = e.dataTransfer.files[0]
+    if (f) selectFile(f)
+  }
 
   function handleDragOver(e: React.DragEvent) {
     e.preventDefault()
@@ -161,6 +159,7 @@ export function UploadDialog({
       await confirmUpload(documentId)
 
       handleOpenChange(false)
+      router.refresh()
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed")
       setUploading(false)
@@ -175,6 +174,9 @@ export function UploadDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Upload document</DialogTitle>
+          <p className="text-sm text-muted-foreground">
+            Upload a file to your home&apos;s document storage.
+          </p>
         </DialogHeader>
 
         <div className="flex flex-col gap-4">
@@ -229,6 +231,7 @@ export function UploadDialog({
               <Button
                 variant="ghost"
                 size="sm"
+                aria-label="Remove file"
                 onClick={() => {
                   setFile(null)
                   setError(null)

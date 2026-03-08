@@ -203,6 +203,7 @@ export function DocumentDetailSheet({
                   {task.title}
                   <button
                     type="button"
+                    aria-label={`Unlink ${task.title}`}
                     onClick={() => handleUnlink({ taskId: task.id })}
                     className="hover:opacity-70"
                   >
@@ -244,6 +245,7 @@ export function DocumentDetailSheet({
                   {item.title}
                   <button
                     type="button"
+                    aria-label={`Unlink ${item.title}`}
                     onClick={() =>
                       handleUnlink({ maintenanceItemId: item.id })
                     }
@@ -296,6 +298,7 @@ export function DocumentDetailSheet({
                   {contractor.name}
                   <button
                     type="button"
+                    aria-label={`Unlink ${contractor.name}`}
                     onClick={() =>
                       handleUnlink({ contractorId: contractor.id })
                     }

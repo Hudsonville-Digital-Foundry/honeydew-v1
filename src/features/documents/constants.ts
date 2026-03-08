@@ -17,8 +17,9 @@ export const CATEGORY_LABELS: Record<string, string> = {
   other: "Other",
 }
 
-export function formatBytes(bytes: number | null): string {
-  if (!bytes) return "\u2014"
+export function formatBytes(bytes: number | null | undefined): string {
+  if (bytes === null || bytes === undefined) return "\u2014"
+  if (bytes === 0) return "0 B"
   const k = 1024
   const sizes = ["B", "KB", "MB", "GB"]
   const i = Math.floor(Math.log(bytes) / Math.log(k))
