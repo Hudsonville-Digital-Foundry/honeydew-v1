@@ -26,8 +26,22 @@
     {
       "idx": 3,
       "version": "7",
-      "when": 1772424220932,
-      "tag": "0003_lonely_nehzno",
+      "when": 1772424820570,
+      "tag": "0003_wonderful_wolf_cub",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1772426143071,
+      "tag": "0004_mixed_nomad",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1772933710230,
+      "tag": "0005_fancy_scrambler",
       "breakpoints": true
     }
   ]

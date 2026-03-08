@@ -1,4 +1,5 @@
 import { pgTable, uuid, text, integer, timestamp } from "drizzle-orm/pg-core"
+import { relations } from "drizzle-orm"
 import { homes } from "./homes"
 
 export const maintenanceItems = pgTable("maintenance_items", {
@@ -20,3 +21,23 @@ export const maintenanceItems = pgTable("maintenance_items", {
   nextDueAt: timestamp("next_due_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 })
+
+export const maintenanceCompletions = pgTable("maintenance_completions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  maintenanceItemId: uuid("maintenance_item_id")
+    .notNull()
+    .references(() => maintenanceItems.id, { onDelete: "cascade" }),
+  completedById: text("completed_by_id").notNull(),
+  completedAt: timestamp("completed_at").defaultNow().notNull(),
+})
+
+export const maintenanceItemsRelations = relations(maintenanceItems, ({ many }) => ({
+  completions: many(maintenanceCompletions),
+}))
+
+export const maintenanceCompletionsRelations = relations(maintenanceCompletions, ({ one }) => ({
+  maintenanceItem: one(maintenanceItems, {
+    fields: [maintenanceCompletions.maintenanceItemId],
+    references: [maintenanceItems.id],
+  }),
+}))
