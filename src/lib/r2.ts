@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3"
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3"
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
 
 export const r2 = new S3Client({
@@ -35,4 +35,13 @@ export async function deleteObject(key: string) {
     Key: key,
   })
   return r2.send(command)
+}
+
+export async function verifyObjectExists(key: string): Promise<boolean> {
+  try {
+    await r2.send(new HeadObjectCommand({ Bucket: R2_BUCKET, Key: key }))
+    return true
+  } catch {
+    return false
+  }
 }
