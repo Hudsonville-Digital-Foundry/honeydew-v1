@@ -36,6 +36,13 @@
       "when": 1772426143071,
       "tag": "0004_mixed_nomad",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1772933710230,
+      "tag": "0005_fancy_scrambler",
+      "breakpoints": true
     }
   ]
 }
