@@ -7,6 +7,19 @@ export const metadata: Metadata = {
   title: "Pricing — Honeydew | Free & Pro Plans for Home Management",
   description:
     "Start managing your home for free with Honeydew. Upgrade to Pro for unlimited homes, tasks, 10 GB storage, and priority support at $9/month.",
+  openGraph: {
+    title: "Pricing — Honeydew | Free & Pro Plans for Home Management",
+    description:
+      "Start managing your home for free with Honeydew. Upgrade to Pro for unlimited homes, tasks, 10 GB storage, and priority support at $9/month.",
+    siteName: "Honeydew",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pricing — Honeydew | Free & Pro Plans for Home Management",
+    description:
+      "Start managing your home for free with Honeydew. Upgrade to Pro for unlimited homes, tasks, 10 GB storage, and priority support at $9/month.",
+  },
 }
 
 const tiers = [
