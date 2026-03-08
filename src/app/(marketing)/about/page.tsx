@@ -6,6 +6,19 @@ export const metadata: Metadata = {
   title: "About — Honeydew | Simplifying Home Management",
   description:
     "Learn why Honeydew was built to simplify the invisible work of keeping a home running. Simple, reliable, collaborative home management.",
+  openGraph: {
+    title: "About — Honeydew | Simplifying Home Management",
+    description:
+      "Learn why Honeydew was built to simplify the invisible work of keeping a home running. Simple, reliable, collaborative home management.",
+    siteName: "Honeydew",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About — Honeydew | Simplifying Home Management",
+    description:
+      "Learn why Honeydew was built to simplify the invisible work of keeping a home running. Simple, reliable, collaborative home management.",
+  },
 }
 
 const values = [

@@ -13,6 +13,19 @@ export const metadata: Metadata = {
   title: "Features — Honeydew | Tasks, Maintenance, Documents & Contractors",
   description:
     "Explore Honeydew's home management features: task tracking, maintenance scheduling, document storage, contractor management, and household collaboration.",
+  openGraph: {
+    title: "Features — Honeydew | Tasks, Maintenance, Documents & Contractors",
+    description:
+      "Explore Honeydew's home management features: task tracking, maintenance scheduling, document storage, contractor management, and household collaboration.",
+    siteName: "Honeydew",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Features — Honeydew | Tasks, Maintenance, Documents & Contractors",
+    description:
+      "Explore Honeydew's home management features: task tracking, maintenance scheduling, document storage, contractor management, and household collaboration.",
+  },
 }
 
 const sections = [
