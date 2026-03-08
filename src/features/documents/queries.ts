@@ -65,7 +65,7 @@ export async function getDocument(id: string): Promise<DocumentWithLinks | null>
       .select({ id: tasks.id, title: tasks.title })
       .from(taskDocuments)
       .innerJoin(tasks, eq(taskDocuments.taskId, tasks.id))
-      .where(eq(taskDocuments.documentId, id)),
+      .where(and(eq(taskDocuments.documentId, id), eq(tasks.homeId, homeId))),
     db
       .select({ id: maintenanceItems.id, title: maintenanceItems.title })
       .from(maintenanceDocuments)
@@ -73,7 +73,7 @@ export async function getDocument(id: string): Promise<DocumentWithLinks | null>
         maintenanceItems,
         eq(maintenanceDocuments.maintenanceItemId, maintenanceItems.id)
       )
-      .where(eq(maintenanceDocuments.documentId, id)),
+      .where(and(eq(maintenanceDocuments.documentId, id), eq(maintenanceItems.homeId, homeId))),
     db
       .select({ id: contractors.id, name: contractors.name })
       .from(contractorDocuments)
@@ -81,7 +81,7 @@ export async function getDocument(id: string): Promise<DocumentWithLinks | null>
         contractors,
         eq(contractorDocuments.contractorId, contractors.id)
       )
-      .where(eq(contractorDocuments.documentId, id)),
+      .where(and(eq(contractorDocuments.documentId, id), eq(contractors.homeId, homeId))),
   ])
 
   return { ...doc, linkedTasks, linkedMaintenance, linkedContractors }
