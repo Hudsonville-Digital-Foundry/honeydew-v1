@@ -1,6 +1,6 @@
 {
-  "id": "0aadb38d-4016-4dc1-ae04-96881fb842f4",
-  "prevId": "645a87ce-fe5a-4ade-a645-55bcb503dc5a",
+  "id": "de3e4a87-a116-489c-8678-f8962ac811a8",
+  "prevId": "47629cbe-8a32-4e40-9cf9-66c79430c799",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -686,6 +686,59 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.maintenance_completions": {
+      "name": "maintenance_completions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "maintenance_item_id": {
+          "name": "maintenance_item_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "completed_by_id": {
+          "name": "completed_by_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "maintenance_completions_maintenance_item_id_maintenance_items_id_fk": {
+          "name": "maintenance_completions_maintenance_item_id_maintenance_items_id_fk",
+          "tableFrom": "maintenance_completions",
+          "tableTo": "maintenance_items",
+          "columnsFrom": [
+            "maintenance_item_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.maintenance_items": {
       "name": "maintenance_items",
       "schema": "",
@@ -828,13 +881,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'other'"
-        },
-        "upload_status": {
-          "name": "upload_status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'complete'"
         },
         "created_at": {
           "name": "created_at",

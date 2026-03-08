@@ -6,3 +6,4 @@ export * from "./documents";
 export * from "./contractors";
 export * from "./links";
 export * from "./invites";
+export * from "./settings";

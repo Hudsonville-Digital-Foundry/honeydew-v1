@@ -5,6 +5,7 @@ import {
   getHomeMembers,
   getTask,
 } from "@/features/tasks/queries";
+import { getContractors, getContractorsForTask } from "@/features/contractors/queries";
 import { TaskList } from "./_components/task-list";
 
 export default async function TasksPage({
@@ -25,12 +26,17 @@ export default async function TasksPage({
     tagId: params.tag,
   };
 
-  const [tasksData, tags, members, selectedTask] = await Promise.all([
+  const [tasksData, tags, members, selectedTask, contractorsData] = await Promise.all([
     getTasks(filters),
     getTags(),
     getHomeMembers(),
     params.id ? getTask(params.id) : Promise.resolve(null),
+    getContractors(),
   ]);
+
+  const linkedContractors = selectedTask
+    ? await getContractorsForTask(selectedTask.id)
+    : [];
 
   return (
     <div className="flex flex-col gap-6">
@@ -44,6 +50,8 @@ export default async function TasksPage({
           tags={tags}
           members={members}
           selectedTask={selectedTask}
+          contractors={contractorsData}
+          linkedContractors={linkedContractors}
         />
       </Suspense>
     </div>
