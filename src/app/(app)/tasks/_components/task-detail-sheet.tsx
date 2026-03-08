@@ -147,7 +147,7 @@ export function TaskDetailSheet({
             </span>
             <Select
               value={task.status}
-              onValueChange={(v) => handleFieldUpdate({ status: v })}
+              onValueChange={(v) => handleFieldUpdate({ status: v as "todo" | "in_progress" | "waiting" | "done" })}
             >
               <SelectTrigger>
                 <SelectValue />
@@ -169,7 +169,7 @@ export function TaskDetailSheet({
             </span>
             <Select
               value={task.priority}
-              onValueChange={(v) => handleFieldUpdate({ priority: v })}
+              onValueChange={(v) => handleFieldUpdate({ priority: v as "none" | "low" | "medium" | "high" })}
             >
               <SelectTrigger>
                 <SelectValue />
