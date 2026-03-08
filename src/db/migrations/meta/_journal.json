@@ -29,6 +29,13 @@
       "when": 1772424220932,
       "tag": "0003_lonely_nehzno",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1772939416925,
+      "tag": "0004_sticky_grim_reaper",
+      "breakpoints": true
     }
   ]
 }
