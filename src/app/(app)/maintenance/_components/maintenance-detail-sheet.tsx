@@ -29,11 +29,17 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { Badge } from "@/components/ui/badge"
+import { XIcon } from "lucide-react"
 import {
   updateMaintenanceItem,
   deleteMaintenanceItem,
   completeMaintenanceItem,
 } from "@/features/maintenance/actions"
+import {
+  linkContractorToMaintenance,
+  unlinkContractorFromMaintenance,
+} from "@/features/contractors/actions"
 import type { MaintenanceItemWithCompletions } from "@/features/maintenance/queries"
 
 const INTERVAL_LABELS: Record<string, string> = {
@@ -52,15 +58,20 @@ const SEASON_LABELS: Record<string, string> = {
 export function MaintenanceDetailSheet({
   item,
   members,
+  contractors = [],
+  linkedContractors = [],
 }: {
   item: MaintenanceItemWithCompletions
   members: { userId: string; role: string }[]
+  contractors?: { id: string; name: string; company: string | null; specialty: string | null }[]
+  linkedContractors?: { id: string; name: string }[]
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [, startTransition] = useTransition()
   const [title, setTitle] = useState(item.title)
   const [description, setDescription] = useState(item.description ?? "")
+  const [contractorSearch, setContractorSearch] = useState("")
 
   function close() {
     const params = new URLSearchParams(searchParams.toString())
@@ -231,6 +242,72 @@ export function MaintenanceDetailSheet({
               }}
               rows={4}
             />
+          </div>
+
+          {/* Contractors */}
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs font-medium text-muted-foreground">
+              Contractors
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {linkedContractors.map((c) => (
+                <Badge key={c.id} variant="outline" className="gap-1 cursor-default">
+                  {c.name}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      startTransition(async () => {
+                        await unlinkContractorFromMaintenance(c.id, item.id)
+                      })
+                    }}
+                    className="hover:opacity-70"
+                  >
+                    <XIcon className="size-2.5" />
+                  </button>
+                </Badge>
+              ))}
+            </div>
+            <div className="relative">
+              <Input
+                type="text"
+                placeholder="Link contractor..."
+                value={contractorSearch}
+                onChange={(e) => setContractorSearch(e.target.value)}
+              />
+              {contractorSearch && (() => {
+                const filtered = contractors.filter(
+                  (c) =>
+                    !linkedContractors.some((lc) => lc.id === c.id) &&
+                    (c.name.toLowerCase().includes(contractorSearch.toLowerCase()) ||
+                      c.company?.toLowerCase().includes(contractorSearch.toLowerCase()) ||
+                      c.specialty?.toLowerCase().includes(contractorSearch.toLowerCase()))
+                )
+                return filtered.length > 0 ? (
+                  <div className="absolute top-full left-0 right-0 z-10 mt-1 rounded-md border bg-popover p-1 shadow-md">
+                    {filtered.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
+                        onClick={() => {
+                          setContractorSearch("")
+                          startTransition(async () => {
+                            await linkContractorToMaintenance(c.id, item.id)
+                          })
+                        }}
+                      >
+                        <span>{c.name}</span>
+                        {c.specialty && (
+                          <span className="text-muted-foreground text-xs">
+                            {c.specialty}
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                ) : null
+              })()}
+            </div>
           </div>
 
           {/* Due date info */}

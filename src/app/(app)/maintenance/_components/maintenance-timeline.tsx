@@ -106,10 +106,14 @@ export function MaintenanceTimeline({
   items,
   members,
   selectedItem,
+  contractors = [],
+  linkedContractors = [],
 }: {
   items: MaintenanceItem[]
   members: { userId: string; role: string }[]
   selectedItem?: MaintenanceItemWithCompletions | null
+  contractors?: { id: string; name: string; company: string | null; specialty: string | null }[]
+  linkedContractors?: { id: string; name: string }[]
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -210,6 +214,8 @@ export function MaintenanceTimeline({
           key={selectedItem.id}
           item={selectedItem}
           members={members}
+          contractors={contractors}
+          linkedContractors={linkedContractors}
         />
       )}
     </div>
