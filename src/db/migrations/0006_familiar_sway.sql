@@ -1,1 +1,1 @@
-ALTER TABLE "documents" ADD COLUMN "upload_status" text DEFAULT 'complete' NOT NULL;
+ALTER TABLE "documents" ADD COLUMN IF NOT EXISTS "upload_status" text DEFAULT 'complete' NOT NULL;
