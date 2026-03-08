@@ -82,7 +82,7 @@ export function DocumentDetailSheet({
     setDownloadError(null)
     try {
       const { url } = await getDocumentDownloadUrl(doc.id)
-      window.open(url, "_blank")
+      window.open(url, "_blank", "noopener,noreferrer")
     } catch {
       setDownloadError("Failed to generate download link. Please try again.")
     } finally {
