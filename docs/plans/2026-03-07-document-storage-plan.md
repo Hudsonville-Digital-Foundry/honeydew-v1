@@ -507,18 +507,36 @@ export async function linkDocument(
   if (!doc) throw new Error("Document not found")
 
   if (link.taskId) {
+    const task = await db.query.tasks.findFirst({
+      where: and(eq(tasks.id, link.taskId), eq(tasks.homeId, homeId)),
+    })
+    if (!task) throw new Error("Task not found")
     await db
       .insert(taskDocuments)
       .values({ taskId: link.taskId, documentId })
       .onConflictDoNothing()
   }
   if (link.maintenanceItemId) {
+    const item = await db.query.maintenanceItems.findFirst({
+      where: and(
+        eq(maintenanceItems.id, link.maintenanceItemId),
+        eq(maintenanceItems.homeId, homeId)
+      ),
+    })
+    if (!item) throw new Error("Maintenance item not found")
     await db
       .insert(maintenanceDocuments)
       .values({ maintenanceItemId: link.maintenanceItemId, documentId })
       .onConflictDoNothing()
   }
   if (link.contractorId) {
+    const contractor = await db.query.contractors.findFirst({
+      where: and(
+        eq(contractors.id, link.contractorId),
+        eq(contractors.homeId, homeId)
+      ),
+    })
+    if (!contractor) throw new Error("Contractor not found")
     await db
       .insert(contractorDocuments)
       .values({ contractorId: link.contractorId, documentId })
