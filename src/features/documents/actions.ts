@@ -45,6 +45,10 @@ export async function requestUpload(input: {
     throw new Error("File type not allowed")
   }
 
+  if (!Number.isInteger(input.fileSize) || input.fileSize <= 0) {
+    throw new Error("File size must be a positive integer")
+  }
+
   if (input.fileSize > MAX_FILE_SIZE) {
     throw new Error("File exceeds 10 MB limit")
   }
