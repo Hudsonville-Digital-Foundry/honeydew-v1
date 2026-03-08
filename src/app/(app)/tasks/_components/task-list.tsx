@@ -30,11 +30,15 @@ export function TaskList({
   tags,
   members,
   selectedTask,
+  contractors,
+  linkedContractors,
 }: {
   tasks: TaskWithTags[];
   tags: { id: string; name: string; color: string }[];
   members: { userId: string; role: string }[];
   selectedTask?: TaskWithTags | null;
+  contractors: { id: string; name: string; company: string | null; specialty: string | null }[];
+  linkedContractors: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -182,6 +186,8 @@ export function TaskList({
           task={selectedTask}
           tags={tags}
           members={members}
+          contractors={contractors}
+          linkedContractors={linkedContractors}
         />
       )}
     </div>

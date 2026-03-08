@@ -44,6 +44,10 @@ import {
   addTagToTask,
   removeTagFromTask,
 } from "@/features/tasks/actions";
+import {
+  linkContractorToTask,
+  unlinkContractorFromTask,
+} from "@/features/contractors/actions";
 import type { TaskWithTags } from "@/features/tasks/queries";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -64,10 +68,14 @@ export function TaskDetailSheet({
   task,
   tags: allTags,
   members,
+  contractors = [],
+  linkedContractors = [],
 }: {
   task: TaskWithTags;
   tags: { id: string; name: string; color: string }[];
   members: { userId: string; role: string }[];
+  contractors?: { id: string; name: string; company: string | null; specialty: string | null }[];
+  linkedContractors?: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -75,6 +83,7 @@ export function TaskDetailSheet({
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description ?? "");
   const [tagSearch, setTagSearch] = useState("");
+  const [contractorSearch, setContractorSearch] = useState("");
 
   function close() {
     const params = new URLSearchParams(searchParams.toString());
@@ -147,7 +156,7 @@ export function TaskDetailSheet({
             </span>
             <Select
               value={task.status}
-              onValueChange={(v) => handleFieldUpdate({ status: v })}
+              onValueChange={(v) => handleFieldUpdate({ status: v as "todo" | "in_progress" | "waiting" | "done" })}
             >
               <SelectTrigger>
                 <SelectValue />
@@ -169,7 +178,7 @@ export function TaskDetailSheet({
             </span>
             <Select
               value={task.priority}
-              onValueChange={(v) => handleFieldUpdate({ priority: v })}
+              onValueChange={(v) => handleFieldUpdate({ priority: v as "none" | "low" | "medium" | "high" })}
             >
               <SelectTrigger>
                 <SelectValue />
@@ -358,13 +367,70 @@ export function TaskDetailSheet({
             </p>
           </div>
 
+          {/* Contractors */}
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-muted-foreground">
               Contractors
             </span>
-            <p className="text-sm text-muted-foreground">
-              No contractors linked. Coming soon.
-            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {linkedContractors.map((c) => (
+                <Badge key={c.id} variant="outline" className="gap-1 cursor-default">
+                  {c.name}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      startTransition(async () => {
+                        await unlinkContractorFromTask(c.id, task.id);
+                      });
+                    }}
+                    className="hover:opacity-70"
+                  >
+                    <XIcon className="size-2.5" />
+                  </button>
+                </Badge>
+              ))}
+            </div>
+            <div className="relative">
+              <Input
+                type="text"
+                placeholder="Link contractor..."
+                value={contractorSearch}
+                onChange={(e) => setContractorSearch(e.target.value)}
+              />
+              {contractorSearch && (() => {
+                const filtered = contractors.filter(
+                  (c) =>
+                    !linkedContractors.some((lc) => lc.id === c.id) &&
+                    (c.name.toLowerCase().includes(contractorSearch.toLowerCase()) ||
+                      c.company?.toLowerCase().includes(contractorSearch.toLowerCase()) ||
+                      c.specialty?.toLowerCase().includes(contractorSearch.toLowerCase()))
+                );
+                return filtered.length > 0 ? (
+                  <div className="absolute top-full left-0 right-0 z-10 mt-1 rounded-md border bg-popover p-1 shadow-md">
+                    {filtered.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
+                        onClick={() => {
+                          setContractorSearch("");
+                          startTransition(async () => {
+                            await linkContractorToTask(c.id, task.id);
+                          });
+                        }}
+                      >
+                        <span>{c.name}</span>
+                        {c.specialty && (
+                          <span className="text-muted-foreground text-xs">
+                            {c.specialty}
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                ) : null;
+              })()}
+            </div>
           </div>
 
           {/* Footer */}
