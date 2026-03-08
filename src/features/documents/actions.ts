@@ -14,7 +14,7 @@ import {
   contractors,
 } from "@/db/schema"
 import { requireAuth } from "@/lib/require-auth"
-import { getUploadUrl, getDownloadUrl, deleteObject } from "@/lib/r2"
+import { getUploadUrl, getDownloadUrl, deleteObject, verifyObjectExists } from "@/lib/r2"
 import { FREE_TIER_LIMIT, MAX_FILE_SIZE, VALID_CATEGORIES } from "@/features/documents/constants"
 
 const ALLOWED_MIME_TYPES = [
@@ -106,6 +106,9 @@ export async function confirmUpload(documentId: string) {
   })
 
   if (!doc) throw new Error("Document not found or already confirmed")
+
+  const exists = await verifyObjectExists(doc.fileUrl)
+  if (!exists) throw new Error("Upload not found in storage. Please upload the file before confirming.")
 
   await db
     .update(documents)
