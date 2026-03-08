@@ -36,7 +36,7 @@ export function MarketingFooter() {
             <h4 className="text-xs font-medium mb-3">Product</h4>
             <ul className="flex flex-col gap-2">
               {productLinks.map((link) => (
-                <li key={link.href}>
+                <li key={link.label}>
                   <Link
                     href={link.href}
                     className="text-xs text-muted-foreground hover:text-foreground transition-colors"
@@ -53,7 +53,7 @@ export function MarketingFooter() {
             <h4 className="text-xs font-medium mb-3">Company</h4>
             <ul className="flex flex-col gap-2">
               {companyLinks.map((link) => (
-                <li key={link.href}>
+                <li key={link.label}>
                   <Link
                     href={link.href}
                     className="text-xs text-muted-foreground hover:text-foreground transition-colors"
@@ -70,7 +70,7 @@ export function MarketingFooter() {
             <h4 className="text-xs font-medium mb-3">Legal</h4>
             <ul className="flex flex-col gap-2">
               {legalLinks.map((link) => (
-                <li key={link.href}>
+                <li key={link.label}>
                   <Link
                     href={link.href}
                     className="text-xs text-muted-foreground hover:text-foreground transition-colors"
