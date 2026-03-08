@@ -1,6 +1,6 @@
 "use server"
 
-import { eq, and, sum } from "drizzle-orm"
+import { eq, and, sum, sql } from "drizzle-orm"
 import { randomUUID } from "crypto"
 import { revalidatePath } from "next/cache"
 import { db } from "@/db"
@@ -49,23 +49,6 @@ export async function requestUpload(input: {
     throw new Error("File exceeds 10 MB limit")
   }
 
-  const [usage] = await db
-    .select({ total: sum(documents.fileSize) })
-    .from(documents)
-    .where(
-      and(
-        eq(documents.homeId, homeId),
-        eq(documents.uploadStatus, "complete")
-      )
-    )
-
-  const currentUsage = Number(usage?.total ?? 0)
-  if (currentUsage + input.fileSize > FREE_TIER_LIMIT) {
-    throw new Error(
-      `Storage limit exceeded. Used: ${Math.round(currentUsage / 1024 / 1024)} MB of ${Math.round(FREE_TIER_LIMIT / 1024 / 1024)} MB`
-    )
-  }
-
   const category = input.category ?? "other"
   if (!VALID_CATEGORIES.includes(category)) {
     throw new Error("Invalid category")
@@ -77,18 +60,38 @@ export async function requestUpload(input: {
   const r2Key = `${homeId}/${docId}/${input.filename}`
   const uploadUrl = await getUploadUrl(r2Key, input.mimeType)
 
-  await db
-    .insert(documents)
-    .values({
-      id: docId,
-      homeId,
-      title,
-      fileUrl: r2Key,
-      fileSize: input.fileSize,
-      mimeType: input.mimeType,
-      category,
-      uploadStatus: "pending",
-    })
+  await db.transaction(async (tx) => {
+    // Acquire a transaction-level advisory lock keyed by homeId to serialize
+    // concurrent quota checks and prevent races that could exceed FREE_TIER_LIMIT.
+    // The lock is automatically released when the transaction commits or rolls back.
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${homeId}))`)
+
+    // Count both pending and complete documents so reserved space is respected.
+    const [usage] = await tx
+      .select({ total: sum(documents.fileSize) })
+      .from(documents)
+      .where(eq(documents.homeId, homeId))
+
+    const currentUsage = Number(usage?.total ?? 0)
+    if (currentUsage + input.fileSize > FREE_TIER_LIMIT) {
+      throw new Error(
+        `Storage limit exceeded. Used: ${Math.round(currentUsage / 1024 / 1024)} MB of ${Math.round(FREE_TIER_LIMIT / 1024 / 1024)} MB`
+      )
+    }
+
+    await tx
+      .insert(documents)
+      .values({
+        id: docId,
+        homeId,
+        title,
+        fileUrl: r2Key,
+        fileSize: input.fileSize,
+        mimeType: input.mimeType,
+        category,
+        uploadStatus: "pending",
+      })
+  })
 
   return { documentId: docId, uploadUrl }
 }
