@@ -4,6 +4,7 @@ import { magicLink } from "better-auth/plugins"
 import { db } from "@/db"
 import { resend } from "@/lib/email"
 import { MagicLinkEmail } from "@/emails/magic-link"
+import { PasswordResetEmail } from "@/emails/password-reset"
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -11,6 +12,14 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    sendResetPassword: async ({ user, url }) => {
+      await resend.emails.send({
+        from: process.env.RESEND_FROM_EMAIL!,
+        to: user.email,
+        subject: "Reset your password",
+        react: PasswordResetEmail({ url }),
+      })
+    },
   },
   plugins: [
     magicLink({
