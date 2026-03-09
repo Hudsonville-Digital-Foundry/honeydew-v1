@@ -5,6 +5,7 @@ import { db } from "@/db"
 import { resend } from "@/lib/email"
 import { MagicLinkEmail } from "@/emails/magic-link"
 import { PasswordResetEmail } from "@/emails/password-reset"
+import { EmailVerificationEmail } from "@/emails/email-verification"
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -20,6 +21,17 @@ export const auth = betterAuth({
         react: PasswordResetEmail({ url }),
       })
     },
+  },
+  emailVerification: {
+    sendVerificationEmail: async ({ user, url }) => {
+      await resend.emails.send({
+        from: process.env.RESEND_FROM_EMAIL!,
+        to: user.email,
+        subject: "Verify your email",
+        react: EmailVerificationEmail({ url }),
+      })
+    },
+    sendOnSignUp: true,
   },
   plugins: [
     magicLink({
