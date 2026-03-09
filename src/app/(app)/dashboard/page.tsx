@@ -87,10 +87,10 @@ export default async function DashboardPage() {
       {/* Summary cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {summaryCards.map((card) => (
-          <Link key={card.label} href={card.href}>
+          <Link key={card.label} href={card.href} className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             <Card className="transition-colors hover:bg-muted/50">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle>{card.label}</CardTitle>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">{card.label}</CardTitle>
                 <card.icon className="text-muted-foreground size-4" />
               </CardHeader>
               <CardContent>
@@ -133,11 +133,13 @@ export default async function DashboardPage() {
                         >
                           {due.label}
                         </span>
-                        <span
-                          className={`text-xs font-medium ${priorityColors[task.priority] ?? "text-muted-foreground"}`}
-                        >
-                          {task.priority !== "none" ? task.priority : null}
-                        </span>
+                        {task.priority !== "none" && (
+                          <span
+                            className={`text-xs font-medium ${priorityColors[task.priority]}`}
+                          >
+                            {task.priority}
+                          </span>
+                        )}
                       </div>
                     </li>
                   )
