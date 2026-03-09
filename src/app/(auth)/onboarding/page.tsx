@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Image from "next/image"
 import { completeOnboarding } from "@/features/home/actions"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -38,7 +39,7 @@ export default function OnboardingPage() {
     return (
       <div className="flex flex-col gap-6">
         <div className="flex flex-col items-center gap-1 text-center">
-          <span className="text-2xl font-bold tracking-tight">🍈 Honeydew</span>
+          <Image src="/icon.png" alt="Honeydew" width={48} height={28} />
           <p className="text-muted-foreground text-sm mt-1">Step 1 of 3</p>
           <h1 className="text-lg font-semibold">Name your home</h1>
         </div>
@@ -89,7 +90,7 @@ export default function OnboardingPage() {
     return (
       <div className="flex flex-col gap-6">
         <div className="flex flex-col items-center gap-1 text-center">
-          <span className="text-2xl font-bold tracking-tight">🍈 Honeydew</span>
+          <Image src="/icon.png" alt="Honeydew" width={48} height={28} />
           <p className="text-muted-foreground text-sm mt-1">Step 2 of 3</p>
           <h1 className="text-lg font-semibold">Your maintenance schedule</h1>
           <p className="text-muted-foreground text-sm">
@@ -134,7 +135,7 @@ export default function OnboardingPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col items-center gap-1 text-center">
-        <span className="text-2xl font-bold tracking-tight">🍈 Honeydew</span>
+        <Image src="/icon.png" alt="Honeydew" width={48} height={28} />
         <p className="text-muted-foreground text-sm mt-1">Step 3 of 3</p>
         <h1 className="text-lg font-semibold">Invite household members</h1>
         <p className="text-muted-foreground text-sm">

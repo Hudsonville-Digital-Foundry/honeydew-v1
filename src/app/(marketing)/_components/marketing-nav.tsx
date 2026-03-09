@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu } from "lucide-react"
@@ -28,10 +29,8 @@ export function MarketingNav() {
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 md:px-6">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 font-semibold text-sm">
-          {/* TODO: Replace with real logo */}
-          <span className="text-xl">🍈</span>
-          <span>Honeydew</span>
+        <Link href="/">
+          <Image src="/logo.png" alt="Honeydew" width={140} height={32} priority />
         </Link>
 
         {/* Desktop nav */}
@@ -72,8 +71,8 @@ export function MarketingNav() {
           </SheetTrigger>
           <SheetContent side="right" className="w-64">
             <SheetHeader>
-              <SheetTitle className="flex items-center gap-2 text-sm">
-                <span className="text-xl">🍈</span> Honeydew
+              <SheetTitle>
+                <Image src="/logo.png" alt="Honeydew" width={120} height={28} />
               </SheetTitle>
             </SheetHeader>
             <nav className="flex flex-col gap-4 px-4 pt-4">

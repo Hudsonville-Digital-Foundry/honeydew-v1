@@ -1,3 +1,4 @@
+import Image from "next/image"
 import { redirect } from "next/navigation"
 import { eq } from "drizzle-orm"
 import { headers } from "next/headers"
@@ -22,7 +23,7 @@ export default async function InvitePage({
     return (
       <div className="flex min-h-screen items-center justify-center bg-muted/40">
         <div className="w-full max-w-sm flex flex-col gap-4 text-center p-4">
-          <span className="text-2xl font-bold tracking-tight">🍈 Honeydew</span>
+          <Image src="/icon.png" alt="Honeydew" width={48} height={28} />
           <p className="text-sm text-muted-foreground">
             This invite link is invalid or has expired.
           </p>
@@ -48,7 +49,7 @@ export default async function InvitePage({
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/40">
       <div className="w-full max-w-sm flex flex-col gap-6 text-center p-4">
-        <span className="text-2xl font-bold tracking-tight">🍈 Honeydew</span>
+        <Image src="/icon.png" alt="Honeydew" width={48} height={28} />
         <div className="flex flex-col gap-1">
           <h1 className="text-lg font-semibold">You&apos;ve been invited</h1>
           <p className="text-sm text-muted-foreground">

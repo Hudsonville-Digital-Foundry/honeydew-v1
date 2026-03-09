@@ -8,11 +8,25 @@ import {
   Users,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "Features — Honeydew | Tasks, Maintenance, Documents & Contractors",
   description:
     "Explore Honeydew's home management features: task tracking, maintenance scheduling, document storage, contractor management, and household collaboration.",
+  openGraph: {
+    title: "Features — Honeydew | Tasks, Maintenance, Documents & Contractors",
+    description:
+      "Explore Honeydew's home management features: task tracking, maintenance scheduling, document storage, contractor management, and household collaboration.",
+    siteName: "Honeydew",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Features — Honeydew | Tasks, Maintenance, Documents & Contractors",
+    description:
+      "Explore Honeydew's home management features: task tracking, maintenance scheduling, document storage, contractor management, and household collaboration.",
+  },
 }
 
 const sections = [
@@ -95,14 +109,15 @@ export default function FeaturesPage() {
         >
           <div className="mx-auto max-w-5xl px-4 py-16 md:py-20">
             <div
-              className={`flex flex-col gap-8 md:flex-row md:items-center md:gap-12 ${
-                i % 2 === 1 ? "md:flex-row-reverse" : ""
-              }`}
+              className={cn(
+                "flex flex-col gap-8 md:flex-row md:items-center md:gap-12",
+                i % 2 === 1 && "md:flex-row-reverse",
+              )}
             >
               {/* Text */}
               <div className="flex-1">
                 <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <section.icon className="size-5" />
+                  <section.icon className="size-5" aria-hidden="true" />
                 </div>
                 <h2 className="mt-4 text-xl font-bold">{section.title}</h2>
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -114,14 +129,14 @@ export default function FeaturesPage() {
                       key={bullet}
                       className="flex items-start gap-2 text-xs text-muted-foreground"
                     >
-                      <span className="mt-1 block size-1.5 shrink-0 rounded-full bg-primary" />
+                      <span aria-hidden="true" className="mt-1 block size-1.5 shrink-0 rounded-full bg-primary" />
                       {bullet}
                     </li>
                   ))}
                 </ul>
               </div>
 
-              {/* Image placeholder */}
+              {/* TODO: replace with real feature screenshot */}
               <div className="flex-1">
                 <div className="aspect-[4/3] rounded-lg border border-dashed bg-muted/50 flex items-center justify-center text-xs text-muted-foreground">
                   {section.title} screenshot

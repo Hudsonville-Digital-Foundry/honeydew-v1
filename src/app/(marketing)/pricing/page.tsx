@@ -2,11 +2,25 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Check, Minus } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "Pricing — Honeydew | Free & Pro Plans for Home Management",
   description:
     "Start managing your home for free with Honeydew. Upgrade to Pro for unlimited homes, tasks, 10 GB storage, and priority support at $9/month.",
+  openGraph: {
+    title: "Pricing — Honeydew | Free & Pro Plans for Home Management",
+    description:
+      "Start managing your home for free with Honeydew. Upgrade to Pro for unlimited homes, tasks, 10 GB storage, and priority support at $9/month.",
+    siteName: "Honeydew",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pricing — Honeydew | Free & Pro Plans for Home Management",
+    description:
+      "Start managing your home for free with Honeydew. Upgrade to Pro for unlimited homes, tasks, 10 GB storage, and priority support at $9/month.",
+  },
 }
 
 const tiers = [
@@ -95,9 +109,10 @@ export default function PricingPage() {
             {tiers.map((tier) => (
               <div
                 key={tier.name}
-                className={`flex flex-col rounded-xl border bg-card p-6 ${
-                  tier.highlighted ? "ring-2 ring-primary" : ""
-                }`}
+                className={cn(
+                  "flex flex-col rounded-xl border bg-card p-6",
+                  tier.highlighted && "ring-2 ring-primary",
+                )}
               >
                 {tier.highlighted && (
                   <span className="mb-3 inline-flex self-start rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
@@ -129,9 +144,15 @@ export default function PricingPage() {
                       className="flex items-center gap-2 text-xs"
                     >
                       {feature.included ? (
-                        <Check className="size-3.5 text-primary" />
+                        <>
+                          <Check className="size-3.5 text-primary" aria-hidden="true" />
+                          <span className="sr-only">Included:</span>
+                        </>
                       ) : (
-                        <Minus className="size-3.5 text-muted-foreground/50" />
+                        <>
+                          <Minus className="size-3.5 text-muted-foreground/50" aria-hidden="true" />
+                          <span className="sr-only">Not included:</span>
+                        </>
                       )}
                       <span
                         className={
@@ -157,14 +178,22 @@ export default function PricingPage() {
           <h2 className="text-center text-2xl font-bold">
             Frequently asked questions
           </h2>
-          <div className="mt-10 flex flex-col gap-6">
+          <div className="mt-10 flex flex-col gap-3">
             {faqs.map((faq) => (
-              <div key={faq.question} className="rounded-lg border bg-card p-5">
-                <h3 className="text-sm font-semibold">{faq.question}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">
+              <details
+                key={faq.question}
+                className="group rounded-lg border bg-card"
+              >
+                <summary className="flex cursor-pointer select-none items-center justify-between gap-4 p-5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                  {faq.question}
+                  <span aria-hidden="true" className="shrink-0 text-muted-foreground transition-transform group-open:rotate-180">
+                    ▾
+                  </span>
+                </summary>
+                <p className="border-t px-5 pb-5 pt-4 text-sm text-muted-foreground">
                   {faq.answer}
                 </p>
-              </div>
+              </details>
             ))}
           </div>
         </div>

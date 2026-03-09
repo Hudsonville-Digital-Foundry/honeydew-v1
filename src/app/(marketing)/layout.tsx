@@ -1,3 +1,4 @@
+import React from "react"
 import { MarketingNav } from "./_components/marketing-nav"
 import { MarketingFooter } from "./_components/marketing-footer"
 

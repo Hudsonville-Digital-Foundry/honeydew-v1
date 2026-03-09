@@ -1,4 +1,6 @@
+import Image from "next/image"
 import Link from "next/link"
+import { CopyrightYear } from "./copyright-year"
 
 const productLinks = [
   { label: "Features", href: "/features" },
@@ -16,9 +18,8 @@ export function MarketingFooter() {
         <div className="grid grid-cols-2 gap-8 md:grid-cols-3">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
-            <Link href="/" className="flex items-center gap-2 font-semibold text-sm">
-              <span className="text-xl">🍈</span>
-              <span>Honeydew</span>
+            <Link href="/">
+              <Image src="/logo.png" alt="Honeydew" width={120} height={28} />
             </Link>
             <p className="mt-2 text-xs text-muted-foreground">
               Get it Honey Done.
@@ -27,7 +28,7 @@ export function MarketingFooter() {
 
           {/* Product */}
           <div>
-            <h4 className="text-xs font-medium mb-3">Product</h4>
+            <h2 className="text-xs font-medium mb-3">Product</h2>
             <ul className="flex flex-col gap-2">
               {productLinks.map((link) => (
                 <li key={link.label}>
@@ -44,7 +45,7 @@ export function MarketingFooter() {
 
           {/* Company */}
           <div>
-            <h4 className="text-xs font-medium mb-3">Company</h4>
+            <h2 className="text-xs font-medium mb-3">Company</h2>
             <ul className="flex flex-col gap-2">
               {companyLinks.map((link) => (
                 <li key={link.label}>
@@ -61,7 +62,7 @@ export function MarketingFooter() {
         </div>
 
         <div className="mt-10 border-t pt-6 text-center text-xs text-muted-foreground">
-          &copy; {new Date().getFullYear()} Honeydew. All rights reserved.
+          &copy; <CopyrightYear /> Honeydew. All rights reserved.
         </div>
       </div>
     </footer>

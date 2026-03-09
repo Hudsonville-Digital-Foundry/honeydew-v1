@@ -90,7 +90,7 @@ export default function HomePage() {
           </Button>
         </div>
 
-        {/* Screenshot placeholder */}
+        {/* TODO: replace with real product screenshot */}
         <div className="mt-8 w-full max-w-3xl rounded-xl border bg-muted/50 p-8 text-center text-sm text-muted-foreground">
           <div className="aspect-video flex items-center justify-center rounded-lg border border-dashed">
             Product screenshot placeholder
@@ -107,7 +107,10 @@ export default function HomePage() {
           <div className="mt-12 grid gap-8 md:grid-cols-3">
             {steps.map((step) => (
               <div key={step.number} className="text-center">
-                <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                <div
+                  aria-hidden="true"
+                  className="mx-auto flex size-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
+                >
                   {step.number}
                 </div>
                 <h3 className="mt-4 text-sm font-semibold">{step.title}</h3>
@@ -137,7 +140,7 @@ export default function HomePage() {
                 className="flex gap-4 rounded-lg border bg-card p-5"
               >
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <feature.icon className="size-5" />
+                  <feature.icon className="size-5" aria-hidden="true" />
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold">{feature.title}</h3>
