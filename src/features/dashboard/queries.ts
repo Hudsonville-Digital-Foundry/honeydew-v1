@@ -70,7 +70,7 @@ export async function getDashboardData() {
       .from(tasks)
       .where(and(eq(tasks.homeId, homeId), ne(tasks.status, "done")))
       .orderBy(
-        sql`CASE WHEN ${tasks.dueDate} < NOW() THEN 0 ELSE 1 END`,
+        sql`CASE WHEN ${tasks.dueDate} < ${now} THEN 0 ELSE 1 END`,
         asc(tasks.dueDate)
       )
       .limit(5),
@@ -81,7 +81,7 @@ export async function getDashboardData() {
       .from(maintenanceItems)
       .where(eq(maintenanceItems.homeId, homeId))
       .orderBy(
-        sql`CASE WHEN ${maintenanceItems.nextDueAt} < NOW() THEN 0 ELSE 1 END`,
+        sql`CASE WHEN ${maintenanceItems.nextDueAt} < ${now} THEN 0 ELSE 1 END`,
         asc(maintenanceItems.nextDueAt)
       )
       .limit(5),
