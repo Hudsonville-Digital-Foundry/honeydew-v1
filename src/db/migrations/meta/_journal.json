@@ -50,6 +50,13 @@
       "when": 1772940920729,
       "tag": "0006_familiar_sway",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1773028469019,
+      "tag": "0007_cold_changeling",
+      "breakpoints": true
     }
   ]
 }
