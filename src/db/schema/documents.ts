@@ -15,5 +15,10 @@ export const documents = pgTable("documents", {
   })
     .notNull()
     .default("other"),
+  uploadStatus: text("upload_status", {
+    enum: ["pending", "complete"],
+  })
+    .notNull()
+    .default("complete"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 })

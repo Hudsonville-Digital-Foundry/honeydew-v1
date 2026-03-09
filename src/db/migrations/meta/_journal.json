@@ -43,6 +43,13 @@
       "when": 1772933710230,
       "tag": "0005_fancy_scrambler",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1772940920729,
+      "tag": "0006_familiar_sway",
+      "breakpoints": true
     }
   ]
 }
