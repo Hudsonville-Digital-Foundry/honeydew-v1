@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { authClient } from "@/lib/auth-client"
@@ -77,7 +78,7 @@ export default function LoginPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col items-center gap-1 text-center">
-        <span className="text-2xl font-bold tracking-tight">🍈 Honeydew</span>
+        <Image src="/icon.png" alt="Honeydew" width={48} height={28} />
         <h1 className="mt-1 text-lg font-semibold">Welcome back</h1>
         <p className="text-muted-foreground text-sm">Sign in to your account</p>
       </div>

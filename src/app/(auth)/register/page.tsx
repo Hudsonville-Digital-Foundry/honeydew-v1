@@ -1,6 +1,7 @@
 "use client"
 
 import { Suspense, useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { authClient } from "@/lib/auth-client"
@@ -45,7 +46,7 @@ function RegisterForm() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col items-center gap-1 text-center">
-        <span className="text-2xl font-bold tracking-tight">🍈 Honeydew</span>
+        <Image src="/icon.png" alt="Honeydew" width={48} height={28} />
         <h1 className="mt-1 text-lg font-semibold">Create your account</h1>
         <p className="text-muted-foreground text-sm">
           {inviteToken
