@@ -1,4 +1,4 @@
-import { eq, and, ne, lt, lte, asc, count, sql } from "drizzle-orm"
+import { eq, and, ne, lt, lte, gte, asc, count, sql } from "drizzle-orm"
 import { db } from "@/db"
 import { tasks, maintenanceItems, homes } from "@/db/schema"
 import { requireAuth } from "@/lib/require-auth"
@@ -42,13 +42,14 @@ export async function getDashboardData() {
         )
       ),
 
-    // Upcoming maintenance count (nextDueAt <= now + 14 days)
+    // Upcoming maintenance count (due within 14 days, excluding already overdue)
     db
       .select({ value: count() })
       .from(maintenanceItems)
       .where(
         and(
           eq(maintenanceItems.homeId, homeId),
+          gte(maintenanceItems.nextDueAt, now),
           lte(maintenanceItems.nextDueAt, fourteenDaysFromNow)
         )
       ),
@@ -66,7 +67,12 @@ export async function getDashboardData() {
 
     // 5 most urgent tasks (overdue first, then ascending dueDate)
     db
-      .select()
+      .select({
+        id: tasks.id,
+        title: tasks.title,
+        dueDate: tasks.dueDate,
+        priority: tasks.priority,
+      })
       .from(tasks)
       .where(and(eq(tasks.homeId, homeId), ne(tasks.status, "done")))
       .orderBy(
@@ -77,7 +83,11 @@ export async function getDashboardData() {
 
     // 5 most urgent maintenance items (overdue first, then ascending nextDueAt)
     db
-      .select()
+      .select({
+        id: maintenanceItems.id,
+        title: maintenanceItems.title,
+        nextDueAt: maintenanceItems.nextDueAt,
+      })
       .from(maintenanceItems)
       .where(eq(maintenanceItems.homeId, homeId))
       .orderBy(

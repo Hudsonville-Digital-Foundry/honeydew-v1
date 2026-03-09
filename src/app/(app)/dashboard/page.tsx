@@ -8,13 +8,6 @@ import {
 import { ClipboardList, AlertTriangle, Wrench, Clock } from "lucide-react"
 import Link from "next/link"
 
-function getGreeting(): string {
-  const hour = new Date().getHours()
-  if (hour < 12) return "Good morning"
-  if (hour < 17) return "Good afternoon"
-  return "Good evening"
-}
-
 function formatDueDate(date: Date | null): { label: string; overdue: boolean } {
   if (!date) return { label: "No due date", overdue: false }
 
@@ -44,7 +37,6 @@ const priorityColors: Record<string, string> = {
 export default async function DashboardPage() {
   const data = await getDashboardData()
 
-  const greeting = getGreeting()
   const firstName = data.userName?.split(" ")[0] ?? "there"
 
   const summaryCards = [
@@ -79,7 +71,7 @@ export default async function DashboardPage() {
       {/* Greeting bar */}
       <div>
         <h1 className="text-2xl font-semibold">
-          {greeting}, {firstName}
+          Welcome back, {firstName}
         </h1>
         <p className="text-muted-foreground mt-1">{data.homeName}</p>
       </div>
@@ -87,7 +79,7 @@ export default async function DashboardPage() {
       {/* Summary cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {summaryCards.map((card) => (
-          <Link key={card.label} href={card.href} className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <Link key={card.label} href={card.href} className="rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
             <Card className="transition-colors hover:bg-muted/50">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium">{card.label}</CardTitle>
