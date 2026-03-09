@@ -8,6 +8,7 @@ import { db } from "@/db"
 import { homes, homeMembers, invites, userPreferences } from "@/db/schema"
 import { requireAuth } from "@/lib/require-auth"
 import { resend } from "@/lib/email"
+import { verifyUnsubscribeToken } from "@/lib/unsubscribe"
 import { InvitationEmail } from "@/emails/invitation"
 
 // --- Home actions (owner only) ---
@@ -172,4 +173,33 @@ export async function updateNotificationPreference(
   }
 
   revalidatePath("/settings/notifications")
+}
+
+export async function unsubscribeFromReminders(token: string) {
+  const payload = verifyUnsubscribeToken(token)
+  if (!payload) throw new Error("Invalid or expired unsubscribe link")
+
+  const existing = await db
+    .select()
+    .from(userPreferences)
+    .where(
+      and(
+        eq(userPreferences.userId, payload.userId),
+        eq(userPreferences.homeId, payload.homeId),
+      )
+    )
+    .limit(1)
+
+  if (existing[0]) {
+    await db
+      .update(userPreferences)
+      .set({ notifyMaintenanceReminders: false, updatedAt: new Date() })
+      .where(eq(userPreferences.id, existing[0].id))
+  } else {
+    await db.insert(userPreferences).values({
+      userId: payload.userId,
+      homeId: payload.homeId,
+      notifyMaintenanceReminders: false,
+    })
+  }
 }
