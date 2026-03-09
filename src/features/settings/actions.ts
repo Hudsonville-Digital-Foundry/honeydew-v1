@@ -177,7 +177,7 @@ export async function updateNotificationPreference(
 
 export async function unsubscribeFromReminders(token: string) {
   const payload = verifyUnsubscribeToken(token)
-  if (!payload) throw new Error("Invalid or expired unsubscribe link")
+  if (!payload) throw new Error("Invalid unsubscribe link")
 
   const existing = await db
     .select()

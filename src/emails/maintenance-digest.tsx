@@ -1,6 +1,8 @@
 import { Button, Text, Section, Row, Column, Link } from "@react-email/components"
 import { BaseLayout } from "./base-layout"
 
+const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://honeydew.app"
+
 interface MaintenanceItem {
   title: string
   dueLabel: string
@@ -65,7 +67,7 @@ export function MaintenanceDigestEmail({
 
       <Section style={{ marginTop: "24px" }}>
         <Button
-          href={`${process.env.NEXT_PUBLIC_APP_URL}/maintenance`}
+          href={`${baseUrl}/maintenance`}
           style={button}
         >
           View maintenance

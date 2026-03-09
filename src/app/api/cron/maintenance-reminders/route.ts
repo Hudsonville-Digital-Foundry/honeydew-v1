@@ -1,19 +1,24 @@
 import { NextRequest, NextResponse } from "next/server"
-import { eq, and, lte, isNotNull, inArray, sql } from "drizzle-orm"
+import { eq, and, lte, isNotNull, inArray } from "drizzle-orm"
 import { db } from "@/db"
 import {
   maintenanceItems,
   maintenanceRemindersSent,
   homeMembers,
   userPreferences,
+  user,
 } from "@/db/schema"
 import { resend } from "@/lib/email"
 import { createUnsubscribeToken } from "@/lib/unsubscribe"
 import { MaintenanceDigestEmail } from "@/emails/maintenance-digest"
 
 export async function GET(request: NextRequest) {
+  const cronSecret = process.env.CRON_SECRET
+  if (!cronSecret) {
+    return NextResponse.json({ error: "Server misconfigured" }, { status: 500 })
+  }
   const authHeader = request.headers.get("authorization")
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -65,16 +70,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ sent: 0 })
   }
 
-  // 4. Get unsubscribed users
-  const allPrefs = await db
-    .select()
-    .from(userPreferences)
-    .where(eq(userPreferences.notifyMaintenanceReminders, false))
-  const unsubscribedSet = new Set(
-    allPrefs.map((p) => `${p.userId}:${p.homeId}`)
-  )
-
-  // 5. Batch-fetch home owners for items without assignees
+  // 4. Batch-fetch home owners for items without assignees
   const homeIdsNeedingOwner = [
     ...new Set(
       itemsToNotify
@@ -98,7 +94,7 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  // 5b. Group by target user
+  // 5. Group by target user
   type UserDigest = {
     userId: string
     homeId: string
@@ -112,24 +108,44 @@ export async function GET(request: NextRequest) {
   const digestMap = new Map<string, UserDigest>()
 
   // Collect all target user IDs first, then batch-fetch user details
-  const pendingItems: { item: (typeof dueItems)[number]; type: "upcoming" | "overdue"; targetUserId: string }[] = []
+  const candidateItems: { item: (typeof dueItems)[number]; type: "upcoming" | "overdue"; targetUserId: string }[] = []
   for (const { item, type } of itemsToNotify) {
     const targetUserId = item.assigneeId ?? ownerMap.get(item.homeId)
     if (!targetUserId) continue
-    if (unsubscribedSet.has(`${targetUserId}:${item.homeId}`)) continue
-    pendingItems.push({ item, type, targetUserId })
+    candidateItems.push({ item, type, targetUserId })
   }
+
+  if (candidateItems.length === 0) {
+    return NextResponse.json({ sent: 0 })
+  }
+
+  // Scope unsubscribe check to only relevant homeIds
+  const relevantHomeIds = [...new Set(candidateItems.map((c) => c.item.homeId))]
+  const unsubPrefs = await db
+    .select({ userId: userPreferences.userId, homeId: userPreferences.homeId })
+    .from(userPreferences)
+    .where(
+      and(
+        eq(userPreferences.notifyMaintenanceReminders, false),
+        inArray(userPreferences.homeId, relevantHomeIds)
+      )
+    )
+  const unsubscribedSet = new Set(unsubPrefs.map((p) => `${p.userId}:${p.homeId}`))
+
+  const pendingItems = candidateItems.filter(
+    ({ item, targetUserId }) => !unsubscribedSet.has(`${targetUserId}:${item.homeId}`)
+  )
 
   // Batch-fetch user emails and names
   const uniqueUserIds = [...new Set(pendingItems.map((p) => p.targetUserId))]
   const userLookup = new Map<string, { email: string; name: string }>()
   if (uniqueUserIds.length > 0) {
-    const users = await db.execute(
-      sql`SELECT id, email, name FROM "user" WHERE id = ANY(${uniqueUserIds})`
-    )
+    const users = await db
+      .select({ id: user.id, email: user.email, name: user.name })
+      .from(user)
+      .where(inArray(user.id, uniqueUserIds))
     for (const u of users) {
-      const user = u as { id: string; email: string; name: string }
-      userLookup.set(user.id, { email: user.email, name: user.name })
+      userLookup.set(u.id, { email: u.email, name: u.name })
     }
   }
 
@@ -198,12 +214,13 @@ export async function GET(request: NextRequest) {
       }),
     })
 
-    for (const record of digest.sentRecords) {
-      await db.insert(maintenanceRemindersSent).values({
-        maintenanceItemId: record.maintenanceItemId,
-        type: record.type,
-      })
-    }
+    await db
+      .insert(maintenanceRemindersSent)
+      .values(digest.sentRecords.map((r) => ({
+        maintenanceItemId: r.maintenanceItemId,
+        type: r.type,
+      })))
+      .onConflictDoNothing()
 
     sentCount++
   }
