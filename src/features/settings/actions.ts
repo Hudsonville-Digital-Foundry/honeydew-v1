@@ -8,6 +8,8 @@ import { db } from "@/db"
 import { homes, homeMembers, invites, userPreferences } from "@/db/schema"
 import { requireAuth } from "@/lib/require-auth"
 import { resend } from "@/lib/email"
+import { verifyUnsubscribeToken } from "@/lib/unsubscribe"
+import { InvitationEmail } from "@/emails/invitation"
 
 // --- Home actions (owner only) ---
 
@@ -86,7 +88,7 @@ export async function inviteMember(email: string, role: "member" | "guest") {
     from: process.env.RESEND_FROM_EMAIL!,
     to: trimmedEmail,
     subject: `${user.name} invited you to join their home on Honeydew`,
-    html: `<p>${user.name} invited you to collaborate on <strong>${home.name}</strong> in Honeydew.</p><p><a href="${process.env.NEXT_PUBLIC_APP_URL}/invite/${token}">Accept invitation</a></p><p>This link expires in 7 days.</p>`,
+    react: InvitationEmail({ inviterName: user.name, homeName: home.name, inviteUrl: `${process.env.NEXT_PUBLIC_APP_URL}/invite/${token}` }),
   })
 
   revalidatePath("/settings/members")
@@ -171,4 +173,33 @@ export async function updateNotificationPreference(
   }
 
   revalidatePath("/settings/notifications")
+}
+
+export async function unsubscribeFromReminders(token: string) {
+  const payload = verifyUnsubscribeToken(token)
+  if (!payload) throw new Error("Invalid unsubscribe link")
+
+  const existing = await db
+    .select()
+    .from(userPreferences)
+    .where(
+      and(
+        eq(userPreferences.userId, payload.userId),
+        eq(userPreferences.homeId, payload.homeId),
+      )
+    )
+    .limit(1)
+
+  if (existing[0]) {
+    await db
+      .update(userPreferences)
+      .set({ notifyMaintenanceReminders: false, updatedAt: new Date() })
+      .where(eq(userPreferences.id, existing[0].id))
+  } else {
+    await db.insert(userPreferences).values({
+      userId: payload.userId,
+      homeId: payload.homeId,
+      notifyMaintenanceReminders: false,
+    })
+  }
 }

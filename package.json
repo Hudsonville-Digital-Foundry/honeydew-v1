@@ -16,6 +16,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1000.0",
     "@base-ui/react": "^1.2.0",
     "@neondatabase/serverless": "^1.0.2",
+    "@react-email/components": "^1.0.8",
     "better-auth": "^1.4.20",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
