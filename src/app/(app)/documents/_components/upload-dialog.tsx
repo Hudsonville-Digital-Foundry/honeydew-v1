@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Progress } from "@/components/ui/progress"
 import { Upload, FileIcon, XIcon } from "lucide-react"
 import { requestUpload, confirmUpload } from "@/features/documents/actions"
 import { CATEGORY_LABELS, MAX_FILE_SIZE, formatBytes } from "@/features/documents/constants"
