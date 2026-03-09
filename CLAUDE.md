@@ -40,7 +40,7 @@ Business logic lives in `src/features/<domain>/` (server actions, queries, types
 
 ### Database
 
-- **Drizzle ORM** with `@neondatabase/serverless` (HTTP driver)
+- **Drizzle ORM** with `@neondatabase/serverless` (WebSockets driver)
 - Schema files: `src/db/schema/` — one file per domain, exported from `src/db/schema/index.ts`
 - Migrations: `src/db/migrations/`
 - DB client: `src/db/index.ts`
