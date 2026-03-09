@@ -8,6 +8,7 @@ import { db } from "@/db"
 import { homes, homeMembers, invites, userPreferences } from "@/db/schema"
 import { requireAuth } from "@/lib/require-auth"
 import { resend } from "@/lib/email"
+import { InvitationEmail } from "@/emails/invitation"
 
 // --- Home actions (owner only) ---
 
@@ -86,7 +87,7 @@ export async function inviteMember(email: string, role: "member" | "guest") {
     from: process.env.RESEND_FROM_EMAIL!,
     to: trimmedEmail,
     subject: `${user.name} invited you to join their home on Honeydew`,
-    html: `<p>${user.name} invited you to collaborate on <strong>${home.name}</strong> in Honeydew.</p><p><a href="${process.env.NEXT_PUBLIC_APP_URL}/invite/${token}">Accept invitation</a></p><p>This link expires in 7 days.</p>`,
+    react: InvitationEmail({ inviterName: user.name, homeName: home.name, inviteUrl: `${process.env.NEXT_PUBLIC_APP_URL}/invite/${token}` }),
   })
 
   revalidatePath("/settings/members")

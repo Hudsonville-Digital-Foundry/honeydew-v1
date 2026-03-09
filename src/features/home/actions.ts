@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth"
 import { db } from "@/db"
 import { homes, homeMembers, maintenanceItems, invites } from "@/db/schema"
 import { resend } from "@/lib/email"
+import { InvitationEmail } from "@/emails/invitation"
 import { DEFAULT_MAINTENANCE_ITEMS } from "./default-maintenance"
 
 export async function completeOnboarding({
@@ -81,7 +82,7 @@ export async function completeOnboarding({
       from: process.env.RESEND_FROM_EMAIL!,
       to: email,
       subject: `${session.user.name} invited you to join their home on Honeydew`,
-      html: `<p>${session.user.name} invited you to collaborate on <strong>${homeName}</strong> in Honeydew.</p><p><a href="${process.env.NEXT_PUBLIC_APP_URL}/invite/${token}">Accept invitation</a></p><p>This link expires in 7 days.</p>`,
+      react: InvitationEmail({ inviterName: session.user.name, homeName, inviteUrl: `${process.env.NEXT_PUBLIC_APP_URL}/invite/${token}` }),
     })
   }
 
