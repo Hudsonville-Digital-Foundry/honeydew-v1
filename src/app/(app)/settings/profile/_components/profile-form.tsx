@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Input } from "@/components/ui/input"
 import { authClient } from "@/lib/auth-client"
+import { toast } from "sonner"
 
 export function ProfileForm({
   user,
@@ -13,7 +14,12 @@ export function ProfileForm({
 
   async function handleNameBlur() {
     if (name.trim() && name !== user.name) {
-      await authClient.updateUser({ name: name.trim() })
+      try {
+        await authClient.updateUser({ name: name.trim() })
+        toast.success("Saved")
+      } catch {
+        toast.error("Failed to save")
+      }
     }
   }
 

@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
-import { Menu, HardHat, Settings, LogOut } from "lucide-react"
+import { Menu, LogOut } from "lucide-react"
 import { useState } from "react"
 import {
   Sheet,
@@ -10,7 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
-import { bottomTabItems } from "@/config/navigation"
+import { bottomTabItems, navGroups, settingsItem } from "@/config/navigation"
 import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
@@ -18,6 +18,11 @@ export function BottomTabBar() {
   const pathname = usePathname()
   const router = useRouter()
   const [moreOpen, setMoreOpen] = useState(false)
+  const bottomTabUrls = new Set(bottomTabItems.map((i) => i.url))
+  const moreItems = [
+    ...navGroups.flatMap((g) => g.items).filter((i) => !bottomTabUrls.has(i.url)),
+    settingsItem,
+  ]
 
   async function handleSignOut() {
     await authClient.signOut()
@@ -66,32 +71,22 @@ export function BottomTabBar() {
             <SheetTitle>More</SheetTitle>
           </SheetHeader>
           <div className="grid gap-1 p-4">
-            <Link
-              href="/contractors"
-              onClick={() => setMoreOpen(false)}
-              className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm",
-                pathname.startsWith("/contractors")
-                  ? "bg-accent text-accent-foreground font-medium"
-                  : "text-foreground hover:bg-accent"
-              )}
-            >
-              <HardHat className="size-5" />
-              Contractors
-            </Link>
-            <Link
-              href="/settings"
-              onClick={() => setMoreOpen(false)}
-              className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm",
-                pathname.startsWith("/settings")
-                  ? "bg-accent text-accent-foreground font-medium"
-                  : "text-foreground hover:bg-accent"
-              )}
-            >
-              <Settings className="size-5" />
-              Settings
-            </Link>
+            {moreItems.map((item) => (
+              <Link
+                key={item.url}
+                href={item.url}
+                onClick={() => setMoreOpen(false)}
+                className={cn(
+                  "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm",
+                  pathname.startsWith(item.url)
+                    ? "bg-accent text-accent-foreground font-medium"
+                    : "text-foreground hover:bg-accent"
+                )}
+              >
+                <item.icon className="size-5" />
+                {item.title}
+              </Link>
+            ))}
             <button
               type="button"
               onClick={handleSignOut}

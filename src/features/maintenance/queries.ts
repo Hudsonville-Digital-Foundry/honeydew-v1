@@ -1,6 +1,6 @@
 import { eq, asc } from "drizzle-orm"
 import { db } from "@/db"
-import { maintenanceItems, maintenanceCompletions, homeMembers } from "@/db/schema"
+import { maintenanceItems, maintenanceCompletions, homeMembers, user } from "@/db/schema"
 import { requireAuth } from "@/lib/require-auth"
 
 export type MaintenanceItem = typeof maintenanceItems.$inferSelect
@@ -38,7 +38,12 @@ export async function getMaintenanceItem(id: string) {
 export async function getHomeMembers() {
   const { homeId } = await requireAuth()
   return db
-    .select()
+    .select({
+      userId: homeMembers.userId,
+      role: homeMembers.role,
+      userName: user.name,
+    })
     .from(homeMembers)
+    .innerJoin(user, eq(homeMembers.userId, user.id))
     .where(eq(homeMembers.homeId, homeId))
 }

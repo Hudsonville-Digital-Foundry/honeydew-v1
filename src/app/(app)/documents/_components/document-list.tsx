@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { FileText } from "lucide-react"
+import { FileText, X } from "lucide-react"
 import type { Document, DocumentWithLinks } from "@/features/documents/queries"
 import { formatBytes } from "@/features/documents/constants"
 import { DocumentDetailSheet } from "./document-detail-sheet"
@@ -99,13 +99,26 @@ export function DocumentList({
           </SelectContent>
         </Select>
 
-        <form onSubmit={handleSearchSubmit} className="flex-1 min-w-[200px]">
+        <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-[200px]">
           <Input
             type="text"
             placeholder="Search documents..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
+            className={searchInput ? "pr-8" : ""}
           />
+          {searchInput && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchInput("")
+                setFilter("search", "")
+              }}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-4" />
+            </button>
+          )}
         </form>
       </div>
 

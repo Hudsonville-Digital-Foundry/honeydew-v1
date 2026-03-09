@@ -98,6 +98,7 @@ export function HomeSettings({
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
+                variant="destructive"
                 onClick={() => {
                   startTransition(() =>
                     isOwner ? deleteHome() : leaveHome()

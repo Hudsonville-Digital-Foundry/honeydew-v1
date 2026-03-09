@@ -35,7 +35,7 @@ export function TaskList({
 }: {
   tasks: TaskWithTags[];
   tags: { id: string; name: string; color: string }[];
-  members: { userId: string; role: string }[];
+  members: { userId: string; role: string; userName: string }[];
   selectedTask?: TaskWithTags | null;
   contractors: { id: string; name: string; company: string | null; specialty: string | null }[];
   linkedContractors: { id: string; name: string }[];
@@ -99,7 +99,10 @@ export function TaskList({
         {activeTasks.map((task) => (
           <div
             key={task.id}
+            role="button"
+            tabIndex={0}
             onClick={() => openDetail(task.id)}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(task.id); } }}
             className="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-muted/50 transition-colors text-left w-full group"
           >
             <div

@@ -107,6 +107,7 @@ export function MemberList({
                       <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
                         <AlertDialogAction
+                          variant="destructive"
                           onClick={() =>
                             startTransition(() => removeMember(member.userId))
                           }

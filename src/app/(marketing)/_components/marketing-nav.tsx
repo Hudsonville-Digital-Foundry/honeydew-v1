@@ -53,10 +53,10 @@ export function MarketingNav() {
 
         {/* Desktop CTAs */}
         <div className="hidden md:flex items-center gap-2">
-          <Button variant="ghost" size="lg" asChild>
+          <Button variant="ghost" size="default" asChild>
             <Link href="/login">Log in</Link>
           </Button>
-          <Button size="lg" asChild>
+          <Button size="default" asChild>
             <Link href="/register">Sign up</Link>
           </Button>
         </div>

@@ -28,6 +28,7 @@ import {
   deleteContractor,
 } from "@/features/contractors/actions"
 import type { contractors } from "@/db/schema"
+import { toast } from "sonner"
 
 type Contractor = typeof contractors.$inferSelect
 
@@ -57,24 +58,34 @@ export function ContractorDetailSheet({
   function handleFieldUpdate(fields: Parameters<typeof updateContractor>[1]) {
     if (isNew) return
     startTransition(async () => {
-      await updateContractor(contractor.id, fields)
+      try {
+        await updateContractor(contractor.id, fields)
+        toast.success("Saved")
+      } catch {
+        toast.error("Failed to save")
+      }
     })
   }
 
   function handleCreate() {
     if (!name.trim()) return
     startTransition(async () => {
-      const created = await createContractor({
-        name: name.trim(),
-        company: company.trim() || undefined,
-        phone: phone.trim() || undefined,
-        email: email.trim() || undefined,
-        specialty: specialty.trim() || undefined,
-        notes: notes.trim() || undefined,
-      })
-      const params = new URLSearchParams(searchParams.toString())
-      params.set("id", created.id)
-      router.push(`/contractors?${params.toString()}`, { scroll: false })
+      try {
+        const created = await createContractor({
+          name: name.trim(),
+          company: company.trim() || undefined,
+          phone: phone.trim() || undefined,
+          email: email.trim() || undefined,
+          specialty: specialty.trim() || undefined,
+          notes: notes.trim() || undefined,
+        })
+        toast.success("Contractor created")
+        const params = new URLSearchParams(searchParams.toString())
+        params.set("id", created.id)
+        router.push(`/contractors?${params.toString()}`, { scroll: false })
+      } catch {
+        toast.error("Failed to create contractor")
+      }
     })
   }
 
@@ -209,7 +220,7 @@ export function ContractorDetailSheet({
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleDelete}>
+                    <AlertDialogAction variant="destructive" onClick={handleDelete}>
                       Delete
                     </AlertDialogAction>
                   </AlertDialogFooter>

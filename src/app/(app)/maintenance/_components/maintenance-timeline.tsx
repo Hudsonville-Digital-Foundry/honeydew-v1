@@ -110,7 +110,7 @@ export function MaintenanceTimeline({
   linkedContractors = [],
 }: {
   items: MaintenanceItem[]
-  members: { userId: string; role: string }[]
+  members: { userId: string; role: string; userName: string }[]
   selectedItem?: MaintenanceItemWithCompletions | null
   contractors?: { id: string; name: string; company: string | null; specialty: string | null }[]
   linkedContractors?: { id: string; name: string }[]

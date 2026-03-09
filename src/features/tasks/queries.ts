@@ -1,6 +1,6 @@
 import { eq, and, desc, sql, inArray } from "drizzle-orm"
 import { db } from "@/db"
-import { tasks, taskTags, taskTagMap, homeMembers } from "@/db/schema"
+import { tasks, taskTags, taskTagMap, homeMembers, user } from "@/db/schema"
 import { requireAuth } from "@/lib/require-auth"
 
 export type TaskWithTags = typeof tasks.$inferSelect & {
@@ -113,7 +113,12 @@ export async function getTags() {
 export async function getHomeMembers() {
   const { homeId } = await requireAuth()
   return db
-    .select()
+    .select({
+      userId: homeMembers.userId,
+      role: homeMembers.role,
+      userName: user.name,
+    })
     .from(homeMembers)
+    .innerJoin(user, eq(homeMembers.userId, user.id))
     .where(eq(homeMembers.homeId, homeId))
 }

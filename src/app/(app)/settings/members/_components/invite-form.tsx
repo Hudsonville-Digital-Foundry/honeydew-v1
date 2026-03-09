@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { inviteMember } from "@/features/settings/actions"
+import { toast } from "sonner"
 
 export function InviteForm() {
   const [, startTransition] = useTransition()
@@ -21,8 +22,13 @@ export function InviteForm() {
     e.preventDefault()
     if (!email.trim()) return
     startTransition(async () => {
-      await inviteMember(email, role)
-      setEmail("")
+      try {
+        await inviteMember(email, role)
+        setEmail("")
+        toast.success("Invite sent")
+      } catch {
+        toast.error("Failed to send invite")
+      }
     })
   }
 

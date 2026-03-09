@@ -1,9 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { authClient } from "@/lib/auth-client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -11,8 +11,10 @@ import { Field, FieldLabel, FieldError } from "@/components/ui/field"
 
 type Mode = "magic-link" | "password"
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const callbackUrl = searchParams.get("callbackUrl") ?? "/dashboard"
   const [mode, setMode] = useState<Mode>("magic-link")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -28,7 +30,7 @@ export default function LoginPage() {
     if (mode === "magic-link") {
       const { error } = await authClient.signIn.magicLink({
         email,
-        callbackURL: "/dashboard",
+        callbackURL: callbackUrl,
       })
       if (error) {
         setError(error.message ?? "Something went wrong")
@@ -39,12 +41,12 @@ export default function LoginPage() {
       const { error } = await authClient.signIn.email({
         email,
         password,
-        callbackURL: "/dashboard",
+        callbackURL: callbackUrl,
       })
       if (error) {
         setError(error.message ?? "Invalid email or password")
       } else {
-        router.push("/dashboard")
+        router.push(callbackUrl)
       }
     }
 
@@ -106,6 +108,27 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
             />
+            <div className="flex justify-end">
+              <button
+                type="button"
+                className="text-xs text-muted-foreground hover:underline"
+                onClick={async () => {
+                  if (!email) {
+                    setError("Enter your email first to reset your password")
+                    return
+                  }
+                  setError("")
+                  await fetch("/api/auth/request-password-reset", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, redirectTo: "/login" }),
+                  })
+                  setSent(true)
+                }}
+              >
+                Forgot password?
+              </button>
+            </div>
           </Field>
         )}
 
@@ -113,7 +136,9 @@ export default function LoginPage() {
 
         <Button type="submit" size="lg" disabled={loading}>
           {loading
-            ? "..."
+            ? mode === "magic-link"
+              ? "Sending link..."
+              : "Signing in..."
             : mode === "magic-link"
               ? "Send me a sign-in link"
               : "Sign in"}
@@ -156,5 +181,13 @@ export default function LoginPage() {
         </Link>
       </div>
     </div>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
   )
 }

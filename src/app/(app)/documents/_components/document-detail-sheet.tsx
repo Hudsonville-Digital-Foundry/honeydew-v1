@@ -39,6 +39,7 @@ import {
 } from "@/features/documents/actions"
 import type { DocumentWithLinks } from "@/features/documents/queries"
 import { CATEGORY_LABELS, formatBytes } from "@/features/documents/constants"
+import { toast } from "sonner"
 
 export function DocumentDetailSheet({
   document: doc,
@@ -66,7 +67,12 @@ export function DocumentDetailSheet({
 
   function handleFieldUpdate(fields: Parameters<typeof updateDocument>[1]) {
     startTransition(async () => {
-      await updateDocument(doc.id, fields)
+      try {
+        await updateDocument(doc.id, fields)
+        toast.success("Saved")
+      } catch {
+        toast.error("Failed to save")
+      }
     })
   }
 
@@ -354,7 +360,7 @@ export function DocumentDetailSheet({
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleDelete}>
+                  <AlertDialogAction variant="destructive" onClick={handleDelete}>
                     Delete
                   </AlertDialogAction>
                 </AlertDialogFooter>

@@ -39,7 +39,9 @@ export function ContractorTable({ contractors: data }: { contractors: Contractor
           {data.map((c) => (
             <tr
               key={c.id}
+              tabIndex={0}
               onClick={() => openDetail(c.id)}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(c.id); } }}
               className="border-b cursor-pointer hover:bg-muted/50 transition-colors"
             >
               <td className="px-3 py-2.5 font-medium">{c.name}</td>

@@ -31,7 +31,7 @@ export function CreateMaintenanceDialog({
   members,
   onClose,
 }: {
-  members: { userId: string; role: string }[]
+  members: { userId: string; role: string; userName: string }[]
   onClose: () => void
 }) {
   const [isPending, startTransition] = useTransition()
@@ -164,7 +164,7 @@ export function CreateMaintenanceDialog({
                 <SelectItem value="unassigned">Unassigned</SelectItem>
                 {members.map((m) => (
                   <SelectItem key={m.userId} value={m.userId}>
-                    {m.userId}
+                    {m.userName}
                   </SelectItem>
                 ))}
               </SelectContent>

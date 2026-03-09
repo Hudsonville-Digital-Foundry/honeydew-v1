@@ -41,6 +41,7 @@ import {
   unlinkContractorFromMaintenance,
 } from "@/features/contractors/actions"
 import type { MaintenanceItemWithCompletions } from "@/features/maintenance/queries"
+import { toast } from "sonner"
 
 const INTERVAL_LABELS: Record<string, string> = {
   days: "Days",
@@ -62,7 +63,7 @@ export function MaintenanceDetailSheet({
   linkedContractors = [],
 }: {
   item: MaintenanceItemWithCompletions
-  members: { userId: string; role: string }[]
+  members: { userId: string; role: string; userName: string }[]
   contractors?: { id: string; name: string; company: string | null; specialty: string | null }[]
   linkedContractors?: { id: string; name: string }[]
 }) {
@@ -81,7 +82,12 @@ export function MaintenanceDetailSheet({
 
   function handleFieldUpdate(fields: Parameters<typeof updateMaintenanceItem>[1]) {
     startTransition(async () => {
-      await updateMaintenanceItem(item.id, fields)
+      try {
+        await updateMaintenanceItem(item.id, fields)
+        toast.success("Saved")
+      } catch {
+        toast.error("Failed to save")
+      }
     })
   }
 
@@ -217,7 +223,7 @@ export function MaintenanceDetailSheet({
                 <SelectItem value="unassigned">Unassigned</SelectItem>
                 {members.map((m) => (
                   <SelectItem key={m.userId} value={m.userId}>
-                    {m.userId}
+                    {m.userName}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -255,6 +261,7 @@ export function MaintenanceDetailSheet({
                   {c.name}
                   <button
                     type="button"
+                    aria-label={`Remove contractor ${c.name}`}
                     onClick={() => {
                       startTransition(async () => {
                         await unlinkContractorFromMaintenance(c.id, item.id)
@@ -340,7 +347,9 @@ export function MaintenanceDetailSheet({
           </div>
 
           {/* Completion history */}
-          {item.completions.length > 0 && (
+          {item.completions.length > 0 && (() => {
+            const memberNames = new Map(members.map(m => [m.userId, m.userName]))
+            return (
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-medium text-muted-foreground">
                 Completion History
@@ -351,7 +360,7 @@ export function MaintenanceDetailSheet({
                     key={c.id}
                     className="flex items-center justify-between text-sm text-muted-foreground"
                   >
-                    <span>{c.completedById}</span>
+                    <span>{memberNames.get(c.completedById) ?? "Unknown"}</span>
                     <span>
                       {new Intl.DateTimeFormat("en-US", {
                         month: "short",
@@ -363,7 +372,8 @@ export function MaintenanceDetailSheet({
                 ))}
               </div>
             </div>
-          )}
+            )
+          })()}
 
           {/* Footer */}
           <div className="flex items-center justify-between border-t pt-4 mt-2">
@@ -382,7 +392,7 @@ export function MaintenanceDetailSheet({
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleDelete}>
+                  <AlertDialogAction variant="destructive" onClick={handleDelete}>
                     Delete
                   </AlertDialogAction>
                 </AlertDialogFooter>

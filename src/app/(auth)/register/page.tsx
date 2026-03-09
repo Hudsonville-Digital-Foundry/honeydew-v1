@@ -89,6 +89,7 @@ function RegisterForm() {
             required
             minLength={8}
           />
+          <p className="text-xs text-muted-foreground">At least 8 characters</p>
         </Field>
 
         {error && <FieldError>{error}</FieldError>}

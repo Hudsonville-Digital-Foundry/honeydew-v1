@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Check, Minus } from "lucide-react"
+import { Check, ChevronDown, Minus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -186,9 +186,7 @@ export default function PricingPage() {
               >
                 <summary className="flex cursor-pointer select-none items-center justify-between gap-4 p-5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
                   {faq.question}
-                  <span aria-hidden="true" className="shrink-0 text-muted-foreground transition-transform group-open:rotate-180">
-                    ▾
-                  </span>
+                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
                 </summary>
                 <p className="border-t px-5 pb-5 pt-4 text-sm text-muted-foreground">
                   {faq.answer}

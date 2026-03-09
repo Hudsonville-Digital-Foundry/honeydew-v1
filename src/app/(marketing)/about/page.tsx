@@ -93,7 +93,7 @@ export default function AboutPage() {
                 className="rounded-lg border bg-card p-5 text-center"
               >
                 <h3 className="text-sm font-bold">{value.title}</h3>
-                <p className="mt-2 text-xs text-muted-foreground">
+                <p className="mt-2 text-sm text-muted-foreground">
                   {value.description}
                 </p>
               </div>

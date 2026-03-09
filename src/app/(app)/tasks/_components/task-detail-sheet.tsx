@@ -49,6 +49,7 @@ import {
   unlinkContractorFromTask,
 } from "@/features/contractors/actions";
 import type { TaskWithTags } from "@/features/tasks/queries";
+import { toast } from "sonner";
 
 const STATUS_LABELS: Record<string, string> = {
   todo: "To Do",
@@ -73,7 +74,7 @@ export function TaskDetailSheet({
 }: {
   task: TaskWithTags;
   tags: { id: string; name: string; color: string }[];
-  members: { userId: string; role: string }[];
+  members: { userId: string; role: string; userName: string }[];
   contractors?: { id: string; name: string; company: string | null; specialty: string | null }[];
   linkedContractors?: { id: string; name: string }[];
 }) {
@@ -93,7 +94,12 @@ export function TaskDetailSheet({
 
   function handleFieldUpdate(fields: Parameters<typeof updateTask>[1]) {
     startTransition(async () => {
-      await updateTask(task.id, fields);
+      try {
+        await updateTask(task.id, fields);
+        toast.success("Saved");
+      } catch {
+        toast.error("Failed to save");
+      }
     });
   }
 
@@ -221,7 +227,7 @@ export function TaskDetailSheet({
                 <SelectItem value="unassigned">Unassigned</SelectItem>
                 {members.map((m) => (
                   <SelectItem key={m.userId} value={m.userId}>
-                    {m.userId}
+                    {m.userName}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -289,6 +295,7 @@ export function TaskDetailSheet({
                   {tag.name}
                   <button
                     type="button"
+                    aria-label={`Remove tag ${tag.name}`}
                     onClick={() => handleRemoveTag(tag.id)}
                     className="hover:opacity-70"
                   >
@@ -386,6 +393,7 @@ export function TaskDetailSheet({
                   {c.name}
                   <button
                     type="button"
+                    aria-label={`Remove contractor ${c.name}`}
                     onClick={() => {
                       startTransition(async () => {
                         await unlinkContractorFromTask(c.id, task.id);
@@ -458,7 +466,7 @@ export function TaskDetailSheet({
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleDelete}>
+                  <AlertDialogAction variant="destructive" onClick={handleDelete}>
                     Delete
                   </AlertDialogAction>
                 </AlertDialogFooter>

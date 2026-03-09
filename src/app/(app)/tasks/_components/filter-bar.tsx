@@ -30,7 +30,7 @@ export function FilterBar({
   members,
 }: {
   tags: { id: string; name: string; color: string }[]
-  members: { userId: string; role: string }[]
+  members: { userId: string; role: string; userName: string }[]
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -53,7 +53,7 @@ export function FilterBar({
         value={searchParams.get("status") ?? "all"}
         onValueChange={(v) => setFilter("status", v)}
       >
-        <SelectTrigger>
+        <SelectTrigger className="w-[130px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -69,7 +69,7 @@ export function FilterBar({
         value={searchParams.get("priority") ?? "all"}
         onValueChange={(v) => setFilter("priority", v)}
       >
-        <SelectTrigger>
+        <SelectTrigger className="w-[130px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -86,14 +86,14 @@ export function FilterBar({
           value={searchParams.get("assignee") ?? "all"}
           onValueChange={(v) => setFilter("assignee", v)}
         >
-          <SelectTrigger>
+          <SelectTrigger className="w-[130px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All assignees</SelectItem>
             {members.map((m) => (
               <SelectItem key={m.userId} value={m.userId}>
-                {m.userId}
+                {m.userName}
               </SelectItem>
             ))}
           </SelectContent>
@@ -105,7 +105,7 @@ export function FilterBar({
           value={searchParams.get("tag") ?? "all"}
           onValueChange={(v) => setFilter("tag", v)}
         >
-          <SelectTrigger>
+          <SelectTrigger className="w-[130px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
