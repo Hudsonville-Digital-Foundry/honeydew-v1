@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { eq, and, lte, isNotNull, sql } from "drizzle-orm"
+import { eq, and, lte, isNotNull, inArray, sql } from "drizzle-orm"
 import { db } from "@/db"
 import {
   maintenanceItems,
@@ -35,8 +35,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ sent: 0 })
   }
 
-  // 2. Get already-sent reminders to filter duplicates
-  const alreadySent = await db.select().from(maintenanceRemindersSent)
+  // 2. Get already-sent reminders for these items only
+  const dueItemIds = dueItems.map((i) => i.id)
+  const alreadySent = await db
+    .select()
+    .from(maintenanceRemindersSent)
+    .where(inArray(maintenanceRemindersSent.maintenanceItemId, dueItemIds))
   const sentSet = new Set(
     alreadySent.map((r) => `${r.maintenanceItemId}:${r.type}`)
   )
@@ -70,7 +74,31 @@ export async function GET(request: NextRequest) {
     allPrefs.map((p) => `${p.userId}:${p.homeId}`)
   )
 
-  // 5. Group by target user (assignee or home owner)
+  // 5. Batch-fetch home owners for items without assignees
+  const homeIdsNeedingOwner = [
+    ...new Set(
+      itemsToNotify
+        .filter(({ item }) => !item.assigneeId)
+        .map(({ item }) => item.homeId)
+    ),
+  ]
+  const ownerMap = new Map<string, string>()
+  if (homeIdsNeedingOwner.length > 0) {
+    const owners = await db
+      .select()
+      .from(homeMembers)
+      .where(
+        and(
+          inArray(homeMembers.homeId, homeIdsNeedingOwner),
+          eq(homeMembers.role, "owner")
+        )
+      )
+    for (const owner of owners) {
+      ownerMap.set(owner.homeId, owner.userId)
+    }
+  }
+
+  // 5b. Group by target user
   type UserDigest = {
     userId: string
     homeId: string
@@ -83,39 +111,40 @@ export async function GET(request: NextRequest) {
 
   const digestMap = new Map<string, UserDigest>()
 
+  // Collect all target user IDs first, then batch-fetch user details
+  const pendingItems: { item: (typeof dueItems)[number]; type: "upcoming" | "overdue"; targetUserId: string }[] = []
   for (const { item, type } of itemsToNotify) {
-    let targetUserId = item.assigneeId
-
-    if (!targetUserId) {
-      const owner = await db
-        .select()
-        .from(homeMembers)
-        .where(
-          and(
-            eq(homeMembers.homeId, item.homeId),
-            eq(homeMembers.role, "owner")
-          )
-        )
-        .limit(1)
-      if (!owner[0]) continue
-      targetUserId = owner[0].userId
-    }
-
+    const targetUserId = item.assigneeId ?? ownerMap.get(item.homeId)
+    if (!targetUserId) continue
     if (unsubscribedSet.has(`${targetUserId}:${item.homeId}`)) continue
+    pendingItems.push({ item, type, targetUserId })
+  }
+
+  // Batch-fetch user emails and names
+  const uniqueUserIds = [...new Set(pendingItems.map((p) => p.targetUserId))]
+  const userLookup = new Map<string, { email: string; name: string }>()
+  if (uniqueUserIds.length > 0) {
+    const users = await db.execute(
+      sql`SELECT id, email, name FROM "user" WHERE id = ANY(${uniqueUserIds})`
+    )
+    for (const u of users) {
+      const user = u as { id: string; email: string; name: string }
+      userLookup.set(user.id, { email: user.email, name: user.name })
+    }
+  }
+
+  for (const { item, type, targetUserId } of pendingItems) {
+    const user = userLookup.get(targetUserId)
+    if (!user) continue
 
     const digestKey = `${targetUserId}:${item.homeId}`
 
     if (!digestMap.has(digestKey)) {
-      const [user] = await db.execute(
-        sql`SELECT email, name FROM "user" WHERE id = ${targetUserId}`
-      )
-      if (!user) continue
-
       digestMap.set(digestKey, {
         userId: targetUserId,
         homeId: item.homeId,
-        email: (user as { email: string; name: string }).email,
-        userName: (user as { email: string; name: string }).name,
+        email: user.email,
+        userName: user.name,
         overdueItems: [],
         upcomingItems: [],
         sentRecords: [],

@@ -3,7 +3,7 @@
 import { eq, and } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { db } from "@/db"
-import { maintenanceItems, maintenanceCompletions } from "@/db/schema"
+import { maintenanceItems, maintenanceCompletions, maintenanceRemindersSent } from "@/db/schema"
 import { requireAuth } from "@/lib/require-auth"
 
 function calculateNextDueAt(
@@ -195,6 +195,11 @@ export async function completeMaintenanceItem(id: string) {
       .update(maintenanceItems)
       .set({ lastCompletedAt: now, nextDueAt })
       .where(eq(maintenanceItems.id, id))
+
+    // Clear sent reminders so the next cycle gets fresh notifications
+    await tx
+      .delete(maintenanceRemindersSent)
+      .where(eq(maintenanceRemindersSent.maintenanceItemId, id))
   })
 
   revalidatePath("/maintenance")
