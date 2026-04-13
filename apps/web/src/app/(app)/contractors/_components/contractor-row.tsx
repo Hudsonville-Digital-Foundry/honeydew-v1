@@ -61,7 +61,7 @@ export function ContractorRow({ contractor, onClick, onDeleted }: Props) {
           type="button"
           onClick={handleDelete}
           disabled={deleting}
-          className="text-muted-foreground hover:text-destructive rounded p-1 opacity-0 transition-colors group-hover:opacity-100"
+          className="text-muted-foreground hover:text-destructive rounded p-1 opacity-0 transition-[opacity,color] group-hover:opacity-100"
           aria-label="Delete contractor"
         >
           <Trash2 className="h-4 w-4" />

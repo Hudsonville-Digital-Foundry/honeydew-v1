@@ -55,7 +55,20 @@ export function AddContractorSheet() {
     "border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none";
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (!o) {
+          setName("");
+          setCompany("");
+          setPhone("");
+          setEmail("");
+          setSpecialty("");
+          setError(null);
+        }
+      }}
+    >
       <SheetTrigger asChild>
         <Button size="sm">
           <Plus className="mr-1.5 h-4 w-4" />
