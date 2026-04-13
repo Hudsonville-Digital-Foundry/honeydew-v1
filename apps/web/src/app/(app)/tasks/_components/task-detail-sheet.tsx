@@ -98,9 +98,7 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
         const body = (await res.json()) as { error?: string };
         throw new Error(body.error ?? `Failed to attach (${res.status})`);
       }
-      queryClient.invalidateQueries({
-        queryKey: ["document-links", "entity", "task", task.id],
-      });
+      queryClient.invalidateQueries({ queryKey: ["document-links"] });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to attach document");
     } finally {
@@ -113,9 +111,7 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
     try {
       const res = await fetch(`/api/document-links/${linkId}`, { method: "DELETE" });
       if (!res.ok) throw new Error(`Failed to remove link (${res.status})`);
-      queryClient.invalidateQueries({
-        queryKey: ["document-links", "entity", "task", task.id],
-      });
+      queryClient.invalidateQueries({ queryKey: ["document-links"] });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to remove link");
     }

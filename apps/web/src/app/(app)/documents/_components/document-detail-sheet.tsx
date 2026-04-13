@@ -75,10 +75,10 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
         body: JSON.stringify({ documentId: doc.id, entityType, entityId }),
       });
       if (!res.ok) {
-        const body = await res.json<{ error?: string }>();
+        const body = (await res.json()) as { error?: string };
         throw new Error(body.error ?? `Failed to link (${res.status})`);
       }
-      queryClient.invalidateQueries({ queryKey: ["document-links", "document", doc.id] });
+      queryClient.invalidateQueries({ queryKey: ["document-links"] });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to link");
     } finally {
@@ -91,7 +91,7 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
     try {
       const res = await fetch(`/api/document-links/${linkId}`, { method: "DELETE" });
       if (!res.ok) throw new Error(`Failed to remove link (${res.status})`);
-      queryClient.invalidateQueries({ queryKey: ["document-links", "document", doc.id] });
+      queryClient.invalidateQueries({ queryKey: ["document-links"] });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to remove link");
     }
@@ -137,7 +137,9 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
         <div className="mt-6 space-y-6">
           {/* File info */}
           <div className="text-muted-foreground space-y-0.5 text-sm">
-            <p>{fileTypeLabel(doc.mimeType)} · {formatFileSize(doc.size)}</p>
+            <p>
+              {fileTypeLabel(doc.mimeType)} · {formatFileSize(doc.size)}
+            </p>
             <p>
               Uploaded{" "}
               {createdAt.toLocaleDateString("en-US", {
