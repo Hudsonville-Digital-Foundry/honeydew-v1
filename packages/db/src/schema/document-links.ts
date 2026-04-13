@@ -1,3 +1,4 @@
+import { relations } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { documents } from "./documents";
 import { homes } from "./homes";
@@ -10,7 +11,9 @@ export const documentLinks = sqliteTable("document_links", {
     .notNull()
     .references(() => documents.id, { onDelete: "cascade" }),
   /** 'task' | 'maintenance_item' | 'contractor' */
-  entityType: text("entity_type").notNull(),
+  entityType: text("entity_type", {
+    enum: ["task", "maintenance_item", "contractor"],
+  }).notNull(),
   entityId: text("entity_id").notNull(),
   homeId: text("home_id")
     .notNull()
@@ -19,3 +22,14 @@ export const documentLinks = sqliteTable("document_links", {
     .notNull()
     .$defaultFn(() => new Date()),
 });
+
+export const documentLinksRelations = relations(documentLinks, ({ one }) => ({
+  document: one(documents, {
+    fields: [documentLinks.documentId],
+    references: [documents.id],
+  }),
+  home: one(homes, {
+    fields: [documentLinks.homeId],
+    references: [homes.id],
+  }),
+}));
