@@ -1,0 +1,28 @@
+{
+  "name": "honeydew-sync",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-04-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Durable Objects — each "home" gets its own DO instance
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "HOME_SYNC",
+        "class_name": "HomeSyncDO"
+      }
+    ]
+  },
+
+  // Migrations for DO classes
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_classes": ["HomeSyncDO"]
+    }
+  ]
+
+  // Uncomment when ready:
+  // "d1_databases": [{ "binding": "DB", "database_name": "honeydew-db", "database_id": "" }],
+  // "r2_buckets": [{ "binding": "R2_BUCKET", "bucket_name": "honeydew-files" }]
+}
