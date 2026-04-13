@@ -1,6 +1,6 @@
 "use client";
 
-import type { DocumentLink, Task } from "@honeydew/core";
+import type { ContractorLink, DocumentLink, Task } from "@honeydew/core";
 import { Badge, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, X } from "lucide-react";
@@ -89,7 +89,7 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
       entityId: task.id,
       homeId,
       createdAt: new Date(),
-    });
+    } satisfies ContractorLink);
   }
 
   function handleUnlinkContractor(linkId: string) {
