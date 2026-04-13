@@ -5,6 +5,9 @@ import { headers } from "next/headers";
 import { documentLinks, documents, homeMembers } from "@honeydew/db";
 import { createAuth } from "@/lib/auth";
 
+const VALID_ENTITY_TYPES = ["task", "maintenance_item", "contractor"] as const;
+type EntityType = (typeof VALID_ENTITY_TYPES)[number];
+
 /**
  * GET /api/document-links?documentId=xxx
  * GET /api/document-links?homeId=xxx&entityType=task&entityId=yyy
@@ -52,6 +55,10 @@ export async function GET(request: Request) {
   }
 
   if (homeId && entityType && entityId) {
+    if (!VALID_ENTITY_TYPES.includes(entityType as EntityType)) {
+      return Response.json({ error: "Invalid entityType" }, { status: 400 });
+    }
+
     const [member] = await db
       .select()
       .from(homeMembers)
@@ -101,8 +108,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Missing required fields" }, { status: 400 });
   }
 
-  const validEntityTypes = ["task", "maintenance_item", "contractor"] as const;
-  if (!validEntityTypes.includes(entityType as (typeof validEntityTypes)[number])) {
+  if (!VALID_ENTITY_TYPES.includes(entityType as EntityType)) {
     return Response.json({ error: "Invalid entityType" }, { status: 400 });
   }
 
