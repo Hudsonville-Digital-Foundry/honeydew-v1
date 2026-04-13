@@ -30,10 +30,13 @@ export function EditableField({
   // Auto-focus on enter edit mode
   useEffect(() => {
     if (editing) {
-      inputRef.current?.focus();
-      textareaRef.current?.focus();
+      if (type === "textarea") {
+        textareaRef.current?.focus();
+      } else {
+        inputRef.current?.focus();
+      }
     }
-  }, [editing]);
+  }, [editing, type]);
 
   function handleSave() {
     onSave(draft);
