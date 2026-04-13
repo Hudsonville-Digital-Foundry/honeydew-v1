@@ -4,6 +4,10 @@
 
 Build the M3 contractor rolodex: a simple list of service providers scoped to a home, with inline-editable contact cards and bidirectional entity linking (contractor ↔ task, contractor ↔ maintenance, contractor ↔ document).
 
+All data is offline-first. Contractor CRUD, document links, and contractor links are all TanStack DB collections synced via the Durable Object — not REST API calls. Documents themselves stay REST (file upload/download requires R2 and is inherently online).
+
+This plan also fixes a gap from M2: `document_links` was built as REST and is refactored into a TanStack DB collection here.
+
 ---
 
 ## Data Model
@@ -26,7 +30,7 @@ contractors (
 )
 ```
 
-Only `name` is required. All other fields are optional.
+Only `name` is required.
 
 ### New table: `contractor_links`
 
@@ -43,39 +47,115 @@ contractor_links (
 
 Indexes:
 - `(contractor_id)` — contractor-side queries
-- `(home_id, entity_type, entity_id)` — entity-side queries (find contractors for a task/maintenance item)
+- `(home_id, entity_type, entity_id)` — entity-side queries
 
-Unique constraint on `(contractor_id, entity_type, entity_id)` — prevents duplicate links.
+Unique constraint on `(contractor_id, entity_type, entity_id)`.
 
-`entity_id` has no FK — same polymorphic pattern as `document_links`. Cascade on `contractor_id` and `home_id` handles cleanup automatically.
+### Existing `document_links` table — no schema changes
 
-### Document ↔ contractor linking
+The table is correct. Only the client-side access pattern changes: REST API calls are replaced by a TanStack DB collection. The `entity_type = 'contractor'` stub is already present and activates automatically once the contractors collection exists.
 
-Reuses the existing `document_links` table. The `entity_type = 'contractor'` value is already in the enum. No schema changes needed — the document detail sheet just needs to be updated to resolve contractor names and include contractors in its attach combobox.
+---
+
+## Local DB Layer
+
+All three new collections follow the same pattern as `tasks` and `maintenance_items`:
+`serialize`/`deserialize` functions + `createCollection` with `onInsert`/`onUpdate`/`onDelete` push handlers.
+
+### New types in `packages/core/src/types.ts`
+
+```typescript
+export interface Contractor {
+  id: string;
+  homeId: string;
+  name: string;
+  company: string | null;
+  phone: string | null;
+  email: string | null;
+  specialty: string | null;
+  notes: string | null;
+  lastServiceDate: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface DocumentLink {
+  id: string;
+  documentId: string;
+  entityType: "task" | "maintenance_item" | "contractor";
+  entityId: string;
+  homeId: string;
+  createdAt: Date;
+}
+
+export interface ContractorLink {
+  id: string;
+  contractorId: string;
+  entityType: "task" | "maintenance_item";
+  entityId: string;
+  homeId: string;
+  createdAt: Date;
+}
+```
+
+### New collection files
+
+**`apps/web/src/lib/db/collections/contractors.ts`**
+- Table name: `"contractors"`
+- Serialize: all fields including `toTs(lastServiceDate)`, `toTs(updatedAt)`
+- Deserialize: `fromTs` for dates
+
+**`apps/web/src/lib/db/collections/document-links.ts`**
+- Table name: `"document_links"`
+- No `updatedAt` — links are insert/delete only, no updates
+- `onDelete` pushes delete mutation; no `onUpdate` handler needed
+
+**`apps/web/src/lib/db/collections/contractor-links.ts`**
+- Table name: `"contractor_links"`
+- Same insert/delete-only pattern as document-links
+
+### Updates to `apps/web/src/lib/db/provider.tsx`
+
+Add to `DbCollections`:
+```typescript
+contractors: ContractorsCollection;
+documentLinks: DocumentLinksCollection;
+contractorLinks: ContractorLinksCollection;
+```
+
+Instantiate all three in `DbProvider` alongside tasks and maintenance.
+
+### New hooks in `apps/web/src/lib/db/hooks.ts`
+
+```typescript
+export function useContractors(): { data: Contractor[]; collection: ContractorsCollection }
+export function useDocumentLinks(): { data: DocumentLink[]; collection: DocumentLinksCollection }
+export function useContractorLinks(): { data: ContractorLink[]; collection: ContractorLinksCollection }
+```
+
+Same `useState` + `subscribeChanges` pattern as `useTasks`.
 
 ---
 
 ## API Routes
 
-All routes verify home membership before any read or write.
+The `/api/document-links` REST routes are **deleted** — reads and writes now go through the collection.
 
-### Contractors CRUD
+No REST routes for `contractor_links` either — collection only.
 
-| Method | Path | Purpose |
-|--------|------|---------|
-| `GET` | `/api/contractors?homeId=xxx` | List all contractors for a home |
-| `POST` | `/api/contractors` | Create `{ name, company?, phone?, email?, specialty?, notes?, lastServiceDate? }` |
-| `PATCH` | `/api/contractors/[id]` | Update one or more fields (field-by-field inline saves) |
-| `DELETE` | `/api/contractors/[id]` | Delete contractor and cascade links |
+Contractors have no REST routes — collection only.
 
-### Contractor links
+No new API routes in this feature. (Documents REST routes from M2 are untouched.)
 
-| Method | Path | Purpose |
-|--------|------|---------|
-| `GET` | `/api/contractor-links?contractorId=xxx` | All task/maintenance links for a contractor |
-| `GET` | `/api/contractor-links?homeId=xxx&entityType=task&entityId=yyy` | Contractors linked to a specific entity |
-| `POST` | `/api/contractor-links` | Create link `{ contractorId, entityType, entityId }` — derives `homeId` from contractor record |
-| `DELETE` | `/api/contractor-links/[id]` | Remove a link |
+---
+
+## Removing the old REST routes
+
+These files are **deleted** as part of this plan:
+- `apps/web/src/app/api/document-links/route.ts`
+- `apps/web/src/app/api/document-links/[id]/route.ts`
+
+All UI components that called these endpoints are updated to use the collection.
 
 ---
 
@@ -84,24 +164,30 @@ All routes verify home membership before any read or write.
 ### File map
 
 **Created:**
-- `packages/db/src/schema/contractors.ts` — Drizzle schema
-- `packages/db/migrations/0004_add_contractors.sql` — SQL migration
-- `packages/db/migrations/0005_add_contractor_links.sql` — SQL migration
-- `apps/web/src/app/api/contractors/route.ts` — GET + POST
-- `apps/web/src/app/api/contractors/[id]/route.ts` — PATCH + DELETE
-- `apps/web/src/app/api/contractor-links/route.ts` — GET (by contractorId or entity) + POST
-- `apps/web/src/app/api/contractor-links/[id]/route.ts` — DELETE
-- `apps/web/src/components/editable-field.tsx` — shared inline-edit component
+- `packages/db/src/schema/contractors.ts`
+- `packages/db/migrations/0004_add_contractors.sql`
+- `packages/db/migrations/0005_add_contractor_links.sql`
+- `apps/web/src/lib/db/collections/contractors.ts`
+- `apps/web/src/lib/db/collections/document-links.ts`
+- `apps/web/src/lib/db/collections/contractor-links.ts`
+- `apps/web/src/components/editable-field.tsx`
 - `apps/web/src/app/(app)/contractors/_components/contractor-row.tsx`
 - `apps/web/src/app/(app)/contractors/_components/add-contractor-sheet.tsx`
 - `apps/web/src/app/(app)/contractors/_components/contractor-detail-sheet.tsx`
 
 **Modified:**
+- `packages/core/src/types.ts` — add `Contractor`, `DocumentLink`, `ContractorLink`
 - `packages/db/src/schema/index.ts` — export new schemas
-- `apps/web/src/app/(app)/contractors/page.tsx` — implement page (currently placeholder)
-- `apps/web/src/app/(app)/tasks/_components/task-detail-sheet.tsx` — add Contractors section
-- `apps/web/src/app/(app)/maintenance/_components/maintenance-detail-sheet.tsx` — add Contractors section
-- `apps/web/src/app/(app)/documents/_components/document-detail-sheet.tsx` — add contractor to attach combobox
+- `apps/web/src/lib/db/hooks.ts` — add `useContractors`, `useDocumentLinks`, `useContractorLinks`
+- `apps/web/src/lib/db/provider.tsx` — wire three new collections
+- `apps/web/src/app/(app)/contractors/page.tsx` — implement (currently placeholder)
+- `apps/web/src/app/(app)/documents/_components/document-detail-sheet.tsx` — switch from `useQuery` to `useDocumentLinks()`, add contractor attach support
+- `apps/web/src/app/(app)/tasks/_components/task-detail-sheet.tsx` — switch from `useQuery` to `useDocumentLinks()`, add Contractors section using `useContractorLinks()`
+- `apps/web/src/app/(app)/maintenance/_components/maintenance-detail-sheet.tsx` — same as task sheet
+
+**Deleted:**
+- `apps/web/src/app/api/document-links/route.ts`
+- `apps/web/src/app/api/document-links/[id]/route.ts`
 
 ---
 
@@ -110,119 +196,128 @@ All routes verify home membership before any read or write.
 Same structure as the documents page:
 - Header: "Contractors" title + "Add contractor" button
 - Loading skeleton (3 placeholder rows)
-- Empty state with icon and prompt
+- Empty state with icon + prompt
 - Plain scrollable list using `ContractorRow`
-- `selectedContractor: ContractorRecord | null` state
-- Renders `ContractorDetailSheet` when a contractor is selected
+- `selectedContractor: Contractor | null` state → opens `ContractorDetailSheet`
 
-TanStack Query key: `["contractors", homeId]`
+Data: `const { data: contractors } = useContractors()`
 
 ### ContractorRow
-
-```typescript
-type ContractorRecord = {
-  id: string;
-  name: string;
-  company: string | null;
-  phone: string | null;
-  email: string | null;
-  specialty: string | null;
-  notes: string | null;
-  lastServiceDate: string | Date | null;
-  createdAt: string | Date;
-  updatedAt: string | Date;
-};
-```
 
 - Left: name (bold), specialty + company as subtext
 - Right: last service date (short format) if set
 - Delete button on hover, `e.stopPropagation()`
 - `role="button"`, `tabIndex={0}`, `cursor-pointer`, `onKeyDown` Enter handler
-- Calls `onDeleted()` after successful `DELETE /api/contractors/[id]`
+- Delete: `collection.delete(id)`, calls `onDeleted()` after `isPersisted`
 
 ### AddContractorSheet
 
-Form fields: name (required), company, phone, email, specialty. Notes and last service date are omitted — easier to fill via the detail sheet after creation.
+Fields: name (required), company, phone, email, specialty. Notes and last service date added via the detail sheet.
 
-On submit: `POST /api/contractors`, invalidates `["contractors", homeId]`, closes sheet.
+Submit: `collection.insert(draft => { draft.id = crypto.randomUUID(); ... })`, closes sheet.
 
 ### ContractorDetailSheet
 
 **Inline editing via `EditableField`:**
-- name, company, phone, email, specialty — single-line text
-- notes — textarea
-- last service date — date input
+- name, company, phone, email, specialty — `type="text"`
+- notes — `type="textarea"`
+- last service date — `type="date"`
 
-Each field saves independently on blur or Enter via `PATCH /api/contractors/[id] { fieldName: value }`. Escape reverts to previous value. Invalidates `["contractors", homeId]` on success.
+Each `onSave` calls `collection.update(contractor.id, draft => { draft[field] = value; draft.updatedAt = new Date(); })`.
 
 **Derived "Last linked service"** (read-only):
-- Fetches contractor's linked maintenance items via `GET /api/contractor-links?contractorId=xxx`
-- Resolves maintenance items from `useMaintenanceItems()` TanStack DB hook
-- Displays the most recent `lastCompletedAt` across linked items, or "—" if none
+- `const contractorLinks = useContractorLinks().data.filter(l => l.contractorId === contractor.id && l.entityType === "maintenance_item")`
+- `const { data: maintenanceItems } = useMaintenanceItems()`
+- Display most recent `lastCompletedAt` from matching items, or "—"
 
-**Linked entity sections** (below a Separator):
-- **Tasks** — fetches `GET /api/contractor-links?contractorId=xxx` (filtered to `entity_type=task`), resolves names from `useTasks()`, `AttachCombobox` for linking
-- **Maintenance** — same, filtered to `entity_type=maintenance_item`, resolves from `useMaintenanceItems()`
-- **Documents** — fetches `GET /api/document-links?homeId=xxx&entityType=contractor&entityId=cid`, resolves doc names from `["documents", homeId]` cache, `AttachCombobox` for linking (creates via `POST /api/document-links`)
+**Linked entity sections** (below Separator):
 
-Query key: `["contractor-links", "contractor", contractorId]` for the contractor's own links.
+*Tasks:*
+- `contractorLinks.filter(l => l.entityType === "task")`
+- Names resolved from `useTasks().data`
+- Attach: `contractorLinksCollection.insert(draft => { draft.contractorId = contractor.id; draft.entityType = "task"; draft.entityId = selectedTaskId; ... })`
+- Unlink: `contractorLinksCollection.delete(linkId)`
 
-**Delete button** at the bottom: confirm dialog → `DELETE /api/contractors/[id]` → `onDeleted()` → sheet closes, page refetches.
+*Maintenance:*
+- Same, `entityType === "maintenance_item"`, names from `useMaintenanceItems().data`
+
+*Documents:*
+- `useDocumentLinks().data.filter(l => l.entityType === "contractor" && l.entityId === contractor.id)`
+- Names resolved from `["documents", homeId]` TanStack Query cache (documents stay REST)
+- Attach: `documentLinksCollection.insert(...)`, Unlink: `documentLinksCollection.delete(...)`
+
+**Delete:** `contractorsCollection.delete(contractor.id)` → `onDeleted()` → sheet closes.
 
 ---
 
-### `EditableField` component (`src/components/editable-field.tsx`)
+### `EditableField` (`apps/web/src/components/editable-field.tsx`)
 
 ```typescript
 type Props = {
   value: string | null;
-  onSave: (value: string) => Promise<void>;
+  onSave: (value: string) => void;   // sync — collection mutations are synchronous + optimistic
   placeholder?: string;
   type?: "text" | "textarea" | "date";
   className?: string;
 };
 ```
 
-Behavior:
-- **Idle**: renders value as text, or placeholder in muted style if empty. Click anywhere on the field enters edit mode.
-- **Editing**: renders `<input>` or `<textarea>` with the current value. Auto-focuses on enter.
-- **Blur or Enter**: calls `onSave(newValue)`. Shows brief saving state (opacity reduction). Reverts to idle.
-- **Escape**: reverts to previous value without saving, returns to idle.
-- **Save error**: shows inline error message, stays in editing mode.
+- **Idle**: text value, or muted placeholder if empty. Click → edit mode.
+- **Editing**: `<input>` or `<textarea>`, auto-focused via `useRef + useEffect`.
+- **Blur or Enter**: calls `onSave(newValue)`, returns to idle.
+- **Escape**: reverts, returns to idle.
 
-Uses `useRef + useEffect` for auto-focus (not `autoFocus` — Biome a11y lint).
+No async/error state — collection mutations are optimistic and sync happens in the background.
 
 ---
 
-### Additions to existing sheets
+### Updated detail sheets
 
-**`TaskDetailSheet`** — add "Contractors" section below Documents:
-- Fetch: `GET /api/contractor-links?homeId=${homeId}&entityType=task&entityId=${task.id}`
-- Query key: `["contractor-links", "entity", "task", task.id]`
-- Resolve names from `["contractors", homeId]` TanStack Query cache (fetched if not already loaded)
-- `AttachCombobox` creates via `POST /api/contractor-links`, invalidates `["contractor-links"]`
+All three existing detail sheets are simplified significantly. The `useQuery` calls for links and the `fetch` mutation calls are replaced by collection hooks.
 
-**`MaintenanceDetailSheet`** — same pattern with `entityType=maintenance_item`.
+**Pattern for document links in each sheet:**
 
-**`DocumentDetailSheet`** — add contractors to the attach combobox:
-- Fetch contractors via `["contractors", homeId]` cache (same shared key)
-- Add `contractor::${id}` composite IDs to combobox items alongside existing `task::${id}` and `maintenance_item::${id}`
-- Existing link fetching already returns contractor-type links — update the name resolution to handle `contractor` entity type
+```typescript
+// Before (REST):
+const { data: links } = useQuery(["document-links", ...], async () => fetch(...))
+await fetch("/api/document-links", { method: "POST", body: ... })
+queryClient.invalidateQueries({ queryKey: ["document-links"] })
+
+// After (collection):
+const { data: allLinks, collection: documentLinksCollection } = useDocumentLinks()
+const links = allLinks.filter(l => l.entityType === "task" && l.entityId === task.id)
+documentLinksCollection.insert(draft => { draft.id = crypto.randomUUID(); ... })
+documentLinksCollection.delete(linkId)
+```
+
+No `linking` loading state, no `error` state, no `queryClient` needed for link operations.
+
+**`DocumentDetailSheet`** — filter: `l.documentId === doc.id`. Add contractor resolution: for `entityType === "contractor"` links, resolve names from `useContractors().data`. Add `contractor::${id}` items to the attach combobox.
+
+**`TaskDetailSheet`** — filter document links: `l.entityType === "task" && l.entityId === task.id`. Add Contractors section: filter contractor links + `useTasks` names + `AttachCombobox`.
+
+**`MaintenanceDetailSheet`** — same as task sheet, `entityType === "maintenance_item"`.
 
 ---
 
 ## Data Flow
 
-1. User clicks a contractor row → `ContractorDetailSheet` opens
-2. Sheet mounts → fetches `GET /api/contractor-links?contractorId=xxx` (one request)
-3. Entity names resolved from already-loaded TanStack DB / Query caches
-4. User edits a field → blur → `PATCH /api/contractors/[id]` → field returns to idle, `["contractors", homeId]` invalidated
-5. User opens attach combobox → options from already-loaded caches (no extra request)
-6. User selects → `POST /api/contractor-links` → `["contractor-links"]` prefix invalidated
-7. User clicks X on a link → `DELETE /api/contractor-links/[id]` → same invalidation
+**Reading links (all sheets):**
+1. Sheet opens — data already in local collection (no fetch)
+2. Filter collection in memory for the relevant entity
+3. Resolve names from other in-memory collections
+
+**Writing links:**
+1. User selects from combobox → `collection.insert(draft => ...)` → UI updates immediately (optimistic)
+2. Sync engine receives mutation in background, writes to D1
+3. No invalidation needed — collection state is reactive
+
+**Contractor field edits:**
+1. User edits field, blurs → `collection.update(id, draft => ...)` → immediate UI update
+2. Sync in background
 
 ---
 
 ## Authorization
 
-All contractor operations require the requesting user to be a member of the home the contractor belongs to. Verified via `home_members` in each route. The `PATCH` route accepts partial updates — only fields present in the request body are updated.
+Link creation verifies the user belongs to the relevant home via the sync engine's home-scoped Durable Object — the same authorization that guards all collection mutations. No per-route auth checks needed since the REST routes are removed.
