@@ -1,1 +1,0 @@
-CREATE UNIQUE INDEX "maintenance_reminders_sent_item_type_unique" ON "maintenance_reminders_sent" USING btree ("maintenance_item_id","type");

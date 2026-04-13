@@ -1,1 +1,0 @@
-CREATE UNIQUE INDEX "task_tags_home_id_name_unique" ON "task_tags" USING btree ("home_id",lower("name"));
