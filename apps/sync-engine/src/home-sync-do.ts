@@ -12,8 +12,6 @@ import type { SyncMutation, SyncPullResponse, SyncPushRequest } from "@honeydew/
  * 5. Broadcasts changes to connected WebSocket clients in real-time
  */
 export class HomeSyncDO extends DurableObject {
-  /** Map of WebSocket → clientId for broadcast filtering */
-  private sessions: Map<WebSocket, string> = new Map();
 
   /**
    * Handle incoming HTTP requests routed from the Hono worker.
@@ -117,6 +115,8 @@ export class HomeSyncDO extends DurableObject {
 
   /**
    * Upgrade to WebSocket for real-time push notifications.
+   * Uses the Hibernation API — clientId is stored on the socket itself
+   * so it survives DO hibernation between requests.
    */
   private handleWebSocket(_request: Request): Response {
     const url = new URL(_request.url);
@@ -126,17 +126,17 @@ export class HomeSyncDO extends DurableObject {
     const [client, server] = [pair[0], pair[1]];
 
     this.ctx.acceptWebSocket(server);
-    this.sessions.set(server, clientId);
-
-    server.addEventListener("close", () => {
-      this.sessions.delete(server);
-    });
-
-    server.addEventListener("error", () => {
-      this.sessions.delete(server);
-    });
+    server.serializeAttachment({ clientId });
 
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async webSocketClose(ws: WebSocket): Promise<void> {
+    ws.close();
+  }
+
+  async webSocketError(ws: WebSocket, _error: unknown): Promise<void> {
+    ws.close();
   }
 
   /**
@@ -238,14 +238,16 @@ export class HomeSyncDO extends DurableObject {
   /**
    * Broadcast a message to all connected WebSocket clients,
    * optionally excluding a specific client.
+   * Uses ctx.getWebSockets() so it works after DO hibernation.
    */
   private broadcast(message: string, excludeClientId?: string): void {
-    for (const [ws, clientId] of this.sessions) {
+    for (const ws of this.ctx.getWebSockets()) {
+      const { clientId } = ws.deserializeAttachment() ?? {};
       if (excludeClientId && clientId === excludeClientId) continue;
       try {
         ws.send(message);
       } catch {
-        this.sessions.delete(ws);
+        // socket already closed
       }
     }
   }

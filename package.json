@@ -1,20 +1,23 @@
 {
-  "name": "honeydew",
-  "private": true,
-  "workspaces": ["apps/*", "packages/*"],
-  "scripts": {
-    "build": "turbo run build",
-    "dev": "turbo run dev",
-    "lint": "turbo run lint",
-    "check": "biome check .",
-    "check:fix": "biome check --fix .",
-    "format": "biome format --fix .",
-    "typecheck": "turbo run typecheck"
-  },
   "devDependencies": {
     "@biomejs/biome": "^2.0.0",
     "turbo": "^2.5.0",
     "typescript": "^5.8.0"
   },
-  "packageManager": "bun@1.2.0"
+  "name": "honeydew",
+  "packageManager": "bun@1.2.0",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "check": "biome check .",
+    "check:fix": "biome check --fix .",
+    "dev": "turbo run dev",
+    "format": "biome format --fix .",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
 }

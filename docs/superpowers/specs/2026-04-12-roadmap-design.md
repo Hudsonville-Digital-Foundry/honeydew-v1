@@ -59,7 +59,7 @@ The v0 codebase proved the feature set (tasks, maintenance, documents, contracto
 ### M5 — Launch Prep
 *Polish and infrastructure before going public.*
 
-- Reminders + email notifications (Resend, daily cron on Cloudflare Workers Cron Triggers)
+- Reminders + email notifications (SendGrid, daily cron on Cloudflare Workers Cron Triggers; migrate to Cloudflare Email Sending when available)
 - Marketing site (landing page, pricing, about — reusing Next.js app router)
 - Onboarding experience polish (default maintenance schedule, quick-start flow, "useful in 10 minutes")
 - PWA manifest + offline UX (install prompt, offline indicator, service worker)
