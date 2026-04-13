@@ -1,26 +1,16 @@
 "use client";
 
-import type { Task } from "@honeydew/core";
+import type { DocumentLink, Task } from "@honeydew/core";
 import { Badge, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, X } from "lucide-react";
-import { useState } from "react";
 import { AttachCombobox } from "@/components/attach-combobox";
-import { useDb } from "@/lib/db/provider";
+import { useContractorLinks, useContractors, useDb, useDocumentLinks } from "@/lib/db";
 
 type DocumentRecord = {
   id: string;
   name: string;
   mimeType: string;
-  createdAt: string | Date;
-};
-
-type DocumentLink = {
-  id: string;
-  documentId: string;
-  entityType: string;
-  entityId: string;
-  homeId: string;
   createdAt: string | Date;
 };
 
@@ -46,21 +36,9 @@ type Props = {
 
 export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
   const { homeId } = useDb();
-  const queryClient = useQueryClient();
-  const [linking, setLinking] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const { data: links = [] } = useQuery<DocumentLink[]>({
-    queryKey: ["document-links", "entity", "task", task.id],
-    queryFn: async () => {
-      const res = await fetch(
-        `/api/document-links?homeId=${homeId}&entityType=task&entityId=${task.id}`,
-      );
-      if (!res.ok) throw new Error("Failed to load links");
-      return res.json();
-    },
-    enabled: open,
-  });
+  const { data: allDocLinks, collection: documentLinksCollection } = useDocumentLinks();
+  const { data: allContractorLinks, collection: contractorLinksCollection } = useContractorLinks();
+  const { data: contractors } = useContractors();
 
   const { data: allDocs = [] } = useQuery<DocumentRecord[]>({
     queryKey: ["documents", homeId],
@@ -72,49 +50,50 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
     enabled: open,
   });
 
-  const linkedDocIds = new Set(links.map((l) => l.documentId));
-
-  const comboboxItems = allDocs
+  // Document links for this task
+  const docLinks = allDocLinks.filter((l) => l.entityType === "task" && l.entityId === task.id);
+  const linkedDocIds = new Set(docLinks.map((l) => l.documentId));
+  const docComboboxItems = allDocs
     .filter((d) => !linkedDocIds.has(d.id))
     .map((d) => ({ id: d.id, label: d.name }));
 
-  const linkedDocs = links
-    .map((link) => ({
-      link,
-      doc: allDocs.find((d) => d.id === link.documentId),
-    }))
-    .filter((item): item is { link: DocumentLink; doc: DocumentRecord } => item.doc !== undefined);
+  // Contractor links for this task
+  const contractorLinks = allContractorLinks.filter(
+    (l) => l.entityType === "task" && l.entityId === task.id,
+  );
+  const linkedContractorIds = new Set(contractorLinks.map((l) => l.contractorId));
+  const contractorComboboxItems = contractors
+    .filter((c) => !linkedContractorIds.has(c.id))
+    .map((c) => ({ id: c.id, label: c.name }));
 
-  async function handleAttach(documentId: string) {
-    setLinking(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/document-links", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ documentId, entityType: "task", entityId: task.id }),
-      });
-      if (!res.ok) {
-        const body = (await res.json()) as { error?: string };
-        throw new Error(body.error ?? `Failed to attach (${res.status})`);
-      }
-      queryClient.invalidateQueries({ queryKey: ["document-links"] });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to attach document");
-    } finally {
-      setLinking(false);
-    }
+  function handleAttachDoc(documentId: string) {
+    documentLinksCollection.insert({
+      id: crypto.randomUUID(),
+      documentId,
+      entityType: "task",
+      entityId: task.id,
+      homeId,
+      createdAt: new Date(),
+    } satisfies DocumentLink);
   }
 
-  async function handleUnlink(linkId: string) {
-    setError(null);
-    try {
-      const res = await fetch(`/api/document-links/${linkId}`, { method: "DELETE" });
-      if (!res.ok) throw new Error(`Failed to remove link (${res.status})`);
-      queryClient.invalidateQueries({ queryKey: ["document-links"] });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to remove link");
-    }
+  function handleUnlinkDoc(linkId: string) {
+    documentLinksCollection.delete(linkId);
+  }
+
+  function handleAttachContractor(contractorId: string) {
+    contractorLinksCollection.insert({
+      id: crypto.randomUUID(),
+      contractorId,
+      entityType: "task",
+      entityId: task.id,
+      homeId,
+      createdAt: new Date(),
+    });
+  }
+
+  function handleUnlinkContractor(linkId: string) {
+    contractorLinksCollection.delete(linkId);
   }
 
   const dueDate = task.dueDate
@@ -148,46 +127,85 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
           <div className="space-y-3">
             <h3 className="text-sm font-medium">Documents</h3>
 
-            {linkedDocs.length === 0 ? (
+            {docLinks.length === 0 ? (
               <p className="text-muted-foreground text-sm">No documents attached.</p>
             ) : (
               <ul className="space-y-1.5">
-                {linkedDocs.map(({ link, doc }) => (
-                  <li key={link.id} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm">{doc.name}</span>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <a
-                        href={`/api/documents/${doc.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-muted-foreground hover:text-foreground"
-                        aria-label="Open document"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => handleUnlink(link.id)}
-                        className="text-muted-foreground hover:text-destructive transition-colors"
-                        aria-label="Remove document"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </li>
-                ))}
+                {docLinks.map((link) => {
+                  const doc = allDocs.find((d) => d.id === link.documentId);
+                  if (!doc) return null;
+                  return (
+                    <li key={link.id} className="flex items-center justify-between gap-2">
+                      <span className="truncate text-sm">{doc.name}</span>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <a
+                          href={`/api/documents/${doc.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-muted-foreground hover:text-foreground"
+                          aria-label="Open document"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleUnlinkDoc(link.id)}
+                          className="text-muted-foreground hover:text-destructive transition-colors"
+                          aria-label="Remove document"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             )}
 
             <AttachCombobox
-              items={comboboxItems}
-              onSelect={handleAttach}
+              items={docComboboxItems}
+              onSelect={handleAttachDoc}
               placeholder="Search documents…"
-              disabled={linking}
               triggerLabel="Attach document"
             />
+          </div>
 
-            {error && <p className="text-destructive text-xs">{error}</p>}
+          <Separator />
+
+          {/* Contractors */}
+          <div className="space-y-3">
+            <h3 className="text-sm font-medium">Contractors</h3>
+
+            {contractorLinks.length === 0 ? (
+              <p className="text-muted-foreground text-sm">No contractors linked.</p>
+            ) : (
+              <ul className="space-y-1.5">
+                {contractorLinks.map((link) => {
+                  const contractor = contractors.find((c) => c.id === link.contractorId);
+                  if (!contractor) return null;
+                  return (
+                    <li key={link.id} className="flex items-center justify-between gap-2">
+                      <span className="truncate text-sm">{contractor.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleUnlinkContractor(link.id)}
+                        className="text-muted-foreground hover:text-destructive shrink-0 transition-colors"
+                        aria-label="Remove contractor"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            <AttachCombobox
+              items={contractorComboboxItems}
+              onSelect={handleAttachContractor}
+              placeholder="Search contractors…"
+              triggerLabel="Link contractor"
+            />
           </div>
         </div>
       </SheetContent>
