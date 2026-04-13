@@ -1,14 +1,14 @@
+import { requireAuth } from "@/lib/require-auth";
 import { BottomTabBar, Sidebar } from "@/components/app-nav";
 
-// TODO: replace with real home name from session once auth is wired
-const HOME_NAME = "My Home";
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const { user, homeId } = await requireAuth();
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-screen overflow-hidden">
       {/* Desktop sidebar */}
       <div className="hidden md:flex md:shrink-0">
-        <Sidebar homeName={HOME_NAME} />
+        <Sidebar homeName={user.name} homeId={homeId} />
       </div>
 
       {/* Main content */}

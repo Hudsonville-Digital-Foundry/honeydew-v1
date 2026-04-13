@@ -28,7 +28,7 @@ const navItems = [
   { href: "/contractors", label: "Contractors", icon: Users },
 ];
 
-export function Sidebar({ homeName }: { homeName: string }) {
+export function Sidebar({ homeName, homeId: _homeId }: { homeName: string; homeId: string }) {
   const pathname = usePathname();
 
   return (
