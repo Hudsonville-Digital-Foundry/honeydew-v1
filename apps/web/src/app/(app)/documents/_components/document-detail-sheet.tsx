@@ -38,6 +38,7 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
   const queryClient = useQueryClient();
   const [deleting, setDeleting] = useState(false);
   const [linking, setLinking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const { data: links = [] } = useQuery<DocumentLink[]>({
     queryKey: ["document-links", "document", doc.id],
@@ -66,21 +67,34 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
     const entityType = compositeId.slice(0, sep);
     const entityId = compositeId.slice(sep + 2);
     setLinking(true);
+    setError(null);
     try {
-      await fetch("/api/document-links", {
+      const res = await fetch("/api/document-links", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ documentId: doc.id, entityType, entityId }),
       });
+      if (!res.ok) {
+        const body = await res.json<{ error?: string }>();
+        throw new Error(body.error ?? `Failed to link (${res.status})`);
+      }
       queryClient.invalidateQueries({ queryKey: ["document-links", "document", doc.id] });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to link");
     } finally {
       setLinking(false);
     }
   }
 
   async function handleUnlink(linkId: string) {
-    await fetch(`/api/document-links/${linkId}`, { method: "DELETE" });
-    queryClient.invalidateQueries({ queryKey: ["document-links", "document", doc.id] });
+    setError(null);
+    try {
+      const res = await fetch(`/api/document-links/${linkId}`, { method: "DELETE" });
+      if (!res.ok) throw new Error(`Failed to remove link (${res.status})`);
+      queryClient.invalidateQueries({ queryKey: ["document-links", "document", doc.id] });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to remove link");
+    }
   }
 
   async function handleDelete() {
@@ -187,6 +201,8 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
               disabled={linking}
               triggerLabel="Link to task or maintenance item"
             />
+
+            {error && <p className="text-destructive text-xs">{error}</p>}
           </div>
         </div>
       </SheetContent>
