@@ -1,0 +1,52 @@
+import { relations } from "drizzle-orm";
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { homes } from "./homes";
+
+export const maintenanceItems = sqliteTable("maintenance_items", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  homeId: text("home_id")
+    .notNull()
+    .references(() => homes.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  description: text("description"),
+  intervalType: text("interval_type", { enum: ["days", "weeks", "months", "seasonal"] }).notNull(),
+  intervalValue: integer("interval_value").notNull(),
+  season: text("season", { enum: ["spring", "summer", "fall", "winter"] }),
+  lastCompletedAt: integer("last_completed_at", { mode: "timestamp" }),
+  nextDueAt: integer("next_due_at", { mode: "timestamp" }),
+  createdAt: integer("created_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date())
+    .$onUpdate(() => new Date()),
+});
+
+export const maintenanceCompletions = sqliteTable("maintenance_completions", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  itemId: text("item_id")
+    .notNull()
+    .references(() => maintenanceItems.id, { onDelete: "cascade" }),
+  completedById: text("completed_by_id").notNull(),
+  completedAt: integer("completed_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  notes: text("notes"),
+});
+
+export const maintenanceItemsRelations = relations(maintenanceItems, ({ one, many }) => ({
+  home: one(homes, { fields: [maintenanceItems.homeId], references: [homes.id] }),
+  completions: many(maintenanceCompletions),
+}));
+
+export const maintenanceCompletionsRelations = relations(maintenanceCompletions, ({ one }) => ({
+  item: one(maintenanceItems, {
+    fields: [maintenanceCompletions.itemId],
+    references: [maintenanceItems.id],
+  }),
+}));
