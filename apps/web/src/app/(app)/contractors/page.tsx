@@ -1,8 +1,63 @@
+"use client";
+
+import type { Contractor } from "@honeydew/core";
+import { Separator } from "@honeydew/ui";
+import { Users } from "lucide-react";
+import { useState } from "react";
+import { useContractors } from "@/lib/db";
+import { AddContractorSheet } from "./_components/add-contractor-sheet";
+import { ContractorDetailSheet } from "./_components/contractor-detail-sheet";
+import { ContractorRow } from "./_components/contractor-row";
+
 export default function ContractorsPage() {
+  const { data: contractors } = useContractors();
+  const [selected, setSelected] = useState<Contractor | null>(null);
+
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold">Contractors</h1>
-      <p className="text-muted-foreground mt-1 text-sm">Coming in M3.</p>
+    <div className="mx-auto max-w-2xl px-4 py-8">
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold">Contractors</h1>
+          <p className="text-muted-foreground mt-1 text-sm">Service providers for your home.</p>
+        </div>
+        <AddContractorSheet />
+      </div>
+
+      {contractors.length === 0 ? (
+        <div className="border rounded-lg px-6 py-12 text-center">
+          <Users className="text-muted-foreground mx-auto mb-3 h-8 w-8" />
+          <p className="text-sm font-medium">No contractors yet</p>
+          <p className="text-muted-foreground mt-1 text-xs">
+            Add a contractor above to get started.
+          </p>
+        </div>
+      ) : (
+        <div className="bg-card border rounded-lg px-4">
+          {contractors.map((contractor, i) => (
+            <div key={contractor.id}>
+              {i > 0 && <Separator />}
+              <ContractorRow
+                contractor={contractor}
+                onClick={() => setSelected(contractor)}
+                onDeleted={() => {
+                  if (selected?.id === contractor.id) setSelected(null);
+                }}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {selected && (
+        <ContractorDetailSheet
+          contractor={selected}
+          open={!!selected}
+          onOpenChange={(o) => {
+            if (!o) setSelected(null);
+          }}
+          onDeleted={() => setSelected(null)}
+        />
+      )}
     </div>
   );
 }
