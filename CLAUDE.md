@@ -1,78 +1,103 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to Claude Code when working with this repository.
 
 ## Commands
 
 ```bash
-bun dev          # Start development server at localhost:3000
-bun build        # Production build
-bun lint         # Run ESLint
+# From repo root (via Turborepo)
+bun dev              # Start all dev servers
+bun build            # Production build all apps
+bun lint             # Lint all packages (Biome)
+bun check            # Biome check (lint + format)
+bun check:fix        # Biome auto-fix
+bun typecheck        # TypeScript check all packages
 
-bun db:generate  # Generate Drizzle migrations from schema changes
-bun db:migrate   # Apply pending migrations to Neon database
-bun db:studio    # Open Drizzle Studio (visual DB browser)
+# From packages/db
+bun db:generate      # Generate Drizzle migrations from schema changes
+bun db:migrate       # Apply pending migrations
+
+# From apps/sync-engine
+bun dev              # Start Wrangler dev server (Workers + DO)
+bun deploy           # Deploy to Cloudflare Workers
+
+# From apps/web
+bun dev              # Start Next.js dev server
+bun preview          # Build + preview on Workers locally
+bun deploy           # Build + deploy to Cloudflare Workers via OpenNext
 ```
 
 No test suite is configured yet.
 
 ## Architecture
 
-**Honeydew** is a SaaS home management platform. The **home** (not the user) is the primary organizing entity — all data is scoped to a home, and users belong to homes via `home_members`.
+**Honeydew** is an offline-first home management platform. The **home** (not the user) is the primary organizing entity — all data is scoped to a home, and users belong to homes via `home_members`.
 
-Built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, shadcn/ui (`radix-mira` style).
+### Monorepo structure (Turborepo + Bun workspaces)
 
-### Path alias
+```
+apps/
+  web/               # Next.js — marketing site + authenticated dashboard
+  sync-engine/       # Hono on Cloudflare Workers — sync API + Durable Objects
 
-`@/*` maps to `src/`
+packages/
+  core/              # Shared types, enums, domain logic, scheduling utils
+  db/                # Drizzle ORM (SQLite/D1) schema + migrations
+  ui/                # Shared React components, shadcn/ui, Tailwind theme
+  sync-client/       # Client-side sync protocol (used by web, future native apps)
+  tsconfig/          # Shared TypeScript configurations
+```
 
-### Route groups
+### Key technology choices
 
-- `src/app/(marketing)/` — Public marketing pages
-- `src/app/(auth)/` — Login, register, magic link pages
-- `src/app/(app)/` — Authenticated app (dashboard, tasks, maintenance, documents, contractors, settings)
+- **Turborepo** for monorepo task orchestration
+- **Bun** as package manager
+- **Biome** for linting + formatting (replaces ESLint/Prettier)
+- **TanStack Query** for data fetching/caching in the web app
+- **TanStack Store** for client-side state management
+- **Drizzle ORM** with SQLite dialect (targeting Cloudflare D1)
+- **Hono** on Cloudflare Workers for the sync engine API
+- **Cloudflare Durable Objects** for per-home sync state + conflict resolution
+- **OpenNext** for deploying Next.js to Cloudflare Workers
+- **shadcn/ui** with `new-york` style, components live in `packages/ui/`
+- **Tailwind CSS v4** — configured via `@import "tailwindcss"` in globals.css
 
-All routes under `/dashboard`, `/tasks`, `/maintenance`, `/documents`, `/contractors`, `/settings`, `/onboarding` are protected by `middleware.ts`.
+### Path aliases
 
-### Feature structure
-
-Business logic lives in `src/features/<domain>/` (server actions, queries, types per domain).
-
-### Database
-
-- **Drizzle ORM** with `@neondatabase/serverless` (WebSockets driver)
-- Schema files: `src/db/schema/` — one file per domain, exported from `src/db/schema/index.ts`
-- Migrations: `src/db/migrations/`
-- DB client: `src/db/index.ts`
-- **Better Auth** manages its own tables (`user`, `session`, `account`, `verification`) — do NOT add these to Drizzle schema files
-
-### Auth
-
-Better Auth (`src/lib/auth.ts`) with email/password and magic link. Client-side: `src/lib/auth-client.ts`.
-
-Every server action that needs authentication calls `requireAuth()` from `src/lib/require-auth.ts`, which returns `{ user, homeId, role }` or redirects.
-
-### Key libraries
-
-- **`src/lib/r2.ts`** — Cloudflare R2 client (`getUploadUrl`, `getDownloadUrl`, `deleteObject`)
-- **`src/lib/email.ts`** — Resend client (`resend` export)
-- **`src/lib/require-auth.ts`** — Auth + home-scoping guard for server actions
-
-### UI stack
-
-- **`radix-ui`** + **`@base-ui/react`** (Combobox) — two Radix-family libraries
-- **`class-variance-authority`** for component variants
-- **`lucide-react`** for icons — use `data-icon="inline-start"` / `data-icon="inline-end"` on SVGs inside buttons
-- **Tailwind v4** — configured via `@import "tailwindcss"` in globals.css; no `tailwind.config` file; theme tokens in `globals.css` using `@theme inline`
+- `@/*` maps to `./src/*` in both `apps/web` and `apps/sync-engine`
+- `@honeydew/ui/*` maps to `../../packages/ui/src/*` in `apps/web`
 
 ### Adding shadcn components
 
 ```bash
-bunx shadcn add <component>
+# Run from apps/web — components install into packages/ui
+cd apps/web && bunx shadcn add <component>
 ```
 
-Components land in `src/components/ui/` with `radix-mira` style.
+Components land in `packages/ui/src/components/` via the `components.json` alias config.
 
-### Environment variables
+### Database
 
-See `.env.example` for all required vars: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL`, R2 vars (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL`), `RESEND_API_KEY`, `RESEND_FROM_EMAIL`.
+- **Drizzle ORM** with SQLite dialect (for Cloudflare D1)
+- Schema files: `packages/db/src/schema/` — one file per domain
+- Migrations: `packages/db/migrations/`
+- All tables use text UUIDs as primary keys with `crypto.randomUUID()`
+- Timestamps stored as integers (Unix epoch) via `{ mode: "timestamp" }`
+- All feature tables include `homeId` FK with cascade delete
+
+### Sync engine (Durable Objects)
+
+- Each "home" gets its own `HomeSyncDO` Durable Object instance
+- Sync uses field-level last-write-wins (LWW) conflict resolution
+- Clients push/pull mutations via HTTP or connect via WebSocket for real-time
+- DO storage keys: `entity:{table}:{rowId}` for state, `meta:{table}:{rowId}` for field timestamps, `log:{timestamp}:{id}` for mutation replay
+
+### Cloudflare platform
+
+| Service | Purpose |
+|---|---|
+| **Workers** | Hosts both the web app (OpenNext) and sync engine (Hono) |
+| **Durable Objects** | Per-home sync state + conflict resolution |
+| **D1** | Authoritative SQLite database |
+| **R2** | File storage (documents, photos) |
+| **Cron Triggers** | Scheduled reminders, sync garbage collection |
