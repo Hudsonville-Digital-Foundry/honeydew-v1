@@ -1,11 +1,11 @@
 "use client";
 
+import type { DocumentLink } from "@honeydew/core";
 import { Button, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, File, FileImage, FileText, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { AttachCombobox } from "@/components/attach-combobox";
-import { useMaintenanceItems, useTasks } from "@/lib/db";
+import { useContractors, useDb, useDocumentLinks, useMaintenanceItems, useTasks } from "@/lib/db";
 import { fileTypeLabel, formatFileSize, isImage, isPdf } from "./file-utils";
 
 type DocumentRecord = {
@@ -13,15 +13,6 @@ type DocumentRecord = {
   name: string;
   size: number;
   mimeType: string;
-  createdAt: string | Date;
-};
-
-type DocumentLink = {
-  id: string;
-  documentId: string;
-  entityType: string;
-  entityId: string;
-  homeId: string;
   createdAt: string | Date;
 };
 
@@ -33,68 +24,45 @@ type Props = {
 };
 
 export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Props) {
+  const { homeId } = useDb();
   const { data: tasks } = useTasks();
   const { data: maintenanceItems } = useMaintenanceItems();
-  const queryClient = useQueryClient();
+  const { data: contractors } = useContractors();
+  const { data: allLinks, collection: documentLinksCollection } = useDocumentLinks();
   const [deleting, setDeleting] = useState(false);
-  const [linking, setLinking] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const { data: links = [] } = useQuery<DocumentLink[]>({
-    queryKey: ["document-links", "document", doc.id],
-    queryFn: async () => {
-      const res = await fetch(`/api/document-links?documentId=${doc.id}`);
-      if (!res.ok) throw new Error("Failed to load links");
-      return res.json();
-    },
-    enabled: open,
-  });
-
-  const linkedIds = new Set(links.map((l) => l.entityId));
+  const links = allLinks.filter((l) => l.documentId === doc.id);
+  const linkedEntityIds = new Set(links.map((l) => l.entityId));
 
   const comboboxItems = [
     ...tasks
-      .filter((t) => !linkedIds.has(t.id))
+      .filter((t) => !linkedEntityIds.has(t.id))
       .map((t) => ({ id: `task::${t.id}`, label: `Task: ${t.title}` })),
     ...maintenanceItems
-      .filter((m) => !linkedIds.has(m.id))
+      .filter((m) => !linkedEntityIds.has(m.id))
       .map((m) => ({ id: `maintenance_item::${m.id}`, label: `Maintenance: ${m.title}` })),
+    ...contractors
+      .filter((c) => !linkedEntityIds.has(c.id))
+      .map((c) => ({ id: `contractor::${c.id}`, label: `Contractor: ${c.name}` })),
   ];
 
-  async function handleAttach(compositeId: string) {
+  function handleAttach(compositeId: string) {
     const sep = compositeId.indexOf("::");
     if (sep === -1) return;
-    const entityType = compositeId.slice(0, sep);
+    const entityType = compositeId.slice(0, sep) as DocumentLink["entityType"];
     const entityId = compositeId.slice(sep + 2);
-    setLinking(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/document-links", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ documentId: doc.id, entityType, entityId }),
-      });
-      if (!res.ok) {
-        const body = (await res.json()) as { error?: string };
-        throw new Error(body.error ?? `Failed to link (${res.status})`);
-      }
-      queryClient.invalidateQueries({ queryKey: ["document-links"] });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to link");
-    } finally {
-      setLinking(false);
-    }
+    documentLinksCollection.insert({
+      id: crypto.randomUUID(),
+      documentId: doc.id,
+      entityType,
+      entityId,
+      homeId,
+      createdAt: new Date(),
+    });
   }
 
-  async function handleUnlink(linkId: string) {
-    setError(null);
-    try {
-      const res = await fetch(`/api/document-links/${linkId}`, { method: "DELETE" });
-      if (!res.ok) throw new Error(`Failed to remove link (${res.status})`);
-      queryClient.invalidateQueries({ queryKey: ["document-links"] });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to remove link");
-    }
+  function handleUnlink(linkId: string) {
+    documentLinksCollection.delete(linkId);
   }
 
   async function handleDelete() {
@@ -109,7 +77,7 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
     }
   }
 
-  function getLinkLabel(link: DocumentLink): string {
+  function getLinkLabel(link: { entityType: string; entityId: string }): string {
     if (link.entityType === "task") {
       const task = tasks.find((t) => t.id === link.entityId);
       return task ? `Task: ${task.title}` : "Task (deleted)";
@@ -117,6 +85,10 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
     if (link.entityType === "maintenance_item") {
       const item = maintenanceItems.find((m) => m.id === link.entityId);
       return item ? `Maintenance: ${item.title}` : "Maintenance (deleted)";
+    }
+    if (link.entityType === "contractor") {
+      const contractor = contractors.find((c) => c.id === link.entityId);
+      return contractor ? `Contractor: ${contractor.name}` : "Contractor (deleted)";
     }
     return `${link.entityType}: ${link.entityId}`;
   }
@@ -199,12 +171,9 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
             <AttachCombobox
               items={comboboxItems}
               onSelect={handleAttach}
-              placeholder="Search tasks and maintenance items…"
-              disabled={linking}
-              triggerLabel="Link to task or maintenance item"
+              placeholder="Search tasks, maintenance, contractors…"
+              triggerLabel="Link to entity"
             />
-
-            {error && <p className="text-destructive text-xs">{error}</p>}
           </div>
         </div>
       </SheetContent>
