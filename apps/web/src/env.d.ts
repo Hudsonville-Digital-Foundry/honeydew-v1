@@ -3,4 +3,5 @@
 interface CloudflareEnv {
   DB: D1Database;
   ASSETS: Fetcher;
+  R2_BUCKET: R2Bucket;
 }

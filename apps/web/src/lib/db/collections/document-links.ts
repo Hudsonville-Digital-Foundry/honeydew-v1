@@ -34,12 +34,14 @@ type Options = {
   client: SyncClient;
 };
 
-export function createDocumentLinksCollection({ homeId, clientId, syncEngineUrl, client }: Options) {
-  const push = (
-    type: "insert" | "delete",
-    rowId: string,
-    data: Record<string, unknown> | null,
-  ) => pushMutation(client, clientId, "document_links", type, rowId, data);
+export function createDocumentLinksCollection({
+  homeId,
+  clientId,
+  syncEngineUrl,
+  client,
+}: Options) {
+  const push = (type: "insert" | "delete", rowId: string, data: Record<string, unknown> | null) =>
+    pushMutation(client, clientId, "document_links", type, rowId, data);
 
   return createCollection<DocumentLink, string>({
     id: `document_links:${homeId}`,

@@ -36,7 +36,8 @@ export const DEFAULT_MAINTENANCE_ITEMS: DefaultMaintenanceItem[] = [
   },
   {
     title: "Run water in unused fixtures",
-    description: "Run water through guest baths, utility sinks, and floor drains to prevent trap evaporation.",
+    description:
+      "Run water through guest baths, utility sinks, and floor drains to prevent trap evaporation.",
     intervalType: "months",
     intervalValue: 3,
   },
@@ -51,7 +52,8 @@ export const DEFAULT_MAINTENANCE_ITEMS: DefaultMaintenanceItem[] = [
   },
   {
     title: "Service A/C (pre-season)",
-    description: "Schedule HVAC tune-up before summer. Clean condenser coils and check refrigerant.",
+    description:
+      "Schedule HVAC tune-up before summer. Clean condenser coils and check refrigerant.",
     intervalType: "seasonal",
     intervalValue: 1,
     season: "spring",
@@ -81,7 +83,8 @@ export const DEFAULT_MAINTENANCE_ITEMS: DefaultMaintenanceItem[] = [
   },
   {
     title: "Service furnace / heat pump",
-    description: "Schedule HVAC tune-up before heating season. Replace filter before turning on heat.",
+    description:
+      "Schedule HVAC tune-up before heating season. Replace filter before turning on heat.",
     intervalType: "seasonal",
     intervalValue: 1,
     season: "fall",
@@ -104,25 +107,29 @@ export const DEFAULT_MAINTENANCE_ITEMS: DefaultMaintenanceItem[] = [
   // Annual
   {
     title: "Flush water heater",
-    description: "Drain 2–3 gallons to remove sediment buildup. Extends heater life and efficiency.",
+    description:
+      "Drain 2–3 gallons to remove sediment buildup. Extends heater life and efficiency.",
     intervalType: "months",
     intervalValue: 12,
   },
   {
     title: "Clean dryer vent",
-    description: "Disconnect vent duct and clear lint buildup. A clogged dryer vent is a fire hazard.",
+    description:
+      "Disconnect vent duct and clear lint buildup. A clogged dryer vent is a fire hazard.",
     intervalType: "months",
     intervalValue: 12,
   },
   {
     title: "Inspect chimney & fireplace",
-    description: "Have chimney swept and inspected by a certified professional before using fireplace.",
+    description:
+      "Have chimney swept and inspected by a certified professional before using fireplace.",
     intervalType: "months",
     intervalValue: 12,
   },
   {
     title: "Deep clean refrigerator coils",
-    description: "Vacuum coils at the back or bottom of the fridge. Improves efficiency and extends life.",
+    description:
+      "Vacuum coils at the back or bottom of the fridge. Improves efficiency and extends life.",
     intervalType: "months",
     intervalValue: 12,
   },

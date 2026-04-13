@@ -44,11 +44,7 @@ export const contractorLinks = sqliteTable(
       .$defaultFn(() => new Date()),
   },
   (table) => [
-    uniqueIndex("contractor_links_uidx").on(
-      table.contractorId,
-      table.entityType,
-      table.entityId,
-    ),
+    uniqueIndex("contractor_links_uidx").on(table.contractorId, table.entityType, table.entityId),
   ],
 );
 

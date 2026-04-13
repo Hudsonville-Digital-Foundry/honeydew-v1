@@ -1,5 +1,3 @@
-export { cn } from "./lib/utils";
-
 export { Avatar, AvatarFallback, AvatarImage } from "./components/avatar";
 export { Badge, badgeVariants } from "./components/badge";
 export { Button, buttonVariants } from "./components/button";
@@ -33,3 +31,4 @@ export {
   SheetTrigger,
 } from "./components/sheet";
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./components/tooltip";
+export { cn } from "./lib/utils";

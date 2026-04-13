@@ -1,6 +1,5 @@
 "use client";
 
-import type { Contractor } from "@honeydew/core";
 import { Separator } from "@honeydew/ui";
 import { Users } from "lucide-react";
 import { useState } from "react";
@@ -11,7 +10,8 @@ import { ContractorRow } from "./_components/contractor-row";
 
 export default function ContractorsPage() {
   const { data: contractors } = useContractors();
-  const [selected, setSelected] = useState<Contractor | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = contractors.find((c) => c.id === selectedId) ?? null;
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
@@ -38,9 +38,9 @@ export default function ContractorsPage() {
               {i > 0 && <Separator />}
               <ContractorRow
                 contractor={contractor}
-                onClick={() => setSelected(contractor)}
+                onClick={() => setSelectedId(contractor.id)}
                 onDeleted={() => {
-                  if (selected?.id === contractor.id) setSelected(null);
+                  if (selectedId === contractor.id) setSelectedId(null);
                 }}
               />
             </div>
@@ -53,9 +53,9 @@ export default function ContractorsPage() {
           contractor={selected}
           open={!!selected}
           onOpenChange={(o) => {
-            if (!o) setSelected(null);
+            if (!o) setSelectedId(null);
           }}
-          onDeleted={() => setSelected(null)}
+          onDeleted={() => setSelectedId(null)}
         />
       )}
     </div>

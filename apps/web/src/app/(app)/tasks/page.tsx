@@ -79,7 +79,9 @@ export default function TasksPage() {
         <TaskDetailSheet
           task={selectedTask}
           open={!!selectedTask}
-          onOpenChange={(o) => { if (!o) setSelectedTask(null); }}
+          onOpenChange={(o) => {
+            if (!o) setSelectedTask(null);
+          }}
         />
       )}
     </div>

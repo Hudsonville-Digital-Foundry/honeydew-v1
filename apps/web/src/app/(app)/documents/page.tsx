@@ -21,7 +21,11 @@ export default function DocumentsPage() {
   const { homeId } = useDb();
   const [selectedDoc, setSelectedDoc] = useState<DocumentRecord | null>(null);
 
-  const { data: docs = [], isFetching, refetch } = useQuery<DocumentRecord[]>({
+  const {
+    data: docs = [],
+    isFetching,
+    refetch,
+  } = useQuery<DocumentRecord[]>({
     queryKey: ["documents", homeId],
     queryFn: async () => {
       const res = await fetch(`/api/documents?homeId=${homeId}`);
@@ -57,9 +61,7 @@ export default function DocumentsPage() {
         <div className="border rounded-lg px-6 py-12 text-center">
           <FileX className="text-muted-foreground mx-auto mb-3 h-8 w-8" />
           <p className="text-sm font-medium">No documents yet</p>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Upload a file above to get started.
-          </p>
+          <p className="text-muted-foreground mt-1 text-xs">Upload a file above to get started.</p>
         </div>
       ) : (
         <div className="bg-card border rounded-lg px-4">
@@ -80,7 +82,9 @@ export default function DocumentsPage() {
         <DocumentDetailSheet
           doc={selectedDoc}
           open={!!selectedDoc}
-          onOpenChange={(open) => { if (!open) setSelectedDoc(null); }}
+          onOpenChange={(open) => {
+            if (!open) setSelectedDoc(null);
+          }}
           onDeleted={() => refetch()}
         />
       )}

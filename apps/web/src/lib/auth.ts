@@ -1,8 +1,8 @@
+import * as schema from "@honeydew/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { magicLink } from "better-auth/plugins";
 import { drizzle } from "drizzle-orm/d1";
-import * as schema from "@honeydew/db";
 
 /**
  * Create a Better Auth instance bound to a specific D1 database.
@@ -34,12 +34,10 @@ export function createAuth(d1: D1Database) {
 
     session: {
       expiresIn: 60 * 60 * 24 * 30, // 30 days
-      updateAge: 60 * 60 * 24,       // refresh if older than 1 day
+      updateAge: 60 * 60 * 24, // refresh if older than 1 day
     },
 
-    trustedOrigins: [
-      process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
-    ],
+    trustedOrigins: [process.env.BETTER_AUTH_URL ?? "http://localhost:3000"],
   });
 }
 

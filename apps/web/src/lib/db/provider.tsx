@@ -4,21 +4,15 @@ import { SyncClient } from "@honeydew/sync-client";
 import { createContext, useContext, useEffect, useState } from "react";
 import { getOrCreateClientId } from "./client-id";
 import {
-  createContractorLinksCollection,
   type ContractorLinksCollection,
+  createContractorLinksCollection,
 } from "./collections/contractor-links";
-import {
-  createContractorsCollection,
-  type ContractorsCollection,
-} from "./collections/contractors";
+import { type ContractorsCollection, createContractorsCollection } from "./collections/contractors";
 import {
   createDocumentLinksCollection,
   type DocumentLinksCollection,
 } from "./collections/document-links";
-import {
-  createMaintenanceCollection,
-  type MaintenanceCollection,
-} from "./collections/maintenance";
+import { createMaintenanceCollection, type MaintenanceCollection } from "./collections/maintenance";
 import { createTasksCollection, type TasksCollection } from "./collections/tasks";
 
 type DbCollections = {

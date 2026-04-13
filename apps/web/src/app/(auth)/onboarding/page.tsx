@@ -1,9 +1,9 @@
+import { homeMembers } from "@honeydew/db";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { homeMembers } from "@honeydew/db";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { createAuth } from "@/lib/auth";
 import { OnboardingForm } from "./_components/onboarding-form";
 
@@ -33,16 +33,16 @@ export default async function OnboardingPage() {
         </div>
         <h1 className="text-2xl font-bold tracking-tight">Set up your home</h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          Give your home a name to get started. We'll seed a maintenance schedule to keep
-          things running smoothly.
+          Give your home a name to get started. We'll seed a maintenance schedule to keep things
+          running smoothly.
         </p>
       </div>
 
       <OnboardingForm />
 
       <p className="text-muted-foreground mt-6 text-xs">
-        We'll add {16} starter maintenance items — filter changes, gutter cleaning, and more.
-        You can edit or remove any of them after setup.
+        We'll add {16} starter maintenance items — filter changes, gutter cleaning, and more. You
+        can edit or remove any of them after setup.
       </p>
     </div>
   );

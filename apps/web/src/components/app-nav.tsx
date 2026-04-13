@@ -1,23 +1,9 @@
 "use client";
 
+import { cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@honeydew/ui";
+import { CheckSquare, FileText, Gauge, Leaf, Settings, Users, Wrench } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  CheckSquare,
-  FileText,
-  Gauge,
-  Leaf,
-  Settings,
-  Users,
-  Wrench,
-} from "lucide-react";
-import { cn } from "@honeydew/ui";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@honeydew/ui";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: Gauge },
@@ -36,9 +22,7 @@ export function Sidebar({ homeName, homeId: _homeId }: { homeName: string; homeI
       <aside className="bg-sidebar border-sidebar-border flex h-full w-56 flex-col border-r">
         {/* Logo / home name */}
         <div className="border-sidebar-border flex h-14 items-center border-b px-4">
-          <span className="text-sidebar-foreground truncate text-sm font-semibold">
-            {homeName}
-          </span>
+          <span className="text-sidebar-foreground truncate text-sm font-semibold">{homeName}</span>
         </div>
 
         {/* Nav items */}
@@ -105,9 +89,7 @@ export function BottomTabBar() {
             href={href}
             className={cn(
               "flex flex-1 flex-col items-center justify-center gap-1 py-2 text-xs transition-colors",
-              active
-                ? "text-primary"
-                : "text-muted-foreground hover:text-foreground",
+              active ? "text-primary" : "text-muted-foreground hover:text-foreground",
             )}
           >
             <Icon className="h-5 w-5" />

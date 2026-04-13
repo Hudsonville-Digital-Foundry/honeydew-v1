@@ -1,9 +1,9 @@
+import { homeMembers } from "@honeydew/db";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { homeMembers } from "@honeydew/db";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { createAuth } from "./auth";
 
 /**

@@ -54,12 +54,6 @@
   },
   "files": {
     "includes": ["packages/**", "apps/**"],
-    "experimentalScannerIgnores": [
-      "node_modules",
-      ".next",
-      ".open-next",
-      "dist",
-      ".turbo"
-    ]
+    "experimentalScannerIgnores": ["node_modules", ".next", ".open-next", "dist", ".turbo"]
   }
 }

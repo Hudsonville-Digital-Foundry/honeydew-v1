@@ -12,7 +12,6 @@ import type { SyncMutation, SyncPullResponse, SyncPushRequest } from "@honeydew/
  * 5. Broadcasts changes to connected WebSocket clients in real-time
  */
 export class HomeSyncDO extends DurableObject {
-
   /**
    * Handle incoming HTTP requests routed from the Hono worker.
    * Paths are relative (the /sync/:homeId prefix is stripped by the router).

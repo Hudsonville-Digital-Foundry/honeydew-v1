@@ -40,11 +40,8 @@ export function createContractorLinksCollection({
   syncEngineUrl,
   client,
 }: Options) {
-  const push = (
-    type: "insert" | "delete",
-    rowId: string,
-    data: Record<string, unknown> | null,
-  ) => pushMutation(client, clientId, "contractor_links", type, rowId, data);
+  const push = (type: "insert" | "delete", rowId: string, data: Record<string, unknown> | null) =>
+    pushMutation(client, clientId, "contractor_links", type, rowId, data);
 
   return createCollection<ContractorLink, string>({
     id: `contractor_links:${homeId}`,

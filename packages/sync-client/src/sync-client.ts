@@ -1,134 +1,206 @@
-import type { SyncMutation, SyncPullResponse, SyncPushRequest } from "@honeydew/core";
+import type { SyncMutation, SyncPushRequest } from "@honeydew/core";
 
 export type SyncStatus = "idle" | "syncing" | "error" | "offline";
 
 export interface SyncClientOptions {
   /** Base URL of the sync engine (e.g. https://sync.honeydew.app) */
-  syncUrl: string;
-  /** Unique identifier for this client/device */
+  syncEngineUrl: string;
+  /** Unique identifier for this client/device — one per browser tab */
   clientId: string;
   /** Home ID to sync */
   homeId: string;
-  /** Auth token for API requests */
-  getAuthToken: () => Promise<string>;
-  /** Called when mutations are received from the server */
-  onPull: (mutations: SyncMutation[]) => void;
-  /** Called when sync status changes */
-  onStatusChange?: (status: SyncStatus) => void;
 }
 
+type WsMessage = {
+  type: string;
+  mutations: SyncMutation[];
+  timestamp?: number;
+};
+
 /**
- * Client-side sync engine that communicates with the Durable Object-backed sync API.
- * Handles push/pull of mutations and maintains a pending mutation queue for offline support.
+ * Manages the transport layer between the web app and HomeSyncDO.
+ *
+ * Responsibilities:
+ * - WebSocket connection with exponential-backoff reconnection
+ * - Pending mutation queue that drains automatically when back online
+ * - Online/offline detection via browser events
+ * - Status broadcasting to subscribers (used by useSyncStatus)
+ * - Message broadcasting to subscribers (used by sync adapters)
+ *
+ * One instance per home session, shared across all TanStack DB collections.
  */
 export class SyncClient {
-  private options: SyncClientOptions;
-  private pendingMutations: SyncMutation[] = [];
-  private lastSyncTimestamp = 0;
-  private status: SyncStatus = "idle";
-  private ws: WebSocket | null = null;
+  private _status: SyncStatus = "idle";
+  private _ws: WebSocket | null = null;
+  private _closed = false;
+  private _pendingMutations: SyncMutation[] = [];
+  private _reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private _reconnectDelay = 1000;
+  private _statusListeners = new Set<(s: SyncStatus) => void>();
+  private _messageListeners = new Set<(msg: WsMessage) => void>();
 
-  constructor(options: SyncClientOptions) {
-    this.options = options;
-  }
+  constructor(private opts: SyncClientOptions) {}
 
-  /** Push local mutations to the sync engine */
-  async push(mutations: SyncMutation[]): Promise<void> {
-    this.pendingMutations.push(...mutations);
-
+  /**
+   * Start the WebSocket connection and register online/offline listeners.
+   * Call this once from a useEffect — it is safe to call connect/disconnect multiple times.
+   */
+  connect(): void {
+    this._closed = false;
+    window.addEventListener("online", this._handleOnline);
+    window.addEventListener("offline", this._handleOffline);
     if (!navigator.onLine) {
-      this.setStatus("offline");
-      return;
-    }
-
-    try {
-      this.setStatus("syncing");
-      const token = await this.options.getAuthToken();
-      const body: SyncPushRequest = {
-        mutations: this.pendingMutations,
-        clientId: this.options.clientId,
-      };
-
-      const res = await fetch(`${this.options.syncUrl}/sync/${this.options.homeId}/push`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(body),
-      });
-
-      if (!res.ok) throw new Error(`Push failed: ${res.status}`);
-
-      this.pendingMutations = [];
-      this.setStatus("idle");
-    } catch {
-      this.setStatus("error");
+      this._setStatus("offline");
+    } else {
+      this._connectWs();
     }
   }
 
-  /** Pull remote mutations since last sync */
-  async pull(): Promise<void> {
-    if (!navigator.onLine) {
-      this.setStatus("offline");
-      return;
-    }
-
-    try {
-      this.setStatus("syncing");
-      const token = await this.options.getAuthToken();
-      const res = await fetch(
-        `${this.options.syncUrl}/sync/${this.options.homeId}/pull?since=${this.lastSyncTimestamp}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
-
-      if (!res.ok) throw new Error(`Pull failed: ${res.status}`);
-
-      const data: SyncPullResponse = await res.json();
-      this.lastSyncTimestamp = data.lastSyncTimestamp;
-      this.options.onPull(data.mutations);
-      this.setStatus("idle");
-    } catch {
-      this.setStatus("error");
-    }
-  }
-
-  /** Connect WebSocket for real-time sync */
-  async connect(): Promise<void> {
-    const token = await this.options.getAuthToken();
-    const wsUrl = this.options.syncUrl.replace(/^http/, "ws");
-    this.ws = new WebSocket(`${wsUrl}/sync/${this.options.homeId}/ws?token=${token}`);
-
-    this.ws.onmessage = (event: MessageEvent) => {
-      const data = JSON.parse(event.data);
-      if (data.type === "mutations") {
-        this.options.onPull(data.mutations);
-        this.lastSyncTimestamp = data.timestamp;
-      }
-    };
-
-    this.ws.onclose = () => {
-      this.setStatus("offline");
-    };
-  }
-
+  /** Tear down WebSocket and listeners. */
   disconnect(): void {
-    this.ws?.close();
-    this.ws = null;
+    this._closed = true;
+    if (this._reconnectTimer !== null) {
+      clearTimeout(this._reconnectTimer);
+      this._reconnectTimer = null;
+    }
+    this._ws?.close();
+    this._ws = null;
+    window.removeEventListener("online", this._handleOnline);
+    window.removeEventListener("offline", this._handleOffline);
+  }
+
+  /**
+   * Push mutations to the sync engine.
+   * When offline, mutations are queued and flushed automatically on reconnect.
+   */
+  async push(mutations: SyncMutation[]): Promise<void> {
+    if (!navigator.onLine) {
+      this._pendingMutations.push(...mutations);
+      this._setStatus("offline");
+      return;
+    }
+
+    this._setStatus("syncing");
+    try {
+      await this._flush([...this._pendingMutations, ...mutations]);
+      this._pendingMutations = [];
+      this._setStatus("idle");
+    } catch (err) {
+      this._pendingMutations.push(...mutations);
+      this._setStatus("error");
+      throw err;
+    }
+  }
+
+  /** Subscribe to status changes. Returns an unsubscribe function. */
+  onStatusChange(cb: (s: SyncStatus) => void): () => void {
+    this._statusListeners.add(cb);
+    return () => this._statusListeners.delete(cb);
+  }
+
+  /**
+   * Subscribe to raw WebSocket messages.
+   * Sync adapters use this to receive remote mutations for their table.
+   * Returns an unsubscribe function.
+   */
+  onMessage(cb: (msg: WsMessage) => void): () => void {
+    this._messageListeners.add(cb);
+    return () => this._messageListeners.delete(cb);
   }
 
   getStatus(): SyncStatus {
-    return this.status;
+    return this._status;
   }
 
   getPendingCount(): number {
-    return this.pendingMutations.length;
+    return this._pendingMutations.length;
   }
 
-  private setStatus(status: SyncStatus): void {
-    this.status = status;
-    this.options.onStatusChange?.(status);
+  // ─── Private ────────────────────────────────────────────────────────────────
+
+  private _connectWs(): void {
+    if (this._closed) return;
+
+    const wsBase = this.opts.syncEngineUrl.replace(/^http/, "ws");
+    const url = `${wsBase}/sync/${this.opts.homeId}/ws?clientId=${this.opts.clientId}`;
+    const ws = new WebSocket(url);
+    this._ws = ws;
+
+    ws.onopen = () => {
+      this._reconnectDelay = 1000; // reset backoff on successful connection
+      if (this._pendingMutations.length > 0) {
+        this._drainPending();
+      }
+    };
+
+    ws.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(event.data as string) as WsMessage;
+        for (const cb of this._messageListeners) cb(msg);
+      } catch {
+        // malformed message — ignore
+      }
+    };
+
+    ws.onclose = () => {
+      if (this._ws === ws) this._ws = null;
+      if (!this._closed && navigator.onLine) {
+        this._scheduleReconnect();
+      }
+    };
+  }
+
+  private _scheduleReconnect(): void {
+    this._reconnectTimer = setTimeout(() => {
+      this._reconnectTimer = null;
+      this._connectWs();
+      // Exponential backoff capped at 30s
+      this._reconnectDelay = Math.min(this._reconnectDelay * 2, 30_000);
+    }, this._reconnectDelay);
+  }
+
+  private _handleOnline = (): void => {
+    this._setStatus("idle");
+    this._connectWs();
+    if (this._pendingMutations.length > 0) {
+      this._drainPending();
+    }
+  };
+
+  private _handleOffline = (): void => {
+    this._setStatus("offline");
+  };
+
+  private async _drainPending(): Promise<void> {
+    if (this._pendingMutations.length === 0) return;
+    this._setStatus("syncing");
+    try {
+      await this._flush(this._pendingMutations);
+      this._pendingMutations = [];
+      this._setStatus("idle");
+    } catch {
+      this._setStatus("error");
+    }
+  }
+
+  private async _flush(mutations: SyncMutation[]): Promise<void> {
+    const body: SyncPushRequest = {
+      mutations,
+      clientId: this.opts.clientId,
+    };
+    const res = await fetch(`${this.opts.syncEngineUrl}/sync/${this.opts.homeId}/push`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      throw new Error(`Sync push failed (${res.status}): ${await res.text()}`);
+    }
+  }
+
+  private _setStatus(status: SyncStatus): void {
+    if (this._status === status) return;
+    this._status = status;
+    for (const cb of this._statusListeners) cb(status);
   }
 }

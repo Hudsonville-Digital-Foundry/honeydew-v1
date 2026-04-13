@@ -2,28 +2,20 @@
 
 import type { SyncStatus } from "@honeydew/sync-client";
 import { useEffect, useState } from "react";
+import { useDb } from "./db";
 
 /**
- * Hook to track sync status. For now returns a simple online/offline state.
- * Will be wired to the real SyncClient once the Durable Objects backend is ready.
+ * Returns the current sync status from the shared SyncClient.
+ * Reflects online/offline state, pending mutations, and push errors.
  */
 export function useSyncStatus(): SyncStatus {
-  const [status, setStatus] = useState<SyncStatus>("idle");
+  const { client } = useDb();
+  const [status, setStatus] = useState<SyncStatus>(() => client.getStatus());
 
   useEffect(() => {
-    const handleOnline = () => setStatus("idle");
-    const handleOffline = () => setStatus("offline");
-
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-
-    if (!navigator.onLine) setStatus("offline");
-
-    return () => {
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
-  }, []);
+    setStatus(client.getStatus());
+    return client.onStatusChange(setStatus);
+  }, [client]);
 
   return status;
 }

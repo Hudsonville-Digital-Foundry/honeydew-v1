@@ -44,9 +44,7 @@ export function useMaintenanceItems() {
 
 export function useContractors() {
   const { contractors } = useDb();
-  const [items, setItems] = useState<Contractor[]>(() =>
-    Array.from(contractors.state.values()),
-  );
+  const [items, setItems] = useState<Contractor[]>(() => Array.from(contractors.state.values()));
 
   useEffect(() => {
     setItems(Array.from(contractors.state.values()));
