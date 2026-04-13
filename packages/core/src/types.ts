@@ -96,6 +96,40 @@ export interface Harvest {
   notes: string | null;
 }
 
+// ─── Contractors ─────────────────────────────────────────────────────────────
+
+export interface Contractor {
+  id: string;
+  homeId: string;
+  name: string;
+  company: string | null;
+  phone: string | null;
+  email: string | null;
+  specialty: string | null;
+  notes: string | null;
+  lastServiceDate: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface DocumentLink {
+  id: string;
+  documentId: string;
+  entityType: "task" | "maintenance_item" | "contractor";
+  entityId: string;
+  homeId: string;
+  createdAt: Date;
+}
+
+export interface ContractorLink {
+  id: string;
+  contractorId: string;
+  entityType: "task" | "maintenance_item";
+  entityId: string;
+  homeId: string;
+  createdAt: Date;
+}
+
 // ─── Sync ────────────────────────────────────────────────────────────────────
 
 export interface SyncMutation {
