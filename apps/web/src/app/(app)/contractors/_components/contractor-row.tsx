@@ -1,0 +1,72 @@
+"use client";
+
+import type { Contractor } from "@honeydew/core";
+import { cn } from "@honeydew/ui";
+import { Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useContractors } from "@/lib/db";
+
+type Props = {
+  contractor: Contractor;
+  onClick: () => void;
+  onDeleted: () => void;
+};
+
+export function ContractorRow({ contractor, onClick, onDeleted }: Props) {
+  const { collection } = useContractors();
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleDelete(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (deleting) return;
+    if (!confirm(`Remove "${contractor.name}"?`)) return;
+    setDeleting(true);
+    try {
+      const tx = collection.delete(contractor.id);
+      await tx.isPersisted.promise;
+      onDeleted();
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  const subtext = [contractor.specialty, contractor.company].filter(Boolean).join(" · ");
+
+  const lastService = contractor.lastServiceDate
+    ? new Date(contractor.lastServiceDate).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : null;
+
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: intentional row-as-button pattern; delete button is nested inside
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`View details for ${contractor.name}`}
+      onClick={onClick}
+      onKeyDown={(e) => e.key === "Enter" && onClick()}
+      className={cn("group flex cursor-pointer items-center gap-3 py-3", deleting && "opacity-50")}
+    >
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium">{contractor.name}</p>
+        {subtext && <p className="text-muted-foreground truncate text-xs">{subtext}</p>}
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2">
+        {lastService && <span className="text-muted-foreground text-xs">{lastService}</span>}
+        <button
+          type="button"
+          onClick={handleDelete}
+          disabled={deleting}
+          className="text-muted-foreground hover:text-destructive rounded p-1 opacity-0 transition-colors group-hover:opacity-100"
+          aria-label="Delete contractor"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
