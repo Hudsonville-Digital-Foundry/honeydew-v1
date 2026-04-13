@@ -1,7 +1,7 @@
 "use client";
 
 import type { Task } from "@honeydew/core";
-import { Badge, Button, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
+import { Badge, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, X } from "lucide-react";
 import { useState } from "react";
@@ -95,7 +95,7 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
         body: JSON.stringify({ documentId, entityType: "task", entityId: task.id }),
       });
       if (!res.ok) {
-        const body = await res.json<{ error?: string }>();
+        const body = (await res.json()) as { error?: string };
         throw new Error(body.error ?? `Failed to attach (${res.status})`);
       }
       queryClient.invalidateQueries({
@@ -144,9 +144,7 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
             {dueDate && <Badge variant="outline">Due {dueDate}</Badge>}
           </div>
 
-          {task.description && (
-            <p className="text-muted-foreground text-sm">{task.description}</p>
-          )}
+          {task.description && <p className="text-muted-foreground text-sm">{task.description}</p>}
 
           <Separator />
 
