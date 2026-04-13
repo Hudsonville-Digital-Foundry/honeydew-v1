@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Item = { id: string; label: string };
 
@@ -22,10 +22,13 @@ export function AttachCombobox({
 }: Props) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  const filtered = items.filter((item) =>
-    item.label.toLowerCase().includes(search.toLowerCase()),
-  );
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+
+  const filtered = items.filter((item) => item.label.toLowerCase().includes(search.toLowerCase()));
 
   function handleSelect(id: string) {
     onSelect(id);
@@ -33,7 +36,12 @@ export function AttachCombobox({
     setSearch("");
   }
 
-  if (!open) {
+  function handleClose() {
+    setOpen(false);
+    setSearch("");
+  }
+
+  if (!open || disabled) {
     return (
       <button
         type="button"
@@ -51,6 +59,7 @@ export function AttachCombobox({
     <div className="space-y-1">
       <div className="flex items-center gap-1">
         <input
+          ref={inputRef}
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -59,11 +68,8 @@ export function AttachCombobox({
         />
         <button
           type="button"
-          onClick={() => {
-            setOpen(false);
-            setSearch("");
-          }}
-          className="text-muted-foreground hover:text-foreground"
+          onClick={handleClose}
+          className="text-muted-foreground hover:text-foreground flex h-7 w-7 items-center justify-center rounded transition-colors"
           aria-label="Cancel"
         >
           <X className="h-4 w-4" />
