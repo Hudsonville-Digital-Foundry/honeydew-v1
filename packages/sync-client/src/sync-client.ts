@@ -9,6 +9,8 @@ export interface SyncClientOptions {
   clientId: string;
   /** Home ID to sync */
   homeId: string;
+  /** Returns a fresh Better Auth session token. Called before each new connection. */
+  getAuthToken: () => Promise<string>;
 }
 
 type WsMessage = {
@@ -38,6 +40,7 @@ export class SyncClient {
   private _reconnectDelay = 1000;
   private _statusListeners = new Set<(s: SyncStatus) => void>();
   private _messageListeners = new Set<(msg: WsMessage) => void>();
+  private _authToken: string | null = null;
 
   constructor(private opts: SyncClientOptions) {}
 
@@ -46,6 +49,7 @@ export class SyncClient {
    * Call this once from a useEffect — it is safe to call connect/disconnect multiple times.
    */
   connect(): void {
+    this._authToken = null;
     this._closed = false;
     window.addEventListener("online", this._handleOnline);
     window.addEventListener("offline", this._handleOffline);
@@ -118,11 +122,19 @@ export class SyncClient {
 
   // ─── Private ────────────────────────────────────────────────────────────────
 
-  private _connectWs(): void {
+  private async _getToken(): Promise<string> {
+    if (!this._authToken) {
+      this._authToken = await this.opts.getAuthToken();
+    }
+    return this._authToken;
+  }
+
+  private async _connectWs(): Promise<void> {
     if (this._closed) return;
 
+    const token = await this._getToken();
     const wsBase = this.opts.syncEngineUrl.replace(/^http/, "ws");
-    const url = `${wsBase}/sync/${this.opts.homeId}/ws?clientId=${this.opts.clientId}`;
+    const url = `${wsBase}/sync/${this.opts.homeId}/ws?clientId=${this.opts.clientId}&token=${encodeURIComponent(token)}`;
     const ws = new WebSocket(url);
     this._ws = ws;
 
@@ -153,6 +165,7 @@ export class SyncClient {
   private _scheduleReconnect(): void {
     this._reconnectTimer = setTimeout(() => {
       this._reconnectTimer = null;
+      this._authToken = null;
       this._connectWs();
       // Exponential backoff capped at 30s
       this._reconnectDelay = Math.min(this._reconnectDelay * 2, 30_000);
@@ -188,9 +201,13 @@ export class SyncClient {
       mutations,
       clientId: this.opts.clientId,
     };
+    const token = await this._getToken();
     const res = await fetch(`${this.opts.syncEngineUrl}/sync/${this.opts.homeId}/push`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify(body),
     });
     if (!res.ok) {
