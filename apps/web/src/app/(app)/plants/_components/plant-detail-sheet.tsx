@@ -3,10 +3,11 @@
 import type { Harvest, Plant, PlantTask, Task } from "@honeydew/core";
 import { HARVEST_UNITS } from "@honeydew/core";
 import { Badge, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
-import { Plus, X } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { useSession } from "@/lib/auth-client";
-import { useDb, useHarvests, usePlantTasks, useTasks } from "@/lib/db";
+import { EditableField } from "@/components/editable-field";
+import { useDb, useHarvests, usePlantTasks, usePlants, useTasks } from "@/lib/db";
 
 type Props = {
   plant: Plant;
@@ -34,6 +35,7 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
   const { data: allPlantTaskLinks, collection: plantTasksCollection } = usePlantTasks();
   const { data: allTasks, collection: tasksCollection } = useTasks();
   const { data: allHarvests, collection: harvestsCollection } = useHarvests();
+  const { collection: plantsCollection } = usePlants();
 
   // Care tasks
   const myLinks = allPlantTaskLinks.filter((pt) => pt.plantId === plant.id);
@@ -104,7 +106,21 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle className="pr-6">{plant.name}</SheetTitle>
+          <SheetTitle>
+            <EditableField
+              value={plant.name}
+              onSave={(v) => {
+                if (v.trim()) {
+                  plantsCollection.update(plant.id, (draft) => {
+                    draft.name = v.trim();
+                    draft.updatedAt = new Date();
+                  });
+                }
+              }}
+              placeholder="Plant name"
+              className="text-lg font-semibold"
+            />
+          </SheetTitle>
         </SheetHeader>
 
         <div className="mt-6 space-y-6 overflow-y-auto">
@@ -120,21 +136,76 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                 </Badge>
               )}
             </div>
-            {plant.species && (
-              <p className="text-muted-foreground text-sm italic">{plant.species}</p>
-            )}
-            {plant.location && (
-              <p className="text-muted-foreground text-sm">{plant.location}</p>
-            )}
-            {plant.zone && (
-              <p className="text-muted-foreground text-sm">Zone: {plant.zone}</p>
-            )}
-            {plant.plantedAt && (
-              <p className="text-muted-foreground text-sm">
-                Planted {formatDate(plant.plantedAt)}
-              </p>
-            )}
-            {plant.notes && <p className="text-sm">{plant.notes}</p>}
+            <EditableField
+              value={plant.species}
+              onSave={(v) =>
+                plantsCollection.update(plant.id, (draft) => {
+                  draft.species = v.trim() || null;
+                  draft.updatedAt = new Date();
+                })
+              }
+              placeholder="Add species…"
+              className="text-sm italic"
+            />
+            <EditableField
+              value={plant.location}
+              onSave={(v) =>
+                plantsCollection.update(plant.id, (draft) => {
+                  draft.location = v.trim() || null;
+                  draft.updatedAt = new Date();
+                })
+              }
+              placeholder="Add location…"
+              className="text-sm"
+            />
+            <EditableField
+              value={plant.zone}
+              onSave={(v) =>
+                plantsCollection.update(plant.id, (draft) => {
+                  draft.zone = v.trim() || null;
+                  draft.updatedAt = new Date();
+                })
+              }
+              placeholder="Add zone…"
+              className="text-sm"
+            />
+            <EditableField
+              value={plant.plantedAt ? plant.plantedAt.toISOString().slice(0, 10) : null}
+              onSave={(v) =>
+                plantsCollection.update(plant.id, (draft) => {
+                  draft.plantedAt = v ? new Date(v) : null;
+                  draft.updatedAt = new Date();
+                })
+              }
+              placeholder="Set planted date"
+              type="date"
+              className="text-sm"
+            />
+            <EditableField
+              value={plant.notes}
+              onSave={(v) =>
+                plantsCollection.update(plant.id, (draft) => {
+                  draft.notes = v.trim() || null;
+                  draft.updatedAt = new Date();
+                })
+              }
+              placeholder="Add notes…"
+              type="textarea"
+            />
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                plantsCollection.delete(plant.id);
+                onOpenChange(false);
+              }}
+              className="text-muted-foreground hover:text-destructive flex items-center gap-1.5 text-sm transition-colors"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete plant
+            </button>
           </div>
 
           <Separator />
