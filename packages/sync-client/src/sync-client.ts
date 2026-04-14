@@ -163,10 +163,15 @@ export class SyncClient {
   }
 
   private _scheduleReconnect(): void {
-    this._reconnectTimer = setTimeout(() => {
+    this._reconnectTimer = setTimeout(async () => {
       this._reconnectTimer = null;
       this._authToken = null;
-      this._connectWs();
+      try {
+        await this._connectWs();
+      } catch {
+        this._scheduleReconnect();
+        return;
+      }
       // Exponential backoff capped at 30s
       this._reconnectDelay = Math.min(this._reconnectDelay * 2, 30_000);
     }, this._reconnectDelay);
@@ -174,6 +179,7 @@ export class SyncClient {
 
   private _handleOnline = (): void => {
     this._setStatus("idle");
+    this._authToken = null;
     this._connectWs();
     if (this._pendingMutations.length > 0) {
       this._drainPending();
@@ -210,6 +216,13 @@ export class SyncClient {
       },
       body: JSON.stringify(body),
     });
+    if (res.status === 401) {
+      this._setStatus("error");
+      // Auth token invalid or session expired — clear cached token so the next
+      // attempt fetches a fresh one, but don't retry this mutation batch.
+      this._authToken = null;
+      throw new Error("Sync push unauthorized (401) — session may have expired");
+    }
     if (!res.ok) {
       throw new Error(`Sync push failed (${res.status}): ${await res.text()}`);
     }

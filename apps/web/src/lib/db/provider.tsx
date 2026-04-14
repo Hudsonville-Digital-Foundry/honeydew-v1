@@ -49,7 +49,9 @@ export function DbProvider({ homeId, children }: Props) {
       clientId,
       getAuthToken: async () => {
         const result = await authClient.getSession();
-        return result?.data?.session?.token ?? "";
+        const token = result?.data?.session?.token;
+        if (!token) throw new Error("No active session");
+        return token;
       },
     });
     const opts = { homeId, clientId, syncEngineUrl, client };

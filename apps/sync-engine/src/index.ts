@@ -16,7 +16,8 @@ interface Env {
 /**
  * Minimal Better Auth instance for session validation only.
  * Created per-request because D1 bindings are request-scoped.
- * No plugins needed — we only use auth.api.getSession().
+ * No plugins needed — auth.api.getSession() is purely a database lookup
+ * and does not require plugin parity with the web app's auth instance.
  */
 function createSyncAuth(d1: D1Database) {
   return betterAuth({
@@ -83,8 +84,11 @@ app.use("/sync/:homeId/*", async (c, next) => {
   await next();
 });
 
-// Route sync requests to the appropriate Durable Object instance
-// Each home gets its own DO keyed by homeId
+// Route sync requests to the appropriate Durable Object instance.
+// Each home gets its own DO keyed by homeId.
+// NOTE: The DO itself has no auth — it trusts that all requests were validated
+// by the middleware above. DOs are not directly reachable from external clients
+// (they require the DurableObjectNamespace binding), so this is acceptable.
 app.all("/sync/:homeId/*", async (c) => {
   const homeId = c.req.param("homeId");
   const id = c.env.HOME_SYNC.idFromName(homeId);
