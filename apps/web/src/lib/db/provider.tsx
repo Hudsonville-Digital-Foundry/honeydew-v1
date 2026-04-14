@@ -2,6 +2,7 @@
 
 import { SyncClient } from "@honeydew/sync-client";
 import { createContext, useContext, useEffect, useState } from "react";
+import { authClient } from "@/lib/auth-client";
 import { getOrCreateClientId } from "./client-id";
 import {
   type ContractorLinksCollection,
@@ -42,7 +43,15 @@ export function DbProvider({ homeId, children }: Props) {
   const [db] = useState<DbCollections>(() => {
     const clientId = getOrCreateClientId();
     const syncEngineUrl = process.env.NEXT_PUBLIC_SYNC_ENGINE_URL ?? "http://localhost:8787";
-    const client = new SyncClient({ syncEngineUrl, homeId, clientId });
+    const client = new SyncClient({
+      syncEngineUrl,
+      homeId,
+      clientId,
+      getAuthToken: async () => {
+        const result = await authClient.getSession();
+        return result?.data?.session?.token ?? "";
+      },
+    });
     const opts = { homeId, clientId, syncEngineUrl, client };
 
     return {
