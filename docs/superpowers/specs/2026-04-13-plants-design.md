@@ -20,7 +20,7 @@ Species autocomplete uses a curated static dataset bundled in `packages/core`. T
 
 ### Schema changes
 
-**`plants` table** — add `species` column (nullable text). Stores the scientific or common species name selected via autocomplete or entered free-form.
+**`plants` table** — add `species` column (nullable text). Stores the scientific or common species name selected via autocomplete or entered free-form. Change `type` column from a DB-level enum to a plain `text` column — the eight default type values (houseplant, outdoor_ornamental, vegetable, herb, fruit, tree_shrub, lawn, other) become UI suggestions rather than DB constraints, allowing users to add new types.
 
 **New `plantTasks` table** — join table linking plants to tasks:
 
@@ -51,7 +51,7 @@ export interface Plant {
   homeId: string;
   name: string;
   species: string | null;   // ← new
-  type: PlantType;
+  type: string;             // freeform text, not PlantType enum
   location: string | null;
   zone: string | null;
   isEdible: boolean;
@@ -145,7 +145,7 @@ Displays per row:
 Fields:
 - **Name** (required text input) — what you call your plant
 - **Species** (optional combobox with autocomplete) — fuzzy search across `PLANT_SPECIES`; free-form entry allowed
-- **Type** (required segmented buttons: houseplant, outdoor ornamental, vegetable, herb, fruit, tree/shrub, lawn, other)
+- **Type** (required combobox) — shows the eight default types as suggestions; if the user types a value not in the list, an inline confirmation appears ("Add '[value]' as a type?") before accepting it. Stored as plain text in the DB.
 - **Location** (optional text — e.g. "Kitchen windowsill")
 - **Zone** (optional text — e.g. "Zone 7b")
 - **Edible** (toggle, off by default) — reveals harvest section in detail when on
