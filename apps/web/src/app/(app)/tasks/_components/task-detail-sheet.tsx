@@ -1,11 +1,12 @@
 "use client";
 
 import type { ContractorLink, DocumentLink, Task } from "@honeydew/core";
-import { Badge, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
+import { Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, X } from "lucide-react";
 import { AttachCombobox } from "@/components/attach-combobox";
-import { useContractorLinks, useContractors, useDb, useDocumentLinks } from "@/lib/db";
+import { EditableField } from "@/components/editable-field";
+import { useContractorLinks, useContractors, useDb, useDocumentLinks, useTasks } from "@/lib/db";
 
 type DocumentRecord = {
   id: string;
@@ -14,19 +15,6 @@ type DocumentRecord = {
   createdAt: string | Date;
 };
 
-const PRIORITY_LABEL: Record<Task["priority"], string> = {
-  low: "Low",
-  medium: "Medium",
-  high: "High",
-  urgent: "Urgent",
-};
-
-const STATUS_LABEL: Record<Task["status"], string> = {
-  todo: "To do",
-  in_progress: "In progress",
-  done: "Done",
-  cancelled: "Cancelled",
-};
 
 type Props = {
   task: Task;
@@ -36,6 +24,7 @@ type Props = {
 
 export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
   const { homeId } = useDb();
+  const { collection: tasksCollection } = useTasks();
   const { data: allDocLinks, collection: documentLinksCollection } = useDocumentLinks();
   const { data: allContractorLinks, collection: contractorLinksCollection } = useContractorLinks();
   const { data: contractors } = useContractors();
@@ -96,30 +85,58 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
     contractorLinksCollection.delete(linkId);
   }
 
-  const dueDate = task.dueDate
-    ? task.dueDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-    : null;
-
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle className="pr-6">{task.title}</SheetTitle>
+          <SheetTitle>
+            <EditableField
+              value={task.title}
+              onSave={(v) => { if (v.trim()) tasksCollection.update(task.id, (draft) => { draft.title = v.trim(); draft.updatedAt = new Date(); }); }}
+              placeholder="Task title"
+              className="text-lg font-semibold"
+            />
+          </SheetTitle>
         </SheetHeader>
 
         <div className="mt-6 space-y-6">
           {/* Meta */}
           <div className="flex flex-wrap gap-2">
-            <Badge variant="outline">{STATUS_LABEL[task.status]}</Badge>
-            <Badge variant="outline">{PRIORITY_LABEL[task.priority]}</Badge>
-            {dueDate && <Badge variant="outline">Due {dueDate}</Badge>}
+            <select
+              value={task.status}
+              onChange={(e) => { const v = e.target.value as Task["status"]; tasksCollection.update(task.id, (draft) => { draft.status = v; draft.updatedAt = new Date(); }); }}
+              className="border-input bg-background rounded border px-2 py-0.5 text-xs"
+            >
+              <option value="todo">To do</option>
+              <option value="in_progress">In progress</option>
+              <option value="done">Done</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <select
+              value={task.priority}
+              onChange={(e) => { const v = e.target.value as Task["priority"]; tasksCollection.update(task.id, (draft) => { draft.priority = v; draft.updatedAt = new Date(); }); }}
+              className="border-input bg-background rounded border px-2 py-0.5 text-xs"
+            >
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+            <EditableField
+              value={task.dueDate ? task.dueDate.toISOString().slice(0, 10) : null}
+              onSave={(v) => tasksCollection.update(task.id, (draft) => { draft.dueDate = v ? new Date(v) : null; draft.updatedAt = new Date(); })}
+              placeholder="Set due date"
+              type="date"
+              className="text-xs"
+            />
           </div>
 
-          {task.description && <p className="text-muted-foreground text-sm">{task.description}</p>}
+          <EditableField
+            value={task.description}
+            onSave={(v) => tasksCollection.update(task.id, (draft) => { draft.description = v.trim() || null; draft.updatedAt = new Date(); })}
+            placeholder="Add a description…"
+            type="textarea"
+          />
 
           <Separator />
 
