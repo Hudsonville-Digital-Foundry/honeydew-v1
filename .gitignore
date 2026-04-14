@@ -34,3 +34,4 @@ Thumbs.db
 *.tsbuildinfo
 *.pem
 next-env.d.ts
+.worktrees/
