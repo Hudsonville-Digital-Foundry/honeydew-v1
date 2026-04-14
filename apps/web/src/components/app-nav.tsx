@@ -1,9 +1,10 @@
 "use client";
 
 import { cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@honeydew/ui";
-import { CheckSquare, FileText, Gauge, Leaf, Settings, Users, Wrench } from "lucide-react";
+import { CheckSquare, FileText, Gauge, Leaf, LogOut, Settings, Users, Wrench } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { signOut } from "@/lib/auth-client";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: Gauge },
@@ -16,6 +17,7 @@ const navItems = [
 
 export function Sidebar({ homeName, homeId: _homeId }: { homeName: string; homeId: string }) {
   const pathname = usePathname();
+  const router = useRouter();
 
   return (
     <TooltipProvider delayDuration={0}>
@@ -61,6 +63,17 @@ export function Sidebar({ homeName, homeId: _homeId }: { homeName: string; homeI
             <Settings className="h-4 w-4 shrink-0" />
             Settings
           </Link>
+          <button
+            type="button"
+            onClick={async () => {
+              await signOut();
+              router.push("/login");
+            }}
+            className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors"
+          >
+            <LogOut className="h-4 w-4 shrink-0" />
+            Sign out
+          </button>
         </div>
       </aside>
     </TooltipProvider>
