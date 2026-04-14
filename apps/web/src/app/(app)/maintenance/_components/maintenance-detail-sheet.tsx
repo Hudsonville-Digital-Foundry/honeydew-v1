@@ -3,9 +3,10 @@
 import type { ContractorLink, DocumentLink, MaintenanceItem } from "@honeydew/core";
 import { Badge, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, X } from "lucide-react";
+import { ExternalLink, Trash2, X } from "lucide-react";
 import { AttachCombobox } from "@/components/attach-combobox";
-import { useContractorLinks, useContractors, useDb, useDocumentLinks } from "@/lib/db";
+import { EditableField } from "@/components/editable-field";
+import { useContractorLinks, useContractors, useDb, useDocumentLinks, useMaintenanceItems } from "@/lib/db";
 import { formatDueDate, formatIntervalLabel } from "./relative-date";
 
 type DocumentRecord = {
@@ -23,6 +24,7 @@ type Props = {
 
 export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
   const { homeId } = useDb();
+  const { collection: maintenanceCollection } = useMaintenanceItems();
   const { data: allDocLinks, collection: documentLinksCollection } = useDocumentLinks();
   const { data: allContractorLinks, collection: contractorLinksCollection } = useContractorLinks();
   const { data: contractors } = useContractors();
@@ -92,7 +94,21 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle className="pr-6">{item.title}</SheetTitle>
+          <SheetTitle>
+            <EditableField
+              value={item.title}
+              onSave={(v) => {
+                if (v.trim()) {
+                  maintenanceCollection.update(item.id, (draft) => {
+                    draft.title = v.trim();
+                    draft.updatedAt = new Date();
+                  });
+                }
+              }}
+              placeholder="Item title"
+              className="text-lg font-semibold"
+            />
+          </SheetTitle>
         </SheetHeader>
 
         <div className="mt-6 space-y-6">
@@ -112,7 +128,31 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
             )}
           </div>
 
-          {item.description && <p className="text-muted-foreground text-sm">{item.description}</p>}
+          <EditableField
+            value={item.description}
+            onSave={(v) =>
+              maintenanceCollection.update(item.id, (draft) => {
+                draft.description = v.trim() || null;
+                draft.updatedAt = new Date();
+              })
+            }
+            placeholder="Add a description…"
+            type="textarea"
+          />
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                maintenanceCollection.delete(item.id);
+                onOpenChange(false);
+              }}
+              className="text-muted-foreground hover:text-destructive flex items-center gap-1.5 text-sm transition-colors"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete item
+            </button>
+          </div>
 
           <Separator />
 
