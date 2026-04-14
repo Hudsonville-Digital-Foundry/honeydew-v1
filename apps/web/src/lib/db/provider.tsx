@@ -13,7 +13,10 @@ import {
   createDocumentLinksCollection,
   type DocumentLinksCollection,
 } from "./collections/document-links";
+import { type HarvestsCollection, createHarvestsCollection } from "./collections/harvests";
 import { createMaintenanceCollection, type MaintenanceCollection } from "./collections/maintenance";
+import { type PlantTasksCollection, createPlantTasksCollection } from "./collections/plant-tasks";
+import { type PlantsCollection, createPlantsCollection } from "./collections/plants";
 import { createTasksCollection, type TasksCollection } from "./collections/tasks";
 
 type DbCollections = {
@@ -23,6 +26,9 @@ type DbCollections = {
   contractors: ContractorsCollection;
   documentLinks: DocumentLinksCollection;
   contractorLinks: ContractorLinksCollection;
+  plants: PlantsCollection;
+  harvests: HarvestsCollection;
+  plantTasks: PlantTasksCollection;
   client: SyncClient;
 };
 
@@ -64,6 +70,9 @@ export function DbProvider({ homeId, children }: Props) {
       contractors: createContractorsCollection(opts),
       documentLinks: createDocumentLinksCollection(opts),
       contractorLinks: createContractorLinksCollection(opts),
+      plants: createPlantsCollection(opts),
+      harvests: createHarvestsCollection(opts),
+      plantTasks: createPlantTasksCollection(opts),
     };
   });
 

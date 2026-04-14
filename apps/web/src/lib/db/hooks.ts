@@ -4,7 +4,10 @@ import type {
   Contractor,
   ContractorLink,
   DocumentLink,
+  Harvest,
   MaintenanceItem,
+  Plant,
+  PlantTask,
   Task,
 } from "@honeydew/core";
 import { useEffect, useState } from "react";
@@ -89,4 +92,49 @@ export function useContractorLinks() {
   }, [contractorLinks]);
 
   return { data: items, collection: contractorLinks };
+}
+
+export function usePlants() {
+  const { plants } = useDb();
+  const [items, setItems] = useState<Plant[]>(() => Array.from(plants.state.values()));
+
+  useEffect(() => {
+    setItems(Array.from(plants.state.values()));
+    const sub = plants.subscribeChanges(() => {
+      setItems(Array.from(plants.state.values()));
+    });
+    return () => sub.unsubscribe();
+  }, [plants]);
+
+  return { data: items, collection: plants };
+}
+
+export function useHarvests() {
+  const { harvests } = useDb();
+  const [items, setItems] = useState<Harvest[]>(() => Array.from(harvests.state.values()));
+
+  useEffect(() => {
+    setItems(Array.from(harvests.state.values()));
+    const sub = harvests.subscribeChanges(() => {
+      setItems(Array.from(harvests.state.values()));
+    });
+    return () => sub.unsubscribe();
+  }, [harvests]);
+
+  return { data: items, collection: harvests };
+}
+
+export function usePlantTasks() {
+  const { plantTasks } = useDb();
+  const [items, setItems] = useState<PlantTask[]>(() => Array.from(plantTasks.state.values()));
+
+  useEffect(() => {
+    setItems(Array.from(plantTasks.state.values()));
+    const sub = plantTasks.subscribeChanges(() => {
+      setItems(Array.from(plantTasks.state.values()));
+    });
+    return () => sub.unsubscribe();
+  }, [plantTasks]);
+
+  return { data: items, collection: plantTasks };
 }
