@@ -4,7 +4,6 @@
   "compatibility_date": "2025-04-01",
   "compatibility_flags": ["nodejs_compat"],
 
-  // Durable Objects — each "home" gets its own DO instance
   "durable_objects": {
     "bindings": [
       {
@@ -14,13 +13,12 @@
     ]
   },
 
-  // Migrations for DO classes
   "migrations": [
     {
       "tag": "v1",
       "new_classes": ["HomeSyncDO"]
     }
-  ]
+  ],
 
   "d1_databases": [
     {
@@ -29,6 +27,4 @@
       "database_id": "1b3bc62e-c4d7-4574-86f3-e57a5b311ca4"
     }
   ]
-  // Uncomment when ready:
-  // "r2_buckets": [{ "binding": "R2_BUCKET", "bucket_name": "honeydew-files" }]
 }

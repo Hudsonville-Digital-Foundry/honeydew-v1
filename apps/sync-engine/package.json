@@ -11,6 +11,9 @@
   },
   "dependencies": {
     "@honeydew/core": "workspace:*",
+    "@honeydew/db": "workspace:*",
+    "better-auth": "^1.6.2",
+    "drizzle-orm": "^0.45.2",
     "hono": "^4.7.0"
   },
   "devDependencies": {
