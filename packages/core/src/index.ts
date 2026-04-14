@@ -1,4 +1,5 @@
 export * from "./data/maintenance-catalog";
+export * from "./data/plant-care";
 export * from "./data/plant-species";
 export * from "./default-maintenance";
 export * from "./enums";
