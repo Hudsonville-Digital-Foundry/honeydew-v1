@@ -63,7 +63,8 @@ export interface Plant {
   id: string;
   homeId: string;
   name: string;
-  type: PlantType;
+  species: string | null;
+  type: string;
   location: string | null;
   zone: string | null;
   isEdible: boolean;
@@ -96,6 +97,14 @@ export interface Harvest {
   notes: string | null;
 }
 
+export interface PlantTask {
+  id: string;
+  plantId: string;
+  taskId: string;
+  homeId: string;
+  createdAt: Date;
+}
+
 // ─── Contractors ─────────────────────────────────────────────────────────────
 
 export interface Contractor {
@@ -115,7 +124,7 @@ export interface Contractor {
 export interface DocumentLink {
   id: string;
   documentId: string;
-  entityType: "task" | "maintenance_item" | "contractor";
+  entityType: "task" | "maintenance_item" | "contractor" | "plant";
   entityId: string;
   homeId: string;
   createdAt: Date;
