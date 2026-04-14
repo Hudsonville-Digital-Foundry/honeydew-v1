@@ -52,7 +52,7 @@ export function PlantRow({ plant, plantTasks, tasks, onClick }: Props) {
       role="button"
       tabIndex={0}
       onClick={onClick}
-      onKeyDown={(e) => e.key === "Enter" && onClick()}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onClick()}
       className="group flex cursor-pointer items-center gap-3 py-3"
     >
       {/* Task status indicator */}

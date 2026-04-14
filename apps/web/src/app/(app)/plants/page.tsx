@@ -1,6 +1,6 @@
 "use client";
 
-import type { Plant } from "@honeydew/core";
+import type { Plant, PlantTask, Task } from "@honeydew/core";
 import { Separator } from "@honeydew/ui";
 import { useState } from "react";
 import { usePlantTasks, usePlants, useTasks } from "@/lib/db";
@@ -8,7 +8,7 @@ import { AddPlantSheet } from "./_components/add-plant-sheet";
 import { PlantDetailSheet } from "./_components/plant-detail-sheet";
 import { PlantRow } from "./_components/plant-row";
 
-function isOverdue(plantId: string, plantTaskLinks: { plantId: string; taskId: string }[], tasks: { id: string; dueDate: Date | null; status: string }[]): boolean {
+function isOverdue(plantId: string, plantTaskLinks: PlantTask[], tasks: Task[]): boolean {
   const now = new Date();
   const linkedIds = new Set(
     plantTaskLinks.filter((pt) => pt.plantId === plantId).map((pt) => pt.taskId),
