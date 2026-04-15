@@ -5,6 +5,7 @@ import { homeMembers, homes, maintenanceItems } from "@honeydew/db";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { drizzle } from "drizzle-orm/d1";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { createAuth } from "@/lib/auth";
 
 export async function createHome(
