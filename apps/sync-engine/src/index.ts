@@ -12,7 +12,6 @@ export { HomeSyncDO } from "./home-sync-do";
 interface Env {
   HOME_SYNC: DurableObjectNamespace;
   DB: D1Database;
-  BETTER_AUTH_URL: string;
 }
 
 /**
@@ -20,9 +19,9 @@ interface Env {
  * The bearer plugin is required so getSession() can read sessions
  * from Authorization: Bearer <token> headers (not just cookies).
  */
-function createSyncAuth(d1: D1Database, baseURL: string) {
+function createSyncAuth(d1: D1Database) {
   return betterAuth({
-    baseURL,
+    baseURL: "https://honeydewdone.app",
     database: drizzleAdapter(drizzle(d1, { schema }), { provider: "sqlite" }),
     emailAndPassword: { enabled: true },
     plugins: [bearer()],
@@ -58,7 +57,7 @@ app.use("/sync/:homeId/*", async (c, next) => {
   }
 
   // Validate session via Better Auth
-  const auth = createSyncAuth(c.env.DB, c.env.BETTER_AUTH_URL);
+  const auth = createSyncAuth(c.env.DB);
   const sessionResult = await auth.api.getSession({
     headers: new Headers({ Authorization: `Bearer ${token}` }),
   });
