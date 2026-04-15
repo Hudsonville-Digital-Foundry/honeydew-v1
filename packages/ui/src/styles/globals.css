@@ -1,37 +1,155 @@
 @theme inline {
-  --color-background: oklch(1 0 0);
-  --color-foreground: oklch(0.145 0 0);
-  --color-card: oklch(1 0 0);
-  --color-card-foreground: oklch(0.145 0 0);
-  --color-popover: oklch(1 0 0);
-  --color-popover-foreground: oklch(0.145 0 0);
-  --color-primary: oklch(0.205 0.064 277.04);
-  --color-primary-foreground: oklch(0.985 0 0);
-  --color-secondary: oklch(0.97 0 0);
-  --color-secondary-foreground: oklch(0.205 0.064 277.04);
-  --color-muted: oklch(0.97 0 0);
-  --color-muted-foreground: oklch(0.556 0 0);
-  --color-accent: oklch(0.97 0 0);
-  --color-accent-foreground: oklch(0.205 0.064 277.04);
-  --color-destructive: oklch(0.577 0.245 27.33);
-  --color-destructive-foreground: oklch(0.577 0.245 27.33);
-  --color-border: oklch(0.922 0 0);
-  --color-input: oklch(0.922 0 0);
-  --color-ring: oklch(0.708 0.165 254.62);
-  --color-chart-1: oklch(0.646 0.222 41.12);
-  --color-chart-2: oklch(0.6 0.118 184.71);
-  --color-chart-3: oklch(0.398 0.07 227.39);
-  --color-chart-4: oklch(0.828 0.189 84.43);
-  --color-chart-5: oklch(0.769 0.188 70.08);
-  --color-sidebar: oklch(0.985 0 0);
-  --color-sidebar-foreground: oklch(0.145 0 0);
-  --color-sidebar-primary: oklch(0.205 0.064 277.04);
-  --color-sidebar-primary-foreground: oklch(0.985 0 0);
-  --color-sidebar-accent: oklch(0.97 0 0);
-  --color-sidebar-accent-foreground: oklch(0.205 0.064 277.04);
-  --color-sidebar-border: oklch(0.922 0 0);
-  --color-sidebar-ring: oklch(0.708 0.165 254.62);
-  --radius: 0.625rem;
+  /* shadcn tokens — mapped to Aether Mist palette (see .stitch/DESIGN.md) */
+  --color-background: #f4f6f3;            /* Soft Mist */
+  --color-foreground: #0e1410;            /* Almost-Black Forest */
+  --color-card: #ffffff;                  /* Whisper White */
+  --color-card-foreground: #0e1410;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #0e1410;
+  --color-primary: #1f3a2e;               /* Deep Forest */
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f2f4f1;             /* Hushed Linen */
+  --color-secondary-foreground: #1f3a2e;
+  --color-muted: #eceeeb;                 /* Quiet Stone */
+  --color-muted-foreground: #5c6b62;      /* Muted Slate */
+  --color-accent: #b1edc7;                /* Mint Whisper */
+  --color-accent-foreground: #082419;     /* Pine Shadow */
+  --color-destructive: #ba1a1a;
+  --color-destructive-foreground: #ffffff;
+  --color-border: #e7e9e6;                /* Settled Stone */
+  --color-input: #e7e9e6;
+  --color-ring: #7fb996;                  /* Honeydew Mint */
+  --color-chart-1: #1f3a2e;
+  --color-chart-2: #7fb996;
+  --color-chart-3: #5c6b62;
+  --color-chart-4: #fce4d2;
+  --color-chart-5: #dde9f2;
+  --color-sidebar: #f2f4f1;
+  --color-sidebar-foreground: #0e1410;
+  --color-sidebar-primary: #1f3a2e;
+  --color-sidebar-primary-foreground: #ffffff;
+  --color-sidebar-accent: #b1edc7;
+  --color-sidebar-accent-foreground: #082419;
+  --color-sidebar-border: #e7e9e6;
+  --color-sidebar-ring: #7fb996;
+  --radius: 0.75rem;
+
+  /* Aether Mist — full palette (see .stitch/DESIGN.md) */
+  --color-aether-mist: #f4f6f3;
+  --color-aether-linen: #f2f4f1;
+  --color-aether-stone: #eceeeb;
+  --color-aether-stone-high: #e7e9e6;
+  --color-aether-forest: #1f3a2e;
+  --color-aether-forest-deep: #082419;
+  --color-aether-mint: #7fb996;
+  --color-aether-mint-soft: #b1edc7;
+  --color-aether-text: #0e1410;
+  --color-aether-text-muted: #5c6b62;
+  --color-aether-outline: #c2c8c2;
+  --color-aether-mesh-mint: #d6ebd8;
+  --color-aether-mesh-peach: #fce4d2;
+  --color-aether-mesh-sky: #dde9f2;
+
+  /* Status semantics — earthy, palette-coherent */
+  --color-aether-overdue: #c47a5b;        /* Mesh Peach darkened — earthy, not emergency */
+  --color-aether-overdue-bg: #fce4d2;     /* Mesh Peach */
+  --color-aether-due-soon: #8a7b4a;       /* Warm slate */
+  --color-aether-due-soon-bg: #f0e6c8;
+  --color-aether-success: #7fb996;        /* alias of mint */
+  --color-aether-priority-urgent: #ba1a1a;
+}
+
+/* Aether Mist atmospheric utilities — available across marketing + dashboard */
+
+@utility mesh-gradient {
+  background:
+    radial-gradient(at 0% 0%, var(--color-aether-mesh-mint) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, var(--color-aether-mesh-peach) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, var(--color-aether-mesh-sky) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, var(--color-aether-mesh-mint) 0px, transparent 50%);
+  opacity: 0.3;
+}
+
+@utility mesh-wash {
+  background:
+    radial-gradient(at 30% 0%, var(--color-aether-mesh-mint) 0px, transparent 60%);
+  opacity: 0.08;
+}
+
+@utility glass-surface {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+@utility whisper-lift {
+  box-shadow: 0 4px 12px rgba(14, 20, 16, 0.04);
+}
+
+@utility soft-float {
+  box-shadow: 0 12px 32px rgba(14, 20, 16, 0.05);
+}
+
+@utility quiet-shadow {
+  box-shadow: 0 24px 48px rgba(14, 20, 16, 0.06);
+}
+
+@utility atmospheric-drop {
+  box-shadow: 0 24px 64px rgba(14, 20, 16, 0.06);
+}
+
+@utility tight-tracking {
+  letter-spacing: -0.04em;
+}
+
+@utility tight-tracking-md {
+  letter-spacing: -0.02em;
+}
+
+/* Home Pulse — signature mint dot with breathing rings */
+.home-pulse {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  background-color: var(--color-aether-mint);
+  border-radius: 9999px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.home-pulse::before,
+.home-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--color-aether-mint);
+  border-radius: 9999px;
+  opacity: 0;
+  animation: home-pulse-ring 2.4s ease-out infinite;
+}
+
+.home-pulse::after {
+  animation-delay: 1.2s;
+}
+
+@keyframes home-pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-pulse::before,
+  .home-pulse::after {
+    animation: none;
+    opacity: 0.4;
+    transform: none;
+  }
 }
 
 @layer base {

@@ -7,11 +7,11 @@ import { useState } from "react";
 import { useTasks } from "@/lib/db";
 import { formatTaskDueDate } from "./relative-date";
 
-const PRIORITY_DOT: Record<Task["priority"], string> = {
-  low: "bg-slate-300",
-  medium: "bg-blue-400",
-  high: "bg-orange-400",
-  urgent: "bg-red-500",
+const PRIORITY_DOT_SIZE: Record<Task["priority"], string> = {
+  low: "h-1.5 w-1.5 bg-aether-outline",
+  medium: "h-2 w-2 bg-aether-outline",
+  high: "h-2 w-2 bg-aether-mint",
+  urgent: "h-2.5 w-2.5 bg-destructive",
 };
 
 type Props = {
@@ -62,7 +62,7 @@ export function TaskRow({ task, onClick }: Props) {
       onClick={onClick}
       onKeyDown={(e) => e.key === "Enter" && onClick()}
       className={cn(
-        "group flex cursor-pointer items-start gap-3 py-3",
+        "group flex cursor-pointer items-start gap-3 py-4 first:pt-5 last:pb-5",
         (deleting || completing) && "opacity-50",
       )}
     >
@@ -74,8 +74,8 @@ export function TaskRow({ task, onClick }: Props) {
         className={cn(
           "mt-0.5 shrink-0 transition-colors",
           isDone
-            ? "text-green-500 hover:text-muted-foreground"
-            : "text-muted-foreground hover:text-foreground",
+            ? "text-aether-mint hover:text-aether-text-muted"
+            : "text-aether-text-muted hover:text-aether-forest",
         )}
         aria-label={isDone ? `Reopen "${task.title}"` : `Complete "${task.title}"`}
       >
@@ -86,27 +86,24 @@ export function TaskRow({ task, onClick }: Props) {
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span
-            className={cn(
-              "inline-block h-2 w-2 shrink-0 rounded-full",
-              PRIORITY_DOT[task.priority],
-            )}
+            className={cn("inline-block shrink-0 rounded-full", PRIORITY_DOT_SIZE[task.priority])}
             title={`${task.priority} priority`}
           />
           <span
             className={cn(
-              "font-medium leading-snug",
-              isDone && "text-muted-foreground line-through",
+              "font-normal leading-snug text-aether-text",
+              isDone && "text-aether-text-muted line-through",
             )}
           >
             {task.title}
           </span>
           {due.variant !== "none" && (
             <span
-              className={cn("text-xs", {
-                "text-red-500 font-medium": due.variant === "overdue",
-                "text-orange-500 font-medium": due.variant === "today",
-                "text-yellow-600 dark:text-yellow-400": due.variant === "soon",
-                "text-muted-foreground": due.variant === "normal",
+              className={cn("text-xs font-light", {
+                "text-destructive": due.variant === "overdue",
+                "text-aether-overdue": due.variant === "today",
+                "text-aether-due-soon": due.variant === "soon",
+                "text-aether-text-muted": due.variant === "normal",
               })}
             >
               {due.label}
@@ -114,7 +111,9 @@ export function TaskRow({ task, onClick }: Props) {
           )}
         </div>
         {task.description && (
-          <p className="text-muted-foreground mt-0.5 text-sm leading-snug">{task.description}</p>
+          <p className="mt-1 text-sm font-light leading-snug text-aether-text-muted">
+            {task.description}
+          </p>
         )}
       </div>
 
@@ -123,7 +122,7 @@ export function TaskRow({ task, onClick }: Props) {
         type="button"
         onClick={handleDelete}
         disabled={deleting}
-        className="text-muted-foreground/40 hover:text-destructive mt-0.5 shrink-0 opacity-0 transition-all group-hover:opacity-100"
+        className="mt-0.5 shrink-0 text-aether-outline opacity-0 transition-all hover:text-destructive group-hover:opacity-100"
         aria-label={`Delete "${task.title}"`}
       >
         <Trash2 className="h-4 w-4" />

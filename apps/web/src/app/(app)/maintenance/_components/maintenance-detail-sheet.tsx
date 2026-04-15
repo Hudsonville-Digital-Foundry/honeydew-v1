@@ -106,7 +106,7 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
                 }
               }}
               placeholder="Item title"
-              className="text-lg font-semibold"
+              className="text-2xl font-light tracking-[-0.02em] text-aether-text"
             />
           </SheetTitle>
         </SheetHeader>
@@ -136,7 +136,7 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
                 draft.updatedAt = new Date();
               })
             }
-            placeholder="Add a description…"
+            placeholder="Notes, if you want them."
             type="textarea"
           />
 
@@ -158,10 +158,10 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
 
           {/* Documents */}
           <div className="space-y-3">
-            <h3 className="text-sm font-medium">Documents</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">Documents</h3>
 
             {docLinks.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No documents attached.</p>
+              <p className="text-sm font-light text-aether-text-muted">Nothing attached yet.</p>
             ) : (
               <ul className="space-y-1.5">
                 {docLinks.map((link) => {
@@ -207,10 +207,10 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
 
           {/* Contractors */}
           <div className="space-y-3">
-            <h3 className="text-sm font-medium">Contractors</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">Contractors</h3>
 
             {contractorLinks.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No contractors linked.</p>
+              <p className="text-sm font-light text-aether-text-muted">Nobody linked yet.</p>
             ) : (
               <ul className="space-y-1.5">
                 {contractorLinks.map((link) => {

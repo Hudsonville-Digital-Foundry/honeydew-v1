@@ -1,24 +1,17 @@
 "use client";
 
 import type { MaintenanceItem, Task } from "@honeydew/core";
-import { Separator } from "@honeydew/ui";
-import {
-  AlertCircle,
-  CalendarClock,
-  CheckCircle2,
-  Circle,
-  ClipboardList,
-  Wrench,
-} from "lucide-react";
+import { cn, HomePulse } from "@honeydew/ui";
+import { CalendarClock, Circle, ClipboardList, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useMaintenanceItems, useTasks } from "@/lib/db";
 import { useSyncStatus } from "@/lib/use-sync-status";
 
-const PRIORITY_DOT: Record<Task["priority"], string> = {
-  low: "bg-slate-300",
-  medium: "bg-blue-400",
-  high: "bg-orange-400",
-  urgent: "bg-red-500",
+const PRIORITY_DOT_SIZE: Record<Task["priority"], string> = {
+  low: "h-1.5 w-1.5 bg-aether-outline",
+  medium: "h-2 w-2 bg-aether-outline",
+  high: "h-2 w-2 bg-aether-mint",
+  urgent: "h-2.5 w-2.5 bg-destructive",
 };
 
 export default function DashboardPage() {
@@ -29,7 +22,6 @@ export default function DashboardPage() {
   const now = new Date();
   const thirtyDays = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
-  // Maintenance buckets
   const overdueItems = maintenance
     .filter((m) => m.nextDueAt !== null && m.nextDueAt < now)
     .sort((a, b) => (a.nextDueAt?.getTime() ?? 0) - (b.nextDueAt?.getTime() ?? 0));
@@ -39,7 +31,6 @@ export default function DashboardPage() {
     .sort((a, b) => (a.nextDueAt?.getTime() ?? 0) - (b.nextDueAt?.getTime() ?? 0))
     .slice(0, 5);
 
-  // Task buckets
   const openTasks = tasks
     .filter((t) => t.status === "todo" || t.status === "in_progress")
     .sort((a, b) => {
@@ -50,89 +41,65 @@ export default function DashboardPage() {
 
   const hasAnything = overdueItems.length > 0 || upcomingItems.length > 0 || openTasks.length > 0;
 
+  // First upcoming item — used in the empty-state tagline
+  const nextUp = upcomingItems[0] ?? overdueItems[0];
+
   return (
-    <main className="mx-auto max-w-2xl p-6 md:p-8">
+    <main className="relative mx-auto max-w-2xl p-6 md:p-8">
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-64 mesh-wash" />
+
       {/* Header */}
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-        <div className="flex items-center gap-1.5 text-xs">
-          <span
-            className={`h-2 w-2 rounded-full ${
-              syncStatus === "idle"
-                ? "bg-green-500"
-                : syncStatus === "syncing"
-                  ? "bg-yellow-500 animate-pulse"
-                  : syncStatus === "offline"
-                    ? "bg-gray-400"
-                    : "bg-red-500"
-            }`}
-          />
-          <span className="text-muted-foreground capitalize">{syncStatus}</span>
-        </div>
+      <div className="mb-8 flex items-end justify-between">
+        <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Dashboard</h1>
+        <SyncIndicator status={syncStatus} />
       </div>
 
-      {!hasAnything && (
-        <div className="text-muted-foreground flex flex-col items-center gap-2 py-20 text-center">
-          <CheckCircle2 className="mb-2 h-10 w-10 opacity-20" />
-          <p className="font-medium">All caught up</p>
-          <p className="text-sm">No overdue maintenance or open tasks.</p>
-        </div>
-      )}
+      {!hasAnything && <EmptyState nextItem={nextUp} />}
 
-      {/* Overdue maintenance */}
       {overdueItems.length > 0 && (
         <Section
-          icon={<AlertCircle className="h-4 w-4 text-orange-500" />}
+          icon={<Circle className="h-3 w-3 fill-aether-overdue text-aether-overdue" />}
           title="Overdue maintenance"
           count={overdueItems.length}
           href="/maintenance"
-          variant="warning"
         >
-          {overdueItems.slice(0, 5).map((item, i) => (
-            <div key={item.id}>
-              {i > 0 && <Separator />}
-              <MaintenanceRow item={item} now={now} />
-            </div>
+          {overdueItems.slice(0, 5).map((item) => (
+            <MaintenanceRow key={item.id} item={item} now={now} />
           ))}
           {overdueItems.length > 5 && (
-            <div className="border-border border-t py-2 text-center">
-              <Link href="/maintenance" className="text-muted-foreground text-xs hover:underline">
-                +{overdueItems.length - 5} more
+            <div className="py-3 text-center">
+              <Link
+                href="/maintenance"
+                className="text-xs font-light text-aether-text-muted hover:text-aether-forest"
+              >
+                See the rest
               </Link>
             </div>
           )}
         </Section>
       )}
 
-      {/* Upcoming maintenance */}
       {upcomingItems.length > 0 && (
         <Section
-          icon={<Wrench className="h-4 w-4 text-muted-foreground" />}
+          icon={<Wrench className="h-4 w-4 text-aether-text-muted" />}
           title="Upcoming maintenance"
           href="/maintenance"
         >
-          {upcomingItems.map((item, i) => (
-            <div key={item.id}>
-              {i > 0 && <Separator />}
-              <MaintenanceRow item={item} now={now} />
-            </div>
+          {upcomingItems.map((item) => (
+            <MaintenanceRow key={item.id} item={item} now={now} />
           ))}
         </Section>
       )}
 
-      {/* Open tasks */}
       {openTasks.length > 0 && (
         <Section
-          icon={<ClipboardList className="h-4 w-4 text-muted-foreground" />}
+          icon={<ClipboardList className="h-4 w-4 text-aether-text-muted" />}
           title="Open tasks"
           count={tasks.filter((t) => t.status === "todo" || t.status === "in_progress").length}
           href="/tasks"
         >
-          {openTasks.map((task, i) => (
-            <div key={task.id}>
-              {i > 0 && <Separator />}
-              <TaskRow task={task} />
-            </div>
+          {openTasks.map((task) => (
+            <TaskRow key={task.id} task={task} />
           ))}
         </Section>
       )}
@@ -142,53 +109,95 @@ export default function DashboardPage() {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
+function SyncIndicator({
+  status,
+}: {
+  status: "idle" | "syncing" | "offline" | "error";
+}) {
+  if (status === "idle") {
+    return (
+      <span className="flex items-center gap-2 text-xs font-light text-aether-text-muted">
+        <HomePulse />
+        All in sync
+      </span>
+    );
+  }
+  if (status === "syncing") {
+    return (
+      <span className="flex items-center gap-2 text-xs font-light text-aether-text-muted">
+        <HomePulse />
+        Catching up
+      </span>
+    );
+  }
+  if (status === "offline") {
+    return (
+      <span className="flex items-center gap-2 text-xs font-light text-aether-text-muted">
+        <span className="h-2 w-2 rounded-full bg-aether-outline" />
+        Saved locally
+      </span>
+    );
+  }
+  return (
+    <span className="flex items-center gap-2 text-xs font-light text-destructive">
+      <span className="h-2 w-2 rounded-full bg-destructive" />
+      Sync error
+    </span>
+  );
+}
+
+function EmptyState({ nextItem }: { nextItem: MaintenanceItem | undefined }) {
+  const tagline = (() => {
+    if (!nextItem || !nextItem.nextDueAt) {
+      return "Nothing on the calendar. Add a chore or a maintenance item to get started.";
+    }
+    const date = nextItem.nextDueAt.toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+    });
+    return `Next on the calendar: ${nextItem.title.toLowerCase()} — ${date}.`;
+  })();
+
+  return (
+    <div className="flex flex-col items-center gap-4 py-24 text-center">
+      <HomePulse className="!h-3 !w-3" />
+      <p className="text-2xl font-light text-aether-text tracking-[-0.02em]">All caught up.</p>
+      <p className="max-w-xs text-sm font-light text-aether-text-muted">{tagline}</p>
+    </div>
+  );
+}
+
 function Section({
   icon,
   title,
   count,
   href,
-  variant,
   children,
 }: {
   icon: React.ReactNode;
   title: string;
   count?: number;
   href: string;
-  variant?: "warning";
   children: React.ReactNode;
 }) {
   return (
-    <section className="mb-6">
-      <div className="mb-2 flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
+    <section className="mb-8">
+      <div className="mb-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
           {icon}
-          <h2
-            className={`text-xs font-semibold uppercase tracking-wider ${
-              variant === "warning" ? "text-orange-500" : "text-muted-foreground"
-            }`}
-          >
-            {title}
-          </h2>
+          <h2 className="text-sm font-normal text-aether-text">{title}</h2>
           {count !== undefined && (
-            <span
-              className={`rounded-full px-1.5 py-0.5 text-xs font-medium ${
-                variant === "warning"
-                  ? "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400"
-                  : "bg-muted text-muted-foreground"
-              }`}
-            >
-              {count}
-            </span>
+            <span className="text-xs font-light text-aether-text-muted">·  {count}</span>
           )}
         </div>
         <Link
           href={href}
-          className="text-muted-foreground hover:text-foreground text-xs transition-colors"
+          className="text-xs font-light text-aether-text-muted transition-colors hover:text-aether-forest"
         >
-          View all →
+          See all →
         </Link>
       </div>
-      <div className="bg-card border-border rounded-lg border px-4">{children}</div>
+      <div className="rounded-2xl bg-card px-5 whisper-lift">{children}</div>
     </section>
   );
 }
@@ -215,14 +224,22 @@ function MaintenanceRow({ item, now }: { item: MaintenanceItem; now: Date }) {
   }
 
   return (
-    <div className="flex items-center gap-3 py-2.5">
+    <div className="flex items-center gap-3 py-4 first:pt-5 last:pb-5">
       <CalendarClock
-        className={`h-4 w-4 shrink-0 ${isOverdue ? "text-orange-500" : "text-muted-foreground"}`}
+        className={cn(
+          "h-4 w-4 shrink-0",
+          isOverdue ? "text-aether-overdue" : "text-aether-text-muted",
+        )}
       />
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.title}</span>
+      <span className="min-w-0 flex-1 truncate text-sm font-normal text-aether-text">
+        {item.title}
+      </span>
       {dateLabel && (
         <span
-          className={`shrink-0 text-xs ${isOverdue ? "text-orange-500 font-medium" : "text-muted-foreground"}`}
+          className={cn(
+            "shrink-0 text-xs font-light",
+            isOverdue ? "text-aether-overdue" : "text-aether-text-muted",
+          )}
         >
           {dateLabel}
         </span>
@@ -232,21 +249,17 @@ function MaintenanceRow({ item, now }: { item: MaintenanceItem; now: Date }) {
 }
 
 function TaskRow({ task }: { task: Task }) {
-  const isDone = task.status === "done" || task.status === "cancelled";
   return (
-    <div className="flex items-center gap-3 py-2.5">
-      {isDone ? (
-        <CheckCircle2 className="text-muted-foreground h-4 w-4 shrink-0" />
-      ) : (
-        <Circle className="text-muted-foreground h-4 w-4 shrink-0" />
-      )}
+    <div className="flex items-center gap-3 py-4 first:pt-5 last:pb-5">
       <span
-        className={`h-2 w-2 shrink-0 rounded-full ${PRIORITY_DOT[task.priority]}`}
+        className={cn("shrink-0 rounded-full", PRIORITY_DOT_SIZE[task.priority])}
         title={`${task.priority} priority`}
       />
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">{task.title}</span>
+      <span className="min-w-0 flex-1 truncate text-sm font-normal text-aether-text">
+        {task.title}
+      </span>
       {task.dueDate && (
-        <span className="text-muted-foreground shrink-0 text-xs">
+        <span className="shrink-0 text-xs font-light text-aether-text-muted">
           {task.dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
         </span>
       )}

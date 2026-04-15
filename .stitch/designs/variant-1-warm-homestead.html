@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Honeydew — Home Management for the Slow-Tech Homestead</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;0,6..72,800;1,6..72,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed-variant": "#314d31",
+                        "tertiary-fixed-dim": "#d3c4b0",
+                        "on-secondary-fixed": "#390c00",
+                        "on-primary-fixed": "#052109",
+                        "secondary": "#95482d",
+                        "secondary-fixed-dim": "#ffb59d",
+                        "surface-container-low": "#f7f3ea",
+                        "surface-container-high": "#ece8df",
+                        "outline": "#737970",
+                        "background": "#fdf9f0",
+                        "on-secondary-container": "#783219",
+                        "on-tertiary-container": "#fff8f4",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "surface": "#fdf9f0",
+                        "surface-container-highest": "#e6e2d9",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed": "#ffdbd0",
+                        "tertiary": "#645949",
+                        "on-error-container": "#93000a",
+                        "on-error": "#ffffff",
+                        "tertiary-fixed": "#f0e0cb",
+                        "primary-fixed": "#caecc5",
+                        "inverse-primary": "#aecfaa",
+                        "primary-container": "#5c7a5a",
+                        "surface-container": "#f1eee5",
+                        "primary-fixed-dim": "#aecfaa",
+                        "surface-dim": "#dddad1",
+                        "secondary-container": "#ff9d7b",
+                        "inverse-on-surface": "#f4f0e7",
+                        "error": "#ba1a1a",
+                        "error-container": "#ffdad6",
+                        "on-secondary": "#ffffff",
+                        "on-primary-container": "#eaffe4",
+                        "surface-tint": "#486647",
+                        "tertiary-container": "#7d7160",
+                        "outline-variant": "#c3c8be",
+                        "primary": "#446143",
+                        "on-surface-variant": "#434841",
+                        "surface-bright": "#fdf9f0",
+                        "on-surface": "#1c1c17",
+                        "on-tertiary-fixed": "#221a0e",
+                        "on-background": "#1c1c17",
+                        "surface-variant": "#e6e2d9",
+                        "on-secondary-fixed-variant": "#773118",
+                        "on-tertiary-fixed-variant": "#4f4536",
+                        "inverse-surface": "#31312b"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Newsreader", "serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Inter", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .editorial-shadow {
+            box-shadow: 0 12px 40px rgba(42, 31, 20, 0.06);
+        }
+        .honeydew-gradient {
+            background: linear-gradient(135deg, #446143 0%, #5c7a5a 100%);
+        }
+        .terracotta-underline {
+            background: linear-gradient(to right, #C26B4D, #C26B4D);
+            background-size: 100% 2px;
+            background-position: 0 95%;
+            background-repeat: no-repeat;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body selection:bg-secondary-fixed">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-stone-50/80 dark:bg-stone-900/80 backdrop-blur-xl shadow-sm dark:shadow-none">
+<div class="flex justify-between items-center px-8 py-4 max-w-7xl mx-auto">
+<div class="flex items-baseline gap-1">
+<span class="text-2xl font-headline italic font-bold text-emerald-900 dark:text-emerald-50">honeydew</span>
+<span class="w-2 h-2 rounded-full bg-primary mb-1"></span>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-stone-600 dark:text-stone-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors font-headline tracking-tight" href="#">Product</a>
+<a class="text-stone-600 dark:text-stone-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors font-headline tracking-tight" href="#">Features</a>
+<a class="text-stone-600 dark:text-stone-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors font-headline tracking-tight" href="#">Pricing</a>
+<a class="text-stone-600 dark:text-stone-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors font-headline tracking-tight" href="#">About</a>
+</div>
+<div class="flex items-center gap-6">
+<a class="text-stone-600 font-headline tracking-tight hover:text-emerald-700 transition-colors" href="#">Log In</a>
+<a class="honeydew-gradient text-on-primary px-6 py-2.5 rounded-full font-medium transition-transform active:scale-95 duration-200 editorial-shadow" href="#">Start Free Trial</a>
+</div>
+</div>
+</nav>
+<main class="pt-32">
+<!-- Hero Section -->
+<section class="max-w-7xl mx-auto px-8 pb-24 grid md:grid-cols-2 gap-16 items-center">
+<div class="space-y-8">
+<h1 class="text-6xl md:text-7xl font-headline font-extrabold text-on-surface leading-[1.1] tracking-tight">
+                    A calm home runs on <span class="relative">shared knowledge<span class="absolute -bottom-2 left-0 w-full h-1 bg-[url('https://www.svgrepo.com/show/445889/brush-stroke.svg')] bg-no-repeat bg-contain opacity-40"></span></span>.
+                </h1>
+<p class="text-xl text-on-surface-variant font-body max-w-lg leading-relaxed">
+                    The digital heirloom for your homestead. Move your home's vital information from sticky notes and text threads into a single, serene repository.
+                </p>
+<div class="flex items-center gap-6 pt-4">
+<button class="honeydew-gradient text-on-primary px-8 py-4 rounded-full text-lg font-medium editorial-shadow transition-transform active:scale-95">Get started</button>
+<a class="flex items-center gap-2 text-primary font-semibold hover:gap-3 transition-all" href="#">
+                        How it works <span class="material-symbols-outlined">arrow_forward</span>
+</a>
+</div>
+</div>
+<div class="relative h-[600px] flex items-center justify-center">
+<!-- Asymmetric Collage -->
+<div class="absolute top-10 right-0 w-72 bg-surface-container-lowest p-6 rounded-xl editorial-shadow transform rotate-3 z-20">
+<div class="flex items-center gap-3 mb-4">
+<span class="material-symbols-outlined text-primary" data-icon="checklist">checklist</span>
+<span class="font-headline font-bold text-on-surface">Weekly Chores</span>
+</div>
+<div class="space-y-3">
+<div class="flex items-center gap-3">
+<div class="w-5 h-5 rounded border-2 border-outline-variant"></div>
+<div class="h-2 w-32 bg-surface-container-high rounded"></div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-5 h-5 rounded bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-white" data-icon="check">check</span>
+</div>
+<div class="h-2 w-24 bg-surface-container-high rounded opacity-50"></div>
+</div>
+</div>
+</div>
+<div class="absolute bottom-10 left-0 w-80 bg-surface-container-lowest rounded-xl editorial-shadow overflow-hidden transform -rotate-2 z-30">
+<img class="w-full h-40 object-cover" data-alt="close up of a vintage home utility manual and tools on a rustic wooden table with soft morning sunlight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAyzUpxMGfk4ZU4aao8cVrJJvuJZuQHzPYlMWr5D9u76G8Hn0nBDk6-61wMmVDcDOiDesGioxZxoO4-d8Oonq-RSe-NCUvhMgEZILPOGiDFt5N90TN15sI8kCDJxQU22zv7IDLQHZ7cMf_VezaC5SGMYqi7ZVrlnTwOAsnN3wWN2TnS9706wlFdeJY_q4obIeVs1E5yT3A6Hin-RTB5f4hoDjqcvsVTOc4xfAYEfpF4l7V4rzUBTxymwfIC1Pj79IX3J731zNojex0"/>
+<div class="p-6">
+<div class="flex justify-between items-start mb-2">
+<h4 class="font-headline font-bold text-on-surface">HVAC Maintenance</h4>
+<span class="bg-secondary-container text-on-secondary-container text-xs px-2 py-0.5 rounded-full font-bold">Priority</span>
+</div>
+<p class="text-xs text-on-surface-variant font-body mb-4">Furnace Filter: 20x25x4 MERV 11</p>
+<div class="flex -space-x-2">
+<div class="w-8 h-8 rounded-full bg-primary-container border-2 border-white flex items-center justify-center text-[10px] text-white">MK</div>
+<div class="w-8 h-8 rounded-full bg-secondary border-2 border-white flex items-center justify-center text-[10px] text-white">JL</div>
+</div>
+</div>
+</div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 bg-surface-container-low p-6 rounded-xl border border-outline-variant/10 z-10 opacity-60">
+<div class="h-4 w-1/2 bg-outline-variant rounded mb-2"></div>
+<div class="h-2 w-full bg-outline-variant/30 rounded mb-1"></div>
+<div class="h-2 w-2/3 bg-outline-variant/30 rounded"></div>
+</div>
+</div>
+</section>
+<!-- Trust Strip -->
+<section class="bg-surface-container-low py-12">
+<div class="max-w-7xl mx-auto px-8 flex flex-col items-center gap-8">
+<span class="text-sm font-label uppercase tracking-widest text-on-surface-variant/70">Built for the modern household</span>
+<div class="flex flex-wrap justify-center gap-12 md:gap-24 opacity-30 grayscale contrast-125">
+<div class="flex items-center gap-2 font-headline font-extrabold text-2xl">ESTATE</div>
+<div class="flex items-center gap-2 font-headline font-bold text-2xl">KINDRED</div>
+<div class="flex items-center gap-2 font-headline italic font-black text-2xl">MANOR</div>
+<div class="flex items-center gap-2 font-headline font-medium text-2xl">HEARTH</div>
+<div class="flex items-center gap-2 font-headline font-bold text-2xl">NEST</div>
+</div>
+</div>
+</section>
+<!-- Feature Grid -->
+<section class="max-w-7xl mx-auto px-8 py-32">
+<div class="grid md:grid-cols-3 gap-12">
+<!-- Feature 1 -->
+<div class="space-y-6">
+<div class="w-16 h-16 bg-primary-container/10 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="task_alt">task_alt</span>
+</div>
+<h3 class="text-2xl font-headline font-bold text-on-surface leading-tight">Shared chore lists that actually get done</h3>
+<p class="text-on-surface-variant leading-relaxed">Collaborative task management designed for families. Assign roles, set recurring schedules, and keep the house moving without the nagging.</p>
+<a class="inline-flex items-center gap-2 text-secondary font-semibold hover:underline decoration-secondary/30" href="#">
+                        Read more <span class="material-symbols-outlined text-sm" data-icon="east">east</span>
+</a>
+</div>
+<!-- Feature 2 -->
+<div class="space-y-6">
+<div class="w-16 h-16 bg-secondary-container/10 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary text-3xl" data-icon="menu_book">menu_book</span>
+</div>
+<h3 class="text-2xl font-headline font-bold text-on-surface leading-tight">Every appliance manual, one search away</h3>
+<p class="text-on-surface-variant leading-relaxed">Scan manuals, warranty cards, and home specs. Honeydew categorizes them automatically, so you know exactly what bulb that fixture needs.</p>
+<a class="inline-flex items-center gap-2 text-secondary font-semibold hover:underline decoration-secondary/30" href="#">
+                        Read more <span class="material-symbols-outlined text-sm" data-icon="east">east</span>
+</a>
+</div>
+<!-- Feature 3 -->
+<div class="space-y-6">
+<div class="w-16 h-16 bg-tertiary-container/10 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary-container text-3xl" data-icon="notifications_off">notifications_off</span>
+</div>
+<h3 class="text-2xl font-headline font-bold text-on-surface leading-tight">Reminders that respect your weekend</h3>
+<p class="text-on-surface-variant leading-relaxed">Intelligent scheduling that understands home rhythm. No alerts at 9 PM on a Sunday unless the basement is actually flooding.</p>
+<a class="inline-flex items-center gap-2 text-secondary font-semibold hover:underline decoration-secondary/30" href="#">
+                        Read more <span class="material-symbols-outlined text-sm" data-icon="east">east</span>
+</a>
+</div>
+</div>
+</section>
+<!-- Home vs User Section -->
+<section class="max-w-7xl mx-auto px-8 pb-32 grid md:grid-cols-5 gap-24 items-center">
+<div class="md:col-span-3">
+<blockquote class="text-4xl md:text-5xl font-headline italic font-bold text-primary leading-tight">
+                    "Your home is the account. Everyone in it just shows up."
+                </blockquote>
+<p class="mt-8 text-lg text-on-surface-variant max-w-xl">
+                    Unlike traditional apps where users have separate spaces, Honeydew centers everything around the physical home. Data belongs to the household, not the individual.
+                </p>
+</div>
+<div class="md:col-span-2 relative">
+<div class="bg-surface-container-highest p-8 rounded-xl editorial-shadow space-y-6 relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4">
+<span class="material-symbols-outlined text-primary-container/20 text-6xl" data-icon="home">home</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined text-white" data-icon="cottage">cottage</span>
+</div>
+<div>
+<h4 class="font-headline font-bold text-xl">Cedar Ridge Home</h4>
+<span class="text-xs font-label text-on-surface-variant">4 Active Members</span>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between p-3 bg-surface-container-lowest rounded-lg border border-outline-variant/10">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center text-[10px] text-on-secondary-fixed">EA</div>
+<span class="text-sm font-medium">Eliza (Admin)</span>
+</div>
+<span class="material-symbols-outlined text-sm text-outline-variant" data-icon="more_vert">more_vert</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-surface-container-lowest rounded-lg border border-outline-variant/10">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-[10px] text-on-primary-fixed">MW</div>
+<span class="text-sm font-medium">Marcus</span>
+</div>
+<span class="material-symbols-outlined text-sm text-outline-variant" data-icon="more_vert">more_vert</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-surface-container-lowest rounded-lg border border-outline-variant/10 opacity-60">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-dim flex items-center justify-center text-[10px]">Invite</div>
+<span class="text-sm font-medium italic">Roommate?</span>
+</div>
+<span class="material-symbols-outlined text-sm text-outline-variant" data-icon="add">add</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Offline Proof -->
+<section class="bg-surface-container py-24">
+<div class="max-w-7xl mx-auto px-8 text-center space-y-12">
+<div class="space-y-4">
+<h2 class="text-4xl font-headline font-bold text-on-surface">Utility first. Always.</h2>
+<p class="text-on-surface-variant max-w-2xl mx-auto">Because the internet might go down, but your water heater won't wait.</p>
+</div>
+<div class="flex flex-col md:flex-row items-center justify-center gap-12">
+<div class="relative group">
+<div class="absolute -inset-4 bg-white/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<div class="bg-on-surface p-2 rounded-2xl editorial-shadow overflow-hidden w-64 md:w-80">
+<img class="w-full rounded-xl" data-alt="modern laptop screen showing a clean minimal home management dashboard interface with charts and list" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUV47hDtAzeb89YNTus7E4p2QTvyu_rHI2VjQ1DJ0VFMLRMXAsetj30896y8sS3BGQma8gEOS0vOxh6BwS9pX6L2V3MAGWGFg_LF5zZWRbUHCYwkdx97LYH1JTHa0XA-yduF92UU7h7XlqOYKJXEVnymd5CbJOlH2jMxnLGXLdR68pJzCDI6WOpfFuxef-OQ1yP-MZB9Zw9xKab0X8eYQyttGF2mNoCw_1FUIXRwf-plMT2UPpeAO00eu2TxZFfkBxxW7mA-DPlZw"/>
+</div>
+</div>
+<div class="flex flex-col items-center gap-6">
+<div class="bg-surface-container-lowest px-4 py-2 rounded-full border border-primary/20 flex items-center gap-3 editorial-shadow">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="text-sm font-medium text-primary">Synced 2s ago</span>
+</div>
+<p class="font-headline italic text-on-surface-variant">Full offline access &amp; local encryption.</p>
+<div class="bg-on-surface p-2 rounded-3xl editorial-shadow overflow-hidden w-32 md:w-40 transform rotate-12 -mt-4">
+<img class="w-full rounded-[2rem]" data-alt="minimal smartphone mockup on a clean background showing a chore list mobile app interface" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqz6Rdk8G9lNdLg4XpLN4sCBbzuCo_9NQ7ljSe4-Wz9_sA9KC3BmDt5M5C7RrVRX227jgTbiCNp01WGefaYLfkvx-aVPSXOHnthM4z3N4xCjoXgZlrf_TqEy-A3O0HNpcevvP1WAEb-Hj5iEcbXiulK7gq3efcary0RsYevta3gvQYIO6Md77bG0ZQSP0J9fLoKUQwG0iPXReYZmN5YF8sbyr0niQFSxI-RMtd7Jj8KjneQ-LYEGWUCU0L8bSNrPvmVIvNvRJRkZk"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Pricing Teaser -->
+<section class="max-w-7xl mx-auto px-8 py-32 text-center">
+<div class="max-w-3xl mx-auto space-y-16">
+<div class="space-y-4">
+<h2 class="text-5xl font-headline font-bold text-on-surface">Fair pricing for life.</h2>
+<p class="text-on-surface-variant">No hidden tiers, no per-user fees. Just simple plans for real homes.</p>
+</div>
+<div class="grid md:grid-cols-2 gap-8 text-left">
+<div class="bg-surface-container-low p-10 rounded-xl space-y-8 flex flex-col justify-between hover:bg-surface-container-high transition-colors">
+<div class="space-y-4">
+<h3 class="text-2xl font-headline font-bold">Honeydew Free</h3>
+<div class="text-4xl font-headline font-extrabold">$0 <span class="text-sm font-body font-normal text-on-surface-variant">/ forever</span></div>
+<ul class="space-y-3 pt-4">
+<li class="flex items-center gap-3 text-sm"><span class="material-symbols-outlined text-primary text-lg" data-icon="done">done</span> 1 Home Account</li>
+<li class="flex items-center gap-3 text-sm"><span class="material-symbols-outlined text-primary text-lg" data-icon="done">done</span> 2 Family Members</li>
+<li class="flex items-center gap-3 text-sm"><span class="material-symbols-outlined text-primary text-lg" data-icon="done">done</span> Core Chore Engine</li>
+<li class="flex items-center gap-3 text-sm opacity-50"><span class="material-symbols-outlined text-lg" data-icon="close">close</span> Advanced Docs &amp; Offline</li>
+</ul>
+</div>
+<button class="w-full py-4 border-2 border-primary text-primary rounded-full font-bold hover:bg-primary hover:text-white transition-all">Get started</button>
+</div>
+<div class="bg-primary text-white p-10 rounded-xl space-y-8 flex flex-col justify-between editorial-shadow relative overflow-hidden">
+<div class="absolute -top-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
+<div class="space-y-4">
+<div class="flex justify-between items-center">
+<h3 class="text-2xl font-headline font-bold">Honeydew Family</h3>
+<span class="bg-secondary px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase">Popular</span>
+</div>
+<div class="text-4xl font-headline font-extrabold">$8 <span class="text-sm font-body font-normal opacity-80">/ month</span></div>
+<ul class="space-y-3 pt-4">
+<li class="flex items-center gap-3 text-sm"><span class="material-symbols-outlined text-emerald-300 text-lg" data-icon="done">done</span> Unlimited Members</li>
+<li class="flex items-center gap-3 text-sm"><span class="material-symbols-outlined text-emerald-300 text-lg" data-icon="done">done</span> Advanced Document Sync</li>
+<li class="flex items-center gap-3 text-sm"><span class="material-symbols-outlined text-emerald-300 text-lg" data-icon="done">done</span> Full Offline Utility</li>
+<li class="flex items-center gap-3 text-sm"><span class="material-symbols-outlined text-emerald-300 text-lg" data-icon="done">done</span> Custom Reminders</li>
+</ul>
+</div>
+<button class="w-full py-4 bg-white text-primary rounded-full font-bold hover:bg-stone-100 transition-all">Select Family</button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-stone-100 dark:bg-stone-950 w-full py-16 tonal-shift-from-surface flat no-shadow">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-12 px-8 max-w-7xl mx-auto">
+<div class="md:col-span-1">
+<div class="flex items-baseline gap-1 mb-4">
+<span class="text-3xl font-headline font-black text-emerald-900 dark:text-emerald-50">honeydew</span>
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+</div>
+<p class="text-sm font-body text-stone-500 dark:text-stone-400 leading-relaxed italic">
+                    Made for homes that have a lot going on. Built for the slow-tech homestead.
+                </p>
+<p class="mt-8 text-xs font-serif text-stone-500 dark:text-stone-400">
+                    © 2024 Honeydew Home Management.
+                </p>
+</div>
+<div class="space-y-4">
+<h4 class="text-emerald-900 dark:text-emerald-100 font-headline font-bold">Company</h4>
+<div class="flex flex-col gap-2">
+<a class="text-stone-500 dark:text-stone-400 text-sm hover:underline decoration-orange-700/30" href="#">About Us</a>
+<a class="text-stone-500 dark:text-stone-400 text-sm hover:underline decoration-orange-700/30" href="#">Journal</a>
+<a class="text-stone-500 dark:text-stone-400 text-sm hover:underline decoration-orange-700/30" href="#">Sustainability</a>
+<a class="text-stone-500 dark:text-stone-400 text-sm hover:underline decoration-orange-700/30" href="#">Contact</a>
+</div>
+</div>
+<div class="space-y-4">
+<h4 class="text-emerald-900 dark:text-emerald-100 font-headline font-bold">Product</h4>
+<div class="flex flex-col gap-2">
+<a class="text-stone-500 dark:text-stone-400 text-sm hover:underline decoration-orange-700/30" href="#">Features</a>
+<a class="text-stone-500 dark:text-stone-400 text-sm hover:underline decoration-orange-700/30" href="#">Pricing</a>
+<a class="text-stone-500 dark:text-stone-400 text-sm hover:underline decoration-orange-700/30" href="#">App Support</a>
+<a class="text-stone-500 dark:text-stone-400 text-sm hover:underline decoration-orange-700/30" href="#">Changelog</a>
+</div>
+</div>
+<div class="space-y-4">
+<h4 class="text-emerald-900 dark:text-emerald-100 font-headline font-bold">Legal</h4>
+<div class="flex flex-col gap-2">
+<a class="text-stone-500 dark:text-stone-400 text-sm hover:underline decoration-orange-700/30" href="#">Privacy Policy</a>
+<a class="text-stone-500 dark:text-stone-400 text-sm hover:underline decoration-orange-700/30" href="#">Terms of Service</a>
+<a class="text-stone-500 dark:text-stone-400 text-sm hover:underline decoration-orange-700/30" href="#">Cookie Policy</a>
+</div>
+</div>
+</div>
+</footer>
+</body></html>

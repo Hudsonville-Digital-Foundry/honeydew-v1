@@ -8,6 +8,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        // shadcn defaults — kept for backward compatibility
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
@@ -15,12 +16,22 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        // Aether Mist variants — pill-shaped, palette-coherent, no harsh borders
+        anchor:
+          "rounded-full bg-aether-forest text-white hover:scale-[1.02] active:scale-[0.98] transition-transform",
+        glass:
+          "rounded-full glass-surface border border-white/40 text-aether-text hover:bg-white/80 transition-colors",
+        whisper:
+          "text-aether-text hover:text-aether-mint transition-colors",
       },
       size: {
         default: "h-9 px-4 py-2",
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-10 rounded-md px-8",
         icon: "h-9 w-9",
+        pill: "h-10 px-6 py-2",
+        "pill-sm": "h-8 px-4 py-1.5 text-xs",
+        "pill-lg": "h-12 px-8 py-3 text-base",
       },
     },
     defaultVariants: {

@@ -37,9 +37,9 @@ export default function DocumentsPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold">Documents</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Store warranties, manuals, inspection reports, and other home files.
+        <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Documents</h1>
+        <p className="mt-1 text-sm font-light text-aether-text-muted">
+          The warranties, the manuals, the inspection reports — one quiet place that knows where everything is.
         </p>
       </div>
 

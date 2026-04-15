@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signIn } from "@/lib/auth-client";
 
+const ghostInputClass =
+  "w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text placeholder:text-aether-text-muted focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors";
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -19,7 +22,7 @@ export default function LoginPage() {
 
     const { error } = await signIn.email({ email, password });
     if (error) {
-      setError(error.message ?? "Sign in failed");
+      setError(error.message ?? "We couldn't sign you in. Try again?");
       setLoading(false);
       return;
     }
@@ -27,15 +30,17 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="bg-card border-border w-full max-w-sm rounded-xl border p-8 shadow-sm">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Sign in to your Honeydew account</p>
+    <div className="w-full max-w-sm rounded-2xl bg-card p-10 quiet-shadow">
+      <div className="mb-8">
+        <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Welcome back.</h1>
+        <p className="mt-2 text-sm font-light text-aether-text-muted">
+          Sign in to keep the home in sync.
+        </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-1.5">
-          <label htmlFor="email" className="text-sm font-medium">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="email" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
             Email
           </label>
           <input
@@ -45,12 +50,12 @@ export default function LoginPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
+            className={ghostInputClass}
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label htmlFor="password" className="text-sm font-medium">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="password" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
             Password
           </label>
           <input
@@ -60,25 +65,25 @@ export default function LoginPage() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
+            className={ghostInputClass}
           />
         </div>
 
-        {error && <p className="text-destructive text-sm">{error}</p>}
+        {error && <p className="text-sm font-light text-destructive">{error}</p>}
 
         <button
           type="submit"
           disabled={loading}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 w-full rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50"
+          className="mt-2 w-full rounded-full bg-aether-forest px-6 py-3 text-sm font-medium text-white transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
         >
           {loading ? "Signing in…" : "Sign in"}
         </button>
       </form>
 
-      <p className="text-muted-foreground mt-6 text-center text-sm">
-        No account?{" "}
-        <Link href="/register" className="text-primary underline-offset-4 hover:underline">
-          Create one
+      <p className="mt-8 text-center text-sm font-light text-aether-text-muted">
+        New here?{" "}
+        <Link href="/register" className="text-aether-forest underline underline-offset-4 hover:text-aether-mint">
+          Make a home
         </Link>
       </p>
     </div>

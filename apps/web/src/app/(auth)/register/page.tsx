@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signUp } from "@/lib/auth-client";
 
+const ghostInputClass =
+  "w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text placeholder:text-aether-text-muted focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors";
+
 export default function RegisterPage() {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -20,7 +23,7 @@ export default function RegisterPage() {
 
     const { error } = await signUp.email({ name, email, password });
     if (error) {
-      setError(error.message ?? "Sign up failed");
+      setError(error.message ?? "We couldn't create the account. Try again?");
       setLoading(false);
       return;
     }
@@ -28,16 +31,18 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="bg-card border-border w-full max-w-sm rounded-xl border p-8 shadow-sm">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Create an account</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Start managing your home with Honeydew</p>
+    <div className="w-full max-w-sm rounded-2xl bg-card p-10 quiet-shadow">
+      <div className="mb-8">
+        <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Make a home.</h1>
+        <p className="mt-2 text-sm font-light text-aether-text-muted">
+          Honeydew is the quiet OS for the place you live.
+        </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-1.5">
-          <label htmlFor="name" className="text-sm font-medium">
-            Name
+      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="name" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+            Your name
           </label>
           <input
             id="name"
@@ -46,12 +51,12 @@ export default function RegisterPage() {
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
+            className={ghostInputClass}
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label htmlFor="email" className="text-sm font-medium">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="email" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
             Email
           </label>
           <input
@@ -61,12 +66,12 @@ export default function RegisterPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
+            className={ghostInputClass}
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label htmlFor="password" className="text-sm font-medium">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="password" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
             Password
           </label>
           <input
@@ -77,24 +82,25 @@ export default function RegisterPage() {
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
+            className={ghostInputClass}
           />
+          <p className="text-xs font-light text-aether-text-muted">At least 8 characters.</p>
         </div>
 
-        {error && <p className="text-destructive text-sm">{error}</p>}
+        {error && <p className="text-sm font-light text-destructive">{error}</p>}
 
         <button
           type="submit"
           disabled={loading}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 w-full rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50"
+          className="mt-2 w-full rounded-full bg-aether-forest px-6 py-3 text-sm font-medium text-white transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
         >
-          {loading ? "Creating account…" : "Create account"}
+          {loading ? "Setting things up…" : "Continue"}
         </button>
       </form>
 
-      <p className="text-muted-foreground mt-6 text-center text-sm">
+      <p className="mt-8 text-center text-sm font-light text-aether-text-muted">
         Already have an account?{" "}
-        <Link href="/login" className="text-primary underline-offset-4 hover:underline">
+        <Link href="/login" className="text-aether-forest underline underline-offset-4 hover:text-aether-mint">
           Sign in
         </Link>
       </p>

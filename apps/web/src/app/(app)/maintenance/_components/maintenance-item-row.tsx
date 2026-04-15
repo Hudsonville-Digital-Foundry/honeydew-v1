@@ -49,7 +49,7 @@ export function MaintenanceItemRow({ item, isOverdue, onClick }: Props) {
       tabIndex={0}
       onClick={onClick}
       onKeyDown={(e) => e.key === "Enter" && onClick()}
-      className="group flex cursor-pointer items-start gap-3 py-3"
+      className="group flex cursor-pointer items-start gap-3 py-4 first:pt-5 last:pb-5"
     >
       <button
         type="button"
@@ -58,8 +58,8 @@ export function MaintenanceItemRow({ item, isOverdue, onClick }: Props) {
         className={cn(
           "mt-0.5 shrink-0 transition-colors",
           isOverdue
-            ? "text-orange-500 hover:text-orange-600"
-            : "text-muted-foreground hover:text-foreground",
+            ? "text-aether-overdue hover:text-aether-forest"
+            : "text-aether-text-muted hover:text-aether-mint",
           completing && "opacity-50",
         )}
         aria-label={`Mark "${item.title}" complete`}
@@ -69,22 +69,26 @@ export function MaintenanceItemRow({ item, isOverdue, onClick }: Props) {
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <span className="font-medium leading-snug">{item.title}</span>
+          <span className="font-normal leading-snug text-aether-text">{item.title}</span>
           <span
             className={cn(
-              "text-xs",
-              isOverdue ? "text-orange-500 font-medium" : "text-muted-foreground",
+              "text-xs font-light",
+              isOverdue ? "text-aether-overdue" : "text-aether-text-muted",
             )}
           >
             {dueDateLabel}
           </span>
         </div>
         {item.description && (
-          <p className="text-muted-foreground mt-0.5 text-sm leading-snug">{item.description}</p>
+          <p className="mt-1 text-sm font-light leading-snug text-aether-text-muted">
+            {item.description}
+          </p>
         )}
       </div>
 
-      <span className="text-muted-foreground mt-0.5 shrink-0 text-xs">{intervalLabel}</span>
+      <span className="mt-0.5 shrink-0 text-xs font-light text-aether-text-muted">
+        {intervalLabel}
+      </span>
     </div>
   );
 }

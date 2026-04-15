@@ -118,7 +118,7 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                 }
               }}
               placeholder="Plant name"
-              className="text-lg font-semibold"
+              className="text-2xl font-light tracking-[-0.02em] text-aether-text"
             />
           </SheetTitle>
         </SheetHeader>
@@ -131,7 +131,7 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                 {plant.type.replace(/_/g, " ")}
               </Badge>
               {plant.isEdible && (
-                <Badge variant="outline" className="text-green-600">
+                <Badge variant="outline" className="text-aether-mint">
                   Edible
                 </Badge>
               )}
@@ -236,10 +236,10 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                           <span
                             className={`ml-2 text-xs ${
                               isOverdue(task)
-                                ? "font-medium text-red-500"
+                                ? "font-medium text-destructive"
                                 : isDueSoon(task)
-                                  ? "font-medium text-orange-500"
-                                  : "text-muted-foreground"
+                                  ? "font-medium text-aether-overdue"
+                                  : "text-aether-text-muted"
                             }`}
                           >
                             {isOverdue(task) ? "Overdue · " : ""}
@@ -399,7 +399,7 @@ function AddCareTaskInline({ onAdd }: AddCareTaskInlineProps) {
         <button
           type="submit"
           disabled={!title.trim()}
-          className="bg-foreground text-background hover:bg-foreground/90 rounded px-3 py-1 text-sm font-medium disabled:opacity-50"
+          className="rounded-full bg-aether-forest px-4 py-1.5 text-xs font-medium text-white transition-transform hover:scale-[1.02] disabled:opacity-50"
         >
           Add
         </button>
@@ -546,7 +546,7 @@ function LogHarvestForm({ onLog }: LogHarvestFormProps) {
       />
       <button
         type="submit"
-        className="bg-foreground text-background hover:bg-foreground/90 rounded px-3 py-1 text-sm font-medium"
+        className="rounded-full bg-aether-forest px-4 py-1.5 text-xs font-medium text-white transition-transform hover:scale-[1.02]"
       >
         Log harvest
       </button>

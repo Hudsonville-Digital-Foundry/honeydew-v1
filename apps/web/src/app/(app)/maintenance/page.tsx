@@ -1,7 +1,6 @@
 "use client";
 
 import type { MaintenanceItem } from "@honeydew/core";
-import { Separator } from "@honeydew/ui";
 import { useState } from "react";
 import { useMaintenanceItems } from "@/lib/db";
 import { AddItemSheet } from "./_components/add-item-sheet";
@@ -36,60 +35,63 @@ export default function MaintenancePage() {
 
   return (
     <div className="mx-auto max-w-2xl p-6 md:p-8">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-8 flex items-end justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Maintenance</h1>
-          <p className="text-muted-foreground mt-0.5 text-sm">
-            {items.length} items · {overdue.length} overdue
+          <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Maintenance</h1>
+          <p className="mt-1 text-sm font-light text-aether-text-muted">
+            {items.length} {items.length === 1 ? "thing" : "things"} Honeydew is tracking
+            {overdue.length > 0 ? ` · ${overdue.length} overdue` : ""}
           </p>
         </div>
         <AddItemSheet />
       </div>
 
       {items.length === 0 && (
-        <div className="text-muted-foreground flex flex-col items-center gap-2 py-16 text-center">
-          <p className="text-sm">No maintenance items yet.</p>
-          <p className="text-sm">Add your first item to get started.</p>
+        <div className="flex flex-col items-center gap-3 py-24 text-center">
+          <p className="text-2xl font-light text-aether-text tracking-[-0.02em]">
+            Nothing scheduled yet.
+          </p>
+          <p className="max-w-sm text-sm font-light text-aether-text-muted">
+            The HVAC filter, the smoke alarm batteries, the gutter clean — Honeydew will remember them for you.
+          </p>
         </div>
       )}
 
       {overdue.length > 0 && (
         <Section title="Overdue" count={overdue.length} variant="overdue">
-          {overdue.map((item, i) => (
-            <div key={item.id}>
-              {i > 0 && <Separator />}
-              <MaintenanceItemRow item={item} isOverdue onClick={() => setSelectedItem(item)} />
-            </div>
+          {overdue.map((item) => (
+            <MaintenanceItemRow
+              key={item.id}
+              item={item}
+              isOverdue
+              onClick={() => setSelectedItem(item)}
+            />
           ))}
         </Section>
       )}
 
       {dueSoon.length > 0 && (
         <Section title="Due soon" count={dueSoon.length}>
-          {dueSoon.map((item, i) => (
-            <div key={item.id}>
-              {i > 0 && <Separator />}
-              <MaintenanceItemRow
-                item={item}
-                isOverdue={false}
-                onClick={() => setSelectedItem(item)}
-              />
-            </div>
+          {dueSoon.map((item) => (
+            <MaintenanceItemRow
+              key={item.id}
+              item={item}
+              isOverdue={false}
+              onClick={() => setSelectedItem(item)}
+            />
           ))}
         </Section>
       )}
 
       {upcoming.length > 0 && (
         <Section title="Upcoming">
-          {upcoming.map((item, i) => (
-            <div key={item.id}>
-              {i > 0 && <Separator />}
-              <MaintenanceItemRow
-                item={item}
-                isOverdue={false}
-                onClick={() => setSelectedItem(item)}
-              />
-            </div>
+          {upcoming.map((item) => (
+            <MaintenanceItemRow
+              key={item.id}
+              item={item}
+              isOverdue={false}
+              onClick={() => setSelectedItem(item)}
+            />
           ))}
         </Section>
       )}
@@ -120,27 +122,21 @@ function Section({
 }) {
   return (
     <section className="mb-8">
-      <div className="mb-2 flex items-center gap-2">
+      <div className="mb-3 flex items-center gap-2">
         <h2
-          className={`text-xs font-semibold uppercase tracking-wider ${
-            variant === "overdue" ? "text-orange-500" : "text-muted-foreground"
-          }`}
+          className={
+            variant === "overdue"
+              ? "text-sm font-normal text-aether-overdue"
+              : "text-sm font-normal text-aether-text"
+          }
         >
           {title}
         </h2>
         {count !== undefined && (
-          <span
-            className={`rounded-full px-1.5 py-0.5 text-xs font-medium ${
-              variant === "overdue"
-                ? "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400"
-                : "bg-muted text-muted-foreground"
-            }`}
-          >
-            {count}
-          </span>
+          <span className="text-xs font-light text-aether-text-muted">·  {count}</span>
         )}
       </div>
-      <div className="bg-card border-border rounded-lg border px-4">{children}</div>
+      <div className="rounded-2xl bg-card px-5 whisper-lift">{children}</div>
     </section>
   );
 }

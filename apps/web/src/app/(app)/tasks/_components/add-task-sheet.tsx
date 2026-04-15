@@ -1,17 +1,28 @@
 "use client";
 
 import type { Priority } from "@honeydew/core";
-import { Button, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@honeydew/ui";
+import {
+  Button,
+  cn,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@honeydew/ui";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useDb, useTasks } from "@/lib/db";
 
-const PRIORITIES: { value: Priority; label: string; color: string }[] = [
-  { value: "low", label: "Low", color: "bg-slate-300" },
-  { value: "medium", label: "Medium", color: "bg-blue-400" },
-  { value: "high", label: "High", color: "bg-orange-400" },
-  { value: "urgent", label: "Urgent", color: "bg-red-500" },
+const PRIORITIES: { value: Priority; label: string; dot: string }[] = [
+  { value: "low", label: "Low", dot: "h-1.5 w-1.5 bg-aether-outline" },
+  { value: "medium", label: "Medium", dot: "h-2 w-2 bg-aether-outline" },
+  { value: "high", label: "High", dot: "h-2 w-2 bg-aether-mint" },
+  { value: "urgent", label: "Urgent", dot: "h-2.5 w-2.5 bg-destructive" },
 ];
+
+const ghostInputClass =
+  "w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text placeholder:text-aether-text-muted focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors";
 
 export function AddTaskSheet() {
   const { homeId } = useDb();
@@ -21,6 +32,7 @@ export function AddTaskSheet() {
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Priority>("medium");
   const [dueDate, setDueDate] = useState("");
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
@@ -47,21 +59,21 @@ export function AddTaskSheet() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button size="sm">
-          <Plus className="mr-1.5 h-4 w-4" />
-          Add task
+        <Button variant="anchor" size="pill-sm">
+          <Plus className="h-4 w-4" />
+          Add a chore
         </Button>
       </SheetTrigger>
 
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>Add task</SheetTitle>
+          <SheetTitle>Add a chore</SheetTitle>
         </SheetHeader>
 
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="task-title" className="text-sm font-medium">
-              Title <span className="text-destructive">*</span>
+        <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="task-title" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+              What needs doing
             </label>
             <input
               id="task-title"
@@ -69,48 +81,52 @@ export function AddTaskSheet() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Call the plumber"
-              className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              className={ghostInputClass}
               required
             />
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="task-description" className="text-sm font-medium">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="task-description" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
               Notes
             </label>
             <textarea
               id="task-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Optional details"
+              placeholder="Notes, if you want them."
               rows={2}
-              className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              className={cn(ghostInputClass, "resize-none")}
             />
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">Priority</span>
-            <div className="flex gap-2">
-              {PRIORITIES.map((p) => (
-                <button
-                  key={p.value}
-                  type="button"
-                  onClick={() => setPriority(p.value)}
-                  className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm transition-colors ${
-                    priority === p.value
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-input hover:bg-accent"
-                  }`}
-                >
-                  <span className={`h-2 w-2 rounded-full ${p.color}`} />
-                  {p.label}
-                </button>
-              ))}
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">Priority</span>
+            <div className="flex flex-wrap gap-2">
+              {PRIORITIES.map((p) => {
+                const selected = priority === p.value;
+                return (
+                  <button
+                    key={p.value}
+                    type="button"
+                    onClick={() => setPriority(p.value)}
+                    className={cn(
+                      "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs transition-colors",
+                      selected
+                        ? "bg-aether-mint-soft text-aether-forest-deep"
+                        : "bg-aether-stone-high text-aether-text hover:bg-aether-stone",
+                    )}
+                  >
+                    <span className={cn("inline-block rounded-full", p.dot)} />
+                    {p.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="task-due" className="text-sm font-medium">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="task-due" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
               Due date
             </label>
             <input
@@ -118,15 +134,15 @@ export function AddTaskSheet() {
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="border-input bg-background ring-offset-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              className={ghostInputClass}
             />
           </div>
 
-          <div className="flex gap-2 pt-2">
-            <Button type="submit" disabled={!title.trim()} className="flex-1">
-              Add task
+          <div className="flex gap-3 pt-4">
+            <Button type="submit" variant="anchor" size="pill" disabled={!title.trim()} className="flex-1">
+              Add it
             </Button>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+            <Button type="button" variant="whisper" size="pill" onClick={() => setOpen(false)}>
               Cancel
             </Button>
           </div>

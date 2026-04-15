@@ -1,7 +1,6 @@
 "use client";
 
 import type { Plant, PlantTask, Task } from "@honeydew/core";
-import { Separator } from "@honeydew/ui";
 import { useState } from "react";
 import { usePlantTasks, usePlants, useTasks } from "@/lib/db";
 import { AddPlantSheet } from "./_components/add-plant-sheet";
@@ -39,37 +38,38 @@ export default function PlantsPage() {
 
   return (
     <div className="mx-auto max-w-2xl p-6 md:p-8">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-8 flex items-end justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Plants</h1>
-          <p className="text-muted-foreground mt-0.5 text-sm">
+          <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Plants</h1>
+          <p className="mt-1 text-sm font-light text-aether-text-muted">
             {plants.length === 0
-              ? "No plants yet"
-              : `${plants.length} plant${plants.length === 1 ? "" : "s"}`}
+              ? "Nothing growing yet"
+              : `${plants.length} ${plants.length === 1 ? "plant" : "plants"} in the home`}
           </p>
         </div>
         <AddPlantSheet />
       </div>
 
       {plants.length === 0 && (
-        <div className="text-muted-foreground flex flex-col items-center gap-2 py-16 text-center">
-          <p className="text-sm">No plants yet.</p>
-          <p className="text-sm">Add your first plant to get started.</p>
+        <div className="flex flex-col items-center gap-3 py-24 text-center">
+          <p className="text-2xl font-light text-aether-text tracking-[-0.02em]">No plants yet.</p>
+          <p className="max-w-sm text-sm font-light text-aether-text-muted">
+            The basil on the sill, the fig by the window — start with whichever one you keep
+            forgetting to water.
+          </p>
         </div>
       )}
 
       {sorted.length > 0 && (
-        <div className="bg-card border-border rounded-lg border px-4">
-          {sorted.map((plant, i) => (
-            <div key={plant.id}>
-              {i > 0 && <Separator />}
-              <PlantRow
-                plant={plant}
-                plantTasks={plantTaskLinks.filter((pt) => pt.plantId === plant.id)}
-                tasks={tasks}
-                onClick={() => setSelectedPlant(plant)}
-              />
-            </div>
+        <div className="rounded-2xl bg-card px-5 whisper-lift">
+          {sorted.map((plant) => (
+            <PlantRow
+              key={plant.id}
+              plant={plant}
+              plantTasks={plantTaskLinks.filter((pt) => pt.plantId === plant.id)}
+              tasks={tasks}
+              onClick={() => setSelectedPlant(plant)}
+            />
           ))}
         </div>
       )}

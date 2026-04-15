@@ -21,24 +21,24 @@ export function HomeSettings({ home }: { home: Home }) {
 
   return (
     <section>
-      <h2 className="text-muted-foreground mb-3 text-xs font-semibold uppercase tracking-wider">
-        Home
+      <h2 className="mb-4 text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+        Identity
       </h2>
-      <div className="bg-card border-border divide-border rounded-lg border divide-y">
-        <div className="flex items-center gap-4 px-4 py-3">
-          <span className="w-24 shrink-0 text-sm font-medium">Name</span>
+      <div className="rounded-2xl bg-card px-5 whisper-lift">
+        <div className="flex items-center gap-4 py-4 first:pt-5">
+          <span className="w-24 shrink-0 text-sm font-normal text-aether-text-muted">Name</span>
           <EditableField
             value={home.name}
             onSave={saveField("name")}
-            placeholder="Enter home name"
+            placeholder="What do you call this home?"
           />
         </div>
-        <div className="flex items-center gap-4 px-4 py-3">
-          <span className="w-24 shrink-0 text-sm font-medium">Address</span>
+        <div className="flex items-center gap-4 py-4 last:pb-5">
+          <span className="w-24 shrink-0 text-sm font-normal text-aether-text-muted">Address</span>
           <EditableField
             value={home.address}
             onSave={saveField("address")}
-            placeholder="Enter address"
+            placeholder="Where it lives."
           />
         </div>
       </div>

@@ -107,7 +107,7 @@ function FreeformCombobox({
               onClick={handleAddNew}
               className="hover:bg-accent border-border flex w-full items-center gap-2 border-t px-3 py-1.5 text-left text-sm transition-colors"
             >
-              <Plus className="h-3.5 w-3.5 shrink-0 text-blue-500" />
+              <Plus className="h-3.5 w-3.5 shrink-0 text-aether-forest" />
               <span>
                 Add <strong>"{input.trim()}"</strong> as a new {confirmLabel}
               </span>
@@ -384,7 +384,7 @@ export function AddPlantSheet() {
               aria-checked={isEdible}
               onClick={() => setIsEdible((v) => !v)}
               className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
-                isEdible ? "bg-green-500" : "bg-input"
+                isEdible ? "bg-aether-mint" : "bg-input"
               }`}
             >
               <span

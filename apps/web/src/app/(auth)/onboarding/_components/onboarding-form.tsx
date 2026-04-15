@@ -4,6 +4,9 @@ import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createHome } from "../actions";
 
+const ghostInputClass =
+  "w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text placeholder:text-aether-text-muted focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors";
+
 export function OnboardingForm() {
   const router = useRouter();
   const [error, action, pending] = useActionState(createHome, null);
@@ -17,10 +20,10 @@ export function OnboardingForm() {
   }, [pending, error, router]);
 
   return (
-    <form action={action} className="space-y-5">
-      <div className="space-y-1.5">
-        <label htmlFor="name" className="text-sm font-medium">
-          Home name <span className="text-destructive">*</span>
+    <form action={action} className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <label htmlFor="name" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+          What do you call this home?
         </label>
         <input
           id="name"
@@ -29,34 +32,34 @@ export function OnboardingForm() {
           required
           placeholder="The Johnson House"
           autoFocus
-          className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
+          className={ghostInputClass}
         />
-        <p className="text-muted-foreground text-xs">
-          Pick something you'll recognize — you can change it in settings.
+        <p className="text-xs font-light text-aether-text-muted">
+          Pick something you'll recognize — change it anytime.
         </p>
       </div>
 
-      <div className="space-y-1.5">
-        <label htmlFor="address" className="text-sm font-medium">
-          Address <span className="text-muted-foreground font-normal">(optional)</span>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="address" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+          Where it lives <span className="font-light text-aether-text-muted">(optional)</span>
         </label>
         <input
           id="address"
           name="address"
           type="text"
-          placeholder="123 Main St, Springfield, IL 62701"
-          className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2"
+          placeholder="123 Main St, Springfield, IL"
+          className={ghostInputClass}
         />
       </div>
 
-      {error && <p className="text-destructive text-sm">{error}</p>}
+      {error && <p className="text-sm font-light text-destructive">{error}</p>}
 
       <button
         type="submit"
         disabled={pending}
-        className="bg-primary text-primary-foreground hover:bg-primary/90 w-full rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50"
+        className="mt-2 w-full rounded-full bg-aether-forest px-6 py-3 text-sm font-medium text-white transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
       >
-        {pending ? "Setting up your home…" : "Create my home"}
+        {pending ? "Setting up your home…" : "Make this home"}
       </button>
     </form>
   );

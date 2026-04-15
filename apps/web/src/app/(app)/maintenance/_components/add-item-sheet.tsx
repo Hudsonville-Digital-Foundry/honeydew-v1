@@ -2,7 +2,15 @@
 
 import type { IntervalType, Season } from "@honeydew/core";
 import { calculateNextDueAt } from "@honeydew/core";
-import { Button, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@honeydew/ui";
+import {
+  Button,
+  cn,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@honeydew/ui";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useDb, useMaintenanceItems } from "@/lib/db";
@@ -25,6 +33,9 @@ const SEASON_FOR_LABEL: Record<string, Season> = {
   Fall: "fall",
   Winter: "winter",
 };
+
+const ghostInputClass =
+  "w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text placeholder:text-aether-text-muted focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors";
 
 export function AddItemSheet() {
   const { homeId } = useDb();
@@ -64,56 +75,56 @@ export function AddItemSheet() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button size="sm">
-          <Plus className="mr-1.5 h-4 w-4" />
-          Add item
+        <Button variant="anchor" size="pill-sm">
+          <Plus className="h-4 w-4" />
+          Add an item
         </Button>
       </SheetTrigger>
 
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>Add maintenance item</SheetTitle>
+          <SheetTitle>Add a maintenance item</SheetTitle>
         </SheetHeader>
 
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="title" className="text-sm font-medium">
-              Title <span className="text-destructive">*</span>
+        <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="title" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+              What needs remembering
             </label>
             <input
               id="title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Check sump pump"
-              className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              placeholder="e.g. Replace HVAC filter"
+              className={ghostInputClass}
               required
             />
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="description" className="text-sm font-medium">
-              Description
+          <div className="flex flex-col gap-2">
+            <label htmlFor="description" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+              Notes
             </label>
             <textarea
               id="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Optional notes or reminders"
+              placeholder="Notes, if you want them."
               rows={3}
-              className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              className={cn(ghostInputClass, "resize-none")}
             />
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="interval" className="text-sm font-medium">
-              Frequency
+          <div className="flex flex-col gap-2">
+            <label htmlFor="interval" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+              How often
             </label>
             <select
               id="interval"
               value={intervalKey}
               onChange={(e) => setIntervalKey(e.target.value)}
-              className="border-input bg-background ring-offset-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              className={ghostInputClass}
             >
               {INTERVAL_OPTIONS.map((opt) => (
                 <option key={opt.label} value={opt.label}>
@@ -123,11 +134,11 @@ export function AddItemSheet() {
             </select>
           </div>
 
-          <div className="flex gap-2 pt-2">
-            <Button type="submit" disabled={!title.trim()} className="flex-1">
-              Save item
+          <div className="flex gap-3 pt-4">
+            <Button type="submit" variant="anchor" size="pill" disabled={!title.trim()} className="flex-1">
+              Add it
             </Button>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+            <Button type="button" variant="whisper" size="pill" onClick={() => setOpen(false)}>
               Cancel
             </Button>
           </div>

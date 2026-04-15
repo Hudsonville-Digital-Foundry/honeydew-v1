@@ -15,10 +15,10 @@ export default async function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl p-6 md:p-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground mt-0.5 text-sm">
-          Manage your home and account settings.
+      <div className="mb-10">
+        <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Home</h1>
+        <p className="mt-1 text-sm font-light text-aether-text-muted">
+          How the home remembers itself.
         </p>
       </div>
       <HomeSettings home={home} />

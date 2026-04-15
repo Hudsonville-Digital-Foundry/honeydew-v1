@@ -94,7 +94,7 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
               value={task.title}
               onSave={(v) => { if (v.trim()) tasksCollection.update(task.id, (draft) => { draft.title = v.trim(); draft.updatedAt = new Date(); }); }}
               placeholder="Task title"
-              className="text-lg font-semibold"
+              className="text-2xl font-light tracking-[-0.02em] text-aether-text"
             />
           </SheetTitle>
         </SheetHeader>
@@ -105,7 +105,7 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
             <select
               value={task.status}
               onChange={(e) => { const v = e.target.value as Task["status"]; tasksCollection.update(task.id, (draft) => { draft.status = v; draft.updatedAt = new Date(); }); }}
-              className="border-input bg-background rounded border px-2 py-0.5 text-xs"
+              className="rounded-full border border-aether-outline/40 bg-transparent px-3 py-1 text-xs text-aether-text focus:border-aether-mint focus:outline-none"
             >
               <option value="todo">To do</option>
               <option value="in_progress">In progress</option>
@@ -115,7 +115,7 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
             <select
               value={task.priority}
               onChange={(e) => { const v = e.target.value as Task["priority"]; tasksCollection.update(task.id, (draft) => { draft.priority = v; draft.updatedAt = new Date(); }); }}
-              className="border-input bg-background rounded border px-2 py-0.5 text-xs"
+              className="rounded-full border border-aether-outline/40 bg-transparent px-3 py-1 text-xs text-aether-text focus:border-aether-mint focus:outline-none"
             >
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -125,7 +125,7 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
             <EditableField
               value={task.dueDate ? task.dueDate.toISOString().slice(0, 10) : null}
               onSave={(v) => tasksCollection.update(task.id, (draft) => { draft.dueDate = v ? new Date(v) : null; draft.updatedAt = new Date(); })}
-              placeholder="Set due date"
+              placeholder="When?"
               type="date"
               className="text-xs"
             />
@@ -134,7 +134,7 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
           <EditableField
             value={task.description}
             onSave={(v) => tasksCollection.update(task.id, (draft) => { draft.description = v.trim() || null; draft.updatedAt = new Date(); })}
-            placeholder="Add a description…"
+            placeholder="Notes, if you want them."
             type="textarea"
           />
 
@@ -142,10 +142,10 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
 
           {/* Documents */}
           <div className="space-y-3">
-            <h3 className="text-sm font-medium">Documents</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">Documents</h3>
 
             {docLinks.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No documents attached.</p>
+              <p className="text-sm font-light text-aether-text-muted">Nothing attached yet.</p>
             ) : (
               <ul className="space-y-1.5">
                 {docLinks.map((link) => {
@@ -191,10 +191,10 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
 
           {/* Contractors */}
           <div className="space-y-3">
-            <h3 className="text-sm font-medium">Contractors</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">Contractors</h3>
 
             {contractorLinks.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No contractors linked.</p>
+              <p className="text-sm font-light text-aether-text-muted">Nobody linked yet.</p>
             ) : (
               <ul className="space-y-1.5">
                 {contractorLinks.map((link) => {

@@ -17,8 +17,10 @@ export default function ContractorsPage() {
     <div className="mx-auto max-w-2xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Contractors</h1>
-          <p className="text-muted-foreground mt-1 text-sm">Service providers for your home.</p>
+          <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Contractors</h1>
+          <p className="mt-1 text-sm font-light text-aether-text-muted">
+            The plumber, the electrician, the gutter person — kept where you'll find them.
+          </p>
         </div>
         <AddContractorSheet />
       </div>

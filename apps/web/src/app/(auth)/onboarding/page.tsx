@@ -1,4 +1,5 @@
 import { homeMembers } from "@honeydew/db";
+import { HomePulse } from "@honeydew/ui";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
@@ -12,10 +13,8 @@ export default async function OnboardingPage() {
   const auth = createAuth(env.DB);
   const session = await auth.api.getSession({ headers: await headers() });
 
-  // Not logged in → go to login
   if (!session) redirect("/login");
 
-  // Already has a home → go to dashboard
   const db = drizzle(env.DB);
   const [existing = null] = await db
     .select()
@@ -26,23 +25,28 @@ export default async function OnboardingPage() {
   if (existing) redirect("/dashboard");
 
   return (
-    <div className="bg-card border-border w-full max-w-md rounded-xl border p-8 shadow-sm">
-      <div className="mb-6">
-        <div className="bg-primary/10 mb-4 inline-flex h-10 w-10 items-center justify-center rounded-full text-xl">
-          🍈
+    <div className="w-full max-w-md rounded-2xl bg-card p-10 quiet-shadow">
+      <div className="mb-8">
+        <div className="mb-6 flex items-center gap-2">
+          <HomePulse />
+          <span className="text-xs font-medium tracking-[0.02em] text-aether-text-muted uppercase">
+            One last thing
+          </span>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight">Set up your home</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Give your home a name to get started. We'll seed a maintenance schedule to keep things
-          running smoothly.
+        <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">
+          Name your home.
+        </h1>
+        <p className="mt-2 text-sm font-light text-aether-text-muted">
+          Honeydew organizes everything around the home itself — not the people in it. Give yours a
+          name and we'll start a quiet maintenance schedule for you.
         </p>
       </div>
 
       <OnboardingForm />
 
-      <p className="text-muted-foreground mt-6 text-xs">
-        We'll add {16} starter maintenance items — filter changes, gutter cleaning, and more. You
-        can edit or remove any of them after setup.
+      <p className="mt-6 text-xs font-light text-aether-text-muted">
+        We'll add 16 starter items — filter changes, gutter cleaning, and more. You can edit or
+        remove any of them later.
       </p>
     </div>
   );

@@ -1,7 +1,6 @@
 "use client";
 
 import type { Task } from "@honeydew/core";
-import { Separator } from "@honeydew/ui";
 import { useState } from "react";
 import { useTasks } from "@/lib/db";
 import { AddTaskSheet } from "./_components/add-task-sheet";
@@ -31,10 +30,10 @@ export default function TasksPage() {
 
   return (
     <div className="mx-auto max-w-2xl p-6 md:p-8">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-8 flex items-end justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Tasks</h1>
-          <p className="text-muted-foreground mt-0.5 text-sm">
+          <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Tasks</h1>
+          <p className="mt-1 text-sm font-light text-aether-text-muted">
             {open.length} open{done.length > 0 ? ` · ${done.length} completed` : ""}
           </p>
         </div>
@@ -42,34 +41,32 @@ export default function TasksPage() {
       </div>
 
       {tasks.length === 0 && (
-        <div className="text-muted-foreground flex flex-col items-center gap-2 py-16 text-center">
-          <p className="text-sm">No tasks yet.</p>
-          <p className="text-sm">Add something to get started.</p>
+        <div className="flex flex-col items-center gap-3 py-24 text-center">
+          <p className="text-2xl font-light text-aether-text tracking-[-0.02em]">
+            The list is empty.
+          </p>
+          <p className="max-w-xs text-sm font-light text-aether-text-muted">
+            Add the thing you keep meaning to do.
+          </p>
         </div>
       )}
 
       {open.length > 0 && (
-        <div className="bg-card border-border mb-6 rounded-lg border px-4">
-          {open.map((task, i) => (
-            <div key={task.id}>
-              {i > 0 && <Separator />}
-              <TaskRow task={task} onClick={() => setSelectedTask(task)} />
-            </div>
+        <div className="mb-8 rounded-2xl bg-card px-5 whisper-lift">
+          {open.map((task) => (
+            <TaskRow key={task.id} task={task} onClick={() => setSelectedTask(task)} />
           ))}
         </div>
       )}
 
       {done.length > 0 && (
         <section>
-          <h2 className="text-muted-foreground mb-2 text-xs font-semibold uppercase tracking-wider">
+          <h2 className="mb-3 text-xs font-medium text-aether-text-muted tracking-[0.02em]">
             Completed
           </h2>
-          <div className="bg-card border-border rounded-lg border px-4">
-            {done.map((task, i) => (
-              <div key={task.id}>
-                {i > 0 && <Separator />}
-                <TaskRow task={task} onClick={() => setSelectedTask(task)} />
-              </div>
+          <div className="rounded-2xl bg-card px-5 whisper-lift">
+            {done.map((task) => (
+              <TaskRow key={task.id} task={task} onClick={() => setSelectedTask(task)} />
             ))}
           </div>
         </section>
