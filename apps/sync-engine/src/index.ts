@@ -1,6 +1,7 @@
 import * as schema from "@honeydew/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { bearer } from "better-auth/plugins";
 import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";
@@ -11,18 +12,20 @@ export { HomeSyncDO } from "./home-sync-do";
 interface Env {
   HOME_SYNC: DurableObjectNamespace;
   DB: D1Database;
+  BETTER_AUTH_URL: string;
 }
 
 /**
  * Minimal Better Auth instance for session validation only.
- * Created per-request because D1 bindings are request-scoped.
- * No plugins needed — auth.api.getSession() is purely a database lookup
- * and does not require plugin parity with the web app's auth instance.
+ * The bearer plugin is required so getSession() can read sessions
+ * from Authorization: Bearer <token> headers (not just cookies).
  */
-function createSyncAuth(d1: D1Database) {
+function createSyncAuth(d1: D1Database, baseURL: string) {
   return betterAuth({
+    baseURL,
     database: drizzleAdapter(drizzle(d1, { schema }), { provider: "sqlite" }),
     emailAndPassword: { enabled: true },
+    plugins: [bearer()],
     session: {
       expiresIn: 60 * 60 * 24 * 30,
       updateAge: 60 * 60 * 24,
@@ -55,7 +58,7 @@ app.use("/sync/:homeId/*", async (c, next) => {
   }
 
   // Validate session via Better Auth
-  const auth = createSyncAuth(c.env.DB);
+  const auth = createSyncAuth(c.env.DB, c.env.BETTER_AUTH_URL);
   const sessionResult = await auth.api.getSession({
     headers: new Headers({ Authorization: `Bearer ${token}` }),
   });
