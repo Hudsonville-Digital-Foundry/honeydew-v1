@@ -21,39 +21,27 @@ export function AddTaskSheet() {
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Priority>("medium");
   const [dueDate, setDueDate] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
-    setError(null);
-    setSaving(true);
-    try {
-      const now = new Date();
-      const tx = collection.insert({
-        id: crypto.randomUUID(),
-        homeId,
-        title: title.trim(),
-        description: description.trim() || null,
-        status: "todo",
-        priority,
-        dueDate: dueDate ? new Date(dueDate) : null,
-        assignedTo: null,
-        createdAt: now,
-        updatedAt: now,
-      });
-      await tx.isPersisted.promise;
-      setTitle("");
-      setDescription("");
-      setPriority("medium");
-      setDueDate("");
-      setOpen(false);
-    } catch {
-      setError("Failed to save. Please try again.");
-    } finally {
-      setSaving(false);
-    }
+    const now = new Date();
+    collection.insert({
+      id: crypto.randomUUID(),
+      homeId,
+      title: title.trim(),
+      description: description.trim() || null,
+      status: "todo",
+      priority,
+      dueDate: dueDate ? new Date(dueDate) : null,
+      assignedTo: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    setTitle("");
+    setDescription("");
+    setPriority("medium");
+    setDueDate("");
+    setOpen(false);
   }
 
   return (
@@ -134,11 +122,9 @@ export function AddTaskSheet() {
             />
           </div>
 
-          {error && <p className="text-destructive text-sm">{error}</p>}
-
           <div className="flex gap-2 pt-2">
-            <Button type="submit" disabled={saving || !title.trim()} className="flex-1">
-              {saving ? "Saving…" : "Add task"}
+            <Button type="submit" disabled={!title.trim()} className="flex-1">
+              Add task
             </Button>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel

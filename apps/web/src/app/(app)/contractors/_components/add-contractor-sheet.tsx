@@ -14,41 +14,29 @@ export function AddContractorSheet() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [specialty, setSpecialty] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
-    setError(null);
-    setSaving(true);
-    try {
-      const now = new Date();
-      const tx = collection.insert({
-        id: crypto.randomUUID(),
-        homeId,
-        name: name.trim(),
-        company: company.trim() || null,
-        phone: phone.trim() || null,
-        email: email.trim() || null,
-        specialty: specialty.trim() || null,
-        notes: null,
-        lastServiceDate: null,
-        createdAt: now,
-        updatedAt: now,
-      });
-      await tx.isPersisted.promise;
-      setName("");
-      setCompany("");
-      setPhone("");
-      setEmail("");
-      setSpecialty("");
-      setOpen(false);
-    } catch {
-      setError("Failed to save. Please try again.");
-    } finally {
-      setSaving(false);
-    }
+    const now = new Date();
+    collection.insert({
+      id: crypto.randomUUID(),
+      homeId,
+      name: name.trim(),
+      company: company.trim() || null,
+      phone: phone.trim() || null,
+      email: email.trim() || null,
+      specialty: specialty.trim() || null,
+      notes: null,
+      lastServiceDate: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    setName("");
+    setCompany("");
+    setPhone("");
+    setEmail("");
+    setSpecialty("");
+    setOpen(false);
   }
 
   const inputClass =
@@ -153,11 +141,9 @@ export function AddContractorSheet() {
             />
           </div>
 
-          {error && <p className="text-destructive text-sm">{error}</p>}
-
           <div className="flex gap-2 pt-2">
-            <Button type="submit" disabled={saving || !name.trim()} className="flex-1">
-              {saving ? "Saving…" : "Add contractor"}
+            <Button type="submit" disabled={!name.trim()} className="flex-1">
+              Add contractor
             </Button>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel

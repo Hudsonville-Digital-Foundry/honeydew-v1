@@ -33,43 +33,32 @@ export function AddItemSheet() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [intervalKey, setIntervalKey] = useState("Monthly");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const selectedInterval =
     INTERVAL_OPTIONS.find((o) => o.label === intervalKey) ?? INTERVAL_OPTIONS[0];
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
-    setError(null);
-    setSaving(true);
-    try {
-      const now = new Date();
-      const season = SEASON_FOR_LABEL[intervalKey] ?? null;
-      const tx = collection.insert({
-        id: crypto.randomUUID(),
-        homeId,
-        title: title.trim(),
-        description: description.trim() || null,
-        intervalType: selectedInterval.type,
-        intervalValue: selectedInterval.value,
-        season,
-        lastCompletedAt: null,
-        nextDueAt: calculateNextDueAt(selectedInterval.type, selectedInterval.value, null, season),
-        createdAt: now,
-        updatedAt: now,
-      });
-      await tx.isPersisted.promise;
-      setTitle("");
-      setDescription("");
-      setIntervalKey("Monthly");
-      setOpen(false);
-    } catch {
-      setError("Failed to save. Please try again.");
-    } finally {
-      setSaving(false);
-    }
+    const now = new Date();
+    const season = SEASON_FOR_LABEL[intervalKey] ?? null;
+    collection.insert({
+      id: crypto.randomUUID(),
+      homeId,
+      title: title.trim(),
+      description: description.trim() || null,
+      intervalType: selectedInterval.type,
+      intervalValue: selectedInterval.value,
+      season,
+      lastCompletedAt: null,
+      nextDueAt: calculateNextDueAt(selectedInterval.type, selectedInterval.value, null, season),
+      createdAt: now,
+      updatedAt: now,
+    });
+    setTitle("");
+    setDescription("");
+    setIntervalKey("Monthly");
+    setOpen(false);
   }
 
   return (
@@ -134,11 +123,9 @@ export function AddItemSheet() {
             </select>
           </div>
 
-          {error && <p className="text-destructive text-sm">{error}</p>}
-
           <div className="flex gap-2 pt-2">
-            <Button type="submit" disabled={saving || !title.trim()} className="flex-1">
-              {saving ? "Saving…" : "Save item"}
+            <Button type="submit" disabled={!title.trim()} className="flex-1">
+              Save item
             </Button>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel

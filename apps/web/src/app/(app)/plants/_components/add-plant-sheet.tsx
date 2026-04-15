@@ -251,8 +251,6 @@ export function AddPlantSheet() {
   const [isEdible, setIsEdible] = useState(false);
   const [plantedDate, setPlantedDate] = useState("");
   const [notes, setNotes] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [customTypes, setCustomTypes] = useState<string[]>([]);
 
   useEffect(() => {
@@ -270,42 +268,33 @@ export function AddPlantSheet() {
     }
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim() || !type.trim()) return;
-    setError(null);
-    setSaving(true);
-    try {
-      const now = new Date();
-      const tx = collection.insert({
-        id: crypto.randomUUID(),
-        homeId,
-        name: name.trim(),
-        species: species.trim() || null,
-        type: type.trim(),
-        location: location.trim() || null,
-        zone: zone.trim() || null,
-        isEdible,
-        notes: notes.trim() || null,
-        plantedAt: plantedDate ? new Date(plantedDate) : null,
-        createdAt: now,
-        updatedAt: now,
-      });
-      await tx.isPersisted.promise;
-      setName("");
-      setSpecies("");
-      setType("");
-      setLocation("");
-      setZone("");
-      setIsEdible(false);
-      setPlantedDate("");
-      setNotes("");
-      setOpen(false);
-    } catch {
-      setError("Failed to save. Please try again.");
-    } finally {
-      setSaving(false);
-    }
+    const now = new Date();
+    collection.insert({
+      id: crypto.randomUUID(),
+      homeId,
+      name: name.trim(),
+      species: species.trim() || null,
+      type: type.trim(),
+      location: location.trim() || null,
+      zone: zone.trim() || null,
+      isEdible,
+      notes: notes.trim() || null,
+      plantedAt: plantedDate ? new Date(plantedDate) : null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    setName("");
+    setSpecies("");
+    setType("");
+    setLocation("");
+    setZone("");
+    setIsEdible(false);
+    setPlantedDate("");
+    setNotes("");
+    setOpen(false);
   }
 
   return (
@@ -434,11 +423,9 @@ export function AddPlantSheet() {
             />
           </div>
 
-          {error && <p className="text-destructive text-sm">{error}</p>}
-
           <div className="flex gap-2 pt-2">
-            <Button type="submit" disabled={saving || !name.trim() || !type.trim()} className="flex-1">
-              {saving ? "Saving…" : "Add plant"}
+            <Button type="submit" disabled={!name.trim() || !type.trim()} className="flex-1">
+              Add plant
             </Button>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
