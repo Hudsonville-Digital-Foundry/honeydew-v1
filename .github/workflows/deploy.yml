@@ -38,6 +38,13 @@ jobs:
           workingDirectory: apps/sync-engine
           command: deploy
 
+      - name: Build web app for Cloudflare
+        working-directory: apps/web
+        run: bunx opennextjs-cloudflare build
+        env:
+          NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
+          NEXT_PUBLIC_SYNC_ENGINE_URL: ${{ secrets.NEXT_PUBLIC_SYNC_ENGINE_URL }}
+
       - name: Deploy web app
         uses: cloudflare/wrangler-action@v3
         with:

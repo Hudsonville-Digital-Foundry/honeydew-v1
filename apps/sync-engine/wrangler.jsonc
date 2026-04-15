@@ -1,5 +1,6 @@
 {
   "name": "honeydew-sync",
+  "account_id": "a4d0d1d78d27ace242a34b77894fce25",
   "main": "src/index.ts",
   "compatibility_date": "2025-04-01",
   "compatibility_flags": ["nodejs_compat"],
