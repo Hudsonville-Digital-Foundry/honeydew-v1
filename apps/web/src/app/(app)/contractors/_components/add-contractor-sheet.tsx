@@ -57,15 +57,15 @@ export function AddContractorSheet() {
       }}
     >
       <SheetTrigger asChild>
-        <Button size="sm">
-          <Plus className="mr-1.5 h-4 w-4" />
-          Add contractor
+        <Button variant="anchor" size="pill-sm">
+          <Plus className="h-4 w-4" />
+          Add a contractor
         </Button>
       </SheetTrigger>
 
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>Add contractor</SheetTitle>
+          <SheetTitle>Add a contractor</SheetTitle>
         </SheetHeader>
 
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
@@ -140,11 +140,17 @@ export function AddContractorSheet() {
             />
           </div>
 
-          <div className="flex gap-2 pt-2">
-            <Button type="submit" disabled={!name.trim()} className="flex-1">
-              Add contractor
+          <div className="flex gap-3 pt-2">
+            <Button
+              type="submit"
+              variant="anchor"
+              size="pill"
+              disabled={!name.trim()}
+              className="flex-1"
+            >
+              Add it
             </Button>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+            <Button type="button" variant="whisper" size="pill" onClick={() => setOpen(false)}>
               Cancel
             </Button>
           </div>

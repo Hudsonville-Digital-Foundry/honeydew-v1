@@ -300,15 +300,15 @@ export function AddPlantSheet() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button size="sm">
-          <Plus className="mr-1.5 h-4 w-4" />
-          Add plant
+        <Button variant="anchor" size="pill-sm">
+          <Plus className="h-4 w-4" />
+          Add a plant
         </Button>
       </SheetTrigger>
 
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>Add plant</SheetTitle>
+          <SheetTitle>Add a plant</SheetTitle>
         </SheetHeader>
 
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
@@ -423,11 +423,17 @@ export function AddPlantSheet() {
             />
           </div>
 
-          <div className="flex gap-2 pt-2">
-            <Button type="submit" disabled={!name.trim() || !type.trim()} className="flex-1">
-              Add plant
+          <div className="flex gap-3 pt-2">
+            <Button
+              type="submit"
+              variant="anchor"
+              size="pill"
+              disabled={!name.trim() || !type.trim()}
+              className="flex-1"
+            >
+              Add it
             </Button>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+            <Button type="button" variant="whisper" size="pill" onClick={() => setOpen(false)}>
               Cancel
             </Button>
           </div>

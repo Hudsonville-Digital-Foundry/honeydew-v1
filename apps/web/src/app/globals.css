@@ -1,2 +1,4 @@
 @import "tailwindcss";
 @import "@honeydew/ui/styles/globals.css";
+
+@source "../../../../packages/ui/src/**/*.{ts,tsx}";
