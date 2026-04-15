@@ -38,6 +38,13 @@ jobs:
           workingDirectory: apps/web
           command: d1 migrations apply honeydew-db --remote
 
+      - name: Set sync engine secrets
+        working-directory: apps/sync-engine
+        run: echo "$BETTER_AUTH_SECRET" | bunx wrangler secret put BETTER_AUTH_SECRET --stdin
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+
       - name: Deploy sync engine
         uses: cloudflare/wrangler-action@v3
         with:
