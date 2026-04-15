@@ -11,8 +11,12 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL ?? "https://honeydewdone.app",
+  ),
   title: "honeydew — the quiet operating system for your home",
-  description: "Honeydew keeps your household's chores, documents, and reminders in sync — even when the WiFi isn't.",
+  description:
+    "Honeydew keeps your household's chores, documents, and reminders in sync — even when the WiFi isn't.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
