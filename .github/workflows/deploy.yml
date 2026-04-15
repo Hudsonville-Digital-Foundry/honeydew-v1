@@ -19,14 +19,13 @@ jobs:
       - name: Build
         run: bun run build
         env:
-          NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
           NEXT_PUBLIC_SYNC_ENGINE_URL: ${{ secrets.NEXT_PUBLIC_SYNC_ENGINE_URL }}
 
       - name: Run D1 migrations
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/web
           command: d1 migrations apply honeydew-db --remote --migrations-dir=../../packages/db/migrations
 
@@ -34,21 +33,18 @@ jobs:
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/sync-engine
           command: deploy
 
       - name: Build web app for Cloudflare
         working-directory: apps/web
         run: bunx opennextjs-cloudflare build
-        env:
-          NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
-          NEXT_PUBLIC_SYNC_ENGINE_URL: ${{ secrets.NEXT_PUBLIC_SYNC_ENGINE_URL }}
 
       - name: Deploy web app
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/web
           command: deploy
