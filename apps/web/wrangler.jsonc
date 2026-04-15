@@ -9,7 +9,7 @@
     "binding": "ASSETS"
   },
   "vars": {
-    "BETTER_AUTH_URL": "https://honeydew-web.mcnees.workers.dev"
+    "BETTER_AUTH_URL": "https://honeydewdone.app"
   },
   "d1_databases": [
     {
