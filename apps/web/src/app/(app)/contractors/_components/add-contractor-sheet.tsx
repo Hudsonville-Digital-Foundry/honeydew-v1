@@ -53,7 +53,6 @@ export function AddContractorSheet() {
           setPhone("");
           setEmail("");
           setSpecialty("");
-          setError(null);
         }
       }}
     >
