@@ -1,10 +1,20 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { createHome } from "../actions";
 
 export function OnboardingForm() {
+  const router = useRouter();
   const [error, action, pending] = useActionState(createHome, null);
+  const wasPending = useRef(false);
+
+  useEffect(() => {
+    if (wasPending.current && !pending && error === null) {
+      router.push("/dashboard");
+    }
+    wasPending.current = pending;
+  }, [pending, error, router]);
 
   return (
     <form action={action} className="space-y-5">

@@ -5,10 +5,12 @@ import { homeMembers, homes, maintenanceItems } from "@honeydew/db";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { drizzle } from "drizzle-orm/d1";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { createAuth } from "@/lib/auth";
 
-export async function createHome(_prevState: string | null, formData: FormData) {
+export async function createHome(
+  _prevState: string | null,
+  formData: FormData,
+): Promise<string | null> {
   const name = (formData.get("name") as string | null)?.trim();
   const address = (formData.get("address") as string | null)?.trim() || null;
 
@@ -51,5 +53,5 @@ export async function createHome(_prevState: string | null, formData: FormData) 
     })),
   );
 
-  redirect("/dashboard");
+  return null;
 }
