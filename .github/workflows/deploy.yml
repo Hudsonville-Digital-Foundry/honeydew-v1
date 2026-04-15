@@ -27,7 +27,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/web
-          command: d1 migrations apply honeydew-db --remote --migrations-dir=../../packages/db/migrations
+          command: d1 migrations apply honeydew-db --remote
 
       - name: Deploy sync engine
         uses: cloudflare/wrangler-action@v3
