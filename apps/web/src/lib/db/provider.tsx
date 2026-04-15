@@ -48,7 +48,7 @@ type Props = {
 export function DbProvider({ homeId, children }: Props) {
   const [db] = useState<DbCollections>(() => {
     const clientId = getOrCreateClientId();
-    const syncEngineUrl = process.env.NEXT_PUBLIC_SYNC_ENGINE_URL ?? "http://localhost:8787";
+    const syncEngineUrl = process.env.NEXT_PUBLIC_SYNC_ENGINE_URL || "http://localhost:8787";
     const client = new SyncClient({
       syncEngineUrl,
       homeId,
