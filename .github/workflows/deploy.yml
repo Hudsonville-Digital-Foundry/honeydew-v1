@@ -16,8 +16,16 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      - name: Build
-        run: bun run build
+      - name: Build packages
+        run: bun run build --filter='!honeydew-web'
+        env:
+          NEXT_PUBLIC_SYNC_ENGINE_URL: ${{ secrets.NEXT_PUBLIC_SYNC_ENGINE_URL }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          BETTER_AUTH_URL: https://honeydewdone.app
+
+      - name: Build web app for Cloudflare
+        working-directory: apps/web
+        run: bunx opennextjs-cloudflare build
         env:
           NEXT_PUBLIC_SYNC_ENGINE_URL: ${{ secrets.NEXT_PUBLIC_SYNC_ENGINE_URL }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
