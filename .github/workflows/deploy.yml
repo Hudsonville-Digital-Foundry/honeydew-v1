@@ -20,6 +20,8 @@ jobs:
         run: bun run build
         env:
           NEXT_PUBLIC_SYNC_ENGINE_URL: ${{ secrets.NEXT_PUBLIC_SYNC_ENGINE_URL }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          BETTER_AUTH_URL: https://honeydewdone.app
 
       - name: Run D1 migrations
         uses: cloudflare/wrangler-action@v3
@@ -35,13 +37,11 @@ jobs:
           workingDirectory: apps/sync-engine
           command: deploy
 
-      - name: Build web app for Cloudflare
-        working-directory: apps/web
-        run: bunx opennextjs-cloudflare build
-
       - name: Deploy web app
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          workingDirectory: apps/web
-          command: deploy
+        working-directory: apps/web
+        run: bunx opennextjs-cloudflare deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          NEXT_PUBLIC_SYNC_ENGINE_URL: ${{ secrets.NEXT_PUBLIC_SYNC_ENGINE_URL }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          BETTER_AUTH_URL: https://honeydewdone.app
