@@ -5,7 +5,7 @@ import { calculateNextDueAt } from "@honeydew/core";
 import { cn } from "@honeydew/ui";
 import { CheckCircle2, Circle } from "lucide-react";
 import { useState } from "react";
-import { useMaintenanceItems } from "@/lib/db";
+import { useDb, useMaintenanceCompletions, useMaintenanceItems } from "@/lib/db";
 import { formatDueDate, formatIntervalLabel } from "./relative-date";
 
 type Props = {
@@ -16,6 +16,8 @@ type Props = {
 
 export function MaintenanceItemRow({ item, isOverdue, onClick }: Props) {
   const { collection } = useMaintenanceItems();
+  const { homeId, userId } = useDb();
+  const { collection: completionsCollection } = useMaintenanceCompletions();
   const [completing, setCompleting] = useState(false);
 
   async function handleComplete(e: React.MouseEvent) {
@@ -34,7 +36,17 @@ export function MaintenanceItemRow({ item, isOverdue, onClick }: Props) {
           draft.season,
         );
       });
-      await tx.isPersisted.promise;
+    completionsCollection.insert({
+      id: crypto.randomUUID(),
+      itemId: item.id,
+      homeId,
+      completedById: userId,
+      completedAt: now,
+      cost: null,
+      contractorId: null,
+      notes: null,
+    });
+    await tx.isPersisted.promise;
     } finally {
       setCompleting(false);
     }

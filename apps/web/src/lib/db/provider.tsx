@@ -15,6 +15,10 @@ import {
 } from "./collections/document-links";
 import { type HarvestsCollection, createHarvestsCollection } from "./collections/harvests";
 import { createMaintenanceCollection, type MaintenanceCollection } from "./collections/maintenance";
+import {
+  type MaintenanceCompletionsCollection,
+  createMaintenanceCompletionsCollection,
+} from "./collections/maintenance-completions";
 import { type PlantTasksCollection, createPlantTasksCollection } from "./collections/plant-tasks";
 import { type PlantsCollection, createPlantsCollection } from "./collections/plants";
 import { type InventoryCollection, createInventoryCollection } from "./collections/inventory";
@@ -22,8 +26,10 @@ import { createTasksCollection, type TasksCollection } from "./collections/tasks
 
 type DbCollections = {
   homeId: string;
+  userId: string;
   tasks: TasksCollection;
   maintenanceItems: MaintenanceCollection;
+  maintenanceCompletions: MaintenanceCompletionsCollection;
   contractors: ContractorsCollection;
   documentLinks: DocumentLinksCollection;
   contractorLinks: ContractorLinksCollection;
@@ -44,10 +50,11 @@ export function useDb(): DbCollections {
 
 type Props = {
   homeId: string;
+  userId: string;
   children: React.ReactNode;
 };
 
-export function DbProvider({ homeId, children }: Props) {
+export function DbProvider({ homeId, userId, children }: Props) {
   const [db] = useState<DbCollections>(() => {
     const clientId = getOrCreateClientId();
     const syncEngineUrl = process.env.NEXT_PUBLIC_SYNC_ENGINE_URL || "http://localhost:8787";
@@ -66,9 +73,11 @@ export function DbProvider({ homeId, children }: Props) {
 
     return {
       homeId,
+      userId,
       client,
       tasks: createTasksCollection(opts),
       maintenanceItems: createMaintenanceCollection(opts),
+      maintenanceCompletions: createMaintenanceCompletionsCollection(opts),
       contractors: createContractorsCollection(opts),
       documentLinks: createDocumentLinksCollection(opts),
       contractorLinks: createContractorLinksCollection(opts),

@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { contractors } from "./contractors";
 import { homes } from "./homes";
 import { inventoryItems } from "./inventory";
 
@@ -36,10 +37,17 @@ export const maintenanceCompletions = sqliteTable("maintenance_completions", {
   itemId: text("item_id")
     .notNull()
     .references(() => maintenanceItems.id, { onDelete: "cascade" }),
+  homeId: text("home_id")
+    .notNull()
+    .references(() => homes.id, { onDelete: "cascade" }),
   completedById: text("completed_by_id").notNull(),
   completedAt: integer("completed_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),
+  cost: integer("cost"),
+  contractorId: text("contractor_id").references(() => contractors.id, {
+    onDelete: "set null",
+  }),
   notes: text("notes"),
 });
 

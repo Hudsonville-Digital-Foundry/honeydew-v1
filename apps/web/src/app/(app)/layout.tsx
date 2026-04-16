@@ -8,13 +8,13 @@ import { AppShell } from "./_components/app-shell";
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { homeId } = await requireAuth();
+  const { user, homeId } = await requireAuth();
   const { env } = await getCloudflareContext({ async: true });
   const db = drizzle(env.DB);
   const [home] = await db.select().from(homes).where(eq(homes.id, homeId)).limit(1);
 
   return (
-    <AppShell homeName={home?.name ?? "Home"} homeId={homeId}>
+    <AppShell homeName={home?.name ?? "Home"} homeId={homeId} userId={user.id}>
       {children}
     </AppShell>
   );

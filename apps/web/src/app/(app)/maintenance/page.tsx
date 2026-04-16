@@ -1,6 +1,7 @@
 "use client";
 
 import type { MaintenanceItem } from "@honeydew/core";
+import Link from "next/link";
 import { useState } from "react";
 import { useMaintenanceItems } from "@/lib/db";
 import { AddItemSheet } from "./_components/add-item-sheet";
@@ -42,6 +43,12 @@ export default function MaintenancePage() {
             {items.length} {items.length === 1 ? "thing" : "things"} Honeydew is tracking
             {overdue.length > 0 ? ` · ${overdue.length} overdue` : ""}
           </p>
+          <Link
+            href="/maintenance/history"
+            className="mt-1 inline-block text-xs font-light text-aether-text-muted transition-colors hover:text-aether-forest"
+          >
+            View history →
+          </Link>
         </div>
         <AddItemSheet />
       </div>
