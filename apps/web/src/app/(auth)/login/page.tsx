@@ -26,7 +26,8 @@ export default function LoginPage() {
       setLoading(false);
       return;
     }
-    router.push("/dashboard");
+    const redirect = new URLSearchParams(window.location.search).get("redirect") ?? "/dashboard";
+    router.push(redirect);
   }
 
   return (

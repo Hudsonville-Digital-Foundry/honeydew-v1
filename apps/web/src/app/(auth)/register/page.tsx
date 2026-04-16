@@ -27,7 +27,8 @@ export default function RegisterPage() {
       setLoading(false);
       return;
     }
-    router.push("/onboarding");
+    const redirect = new URLSearchParams(window.location.search).get("redirect") ?? "/onboarding";
+    router.push(redirect);
   }
 
   return (
