@@ -1,0 +1,9 @@
+{
+  "extends": "@honeydew/tsconfig/workers.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}
