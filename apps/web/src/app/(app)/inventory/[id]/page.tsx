@@ -20,6 +20,7 @@ import {
 } from "@/lib/db";
 import { CategoryIcon } from "../_components/category-icon";
 import { ConditionBadge } from "../_components/condition-badge";
+import { WarrantySection } from "../_components/warranty-section";
 
 type DocumentRecord = {
   id: string;
@@ -48,26 +49,6 @@ const CONDITION_LABELS: Record<string, string> = {
   poor: "Poor",
   needs_replacement: "Needs replacement",
 };
-
-function warrantyLabel(date: Date | null): string | null {
-  if (!date) return null;
-  const now = new Date();
-  const diffMs = date.getTime() - now.getTime();
-  const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
-  if (diffDays < 0) {
-    const over = Math.abs(diffDays);
-    return `Expired ${over} day${over !== 1 ? "s" : ""} ago`;
-  }
-  if (diffDays === 0) return "Expires today";
-  if (diffDays === 1) return "Expires tomorrow";
-  if (diffDays < 30) return `Expires in ${diffDays} days`;
-  if (diffDays < 365) {
-    const months = Math.round(diffDays / 30);
-    return `Expires in ${months} month${months !== 1 ? "s" : ""}`;
-  }
-  const years = Math.round(diffDays / 365);
-  return `Expires in ${years} year${years !== 1 ? "s" : ""}`;
-}
 
 function dateToInputValue(date: Date | null): string {
   if (!date) return "";
@@ -180,8 +161,6 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
   function handleUnlinkContractor(linkId: string) {
     contractorLinksCollection.delete(linkId);
   }
-
-  const warrantyInfo = warrantyLabel(item.warrantyExpiresAt);
 
   return (
     <div className="mx-auto max-w-3xl p-6 md:p-8">
@@ -297,32 +276,6 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
               />
             </div>
 
-            {/* Warranty expiry */}
-            <div className="flex items-start gap-3">
-              <span className="w-24 shrink-0 pt-1.5 text-xs font-light text-aether-text-muted">
-                Warranty
-              </span>
-              <div className="flex-1">
-                <EditableField
-                  value={dateToInputValue(item.warrantyExpiresAt)}
-                  onSave={(v) => update({ warrantyExpiresAt: v ? new Date(v) : null })}
-                  placeholder="—"
-                  type="date"
-                />
-                {warrantyInfo && (
-                  <p
-                    className={`mt-0.5 px-2 text-xs font-light ${
-                      item.warrantyExpiresAt && item.warrantyExpiresAt < new Date()
-                        ? "text-aether-overdue"
-                        : "text-aether-text-muted"
-                    }`}
-                  >
-                    {warrantyInfo}
-                  </p>
-                )}
-              </div>
-            </div>
-
             {/* Purchase price */}
             <div className="flex items-start gap-3">
               <span className="w-24 shrink-0 pt-1.5 text-xs font-light text-aether-text-muted">
@@ -366,6 +319,9 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
       {/* Full-width sections */}
       <div className="mt-12 space-y-10">
+        {/* Warranties */}
+        <WarrantySection inventoryItemId={item.id} />
+
         {/* Maintenance schedules */}
         <div className="space-y-3">
           <h2 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">
