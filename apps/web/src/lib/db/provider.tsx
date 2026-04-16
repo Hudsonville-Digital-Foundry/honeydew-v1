@@ -17,6 +17,7 @@ import { type HarvestsCollection, createHarvestsCollection } from "./collections
 import { createMaintenanceCollection, type MaintenanceCollection } from "./collections/maintenance";
 import { type PlantTasksCollection, createPlantTasksCollection } from "./collections/plant-tasks";
 import { type PlantsCollection, createPlantsCollection } from "./collections/plants";
+import { type InventoryCollection, createInventoryCollection } from "./collections/inventory";
 import { createTasksCollection, type TasksCollection } from "./collections/tasks";
 
 type DbCollections = {
@@ -29,6 +30,7 @@ type DbCollections = {
   plants: PlantsCollection;
   harvests: HarvestsCollection;
   plantTasks: PlantTasksCollection;
+  inventoryItems: InventoryCollection;
   client: SyncClient;
 };
 
@@ -73,6 +75,7 @@ export function DbProvider({ homeId, children }: Props) {
       plants: createPlantsCollection(opts),
       harvests: createHarvestsCollection(opts),
       plantTasks: createPlantTasksCollection(opts),
+      inventoryItems: createInventoryCollection(opts),
     };
   });
 

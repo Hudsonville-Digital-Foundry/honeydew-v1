@@ -5,6 +5,7 @@ import type {
   ContractorLink,
   DocumentLink,
   Harvest,
+  InventoryItem,
   MaintenanceItem,
   Plant,
   PlantTask,
@@ -137,4 +138,21 @@ export function usePlantTasks() {
   }, [plantTasks]);
 
   return { data: items, collection: plantTasks };
+}
+
+export function useInventoryItems() {
+  const { inventoryItems } = useDb();
+  const [items, setItems] = useState<InventoryItem[]>(() =>
+    Array.from(inventoryItems.state.values()),
+  );
+
+  useEffect(() => {
+    setItems(Array.from(inventoryItems.state.values()));
+    const sub = inventoryItems.subscribeChanges(() => {
+      setItems(Array.from(inventoryItems.state.values()));
+    });
+    return () => sub.unsubscribe();
+  }, [inventoryItems]);
+
+  return { data: items, collection: inventoryItems };
 }

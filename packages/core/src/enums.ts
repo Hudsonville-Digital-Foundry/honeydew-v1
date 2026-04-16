@@ -66,3 +66,28 @@ export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number];
 // Invite statuses
 export const INVITE_STATUSES = ["pending", "accepted", "expired", "revoked"] as const;
 export type InviteStatus = (typeof INVITE_STATUSES)[number];
+
+// Inventory categories (system/type of thing in the home)
+export const INVENTORY_CATEGORIES = [
+  "hvac",
+  "plumbing",
+  "electrical",
+  "roofing",
+  "appliance",
+  "fixture",
+  "structural",
+  "exterior",
+  "safety",
+  "other",
+] as const;
+export type InventoryCategory = (typeof INVENTORY_CATEGORIES)[number];
+
+// Inventory condition
+export const INVENTORY_CONDITIONS = [
+  "new",
+  "good",
+  "fair",
+  "poor",
+  "needs_replacement",
+] as const;
+export type InventoryCondition = (typeof INVENTORY_CONDITIONS)[number];

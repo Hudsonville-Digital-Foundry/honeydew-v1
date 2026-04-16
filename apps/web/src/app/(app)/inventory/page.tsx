@@ -1,0 +1,61 @@
+"use client";
+
+import { useInventoryItems } from "@/lib/db";
+import { AddItemSheet } from "./_components/add-item-sheet";
+import { InventoryRow } from "./_components/inventory-row";
+
+export default function InventoryPage() {
+  const { data: items } = useInventoryItems();
+
+  const groups = new Map<string, typeof items>();
+  for (const item of items) {
+    const key = item.location?.trim() || "Ungrouped";
+    const group = groups.get(key) ?? [];
+    group.push(item);
+    groups.set(key, group);
+  }
+
+  const sortedGroups = [...groups.entries()].sort(([a], [b]) => {
+    if (a === "Ungrouped") return 1;
+    if (b === "Ungrouped") return -1;
+    return a.localeCompare(b);
+  });
+
+  return (
+    <div className="mx-auto max-w-2xl p-6 md:p-8">
+      <div className="mb-8 flex items-end justify-between">
+        <div>
+          <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Inventory</h1>
+          <p className="mt-1 text-sm font-light text-aether-text-muted">
+            {items.length === 0
+              ? "Nothing tracked yet"
+              : `${items.length} ${items.length === 1 ? "item" : "items"} in the home`}
+          </p>
+        </div>
+        <AddItemSheet />
+      </div>
+
+      {items.length === 0 && (
+        <div className="flex flex-col items-center gap-3 py-24 text-center">
+          <p className="text-2xl font-light text-aether-text tracking-[-0.02em]">
+            Nothing tracked yet.
+          </p>
+          <p className="max-w-sm text-sm font-light text-aether-text-muted">
+            The water heater, the furnace, the fridge — start with whatever's most important.
+          </p>
+        </div>
+      )}
+
+      {sortedGroups.map(([location, groupItems]) => (
+        <section key={location} className="mb-8">
+          <h2 className="mb-3 text-sm font-normal text-aether-text">{location}</h2>
+          <div className="rounded-2xl bg-card px-5 whisper-lift">
+            {groupItems.map((item) => (
+              <InventoryRow key={item.id} item={item} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}

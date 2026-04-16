@@ -34,7 +34,9 @@ export const contractorLinks = sqliteTable(
     contractorId: text("contractor_id")
       .notNull()
       .references(() => contractors.id, { onDelete: "cascade" }),
-    entityType: text("entity_type", { enum: ["task", "maintenance_item"] }).notNull(),
+    entityType: text("entity_type", {
+      enum: ["task", "maintenance_item", "inventory_item"],
+    }).notNull(),
     entityId: text("entity_id").notNull(),
     homeId: text("home_id")
       .notNull()

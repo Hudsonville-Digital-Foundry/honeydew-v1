@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { homes } from "./homes";
+import { inventoryItems } from "./inventory";
 
 export const maintenanceItems = sqliteTable("maintenance_items", {
   id: text("id")
@@ -16,6 +17,9 @@ export const maintenanceItems = sqliteTable("maintenance_items", {
   season: text("season", { enum: ["spring", "summer", "fall", "winter"] }),
   lastCompletedAt: integer("last_completed_at", { mode: "timestamp" }),
   nextDueAt: integer("next_due_at", { mode: "timestamp" }),
+  inventoryItemId: text("inventory_item_id").references(() => inventoryItems.id, {
+    onDelete: "set null",
+  }),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),

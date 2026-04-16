@@ -16,6 +16,7 @@ function deserialize(row: Record<string, unknown>): MaintenanceItem {
     season: (row.season as MaintenanceItem["season"]) ?? null,
     lastCompletedAt: fromTs(row.lastCompletedAt),
     nextDueAt: fromTs(row.nextDueAt),
+    inventoryItemId: (row.inventoryItemId as string | null) ?? null,
     createdAt: fromTsRequired(row.createdAt),
     updatedAt: fromTsRequired(row.updatedAt),
   };
@@ -32,6 +33,7 @@ function serialize(item: Partial<MaintenanceItem>): Record<string, unknown> {
   if (item.season !== undefined) out.season = item.season ?? null;
   if (item.lastCompletedAt !== undefined) out.lastCompletedAt = toTs(item.lastCompletedAt);
   if (item.nextDueAt !== undefined) out.nextDueAt = toTs(item.nextDueAt);
+  if (item.inventoryItemId !== undefined) out.inventoryItemId = item.inventoryItemId ?? null;
   if (item.createdAt !== undefined) out.createdAt = toTs(item.createdAt);
   if (item.updatedAt !== undefined) out.updatedAt = toTs(item.updatedAt);
   return out;

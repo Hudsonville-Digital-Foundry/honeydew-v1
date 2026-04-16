@@ -1,7 +1,7 @@
 "use client";
 
 import { cn, HomePulse, TooltipProvider } from "@honeydew/ui";
-import { CheckSquare, FileText, Gauge, Leaf, LogOut, Settings, Users, Wrench } from "lucide-react";
+import { CheckSquare, FileText, Gauge, Leaf, LogOut, Package, Settings, Users, Wrench } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "@/lib/auth-client";
@@ -10,6 +10,7 @@ const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: Gauge },
   { href: "/tasks", label: "Tasks", icon: CheckSquare },
   { href: "/maintenance", label: "Maintenance", icon: Wrench },
+  { href: "/inventory", label: "Inventory", icon: Package },
   { href: "/plants", label: "Plants", icon: Leaf },
   { href: "/documents", label: "Documents", icon: FileText },
   { href: "/contractors", label: "Contractors", icon: Users },
@@ -89,7 +90,7 @@ const mobileNavItems = [
   { href: "/dashboard", label: "Home", icon: Gauge },
   { href: "/tasks", label: "Tasks", icon: CheckSquare },
   { href: "/maintenance", label: "Maintenance", icon: Wrench },
-  { href: "/plants", label: "Plants", icon: Leaf },
+  { href: "/inventory", label: "Inventory", icon: Package },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
