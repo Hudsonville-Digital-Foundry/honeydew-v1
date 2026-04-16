@@ -63,6 +63,7 @@ export function AddItemSheet() {
       season,
       lastCompletedAt: null,
       nextDueAt: calculateNextDueAt(selectedInterval.type, selectedInterval.value, null, season),
+      inventoryItemId: null,
       createdAt: now,
       updatedAt: now,
     });
