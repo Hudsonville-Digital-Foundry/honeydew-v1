@@ -113,6 +113,17 @@ export interface MaintenanceItem {
   updatedAt: Date;
 }
 
+export interface MaintenanceCompletion {
+  id: string;
+  itemId: string;
+  homeId: string;
+  completedById: string;
+  completedAt: Date;
+  cost: number | null;
+  contractorId: string | null;
+  notes: string | null;
+}
+
 // ─── Plants ──────────────────────────────────────────────────────────────────
 
 export interface Plant {
