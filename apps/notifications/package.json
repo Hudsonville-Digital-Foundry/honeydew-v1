@@ -1,0 +1,23 @@
+{
+  "name": "@honeydew/notifications",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check ."
+  },
+  "dependencies": {
+    "@honeydew/db": "workspace:*",
+    "drizzle-orm": "^0.45.2",
+    "hono": "^4.7.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.0.0",
+    "@honeydew/tsconfig": "workspace:*",
+    "typescript": "^5.8.0",
+    "wrangler": "^4.0.0"
+  }
+}

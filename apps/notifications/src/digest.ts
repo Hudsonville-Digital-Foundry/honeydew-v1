@@ -1,0 +1,165 @@
+import { drizzle } from "drizzle-orm/d1";
+import {
+  documents,
+  homeMembers,
+  homes,
+  inventoryItems,
+  maintenanceCompletions,
+  maintenanceItems,
+  tasks,
+  user,
+} from "@honeydew/db";
+import { and, count, eq, gte, inArray, isNotNull, lt, lte } from "drizzle-orm";
+import type { Env, HomeDigest } from "./types";
+
+const DAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+] as const;
+
+export async function buildAllDigests(
+  env: Env,
+): Promise<{ digests: HomeDigest[]; skipped: number }> {
+  const db = drizzle(env.DB);
+  const now = new Date();
+  const sevenDaysFromNow = new Date(now.getTime() + 7 * 86400000);
+  const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
+
+  const allHomes = await db.select({ id: homes.id, name: homes.name }).from(homes);
+
+  const digests: HomeDigest[] = [];
+  let skipped = 0;
+
+  for (const home of allHomes) {
+    // Members: join homeMembers with user
+    const memberRows = await db
+      .select({ email: user.email, name: user.name })
+      .from(homeMembers)
+      .innerJoin(user, eq(homeMembers.userId, user.id))
+      .where(eq(homeMembers.homeId, home.id));
+
+    // Overdue maintenance: nextDueAt < now and nextDueAt is not null
+    const overdueRows = await db
+      .select({ title: maintenanceItems.title, nextDueAt: maintenanceItems.nextDueAt })
+      .from(maintenanceItems)
+      .where(
+        and(
+          eq(maintenanceItems.homeId, home.id),
+          isNotNull(maintenanceItems.nextDueAt),
+          lt(maintenanceItems.nextDueAt, now),
+        ),
+      );
+
+    // Due this week: nextDueAt between now and now+7d
+    const dueThisWeekRows = await db
+      .select({ title: maintenanceItems.title, nextDueAt: maintenanceItems.nextDueAt })
+      .from(maintenanceItems)
+      .where(
+        and(
+          eq(maintenanceItems.homeId, home.id),
+          isNotNull(maintenanceItems.nextDueAt),
+          gte(maintenanceItems.nextDueAt, now),
+          lte(maintenanceItems.nextDueAt, sevenDaysFromNow),
+        ),
+      );
+
+    // Open tasks with due dates (status in ['todo','in_progress'], dueDate <= now+7d)
+    const openTaskRows = await db
+      .select({ title: tasks.title, dueDate: tasks.dueDate })
+      .from(tasks)
+      .where(
+        and(
+          eq(tasks.homeId, home.id),
+          inArray(tasks.status, ["todo", "in_progress"]),
+          isNotNull(tasks.dueDate),
+          lte(tasks.dueDate, sevenDaysFromNow),
+        ),
+      );
+
+    // Recent completions: last 7 days, join with maintenanceItems for title
+    const recentCompletionRows = await db
+      .select({
+        title: maintenanceItems.title,
+        completedAt: maintenanceCompletions.completedAt,
+      })
+      .from(maintenanceCompletions)
+      .innerJoin(maintenanceItems, eq(maintenanceCompletions.itemId, maintenanceItems.id))
+      .where(
+        and(
+          eq(maintenanceCompletions.homeId, home.id),
+          gte(maintenanceCompletions.completedAt, sevenDaysAgo),
+        ),
+      );
+
+    // Stats
+    const [inventoryCountRow] = await db
+      .select({ value: count() })
+      .from(inventoryItems)
+      .where(eq(inventoryItems.homeId, home.id));
+
+    const [maintenanceCountRow] = await db
+      .select({ value: count() })
+      .from(maintenanceItems)
+      .where(eq(maintenanceItems.homeId, home.id));
+
+    const [documentCountRow] = await db
+      .select({ value: count() })
+      .from(documents)
+      .where(eq(documents.homeId, home.id));
+
+    // Build typed arrays
+    const overdue = overdueRows.map((row) => ({
+      title: row.title,
+      daysOverdue: Math.ceil((now.getTime() - (row.nextDueAt as Date).getTime()) / 86400000),
+    }));
+
+    const dueThisWeek = dueThisWeekRows.map((row) => ({
+      title: row.title,
+      dueDay: DAY_NAMES[(row.nextDueAt as Date).getDay()],
+    }));
+
+    const openTasks = openTaskRows.map((row) => {
+      const dueDate = row.dueDate as Date;
+      const dueLabel: string | null =
+        dueDate < now ? "Overdue" : DAY_NAMES[dueDate.getDay()];
+      return { title: row.title, dueLabel };
+    });
+
+    const recentCompletions = recentCompletionRows.map((row) => ({
+      title: row.title,
+      completedAt: row.completedAt as Date,
+    }));
+
+    // Skip homes where all four content arrays are empty
+    if (
+      overdue.length === 0 &&
+      dueThisWeek.length === 0 &&
+      openTasks.length === 0 &&
+      recentCompletions.length === 0
+    ) {
+      skipped++;
+      continue;
+    }
+
+    digests.push({
+      home: { id: home.id, name: home.name },
+      members: memberRows,
+      overdue,
+      dueThisWeek,
+      openTasks,
+      recentCompletions,
+      stats: {
+        inventoryCount: inventoryCountRow?.value ?? 0,
+        maintenanceCount: maintenanceCountRow?.value ?? 0,
+        documentCount: documentCountRow?.value ?? 0,
+      },
+    });
+  }
+
+  return { digests, skipped };
+}
