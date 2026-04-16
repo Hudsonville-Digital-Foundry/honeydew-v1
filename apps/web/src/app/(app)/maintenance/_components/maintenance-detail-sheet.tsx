@@ -4,9 +4,11 @@ import type { ContractorLink, DocumentLink, MaintenanceItem } from "@honeydew/co
 import { Badge, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Trash2, X } from "lucide-react";
+import Link from "next/link";
+import { CategoryIcon } from "@/app/(app)/inventory/_components/category-icon";
 import { AttachCombobox } from "@/components/attach-combobox";
 import { EditableField } from "@/components/editable-field";
-import { useContractorLinks, useContractors, useDb, useDocumentLinks, useMaintenanceItems } from "@/lib/db";
+import { useContractorLinks, useContractors, useDb, useDocumentLinks, useInventoryItems, useMaintenanceItems } from "@/lib/db";
 import { formatDueDate, formatIntervalLabel } from "./relative-date";
 
 type DocumentRecord = {
@@ -87,6 +89,11 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
     contractorLinksCollection.delete(linkId);
   }
 
+  const { data: inventoryItems } = useInventoryItems();
+  const linkedInventoryItem = item.inventoryItemId
+    ? inventoryItems.find((i) => i.id === item.inventoryItemId)
+    : null;
+
   const intervalLabel = formatIntervalLabel(item.intervalType, item.intervalValue, item.season);
   const dueDateLabel = formatDueDate(item.nextDueAt);
 
@@ -110,6 +117,23 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
             />
           </SheetTitle>
         </SheetHeader>
+
+        {linkedInventoryItem && (
+          <Link
+            href={`/inventory/${linkedInventoryItem.id}`}
+            className="mt-4 flex items-center gap-3 rounded-2xl bg-aether-linen/50 px-4 py-3 transition-colors hover:bg-aether-linen"
+            onClick={() => onOpenChange(false)}
+          >
+            <CategoryIcon category={linkedInventoryItem.category} className="h-4 w-4 text-aether-text-muted" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-normal text-aether-text">{linkedInventoryItem.name}</p>
+              {linkedInventoryItem.manufacturer && (
+                <p className="truncate text-xs font-light text-aether-text-muted">{linkedInventoryItem.manufacturer}</p>
+              )}
+            </div>
+            <span className="text-xs font-light text-aether-text-muted">→</span>
+          </Link>
+        )}
 
         <div className="mt-6 space-y-6">
           {/* Meta */}

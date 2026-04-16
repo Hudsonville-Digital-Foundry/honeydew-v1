@@ -13,7 +13,7 @@ import {
 } from "@honeydew/ui";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { useDb, useMaintenanceItems } from "@/lib/db";
+import { useDb, useInventoryItems, useMaintenanceItems } from "@/lib/db";
 
 const INTERVAL_OPTIONS: { label: string; type: IntervalType; value: number }[] = [
   { label: "Monthly", type: "months", value: 1 },
@@ -40,10 +40,12 @@ const ghostInputClass =
 export function AddItemSheet() {
   const { homeId } = useDb();
   const { collection } = useMaintenanceItems();
+  const { data: inventoryItems } = useInventoryItems();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [intervalKey, setIntervalKey] = useState("Monthly");
+  const [inventoryItemId, setInventoryItemId] = useState<string | null>(null);
 
   const selectedInterval =
     INTERVAL_OPTIONS.find((o) => o.label === intervalKey) ?? INTERVAL_OPTIONS[0];
@@ -63,13 +65,14 @@ export function AddItemSheet() {
       season,
       lastCompletedAt: null,
       nextDueAt: calculateNextDueAt(selectedInterval.type, selectedInterval.value, null, season),
-      inventoryItemId: null,
+      inventoryItemId,
       createdAt: now,
       updatedAt: now,
     });
     setTitle("");
     setDescription("");
     setIntervalKey("Monthly");
+    setInventoryItemId(null);
     setOpen(false);
   }
 
@@ -130,6 +133,25 @@ export function AddItemSheet() {
               {INTERVAL_OPTIONS.map((opt) => (
                 <option key={opt.label} value={opt.label}>
                   {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label htmlFor="inv-link" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+              Linked to
+            </label>
+            <select
+              id="inv-link"
+              value={inventoryItemId ?? ""}
+              onChange={(e) => setInventoryItemId(e.target.value || null)}
+              className="w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text placeholder:text-aether-text-muted focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors"
+            >
+              <option value="">No appliance (optional)</option>
+              {inventoryItems.map((inv) => (
+                <option key={inv.id} value={inv.id}>
+                  {inv.name}{inv.manufacturer ? ` — ${inv.manufacturer}` : ""}
                 </option>
               ))}
             </select>
