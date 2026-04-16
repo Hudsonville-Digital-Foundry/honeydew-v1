@@ -4,6 +4,8 @@ import type {
   HarvestUnit,
   HomeRole,
   IntervalType,
+  InventoryCategory,
+  InventoryCondition,
   InviteStatus,
   PlantType,
   Priority,
@@ -40,6 +42,28 @@ export interface HomeInvite {
   status: InviteStatus;
   expiresAt: Date;
   createdAt: Date;
+}
+
+// ─── Inventory ──────────────────────────────────────────────────────────────
+
+export interface InventoryItem {
+  id: string;
+  homeId: string;
+  name: string;
+  category: InventoryCategory | null;
+  location: string | null;
+  manufacturer: string | null;
+  modelNumber: string | null;
+  serialNumber: string | null;
+  installDate: Date | null;
+  purchasePrice: number | null;
+  warrantyExpiresAt: Date | null;
+  condition: InventoryCondition | null;
+  color: string | null;
+  dimensions: string | null;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 // ─── Documents ───────────────────────────────────────────────────────────────
@@ -84,6 +108,7 @@ export interface MaintenanceItem {
   season: Season | null;
   lastCompletedAt: Date | null;
   nextDueAt: Date | null;
+  inventoryItemId: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -155,7 +180,7 @@ export interface Contractor {
 export interface DocumentLink {
   id: string;
   documentId: string;
-  entityType: "task" | "maintenance_item" | "contractor" | "plant";
+  entityType: "task" | "maintenance_item" | "contractor" | "plant" | "inventory_item";
   entityId: string;
   homeId: string;
   createdAt: Date;
@@ -164,7 +189,7 @@ export interface DocumentLink {
 export interface ContractorLink {
   id: string;
   contractorId: string;
-  entityType: "task" | "maintenance_item";
+  entityType: "task" | "maintenance_item" | "inventory_item";
   entityId: string;
   homeId: string;
   createdAt: Date;
