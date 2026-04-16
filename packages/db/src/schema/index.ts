@@ -4,6 +4,7 @@ export * from "./document-links";
 export * from "./documents";
 export * from "./home-invites";
 export * from "./homes";
+export * from "./inventory";
 export * from "./maintenance";
 export * from "./plants";
 export * from "./tasks";
