@@ -1,5 +1,8 @@
 import type { InventoryItem } from "@honeydew/core";
+import { cn } from "@honeydew/ui";
+import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { useWarranties } from "@/lib/db";
 import { CategoryIcon } from "./category-icon";
 import { ConditionBadge } from "./condition-badge";
 
@@ -9,6 +12,13 @@ interface InventoryRowProps {
 
 export function InventoryRow({ item }: InventoryRowProps) {
   const subtitle = [item.manufacturer, item.modelNumber].filter(Boolean).join(" · ");
+  const { data: warranties } = useWarranties();
+  const itemWarranties = warranties.filter((w) => w.inventoryItemId === item.id);
+  const now = new Date();
+  const ninetyDays = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
+  const thirtyDays = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  const hasExpiringWarranty = itemWarranties.some((w) => w.expiresAt <= ninetyDays);
+  const hasUrgentWarranty = itemWarranties.some((w) => w.expiresAt <= thirtyDays);
 
   return (
     <Link
@@ -24,6 +34,15 @@ export function InventoryRow({ item }: InventoryRowProps) {
           <p className="truncate text-xs font-light text-aether-text-muted">{subtitle}</p>
         )}
       </div>
+      {hasExpiringWarranty && (
+        <ShieldCheck
+          className={cn(
+            "h-3.5 w-3.5 shrink-0",
+            hasUrgentWarranty ? "text-aether-overdue" : "text-aether-due-soon",
+          )}
+          aria-label="Warranty expiring soon"
+        />
+      )}
       <ConditionBadge condition={item.condition} />
     </Link>
   );
