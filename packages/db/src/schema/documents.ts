@@ -15,6 +15,9 @@ export const documents = sqliteTable("documents", {
   mimeType: text("mime_type").notNull(),
   /** R2 object key, e.g. homes/{homeId}/docs/{id}/{filename} */
   storageKey: text("storage_key").notNull(),
+  category: text("category", {
+    enum: ["warranty", "manual", "lease", "insurance", "receipt", "inspection", "permit", "other"],
+  }),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),

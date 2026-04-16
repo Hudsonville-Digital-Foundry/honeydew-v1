@@ -1,5 +1,6 @@
 import type {
   CareType,
+  DocumentCategory,
   HarvestUnit,
   HomeRole,
   IntervalType,
@@ -23,6 +24,20 @@ export interface HomeMember {
   homeId: string;
   userId: string;
   role: HomeRole;
+  createdAt: Date;
+}
+
+// ─── Documents ───────────────────────────────────────────────────────────────
+
+export interface Document {
+  id: string;
+  homeId: string;
+  uploadedById: string;
+  name: string;
+  size: number;
+  mimeType: string;
+  storageKey: string;
+  category: DocumentCategory | null;
   createdAt: Date;
 }
 

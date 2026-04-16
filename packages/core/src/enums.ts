@@ -49,3 +49,16 @@ export type CareType = (typeof CARE_TYPES)[number];
 // Harvest units
 export const HARVEST_UNITS = ["lbs", "oz", "kg", "g", "count", "bunches", "other"] as const;
 export type HarvestUnit = (typeof HARVEST_UNITS)[number];
+
+// Document categories
+export const DOCUMENT_CATEGORIES = [
+  "warranty",
+  "manual",
+  "lease",
+  "insurance",
+  "receipt",
+  "inspection",
+  "permit",
+  "other",
+] as const;
+export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number];
