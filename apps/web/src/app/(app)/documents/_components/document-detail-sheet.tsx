@@ -1,7 +1,8 @@
 "use client";
 
 import type { DocumentLink } from "@honeydew/core";
-import { Button, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
+import { DOCUMENT_CATEGORIES } from "@honeydew/core";
+import { Button, Separator, Sheet, SheetContent, SheetHeader, SheetTitle, cn } from "@honeydew/ui";
 import { ExternalLink, File, FileImage, FileText, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { AttachCombobox } from "@/components/attach-combobox";
@@ -14,6 +15,7 @@ type DocumentRecord = {
   size: number;
   mimeType: string;
   createdAt: string | Date;
+  category?: string | null;
 };
 
 type Props = {
@@ -21,15 +23,28 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onDeleted: () => void;
+  onUpdated?: () => void;
 };
 
-export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Props) {
+const CATEGORY_LABELS: Record<string, string> = {
+  warranty: "Warranty",
+  manual: "Manual",
+  lease: "Lease",
+  insurance: "Insurance",
+  receipt: "Receipt",
+  inspection: "Inspection",
+  permit: "Permit",
+  other: "Other",
+};
+
+export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted, onUpdated }: Props) {
   const { homeId } = useDb();
   const { data: tasks } = useTasks();
   const { data: maintenanceItems } = useMaintenanceItems();
   const { data: contractors } = useContractors();
   const { data: allLinks, collection: documentLinksCollection } = useDocumentLinks();
   const [deleting, setDeleting] = useState(false);
+  const [updatingCategory, setUpdatingCategory] = useState(false);
 
   const links = allLinks.filter((l) => l.documentId === doc.id);
   const linkedEntityIds = new Set(links.map((l) => l.entityId));
@@ -74,6 +89,20 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
       onOpenChange(false);
     } finally {
       setDeleting(false);
+    }
+  }
+
+  async function handleCategoryChange(cat: string | null) {
+    setUpdatingCategory(true);
+    try {
+      await fetch(`/api/documents/${doc.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category: cat }),
+      });
+      onUpdated?.();
+    } finally {
+      setUpdatingCategory(false);
     }
   }
 
@@ -122,6 +151,26 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
             </p>
           </div>
 
+          {/* Category */}
+          <div className="flex flex-wrap gap-2">
+            {DOCUMENT_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                disabled={updatingCategory}
+                onClick={() => handleCategoryChange(doc.category === cat ? null : cat)}
+                className={cn(
+                  "rounded-full px-2.5 py-1 text-[10px] font-medium tracking-[0.02em] transition-colors",
+                  doc.category === cat
+                    ? "bg-aether-mint-soft text-aether-forest-deep"
+                    : "bg-aether-stone-high/50 text-aether-text-muted hover:bg-aether-stone-high",
+                )}
+              >
+                {CATEGORY_LABELS[cat]}
+              </button>
+            ))}
+          </div>
+
           {/* Actions */}
           <div className="flex gap-2">
             <Button variant="outline" size="sm" asChild>
@@ -146,10 +195,10 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
 
           {/* Linked to */}
           <div className="space-y-3">
-            <h3 className="text-sm font-medium">Linked to</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">Linked to</h3>
 
             {links.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Not linked to anything yet.</p>
+              <p className="text-muted-foreground text-sm font-light">Not linked to anything yet.</p>
             ) : (
               <ul className="space-y-1.5">
                 {links.map((link) => (
