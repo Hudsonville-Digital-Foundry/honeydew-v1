@@ -35,6 +35,7 @@ export function TaskRow({ task, onClick }: Props) {
       const now = new Date();
       const tx = collection.update(task.id, (draft) => {
         draft.status = isDone ? "todo" : "done";
+        draft.completedAt = isDone ? null : now;
         draft.updatedAt = now;
       });
       await tx.isPersisted.promise;

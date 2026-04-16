@@ -46,6 +46,7 @@ export function AddTaskSheet() {
       priority,
       dueDate: dueDate ? new Date(dueDate) : null,
       assignedTo: null,
+      completedAt: null,
       createdAt: now,
       updatedAt: now,
     });

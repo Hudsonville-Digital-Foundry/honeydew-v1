@@ -15,6 +15,7 @@ function deserialize(row: Record<string, unknown>): Task {
     priority: (row.priority as Task["priority"]) ?? "medium",
     dueDate: fromTs(row.dueDate),
     assignedTo: (row.assignedTo as string | null) ?? null,
+    completedAt: fromTs(row.completedAt),
     createdAt: fromTsRequired(row.createdAt),
     updatedAt: fromTsRequired(row.updatedAt),
   };
@@ -30,6 +31,7 @@ function serialize(task: Partial<Task>): Record<string, unknown> {
   if (task.priority !== undefined) out.priority = task.priority;
   if (task.dueDate !== undefined) out.dueDate = toTs(task.dueDate);
   if (task.assignedTo !== undefined) out.assignedTo = task.assignedTo ?? null;
+  if (task.completedAt !== undefined) out.completedAt = toTs(task.completedAt);
   if (task.createdAt !== undefined) out.createdAt = toTs(task.createdAt);
   if (task.updatedAt !== undefined) out.updatedAt = toTs(task.updatedAt);
   return out;

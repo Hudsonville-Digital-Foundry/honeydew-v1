@@ -67,6 +67,7 @@ export interface Task {
   priority: Priority;
   dueDate: Date | null;
   assignedTo: string | null;
+  completedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
