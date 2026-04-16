@@ -8,8 +8,9 @@ import Link from "next/link";
 import { CategoryIcon } from "@/app/(app)/inventory/_components/category-icon";
 import { AttachCombobox } from "@/components/attach-combobox";
 import { EditableField } from "@/components/editable-field";
-import { useContractorLinks, useContractors, useDb, useDocumentLinks, useInventoryItems, useMaintenanceItems } from "@/lib/db";
+import { useContractorLinks, useContractors, useDb, useDocumentLinks, useInventoryItems, useMaintenanceCompletions, useMaintenanceItems } from "@/lib/db";
 import { formatDueDate, formatIntervalLabel } from "./relative-date";
+import { CompletionRow } from "./completion-row";
 
 type DocumentRecord = {
   id: string;
@@ -88,6 +89,11 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
   function handleUnlinkContractor(linkId: string) {
     contractorLinksCollection.delete(linkId);
   }
+
+  const { data: completions } = useMaintenanceCompletions();
+  const itemCompletions = completions
+    .filter((c) => c.itemId === item.id)
+    .sort((a, b) => b.completedAt.getTime() - a.completedAt.getTime());
 
   const { data: inventoryItems } = useInventoryItems();
   const linkedInventoryItem = item.inventoryItemId
@@ -263,6 +269,22 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
               placeholder="Search contractors…"
               triggerLabel="Link contractor"
             />
+          </div>
+
+          <Separator />
+
+          {/* History */}
+          <div className="space-y-1">
+            <h3 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">History</h3>
+            {itemCompletions.length === 0 ? (
+              <p className="text-sm font-light text-aether-text-muted">No completions logged yet.</p>
+            ) : (
+              <div className="group">
+                {itemCompletions.map((completion) => (
+                  <CompletionRow key={completion.id} completion={completion} />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </SheetContent>
