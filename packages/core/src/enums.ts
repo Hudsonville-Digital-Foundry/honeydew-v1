@@ -62,3 +62,7 @@ export const DOCUMENT_CATEGORIES = [
   "other",
 ] as const;
 export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number];
+
+// Invite statuses
+export const INVITE_STATUSES = ["pending", "accepted", "expired", "revoked"] as const;
+export type InviteStatus = (typeof INVITE_STATUSES)[number];

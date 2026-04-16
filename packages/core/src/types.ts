@@ -4,6 +4,7 @@ import type {
   HarvestUnit,
   HomeRole,
   IntervalType,
+  InviteStatus,
   PlantType,
   Priority,
   Season,
@@ -24,6 +25,20 @@ export interface HomeMember {
   homeId: string;
   userId: string;
   role: HomeRole;
+  createdAt: Date;
+}
+
+// ─── Invites ────────────────────────────────────────────────────────────────
+
+export interface HomeInvite {
+  id: string;
+  homeId: string;
+  invitedByUserId: string;
+  email: string;
+  token: string;
+  role: HomeRole;
+  status: InviteStatus;
+  expiresAt: Date;
   createdAt: Date;
 }
 

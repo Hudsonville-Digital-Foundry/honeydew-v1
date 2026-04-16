@@ -19,6 +19,7 @@ export const tasks = sqliteTable("tasks", {
     .default("medium"),
   dueDate: integer("due_date", { mode: "timestamp" }),
   assignedTo: text("assigned_to"),
+  completedAt: integer("completed_at", { mode: "timestamp" }),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),

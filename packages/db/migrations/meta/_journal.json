@@ -8,6 +8,13 @@
       "when": 1776218088073,
       "tag": "0000_solid_korath",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1776304802703,
+      "tag": "0001_wet_aaron_stack",
+      "breakpoints": true
     }
   ]
 }
