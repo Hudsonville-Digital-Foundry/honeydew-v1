@@ -1,10 +1,17 @@
 "use client";
 
-import type { MaintenanceItem, Task } from "@honeydew/core";
+import type { MaintenanceCompletion, MaintenanceItem, Task } from "@honeydew/core";
+import { calculateNextDueAt } from "@honeydew/core";
 import { cn, HomePulse } from "@honeydew/ui";
-import { CalendarClock, Circle, ClipboardList, Wrench } from "lucide-react";
+import { CalendarClock, CheckCircle2, Circle, ClipboardList, History, Wrench } from "lucide-react";
 import Link from "next/link";
-import { useMaintenanceItems, useTasks } from "@/lib/db";
+import { useState } from "react";
+import {
+  useDb,
+  useMaintenanceCompletions,
+  useMaintenanceItems,
+  useTasks,
+} from "@/lib/db";
 import { useSyncStatus } from "@/lib/use-sync-status";
 
 const PRIORITY_DOT_SIZE: Record<Task["priority"], string> = {
@@ -16,8 +23,10 @@ const PRIORITY_DOT_SIZE: Record<Task["priority"], string> = {
 
 export default function DashboardPage() {
   const syncStatus = useSyncStatus();
-  const { data: tasks } = useTasks();
-  const { data: maintenance } = useMaintenanceItems();
+  const { homeId, userId } = useDb();
+  const { data: tasks, collection: tasksCollection } = useTasks();
+  const { data: maintenance, collection: maintenanceCollection } = useMaintenanceItems();
+  const { data: completions, collection: completionsCollection } = useMaintenanceCompletions();
 
   const now = new Date();
   const thirtyDays = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -39,10 +48,71 @@ export default function DashboardPage() {
     })
     .slice(0, 5);
 
-  const hasAnything = overdueItems.length > 0 || upcomingItems.length > 0 || openTasks.length > 0;
+  // Activity feed — recent completions + recently done tasks, merged by date
+  const recentCompletions: ActivityItem[] = completions
+    .sort((a, b) => b.completedAt.getTime() - a.completedAt.getTime())
+    .slice(0, 10)
+    .map((c) => {
+      const item = maintenance.find((m) => m.id === c.itemId);
+      return {
+        id: c.id,
+        label: item?.title ?? "Maintenance completed",
+        timestamp: c.completedAt,
+        type: "maintenance" as const,
+      };
+    });
 
-  // First upcoming item — used in the empty-state tagline
+  const recentlyDoneTasks: ActivityItem[] = tasks
+    .filter((t) => t.completedAt != null)
+    .sort((a, b) => (b.completedAt?.getTime() ?? 0) - (a.completedAt?.getTime() ?? 0))
+    .slice(0, 10)
+    .map((t) => ({
+      id: t.id,
+      label: t.title,
+      timestamp: t.completedAt!,
+      type: "task" as const,
+    }));
+
+  const activityFeed = [...recentCompletions, ...recentlyDoneTasks]
+    .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
+    .slice(0, 8);
+
+  const hasAnything =
+    overdueItems.length > 0 || upcomingItems.length > 0 || openTasks.length > 0;
   const nextUp = upcomingItems[0] ?? overdueItems[0];
+
+  function handleCompleteMaintenance(item: MaintenanceItem) {
+    const now = new Date();
+    maintenanceCollection.update(item.id, (draft) => {
+      draft.lastCompletedAt = now;
+      draft.updatedAt = now;
+      draft.nextDueAt = calculateNextDueAt(
+        draft.intervalType,
+        draft.intervalValue,
+        now,
+        draft.season,
+      );
+    });
+    completionsCollection.insert({
+      id: crypto.randomUUID(),
+      itemId: item.id,
+      homeId,
+      completedById: userId,
+      completedAt: now,
+      cost: null,
+      contractorId: null,
+      notes: null,
+    });
+  }
+
+  function handleCompleteTask(task: Task) {
+    const now = new Date();
+    tasksCollection.update(task.id, (draft) => {
+      draft.status = "done";
+      draft.completedAt = now;
+      draft.updatedAt = now;
+    });
+  }
 
   return (
     <main className="relative mx-auto max-w-2xl p-6 md:p-8">
@@ -54,8 +124,9 @@ export default function DashboardPage() {
         <SyncIndicator status={syncStatus} />
       </div>
 
-      {!hasAnything && <EmptyState nextItem={nextUp} />}
+      {!hasAnything && activityFeed.length === 0 && <EmptyState nextItem={nextUp} />}
 
+      {/* Overdue maintenance */}
       {overdueItems.length > 0 && (
         <Section
           icon={<Circle className="h-3 w-3 fill-aether-overdue text-aether-overdue" />}
@@ -64,7 +135,12 @@ export default function DashboardPage() {
           href="/maintenance"
         >
           {overdueItems.slice(0, 5).map((item) => (
-            <MaintenanceRow key={item.id} item={item} now={now} />
+            <MaintenanceRow
+              key={item.id}
+              item={item}
+              now={now}
+              onComplete={() => handleCompleteMaintenance(item)}
+            />
           ))}
           {overdueItems.length > 5 && (
             <div className="py-3 text-center">
@@ -79,6 +155,7 @@ export default function DashboardPage() {
         </Section>
       )}
 
+      {/* Upcoming maintenance */}
       {upcomingItems.length > 0 && (
         <Section
           icon={<Wrench className="h-4 w-4 text-aether-text-muted" />}
@@ -86,11 +163,17 @@ export default function DashboardPage() {
           href="/maintenance"
         >
           {upcomingItems.map((item) => (
-            <MaintenanceRow key={item.id} item={item} now={now} />
+            <MaintenanceRow
+              key={item.id}
+              item={item}
+              now={now}
+              onComplete={() => handleCompleteMaintenance(item)}
+            />
           ))}
         </Section>
       )}
 
+      {/* Open tasks */}
       {openTasks.length > 0 && (
         <Section
           icon={<ClipboardList className="h-4 w-4 text-aether-text-muted" />}
@@ -99,13 +182,39 @@ export default function DashboardPage() {
           href="/tasks"
         >
           {openTasks.map((task) => (
-            <TaskRow key={task.id} task={task} />
+            <TaskRow
+              key={task.id}
+              task={task}
+              onComplete={() => handleCompleteTask(task)}
+            />
+          ))}
+        </Section>
+      )}
+
+      {/* Activity feed */}
+      {activityFeed.length > 0 && (
+        <Section
+          icon={<History className="h-4 w-4 text-aether-text-muted" />}
+          title="Recent activity"
+          href="/maintenance/history"
+        >
+          {activityFeed.map((activity) => (
+            <ActivityRow key={activity.id} activity={activity} now={now} />
           ))}
         </Section>
       )}
     </main>
   );
 }
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+type ActivityItem = {
+  id: string;
+  label: string;
+  timestamp: Date;
+  type: "maintenance" | "task";
+};
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -187,7 +296,7 @@ function Section({
           {icon}
           <h2 className="text-sm font-normal text-aether-text">{title}</h2>
           {count !== undefined && (
-            <span className="text-xs font-light text-aether-text-muted">·  {count}</span>
+            <span className="text-xs font-light text-aether-text-muted">· {count}</span>
           )}
         </div>
         <Link
@@ -202,8 +311,17 @@ function Section({
   );
 }
 
-function MaintenanceRow({ item, now }: { item: MaintenanceItem; now: Date }) {
+function MaintenanceRow({
+  item,
+  now,
+  onComplete,
+}: {
+  item: MaintenanceItem;
+  now: Date;
+  onComplete: () => void;
+}) {
   const isOverdue = item.nextDueAt !== null && item.nextDueAt < now;
+  const [completing, setCompleting] = useState(false);
   const daysUntil =
     item.nextDueAt !== null
       ? Math.round((item.nextDueAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
@@ -223,14 +341,36 @@ function MaintenanceRow({ item, now }: { item: MaintenanceItem; now: Date }) {
     }
   }
 
+  function handleClick(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (completing) return;
+    setCompleting(true);
+    onComplete();
+    // Brief visual feedback before the item moves
+    setTimeout(() => setCompleting(false), 500);
+  }
+
   return (
     <div className="flex items-center gap-3 py-4 first:pt-5 last:pb-5">
-      <CalendarClock
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={completing}
         className={cn(
-          "h-4 w-4 shrink-0",
-          isOverdue ? "text-aether-overdue" : "text-aether-text-muted",
+          "shrink-0 transition-colors",
+          isOverdue
+            ? "text-aether-overdue hover:text-aether-forest"
+            : "text-aether-text-muted hover:text-aether-mint",
+          completing && "text-aether-mint",
         )}
-      />
+        aria-label={`Complete "${item.title}"`}
+      >
+        {completing ? (
+          <CheckCircle2 className="h-4 w-4" />
+        ) : (
+          <Circle className="h-4 w-4" />
+        )}
+      </button>
       <span className="min-w-0 flex-1 truncate text-sm font-normal text-aether-text">
         {item.title}
       </span>
@@ -248,9 +388,41 @@ function MaintenanceRow({ item, now }: { item: MaintenanceItem; now: Date }) {
   );
 }
 
-function TaskRow({ task }: { task: Task }) {
+function TaskRow({
+  task,
+  onComplete,
+}: {
+  task: Task;
+  onComplete: () => void;
+}) {
+  const [completing, setCompleting] = useState(false);
+
+  function handleClick(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (completing) return;
+    setCompleting(true);
+    onComplete();
+    setTimeout(() => setCompleting(false), 500);
+  }
+
   return (
     <div className="flex items-center gap-3 py-4 first:pt-5 last:pb-5">
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={completing}
+        className={cn(
+          "shrink-0 transition-colors text-aether-text-muted hover:text-aether-mint",
+          completing && "text-aether-mint",
+        )}
+        aria-label={`Complete "${task.title}"`}
+      >
+        {completing ? (
+          <CheckCircle2 className="h-4 w-4" />
+        ) : (
+          <Circle className="h-4 w-4" />
+        )}
+      </button>
       <span
         className={cn("shrink-0 rounded-full", PRIORITY_DOT_SIZE[task.priority])}
         title={`${task.priority} priority`}
@@ -263,6 +435,35 @@ function TaskRow({ task }: { task: Task }) {
           {task.dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
         </span>
       )}
+    </div>
+  );
+}
+
+function ActivityRow({ activity, now }: { activity: ActivityItem; now: Date }) {
+  const diff = now.getTime() - activity.timestamp.getTime();
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+
+  let timeLabel: string;
+  if (minutes < 1) timeLabel = "Just now";
+  else if (minutes < 60) timeLabel = `${minutes}m ago`;
+  else if (hours < 24) timeLabel = `${hours}h ago`;
+  else if (days === 1) timeLabel = "Yesterday";
+  else if (days < 7) timeLabel = `${days}d ago`;
+  else
+    timeLabel = activity.timestamp.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
+
+  return (
+    <div className="flex items-center gap-3 py-3 first:pt-4 last:pb-4">
+      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-aether-mint" />
+      <span className="min-w-0 flex-1 truncate text-sm font-light text-aether-text-muted">
+        {activity.label}
+      </span>
+      <span className="shrink-0 text-xs font-light text-aether-outline">{timeLabel}</span>
     </div>
   );
 }
