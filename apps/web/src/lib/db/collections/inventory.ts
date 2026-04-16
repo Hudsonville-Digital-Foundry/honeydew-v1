@@ -12,6 +12,7 @@ function deserialize(row: Record<string, unknown>): InventoryItem {
     name: row.name as string,
     category: (row.category as InventoryCategory | null) ?? null,
     location: (row.location as string | null) ?? null,
+    roomId: (row.roomId as string | null) ?? null,
     manufacturer: (row.manufacturer as string | null) ?? null,
     modelNumber: (row.modelNumber as string | null) ?? null,
     serialNumber: (row.serialNumber as string | null) ?? null,
@@ -34,6 +35,7 @@ function serialize(item: Partial<InventoryItem>): Record<string, unknown> {
   if (item.name !== undefined) out.name = item.name;
   if (item.category !== undefined) out.category = item.category ?? null;
   if (item.location !== undefined) out.location = item.location ?? null;
+  if (item.roomId !== undefined) out.roomId = item.roomId ?? null;
   if (item.manufacturer !== undefined) out.manufacturer = item.manufacturer ?? null;
   if (item.modelNumber !== undefined) out.modelNumber = item.modelNumber ?? null;
   if (item.serialNumber !== undefined) out.serialNumber = item.serialNumber ?? null;

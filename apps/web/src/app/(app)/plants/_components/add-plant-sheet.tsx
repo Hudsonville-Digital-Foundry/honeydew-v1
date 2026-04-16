@@ -279,6 +279,7 @@ export function AddPlantSheet() {
       species: species.trim() || null,
       type: type.trim(),
       location: location.trim() || null,
+      roomId: null,
       zone: zone.trim() || null,
       isEdible,
       notes: notes.trim() || null,

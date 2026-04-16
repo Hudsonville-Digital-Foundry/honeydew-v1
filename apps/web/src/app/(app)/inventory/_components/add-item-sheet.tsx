@@ -95,6 +95,7 @@ export function AddItemSheet() {
       name: fields.name.trim(),
       category: fields.category,
       location: fields.location.trim() || null,
+      roomId: null,
       manufacturer: fields.manufacturer.trim() || null,
       modelNumber: fields.modelNumber.trim() || null,
       serialNumber: fields.serialNumber.trim() || null,
