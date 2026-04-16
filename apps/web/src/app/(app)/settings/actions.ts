@@ -9,7 +9,7 @@ import { createAuth } from "@/lib/auth";
 
 export async function updateHome(
   homeId: string,
-  data: { name?: string; address?: string | null },
+  data: Record<string, string | number | null | undefined>,
 ) {
   const { env } = await getCloudflareContext({ async: true });
   const auth = createAuth(env.DB);
