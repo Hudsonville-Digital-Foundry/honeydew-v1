@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { homes } from "./homes";
+import { rooms } from "./rooms";
 
 export const inventoryItems = sqliteTable("inventory_items", {
   id: text("id")
@@ -25,6 +26,7 @@ export const inventoryItems = sqliteTable("inventory_items", {
     ],
   }),
   location: text("location"),
+  roomId: text("room_id").references(() => rooms.id, { onDelete: "set null" }),
   manufacturer: text("manufacturer"),
   modelNumber: text("model_number"),
   serialNumber: text("serial_number"),

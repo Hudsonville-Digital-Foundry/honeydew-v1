@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import { integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { homes } from "./homes";
+import { rooms } from "./rooms";
 import { tasks } from "./tasks";
 
 export const plants = sqliteTable("plants", {
@@ -14,6 +15,7 @@ export const plants = sqliteTable("plants", {
   species: text("species"),
   type: text("type").notNull(),
   location: text("location"),
+  roomId: text("room_id").references(() => rooms.id, { onDelete: "set null" }),
   zone: text("zone"),
   isEdible: integer("is_edible", { mode: "boolean" }).notNull().default(false),
   notes: text("notes"),

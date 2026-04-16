@@ -66,6 +66,7 @@ export interface InventoryItem {
   name: string;
   category: InventoryCategory | null;
   location: string | null;
+  roomId: string | null;
   manufacturer: string | null;
   modelNumber: string | null;
   serialNumber: string | null;
@@ -76,6 +77,18 @@ export interface InventoryItem {
   color: string | null;
   dimensions: string | null;
   notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// ─── Rooms ──────────────────────────────────────────────────────────────────
+
+export interface Room {
+  id: string;
+  homeId: string;
+  name: string;
+  floor: string | null;
+  sortOrder: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -147,6 +160,7 @@ export interface Plant {
   species: string | null;
   type: string;
   location: string | null;
+  roomId: string | null;
   zone: string | null;
   isEdible: boolean;
   notes: string | null;
