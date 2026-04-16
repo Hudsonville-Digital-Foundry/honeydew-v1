@@ -7,7 +7,7 @@ import { Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { useSession } from "@/lib/auth-client";
 import { EditableField } from "@/components/editable-field";
-import { useDb, useHarvests, usePlantTasks, usePlants, useTasks } from "@/lib/db";
+import { useDb, useHarvests, usePlantTasks, usePlants, useRooms, useTasks } from "@/lib/db";
 
 type Props = {
   plant: Plant;
@@ -32,6 +32,7 @@ function isDueSoon(task: Task): boolean {
 export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
   const { homeId } = useDb();
   const { data: session } = useSession();
+  const { data: rooms } = useRooms();
   const { data: allPlantTaskLinks, collection: plantTasksCollection } = usePlantTasks();
   const { data: allTasks, collection: tasksCollection } = useTasks();
   const { data: allHarvests, collection: harvestsCollection } = useHarvests();
@@ -148,17 +149,25 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
               placeholder="Add species…"
               className="text-sm italic"
             />
-            <EditableField
-              value={plant.location}
-              onSave={(v) =>
+            <select
+              value={plant.roomId ?? ""}
+              onChange={(e) =>
                 plantsCollection.update(plant.id, (draft) => {
-                  draft.location = v.trim() || null;
+                  draft.roomId = e.target.value || null;
                   draft.updatedAt = new Date();
                 })
               }
-              placeholder="Add location…"
-              className="text-sm"
-            />
+              className="w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors"
+            >
+              <option value="">No room</option>
+              {rooms
+                .sort((a, b) => a.sortOrder - b.sortOrder)
+                .map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}{r.floor ? ` (${r.floor})` : ""}
+                  </option>
+                ))}
+            </select>
             <EditableField
               value={plant.zone}
               onSave={(v) =>
