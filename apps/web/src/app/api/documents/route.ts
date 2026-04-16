@@ -45,6 +45,8 @@ export async function POST(request: Request) {
   const formData = await request.formData();
   const file = formData.get("file") as File | null;
   const homeId = formData.get("homeId") as string | null;
+  type DocumentCategory = "warranty" | "manual" | "lease" | "insurance" | "receipt" | "inspection" | "permit" | "other";
+  const category = (formData.get("category") as DocumentCategory | null) || null;
 
   if (!file || !homeId) {
     return Response.json({ error: "Missing file or homeId" }, { status: 400 });
@@ -85,6 +87,7 @@ export async function POST(request: Request) {
       size: file.size,
       mimeType: file.type || "application/octet-stream",
       storageKey,
+      category,
       createdAt: new Date(),
     })
     .returning();
