@@ -91,3 +91,19 @@ export const INVENTORY_CONDITIONS = [
   "needs_replacement",
 ] as const;
 export type InventoryCondition = (typeof INVENTORY_CONDITIONS)[number];
+
+// Home types
+export const HOME_TYPES = ["house", "condo", "apartment", "townhouse", "mobile", "other"] as const;
+export type HomeType = (typeof HOME_TYPES)[number];
+
+// Heating types
+export const HEATING_TYPES = ["forced_air", "radiant", "baseboard", "heat_pump", "boiler", "wood", "none", "other"] as const;
+export type HeatingType = (typeof HEATING_TYPES)[number];
+
+// Cooling types
+export const COOLING_TYPES = ["central_ac", "window_unit", "mini_split", "evaporative", "none", "other"] as const;
+export type CoolingType = (typeof COOLING_TYPES)[number];
+
+// Roof types
+export const ROOF_TYPES = ["asphalt_shingle", "metal", "tile", "flat", "slate", "wood_shake", "other"] as const;
+export type RoofType = (typeof ROOF_TYPES)[number];

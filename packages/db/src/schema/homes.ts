@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const homes = sqliteTable("homes", {
   id: text("id")
@@ -7,6 +7,24 @@ export const homes = sqliteTable("homes", {
     .$defaultFn(() => crypto.randomUUID()),
   name: text("name").notNull(),
   address: text("address"),
+  homeType: text("home_type", {
+    enum: ["house", "condo", "apartment", "townhouse", "mobile", "other"],
+  }),
+  yearBuilt: integer("year_built"),
+  squareFootage: integer("square_footage"),
+  bedrooms: integer("bedrooms"),
+  bathrooms: real("bathrooms"),
+  lotSize: real("lot_size"),
+  heatingType: text("heating_type", {
+    enum: ["forced_air", "radiant", "baseboard", "heat_pump", "boiler", "wood", "none", "other"],
+  }),
+  coolingType: text("cooling_type", {
+    enum: ["central_ac", "window_unit", "mini_split", "evaporative", "none", "other"],
+  }),
+  roofType: text("roof_type", {
+    enum: ["asphalt_shingle", "metal", "tile", "flat", "slate", "wood_shake", "other"],
+  }),
+  climateZone: text("climate_zone"),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),
