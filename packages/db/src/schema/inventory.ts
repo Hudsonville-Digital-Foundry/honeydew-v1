@@ -32,7 +32,6 @@ export const inventoryItems = sqliteTable("inventory_items", {
   serialNumber: text("serial_number"),
   installDate: integer("install_date", { mode: "timestamp" }),
   purchasePrice: integer("purchase_price"),
-  warrantyExpiresAt: integer("warranty_expires_at", { mode: "timestamp" }),
   condition: text("condition", {
     enum: ["new", "good", "fair", "poor", "needs_replacement"],
   }),
