@@ -1,25 +1,35 @@
 "use client";
 
-import { useInventoryItems } from "@/lib/db";
+import { useInventoryItems, useRooms } from "@/lib/db";
 import { AddItemSheet } from "./_components/add-item-sheet";
 import { InventoryRow } from "./_components/inventory-row";
 
 export default function InventoryPage() {
   const { data: items } = useInventoryItems();
+  const { data: rooms } = useRooms();
+  const roomNameMap = new Map(rooms.map((r) => [r.id, r.name]));
+  const roomSortMap = new Map(rooms.map((r) => [r.id, r.sortOrder]));
 
-  const groups = new Map<string, typeof items>();
+  const groups = new Map<string, { sortKey: number; items: typeof items }>();
   for (const item of items) {
-    const key = item.location?.trim() || "Ungrouped";
-    const group = groups.get(key) ?? [];
-    group.push(item);
+    let key: string;
+    let sortKey: number;
+    if (item.roomId && roomNameMap.has(item.roomId)) {
+      key = roomNameMap.get(item.roomId)!;
+      sortKey = roomSortMap.get(item.roomId) ?? 0;
+    } else if (item.location?.trim()) {
+      key = item.location.trim();
+      sortKey = 1000;
+    } else {
+      key = "Ungrouped";
+      sortKey = 9999;
+    }
+    const group = groups.get(key) ?? { sortKey, items: [] };
+    group.items.push(item);
     groups.set(key, group);
   }
 
-  const sortedGroups = [...groups.entries()].sort(([a], [b]) => {
-    if (a === "Ungrouped") return 1;
-    if (b === "Ungrouped") return -1;
-    return a.localeCompare(b);
-  });
+  const sortedGroups = [...groups.entries()].sort(([, a], [, b]) => a.sortKey - b.sortKey);
 
   return (
     <div className="mx-auto max-w-2xl p-6 md:p-8">
@@ -46,7 +56,7 @@ export default function InventoryPage() {
         </div>
       )}
 
-      {sortedGroups.map(([location, groupItems]) => (
+      {sortedGroups.map(([location, { items: groupItems }]) => (
         <section key={location} className="mb-8">
           <h2 className="mb-3 text-sm font-normal text-aether-text">{location}</h2>
           <div className="rounded-2xl bg-card px-5 whisper-lift">

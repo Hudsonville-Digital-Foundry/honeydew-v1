@@ -5,6 +5,7 @@ import { drizzle } from "drizzle-orm/d1";
 import { requireAuth } from "@/lib/require-auth";
 import { HomeSettings } from "./_components/home-settings";
 import { MembersSection } from "./_components/members-section";
+import { RoomsSection } from "./_components/rooms-section";
 
 export default async function SettingsPage() {
   const { homeId } = await requireAuth();
@@ -47,6 +48,7 @@ export default async function SettingsPage() {
       </div>
       <HomeSettings home={home} />
       <MembersSection members={memberships} pendingInvites={pendingInvites} homeId={homeId} />
+      <RoomsSection />
     </div>
   );
 }

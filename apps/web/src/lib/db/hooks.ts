@@ -10,6 +10,7 @@ import type {
   MaintenanceItem,
   Plant,
   PlantTask,
+  Room,
   Task,
 } from "@honeydew/core";
 import { useEffect, useState } from "react";
@@ -173,4 +174,19 @@ export function useMaintenanceCompletions() {
   }, [maintenanceCompletions]);
 
   return { data: items, collection: maintenanceCompletions };
+}
+
+export function useRooms() {
+  const { rooms } = useDb();
+  const [items, setItems] = useState<Room[]>(() => Array.from(rooms.state.values()));
+
+  useEffect(() => {
+    setItems(Array.from(rooms.state.values()));
+    const sub = rooms.subscribeChanges(() => {
+      setItems(Array.from(rooms.state.values()));
+    });
+    return () => sub.unsubscribe();
+  }, [rooms]);
+
+  return { data: items, collection: rooms };
 }

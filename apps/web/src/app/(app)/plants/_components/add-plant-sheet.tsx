@@ -4,7 +4,7 @@ import { PLANT_SPECIES, PLANT_TYPES } from "@honeydew/core";
 import { Button, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@honeydew/ui";
 import { Check, ChevronDown, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useDb, usePlants } from "@/lib/db";
+import { useDb, usePlants, useRooms } from "@/lib/db";
 
 // ─── FreeformCombobox ────────────────────────────────────────────────────────
 // Text input with suggestion dropdown. If the typed value is not in suggestions,
@@ -242,11 +242,12 @@ function saveCustomType(t: string) {
 export function AddPlantSheet() {
   const { homeId } = useDb();
   const { collection } = usePlants();
+  const { data: rooms } = useRooms();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [species, setSpecies] = useState("");
   const [type, setType] = useState("");
-  const [location, setLocation] = useState("");
+  const [roomId, setRoomId] = useState<string | null>(null);
   const [zone, setZone] = useState("");
   const [isEdible, setIsEdible] = useState(false);
   const [plantedDate, setPlantedDate] = useState("");
@@ -278,7 +279,8 @@ export function AddPlantSheet() {
       name: name.trim(),
       species: species.trim() || null,
       type: type.trim(),
-      location: location.trim() || null,
+      location: null,
+      roomId,
       zone: zone.trim() || null,
       isEdible,
       notes: notes.trim() || null,
@@ -289,7 +291,7 @@ export function AddPlantSheet() {
     setName("");
     setSpecies("");
     setType("");
-    setLocation("");
+    setRoomId(null);
     setZone("");
     setIsEdible(false);
     setPlantedDate("");
@@ -350,17 +352,24 @@ export function AddPlantSheet() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="plant-location" className="text-sm font-medium">
-              Location
+            <label htmlFor="plant-room" className="text-sm font-medium">
+              Room
             </label>
-            <input
-              id="plant-location"
-              type="text"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="e.g. Kitchen windowsill"
-              className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-            />
+            <select
+              id="plant-room"
+              value={roomId ?? ""}
+              onChange={(e) => setRoomId(e.target.value || null)}
+              className="w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors"
+            >
+              <option value="">No room (optional)</option>
+              {rooms
+                .sort((a, b) => a.sortOrder - b.sortOrder)
+                .map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}{r.floor ? ` (${r.floor})` : ""}
+                  </option>
+                ))}
+            </select>
           </div>
 
           <div className="flex flex-col gap-1.5">

@@ -6,7 +6,7 @@ import { Button, cn, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger 
 import { ChevronDown, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useDb, useInventoryItems } from "@/lib/db";
+import { useDb, useInventoryItems, useRooms } from "@/lib/db";
 
 const CATEGORY_LABELS: Record<string, string> = {
   hvac: "HVAC",
@@ -45,7 +45,6 @@ function resetForm() {
   return {
     name: "",
     category: null as InventoryCategory | null,
-    location: "",
     manufacturer: "",
     modelNumber: "",
     serialNumber: "",
@@ -63,9 +62,11 @@ export function AddItemSheet() {
   const router = useRouter();
   const { homeId } = useDb();
   const { collection } = useInventoryItems();
+  const { data: rooms } = useRooms();
   const [open, setOpen] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [fields, setFields] = useState(resetForm);
+  const [roomId, setRoomId] = useState<string | null>(null);
 
   function set<K extends keyof ReturnType<typeof resetForm>>(
     key: K,
@@ -78,6 +79,7 @@ export function AddItemSheet() {
     setOpen(nextOpen);
     if (!nextOpen) {
       setFields(resetForm());
+      setRoomId(null);
       setShowMore(false);
     }
   }
@@ -94,7 +96,8 @@ export function AddItemSheet() {
       homeId,
       name: fields.name.trim(),
       category: fields.category,
-      location: fields.location.trim() || null,
+      location: null,
+      roomId,
       manufacturer: fields.manufacturer.trim() || null,
       modelNumber: fields.modelNumber.trim() || null,
       serialNumber: fields.serialNumber.trim() || null,
@@ -168,22 +171,26 @@ export function AddItemSheet() {
             </div>
           </div>
 
-          {/* Location */}
+          {/* Room */}
           <div className="flex flex-col gap-2">
-            <label
-              htmlFor="item-location"
-              className="text-xs font-medium text-aether-text-muted tracking-[0.02em]"
-            >
-              Location
+            <label htmlFor="inv-room" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+              Room
             </label>
-            <input
-              id="item-location"
-              type="text"
-              value={fields.location}
-              onChange={(e) => set("location", e.target.value)}
-              placeholder="e.g. Basement, Garage"
-              className={ghostInputClass}
-            />
+            <select
+              id="inv-room"
+              value={roomId ?? ""}
+              onChange={(e) => setRoomId(e.target.value || null)}
+              className="w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors"
+            >
+              <option value="">No room (optional)</option>
+              {rooms
+                .sort((a, b) => a.sortOrder - b.sortOrder)
+                .map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}{r.floor ? ` (${r.floor})` : ""}
+                  </option>
+                ))}
+            </select>
           </div>
 
           {/* Manufacturer */}
