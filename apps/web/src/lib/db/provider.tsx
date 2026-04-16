@@ -23,6 +23,7 @@ import { type PlantTasksCollection, createPlantTasksCollection } from "./collect
 import { type PlantsCollection, createPlantsCollection } from "./collections/plants";
 import { type InventoryCollection, createInventoryCollection } from "./collections/inventory";
 import { type RoomsCollection, createRoomsCollection } from "./collections/rooms";
+import { type WarrantiesCollection, createWarrantiesCollection } from "./collections/warranties";
 import { createTasksCollection, type TasksCollection } from "./collections/tasks";
 
 type DbCollections = {
@@ -39,6 +40,7 @@ type DbCollections = {
   plantTasks: PlantTasksCollection;
   inventoryItems: InventoryCollection;
   rooms: RoomsCollection;
+  warranties: WarrantiesCollection;
   client: SyncClient;
 };
 
@@ -88,6 +90,7 @@ export function DbProvider({ homeId, userId, children }: Props) {
       plantTasks: createPlantTasksCollection(opts),
       inventoryItems: createInventoryCollection(opts),
       rooms: createRoomsCollection(opts),
+      warranties: createWarrantiesCollection(opts),
     };
   });
 

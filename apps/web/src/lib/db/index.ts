@@ -9,6 +9,7 @@ export type { PlantTasksCollection } from "./collections/plant-tasks";
 export type { PlantsCollection } from "./collections/plants";
 export type { RoomsCollection } from "./collections/rooms";
 export type { TasksCollection } from "./collections/tasks";
+export type { WarrantiesCollection } from "./collections/warranties";
 export {
   useContractorLinks,
   useContractors,
@@ -21,5 +22,6 @@ export {
   usePlants,
   useRooms,
   useTasks,
+  useWarranties,
 } from "./hooks";
 export { DbProvider, useDb } from "./provider";

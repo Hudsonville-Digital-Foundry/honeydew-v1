@@ -20,7 +20,6 @@ function deserialize(row: Record<string, unknown>): InventoryItem {
     dimensions: (row.dimensions as string | null) ?? null,
     notes: (row.notes as string | null) ?? null,
     installDate: fromTs(row.installDate),
-    warrantyExpiresAt: fromTs(row.warrantyExpiresAt),
     purchasePrice: (row.purchasePrice as number | null) ?? null,
     condition: (row.condition as InventoryCondition | null) ?? null,
     createdAt: fromTsRequired(row.createdAt),
@@ -43,7 +42,6 @@ function serialize(item: Partial<InventoryItem>): Record<string, unknown> {
   if (item.dimensions !== undefined) out.dimensions = item.dimensions ?? null;
   if (item.notes !== undefined) out.notes = item.notes ?? null;
   if (item.installDate !== undefined) out.installDate = toTs(item.installDate);
-  if (item.warrantyExpiresAt !== undefined) out.warrantyExpiresAt = toTs(item.warrantyExpiresAt);
   if (item.purchasePrice !== undefined) out.purchasePrice = item.purchasePrice;
   if (item.condition !== undefined) out.condition = item.condition ?? null;
   if (item.createdAt !== undefined) out.createdAt = toTs(item.createdAt);
