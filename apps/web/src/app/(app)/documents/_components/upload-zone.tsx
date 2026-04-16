@@ -1,5 +1,6 @@
 "use client";
 
+import { DOCUMENT_CATEGORIES } from "@honeydew/core";
 import { cn } from "@honeydew/ui";
 import { Upload } from "lucide-react";
 import { useRef, useState } from "react";
@@ -15,6 +16,7 @@ export function UploadZone({ homeId, onUploadComplete }: Props) {
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [category, setCategory] = useState<string>("");
 
   async function uploadFile(file: File) {
     setError(null);
@@ -23,12 +25,16 @@ export function UploadZone({ homeId, onUploadComplete }: Props) {
       const form = new FormData();
       form.append("file", file);
       form.append("homeId", homeId);
+      if (category) {
+        form.append("category", category);
+      }
       const res = await fetch("/api/documents", { method: "POST", body: form });
       if (!res.ok) {
         const body = await res.json<{ error?: string }>();
         throw new Error(body.error ?? `Upload failed (${res.status})`);
       }
       onUploadComplete();
+      setCategory("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed");
     } finally {
@@ -80,6 +86,18 @@ export function UploadZone({ homeId, onUploadComplete }: Props) {
         className="hidden"
         onChange={(e) => handleFiles(e.target.files)}
       />
+      <select
+        value={category}
+        onChange={(e) => setCategory(e.target.value)}
+        className="w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors"
+      >
+        <option value="">Category (optional)</option>
+        {DOCUMENT_CATEGORIES.map((cat) => (
+          <option key={cat} value={cat}>
+            {cat.charAt(0).toUpperCase() + cat.slice(1).replace(/_/g, " ")}
+          </option>
+        ))}
+      </select>
       {error && <p className="text-destructive mt-2 text-sm">{error}</p>}
     </div>
   );
