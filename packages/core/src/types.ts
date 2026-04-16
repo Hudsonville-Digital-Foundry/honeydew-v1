@@ -1,14 +1,18 @@
 import type {
   CareType,
+  CoolingType,
   DocumentCategory,
   HarvestUnit,
+  HeatingType,
   HomeRole,
+  HomeType,
   IntervalType,
   InventoryCategory,
   InventoryCondition,
   InviteStatus,
   PlantType,
   Priority,
+  RoofType,
   Season,
   TaskStatus,
 } from "./enums";
@@ -19,6 +23,16 @@ export interface Home {
   id: string;
   name: string;
   address: string | null;
+  homeType: HomeType | null;
+  yearBuilt: number | null;
+  squareFootage: number | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  lotSize: number | null;
+  heatingType: HeatingType | null;
+  coolingType: CoolingType | null;
+  roofType: RoofType | null;
+  climateZone: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
