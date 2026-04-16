@@ -4,6 +4,7 @@ export type { DocumentLinksCollection } from "./collections/document-links";
 export type { HarvestsCollection } from "./collections/harvests";
 export type { InventoryCollection } from "./collections/inventory";
 export type { MaintenanceCollection } from "./collections/maintenance";
+export type { MaintenanceCompletionsCollection } from "./collections/maintenance-completions";
 export type { PlantTasksCollection } from "./collections/plant-tasks";
 export type { PlantsCollection } from "./collections/plants";
 export type { TasksCollection } from "./collections/tasks";
@@ -13,6 +14,7 @@ export {
   useDocumentLinks,
   useHarvests,
   useInventoryItems,
+  useMaintenanceCompletions,
   useMaintenanceItems,
   usePlantTasks,
   usePlants,
