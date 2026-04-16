@@ -1,17 +1,41 @@
-import { homes } from "@honeydew/db";
+import { homeInvites, homeMembers, homes, user } from "@honeydew/db";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { requireAuth } from "@/lib/require-auth";
 import { HomeSettings } from "./_components/home-settings";
+import { MembersSection } from "./_components/members-section";
 
 export default async function SettingsPage() {
   const { homeId } = await requireAuth();
   const { env } = await getCloudflareContext({ async: true });
   const db = drizzle(env.DB);
-  const [home] = await db.select().from(homes).where(eq(homes.id, homeId)).limit(1);
+
+  const [home, memberships, pending] = await Promise.all([
+    db.select().from(homes).where(eq(homes.id, homeId)).limit(1).then((r) => r[0]),
+    db
+      .select({
+        userId: homeMembers.userId,
+        role: homeMembers.role,
+        userName: user.name,
+        userEmail: user.email,
+      })
+      .from(homeMembers)
+      .innerJoin(user, eq(homeMembers.userId, user.id))
+      .where(eq(homeMembers.homeId, homeId)),
+    db
+      .select()
+      .from(homeInvites)
+      .where(and(eq(homeInvites.homeId, homeId), eq(homeInvites.status, "pending"))),
+  ]);
 
   if (!home) return null;
+
+  const pendingInvites = pending.map((inv) => ({
+    id: inv.id,
+    email: inv.email,
+    role: inv.role,
+  }));
 
   return (
     <div className="mx-auto max-w-2xl p-6 md:p-8">
@@ -22,6 +46,7 @@ export default async function SettingsPage() {
         </p>
       </div>
       <HomeSettings home={home} />
+      <MembersSection members={memberships} pendingInvites={pendingInvites} homeId={homeId} />
     </div>
   );
 }
