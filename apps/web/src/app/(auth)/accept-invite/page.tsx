@@ -2,12 +2,28 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+
+export default function AcceptInvitePageWrapper() {
+  return (
+    <Suspense
+      fallback={
+        <div className="w-full max-w-sm rounded-2xl bg-card p-10 quiet-shadow">
+          <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">
+            Joining the home…
+          </h1>
+        </div>
+      }
+    >
+      <AcceptInvitePage />
+    </Suspense>
+  );
+}
 
 type State = "loading" | "unauthenticated" | "error";
 
-export default function AcceptInvitePage() {
+function AcceptInvitePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? "";
