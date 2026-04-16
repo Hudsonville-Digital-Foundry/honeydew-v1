@@ -16,6 +16,7 @@ import {
   useDocumentLinks,
   useInventoryItems,
   useMaintenanceItems,
+  useRooms,
 } from "@/lib/db";
 import { CategoryIcon } from "../_components/category-icon";
 import { ConditionBadge } from "../_components/condition-badge";
@@ -89,6 +90,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
   const router = useRouter();
   const { homeId } = useDb();
   const { data: items, collection } = useInventoryItems();
+  const { data: rooms } = useRooms();
   const { data: maintenanceItems } = useMaintenanceItems();
   const { data: allDocLinks, collection: documentLinksCollection } = useDocumentLinks();
   const { data: allContractorLinks, collection: contractorLinksCollection } = useContractorLinks();
@@ -233,9 +235,27 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
           <h2 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">Details</h2>
 
           <div className="space-y-2">
+            {/* Room select */}
+            <div className="flex items-center gap-4 py-4">
+              <span className="w-24 shrink-0 text-xs font-light text-aether-text-muted">Room</span>
+              <select
+                value={item.roomId ?? ""}
+                onChange={(e) => update({ roomId: e.target.value || null })}
+                className="flex-1 border-0 border-b border-aether-outline/40 bg-transparent px-0 py-1 text-sm text-aether-text focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors"
+              >
+                <option value="">No room</option>
+                {rooms
+                  .sort((a, b) => a.sortOrder - b.sortOrder)
+                  .map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name}{r.floor ? ` (${r.floor})` : ""}
+                    </option>
+                  ))}
+              </select>
+            </div>
+
             {(
               [
-                { label: "Location", field: "location", value: item.location },
                 { label: "Manufacturer", field: "manufacturer", value: item.manufacturer },
                 { label: "Model", field: "modelNumber", value: item.modelNumber },
                 { label: "Serial", field: "serialNumber", value: item.serialNumber },
