@@ -5,6 +5,7 @@ import {
   HEATING_TYPES,
   HOME_TYPES,
   ROOF_TYPES,
+  USDA_ZONE_CODES,
 } from "@honeydew/core";
 import { cn } from "@honeydew/ui";
 import { useRouter } from "next/navigation";
@@ -172,13 +173,29 @@ export function HomeSettings({ home }: { home: Home }) {
             />
           </div>
 
-          <Row label="Climate zone" last>
-            <EditableField
-              value={home.climateZone}
-              onSave={saveText("climateZone")}
-              placeholder="e.g. 6a or Southeast"
-            />
-          </Row>
+          <div className="flex flex-col gap-2 py-4 pb-5">
+            <div className="flex items-center gap-4">
+              <span className="w-24 shrink-0 text-sm font-normal text-aether-text-muted">Climate zone</span>
+              <select
+                value={home.climateZone ?? ""}
+                onChange={(e) => save("climateZone", e.target.value || null)}
+                className="flex-1 border-0 border-b border-aether-outline/40 bg-transparent px-0 py-1 text-sm text-aether-text focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors"
+              >
+                <option value="">Not set</option>
+                {USDA_ZONE_CODES.map((z) => (
+                  <option key={z} value={z}>Zone {z}</option>
+                ))}
+              </select>
+            </div>
+            <a
+              href="https://planthardiness.ars.usda.gov/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-28 text-xs font-light text-aether-text-muted transition-colors hover:text-aether-forest"
+            >
+              Find your zone →
+            </a>
+          </div>
         </div>
       </section>
     </div>
