@@ -29,6 +29,7 @@ import { createTasksCollection, type TasksCollection } from "./collections/tasks
 type DbCollections = {
   homeId: string;
   userId: string;
+  climateZone: string | null;
   tasks: TasksCollection;
   maintenanceItems: MaintenanceCollection;
   maintenanceCompletions: MaintenanceCompletionsCollection;
@@ -55,10 +56,11 @@ export function useDb(): DbCollections {
 type Props = {
   homeId: string;
   userId: string;
+  climateZone: string | null;
   children: React.ReactNode;
 };
 
-export function DbProvider({ homeId, userId, children }: Props) {
+export function DbProvider({ homeId, userId, climateZone, children }: Props) {
   const [db] = useState<DbCollections>(() => {
     const clientId = getOrCreateClientId();
     const syncEngineUrl = process.env.NEXT_PUBLIC_SYNC_ENGINE_URL || "http://localhost:8787";
@@ -78,6 +80,7 @@ export function DbProvider({ homeId, userId, children }: Props) {
     return {
       homeId,
       userId,
+      climateZone,
       client,
       tasks: createTasksCollection(opts),
       maintenanceItems: createMaintenanceCollection(opts),
