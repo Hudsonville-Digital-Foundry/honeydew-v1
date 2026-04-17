@@ -18,6 +18,7 @@ export const plants = sqliteTable("plants", {
   roomId: text("room_id").references(() => rooms.id, { onDelete: "set null" }),
   zone: text("zone"),
   isEdible: integer("is_edible", { mode: "boolean" }).notNull().default(false),
+  isFixture: integer("is_fixture", { mode: "boolean" }).notNull().default(false),
   notes: text("notes"),
   plantedAt: integer("planted_at", { mode: "timestamp" }),
   createdAt: integer("created_at", { mode: "timestamp" })
