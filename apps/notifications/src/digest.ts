@@ -11,6 +11,7 @@ import {
   warranties,
 } from "@honeydew/db";
 import { and, count, eq, gte, inArray, isNotNull, lt, lte } from "drizzle-orm";
+import { getCurrentSeason, getSeasonalTasks } from "@honeydew/core";
 import type { Env, HomeDigest } from "./types";
 
 const DAY_NAMES = [
@@ -31,7 +32,7 @@ export async function buildAllDigests(
   const sevenDaysFromNow = new Date(now.getTime() + 7 * 86400000);
   const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
 
-  const allHomes = await db.select({ id: homes.id, name: homes.name }).from(homes);
+  const allHomes = await db.select({ id: homes.id, name: homes.name, climateZone: homes.climateZone }).from(homes);
 
   const digests: HomeDigest[] = [];
   let skipped = 0;
@@ -163,6 +164,19 @@ export async function buildAllDigests(
       completedAt: row.completedAt as Date,
     }));
 
+    // Seasonal tasks (only during first 3 weeks of season transition months)
+    const seasonStartMonths = [2, 5, 8, 11]; // Mar, Jun, Sep, Dec (0-indexed)
+    const currentMonth = now.getMonth();
+    const dayOfMonth = now.getDate();
+    const isSeasonTransition = seasonStartMonths.includes(currentMonth) && dayOfMonth <= 21;
+
+    let seasonalTasks: { title: string; description: string }[] = [];
+    if (isSeasonTransition && home.climateZone) {
+      const season = getCurrentSeason();
+      const seasonTasks = getSeasonalTasks(season, home.climateZone as string);
+      seasonalTasks = seasonTasks.slice(0, 4).map((t) => ({ title: t.title, description: t.description }));
+    }
+
     // Skip homes where all five content arrays are empty
     if (
       overdue.length === 0 &&
@@ -188,6 +202,7 @@ export async function buildAllDigests(
         maintenanceCount: maintenanceCountRow?.value ?? 0,
         documentCount: documentCountRow?.value ?? 0,
       },
+      seasonalTasks,
     });
   }
 

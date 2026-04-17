@@ -121,7 +121,22 @@ export function buildDigestHtml(digest: HomeDigest): string {
     sections.push(sectionBlock("Warranties", rows, COLOR_FOREST));
   }
 
-  // 6. Stats line
+  // 6. Seasonal tasks
+  if (digest.seasonalTasks.length > 0) {
+    const rows: [string, string][] = digest.seasonalTasks.flatMap((t) => [
+      [
+        `<span style="font-weight:500;">${escapeHtml(t.title)}</span>`,
+        "",
+      ] as [string, string],
+      [
+        `<span style="font-size:12px;color:${COLOR_MUTED};">${escapeHtml(t.description)}</span>`,
+        "",
+      ] as [string, string],
+    ]);
+    sections.push(sectionBlock("This season", rows, COLOR_MINT));
+  }
+
+  // 7. Stats line
   const statsHtml = `
     <tr>
       <td style="padding:0 0 24px 0;font-size:13px;color:${COLOR_MUTED};font-family:${FONT_STACK};">
