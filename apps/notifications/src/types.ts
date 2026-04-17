@@ -10,6 +10,7 @@ export type HomeDigest = {
   dueThisWeek: { title: string; dueDay: string }[];
   openTasks: { title: string; dueLabel: string | null }[];
   recentCompletions: { title: string; completedAt: Date }[];
+  expiringWarranties: { itemName: string; warrantyName: string; daysUntil: number }[];
   stats: {
     inventoryCount: number;
     maintenanceCount: number;

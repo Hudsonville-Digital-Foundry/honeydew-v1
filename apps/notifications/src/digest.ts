@@ -8,6 +8,7 @@ import {
   maintenanceItems,
   tasks,
   user,
+  warranties,
 } from "@honeydew/db";
 import { and, count, eq, gte, inArray, isNotNull, lt, lte } from "drizzle-orm";
 import type { Env, HomeDigest } from "./types";
@@ -96,6 +97,33 @@ export async function buildAllDigests(
         ),
       );
 
+    // Expiring warranties (next 90 days + expired last 30 days)
+    const ninetyDaysFromNow = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
+    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+    const warrantyRows = await db
+      .select({
+        warrantyName: warranties.name,
+        expiresAt: warranties.expiresAt,
+        itemName: inventoryItems.name,
+      })
+      .from(warranties)
+      .innerJoin(inventoryItems, eq(warranties.inventoryItemId, inventoryItems.id))
+      .where(
+        and(
+          eq(warranties.homeId, home.id),
+          gte(warranties.expiresAt, thirtyDaysAgo),
+          lte(warranties.expiresAt, ninetyDaysFromNow),
+        ),
+      )
+      .orderBy(warranties.expiresAt);
+
+    const expiringWarranties = warrantyRows.map((w) => ({
+      itemName: w.itemName,
+      warrantyName: w.warrantyName,
+      daysUntil: Math.round(((w.expiresAt as Date).getTime() - now.getTime()) / 86400000),
+    }));
+
     // Stats
     const [inventoryCountRow] = await db
       .select({ value: count() })
@@ -135,12 +163,13 @@ export async function buildAllDigests(
       completedAt: row.completedAt as Date,
     }));
 
-    // Skip homes where all four content arrays are empty
+    // Skip homes where all five content arrays are empty
     if (
       overdue.length === 0 &&
       dueThisWeek.length === 0 &&
       openTasks.length === 0 &&
-      recentCompletions.length === 0
+      recentCompletions.length === 0 &&
+      expiringWarranties.length === 0
     ) {
       skipped++;
       continue;
@@ -153,6 +182,7 @@ export async function buildAllDigests(
       dueThisWeek,
       openTasks,
       recentCompletions,
+      expiringWarranties,
       stats: {
         inventoryCount: inventoryCountRow?.value ?? 0,
         maintenanceCount: maintenanceCountRow?.value ?? 0,

@@ -105,7 +105,23 @@ export function buildDigestHtml(digest: HomeDigest): string {
     sections.push(sectionBlock("Last Week", rows, COLOR_MINT));
   }
 
-  // 5. Stats line
+  // 5. Warranties
+  if (digest.expiringWarranties.length > 0) {
+    const rows: [string, string][] = digest.expiringWarranties.map((w) => {
+      const label =
+        w.daysUntil < 0
+          ? `expired ${Math.abs(w.daysUntil)}d ago`
+          : `expires in ${w.daysUntil}d`;
+      const color = w.daysUntil <= 30 ? COLOR_OVERDUE : COLOR_MUTED;
+      return [
+        `${escapeHtml(w.itemName)} — ${escapeHtml(w.warrantyName)}`,
+        `<span style="color:${color};">${label}</span>`,
+      ];
+    });
+    sections.push(sectionBlock("Warranties", rows, COLOR_FOREST));
+  }
+
+  // 6. Stats line
   const statsHtml = `
     <tr>
       <td style="padding:0 0 24px 0;font-size:13px;color:${COLOR_MUTED};font-family:${FONT_STACK};">

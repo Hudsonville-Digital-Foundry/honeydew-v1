@@ -72,7 +72,6 @@ export interface InventoryItem {
   serialNumber: string | null;
   installDate: Date | null;
   purchasePrice: number | null;
-  warrantyExpiresAt: Date | null;
   condition: InventoryCondition | null;
   color: string | null;
   dimensions: string | null;
@@ -89,6 +88,21 @@ export interface Room {
   name: string;
   floor: string | null;
   sortOrder: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// ─── Warranties ─────────────────────────────────────────────────────────────
+
+export interface Warranty {
+  id: string;
+  inventoryItemId: string;
+  homeId: string;
+  name: string;
+  provider: string | null;
+  expiresAt: Date;
+  documentId: string | null;
+  notes: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

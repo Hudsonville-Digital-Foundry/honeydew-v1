@@ -3,14 +3,16 @@
 import type { MaintenanceCompletion, MaintenanceItem, Task } from "@honeydew/core";
 import { calculateNextDueAt } from "@honeydew/core";
 import { cn, HomePulse } from "@honeydew/ui";
-import { CalendarClock, CheckCircle2, Circle, ClipboardList, History, Wrench } from "lucide-react";
+import { CalendarClock, CheckCircle2, Circle, ClipboardList, History, ShieldCheck, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import {
   useDb,
+  useInventoryItems,
   useMaintenanceCompletions,
   useMaintenanceItems,
   useTasks,
+  useWarranties,
 } from "@/lib/db";
 import { useSyncStatus } from "@/lib/use-sync-status";
 
@@ -27,6 +29,8 @@ export default function DashboardPage() {
   const { data: tasks, collection: tasksCollection } = useTasks();
   const { data: maintenance, collection: maintenanceCollection } = useMaintenanceItems();
   const { data: completions, collection: completionsCollection } = useMaintenanceCompletions();
+  const { data: warranties } = useWarranties();
+  const { data: inventoryItems } = useInventoryItems();
 
   const now = new Date();
   const thirtyDays = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -77,8 +81,17 @@ export default function DashboardPage() {
     .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
     .slice(0, 8);
 
+  const ninetyDaysFromNow = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const inventoryNameMap = new Map(inventoryItems.map((i) => [i.id, i.name]));
+
+  const warrantyWatch = warranties
+    .filter((w) => w.expiresAt <= ninetyDaysFromNow && w.expiresAt >= thirtyDaysAgo)
+    .sort((a, b) => a.expiresAt.getTime() - b.expiresAt.getTime())
+    .slice(0, 5);
+
   const hasAnything =
-    overdueItems.length > 0 || upcomingItems.length > 0 || openTasks.length > 0;
+    overdueItems.length > 0 || upcomingItems.length > 0 || openTasks.length > 0 || warrantyWatch.length > 0;
   const nextUp = upcomingItems[0] ?? overdueItems[0];
 
   function handleCompleteMaintenance(item: MaintenanceItem) {
@@ -188,6 +201,47 @@ export default function DashboardPage() {
               onComplete={() => handleCompleteTask(task)}
             />
           ))}
+        </Section>
+      )}
+
+      {/* Warranty watch */}
+      {warrantyWatch.length > 0 && (
+        <Section
+          icon={<ShieldCheck className="h-4 w-4 text-aether-text-muted" />}
+          title="Warranty watch"
+          href="/inventory"
+        >
+          {warrantyWatch.map((w) => {
+            const daysUntil = Math.round((w.expiresAt.getTime() - now.getTime()) / 86400000);
+            const isExpired = daysUntil < 0;
+            const isUrgent = daysUntil >= 0 && daysUntil <= 30;
+            const itemName = inventoryNameMap.get(w.inventoryItemId) ?? "Unknown item";
+            const label = isExpired
+              ? `Expired ${Math.abs(daysUntil)}d ago`
+              : `Expires in ${daysUntil}d`;
+
+            return (
+              <div key={w.id} className="flex items-center gap-3 py-3 first:pt-4 last:pb-4">
+                <ShieldCheck
+                  className={cn(
+                    "h-3.5 w-3.5 shrink-0",
+                    isExpired || isUrgent ? "text-aether-overdue" : "text-aether-text-muted",
+                  )}
+                />
+                <span className="min-w-0 flex-1 truncate text-sm font-light text-aether-text-muted">
+                  {itemName} — {w.name}
+                </span>
+                <span
+                  className={cn(
+                    "shrink-0 text-xs font-light",
+                    isExpired || isUrgent ? "text-aether-overdue" : "text-aether-text-muted",
+                  )}
+                >
+                  {label}
+                </span>
+              </div>
+            );
+          })}
         </Section>
       )}
 

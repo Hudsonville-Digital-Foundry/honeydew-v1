@@ -50,7 +50,7 @@ function resetForm() {
     serialNumber: "",
     installDate: "",
     purchasePrice: "",
-    warrantyExpiresAt: "",
+
     condition: null as InventoryCondition | null,
     color: "",
     dimensions: "",
@@ -105,7 +105,7 @@ export function AddItemSheet() {
       purchasePrice: fields.purchasePrice
         ? Math.round(parseFloat(fields.purchasePrice) * 100)
         : null,
-      warrantyExpiresAt: fields.warrantyExpiresAt ? new Date(fields.warrantyExpiresAt) : null,
+
       condition: fields.condition,
       color: fields.color.trim() || null,
       dimensions: fields.dimensions.trim() || null,
@@ -295,23 +295,6 @@ export function AddItemSheet() {
                   value={fields.purchasePrice}
                   onChange={(e) => set("purchasePrice", e.target.value)}
                   placeholder="0.00"
-                  className={ghostInputClass}
-                />
-              </div>
-
-              {/* Warranty expiry */}
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="item-warranty"
-                  className="text-xs font-medium text-aether-text-muted tracking-[0.02em]"
-                >
-                  Warranty expiry
-                </label>
-                <input
-                  id="item-warranty"
-                  type="date"
-                  value={fields.warrantyExpiresAt}
-                  onChange={(e) => set("warrantyExpiresAt", e.target.value)}
                   className={ghostInputClass}
                 />
               </div>

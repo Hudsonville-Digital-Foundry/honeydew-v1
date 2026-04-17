@@ -12,6 +12,7 @@ import type {
   PlantTask,
   Room,
   Task,
+  Warranty,
 } from "@honeydew/core";
 import { useEffect, useState } from "react";
 import { useDb } from "./provider";
@@ -189,4 +190,19 @@ export function useRooms() {
   }, [rooms]);
 
   return { data: items, collection: rooms };
+}
+
+export function useWarranties() {
+  const { warranties } = useDb();
+  const [items, setItems] = useState<Warranty[]>(() => Array.from(warranties.state.values()));
+
+  useEffect(() => {
+    setItems(Array.from(warranties.state.values()));
+    const sub = warranties.subscribeChanges(() => {
+      setItems(Array.from(warranties.state.values()));
+    });
+    return () => sub.unsubscribe();
+  }, [warranties]);
+
+  return { data: items, collection: warranties };
 }
