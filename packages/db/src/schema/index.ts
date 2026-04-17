@@ -1,5 +1,6 @@
 export * from "./auth";
 export * from "./contractors";
+export * from "./home-report-links";
 export * from "./document-links";
 export * from "./documents";
 export * from "./home-invites";

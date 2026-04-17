@@ -177,6 +177,7 @@ export interface Plant {
   roomId: string | null;
   zone: string | null;
   isEdible: boolean;
+  isFixture: boolean;
   notes: string | null;
   plantedAt: Date | null;
   createdAt: Date;
@@ -245,6 +246,18 @@ export interface ContractorLink {
   entityType: "task" | "maintenance_item" | "inventory_item";
   entityId: string;
   homeId: string;
+  createdAt: Date;
+}
+
+// ─── Report Links ───────────────────────────────────────────────────────────
+
+export interface HomeReportLink {
+  id: string;
+  homeId: string;
+  createdByUserId: string;
+  token: string;
+  expiresAt: Date;
+  revokedAt: Date | null;
   createdAt: Date;
 }
 
