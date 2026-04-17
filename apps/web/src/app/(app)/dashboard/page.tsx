@@ -1,9 +1,9 @@
 "use client";
 
 import type { MaintenanceCompletion, MaintenanceItem, Task } from "@honeydew/core";
-import { calculateNextDueAt } from "@honeydew/core";
+import { calculateNextDueAt, getCurrentSeason, getSeasonalTasks } from "@honeydew/core";
 import { cn, HomePulse } from "@honeydew/ui";
-import { CalendarClock, CheckCircle2, Circle, ClipboardList, History, ShieldCheck, Wrench } from "lucide-react";
+import { CalendarClock, CheckCircle2, Circle, ClipboardList, History, Leaf, ShieldCheck, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -25,7 +25,9 @@ const PRIORITY_DOT_SIZE: Record<Task["priority"], string> = {
 
 export default function DashboardPage() {
   const syncStatus = useSyncStatus();
-  const { homeId, userId } = useDb();
+  const { homeId, userId, climateZone } = useDb();
+  const currentSeason = getCurrentSeason();
+  const seasonalTasks = getSeasonalTasks(currentSeason, climateZone);
   const { data: tasks, collection: tasksCollection } = useTasks();
   const { data: maintenance, collection: maintenanceCollection } = useMaintenanceItems();
   const { data: completions, collection: completionsCollection } = useMaintenanceCompletions();
@@ -243,6 +245,35 @@ export default function DashboardPage() {
             );
           })}
         </Section>
+      )}
+
+      {/* This season */}
+      {climateZone ? (
+        seasonalTasks.length > 0 && (
+          <Section
+            icon={<Leaf className="h-4 w-4 text-aether-text-muted" />}
+            title="This season"
+            href="/settings"
+          >
+            {seasonalTasks.slice(0, 5).map((task) => (
+              <div key={task.title} className="py-3 first:pt-4 last:pb-4">
+                <p className="text-sm font-normal text-aether-text">{task.title}</p>
+                <p className="mt-0.5 text-xs font-light text-aether-text-muted line-clamp-2">
+                  {task.description}
+                </p>
+              </div>
+            ))}
+          </Section>
+        )
+      ) : (
+        <section className="mb-8">
+          <p className="text-sm font-light text-aether-text-muted">
+            <a href="/settings" className="text-aether-forest underline underline-offset-4 hover:text-aether-mint">
+              Set your climate zone
+            </a>{" "}
+            in settings to get seasonal maintenance tips.
+          </p>
+        </section>
       )}
 
       {/* Activity feed */}

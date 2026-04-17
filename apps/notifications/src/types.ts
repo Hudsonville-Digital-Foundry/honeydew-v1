@@ -16,4 +16,5 @@ export type HomeDigest = {
     maintenanceCount: number;
     documentCount: number;
   };
+  seasonalTasks: { title: string; description: string }[];
 };

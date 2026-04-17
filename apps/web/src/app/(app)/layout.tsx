@@ -14,7 +14,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const [home] = await db.select().from(homes).where(eq(homes.id, homeId)).limit(1);
 
   return (
-    <AppShell homeName={home?.name ?? "Home"} homeId={homeId} userId={user.id}>
+    <AppShell homeName={home?.name ?? "Home"} homeId={homeId} userId={user.id} climateZone={home?.climateZone ?? null}>
       {children}
     </AppShell>
   );

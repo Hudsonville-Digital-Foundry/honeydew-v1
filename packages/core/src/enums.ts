@@ -107,3 +107,15 @@ export type CoolingType = (typeof COOLING_TYPES)[number];
 // Roof types
 export const ROOF_TYPES = ["asphalt_shingle", "metal", "tile", "flat", "slate", "wood_shake", "other"] as const;
 export type RoofType = (typeof ROOF_TYPES)[number];
+
+// USDA plant hardiness zone codes (string literals, e.g. "6b")
+export const USDA_ZONE_CODES = [
+  "1a", "1b", "2a", "2b", "3a", "3b", "4a", "4b",
+  "5a", "5b", "6a", "6b", "7a", "7b", "8a", "8b",
+  "9a", "9b", "10a", "10b", "11a", "11b", "12a", "12b", "13a", "13b",
+] as const;
+export type UsdaZoneCode = (typeof USDA_ZONE_CODES)[number];
+
+// Climate buckets (internal, for seasonal guide filtering)
+export const CLIMATE_BUCKETS = ["cold", "temperate", "warm", "hot"] as const;
+export type ClimateBucket = (typeof CLIMATE_BUCKETS)[number];

@@ -7,12 +7,13 @@ type Props = {
   homeName: string;
   homeId: string;
   userId: string;
+  climateZone: string | null;
   children: React.ReactNode;
 };
 
-export function AppShell({ homeName, homeId, userId, children }: Props) {
+export function AppShell({ homeName, homeId, userId, climateZone, children }: Props) {
   return (
-    <DbProvider homeId={homeId} userId={userId}>
+    <DbProvider homeId={homeId} userId={userId} climateZone={climateZone}>
       <div className="flex h-screen overflow-hidden">
         <div className="hidden md:flex md:shrink-0">
           <Sidebar homeName={homeName} homeId={homeId} />
