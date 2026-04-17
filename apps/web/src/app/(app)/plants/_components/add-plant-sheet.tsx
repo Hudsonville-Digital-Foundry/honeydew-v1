@@ -250,6 +250,7 @@ export function AddPlantSheet() {
   const [roomId, setRoomId] = useState<string | null>(null);
   const [zone, setZone] = useState("");
   const [isEdible, setIsEdible] = useState(false);
+  const [isFixture, setIsFixture] = useState(false);
   const [plantedDate, setPlantedDate] = useState("");
   const [notes, setNotes] = useState("");
   const [customTypes, setCustomTypes] = useState<string[]>([]);
@@ -283,6 +284,7 @@ export function AddPlantSheet() {
       roomId,
       zone: zone.trim() || null,
       isEdible,
+      isFixture,
       notes: notes.trim() || null,
       plantedAt: plantedDate ? new Date(plantedDate) : null,
       createdAt: now,
@@ -294,6 +296,7 @@ export function AddPlantSheet() {
     setRoomId(null);
     setZone("");
     setIsEdible(false);
+    setIsFixture(false);
     setPlantedDate("");
     setNotes("");
     setOpen(false);
@@ -404,6 +407,26 @@ export function AddPlantSheet() {
             </button>
             <label className="text-sm font-medium">Edible plant</label>
           </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isFixture}
+              onClick={() => setIsFixture((v) => !v)}
+              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
+                isFixture ? "bg-aether-mint" : "bg-input"
+              }`}
+            >
+              <span
+                className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow-lg ring-0 transition-transform ${
+                  isFixture ? "translate-x-4" : "translate-x-0"
+                }`}
+              />
+            </button>
+            <label className="text-sm font-medium">Permanent fixture</label>
+          </div>
+          <p className="text-muted-foreground text-xs ml-12">Built-in planters, raised beds, mature trees — things that stay with the home.</p>
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="plant-planted" className="text-sm font-medium">

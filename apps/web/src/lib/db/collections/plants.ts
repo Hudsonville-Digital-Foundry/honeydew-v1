@@ -16,6 +16,7 @@ function deserialize(row: Record<string, unknown>): Plant {
     roomId: (row.roomId as string | null) ?? null,
     zone: (row.zone as string | null) ?? null,
     isEdible: Boolean(row.isEdible),
+    isFixture: (row.isFixture as boolean) ?? false,
     notes: (row.notes as string | null) ?? null,
     plantedAt: fromTs(row.plantedAt),
     createdAt: fromTsRequired(row.createdAt),
@@ -34,6 +35,7 @@ function serialize(plant: Partial<Plant>): Record<string, unknown> {
   if (plant.roomId !== undefined) out.roomId = plant.roomId ?? null;
   if (plant.zone !== undefined) out.zone = plant.zone ?? null;
   if (plant.isEdible !== undefined) out.isEdible = plant.isEdible;
+  if (plant.isFixture !== undefined) out.isFixture = plant.isFixture;
   if (plant.notes !== undefined) out.notes = plant.notes ?? null;
   if (plant.plantedAt !== undefined) out.plantedAt = toTs(plant.plantedAt);
   if (plant.createdAt !== undefined) out.createdAt = toTs(plant.createdAt);

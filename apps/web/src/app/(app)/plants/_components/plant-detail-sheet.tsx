@@ -138,6 +138,29 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                 </Badge>
               )}
             </div>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={plant.isFixture}
+                onClick={() =>
+                  plantsCollection.update(plant.id, (draft) => {
+                    draft.isFixture = !plant.isFixture;
+                    draft.updatedAt = new Date();
+                  })
+                }
+                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
+                  plant.isFixture ? "bg-aether-mint" : "bg-input"
+                }`}
+              >
+                <span
+                  className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow-lg ring-0 transition-transform ${
+                    plant.isFixture ? "translate-x-4" : "translate-x-0"
+                  }`}
+                />
+              </button>
+              <span className="text-sm">Permanent fixture</span>
+            </div>
             <EditableField
               value={plant.species}
               onSave={(v) =>
