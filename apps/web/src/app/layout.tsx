@@ -1,12 +1,26 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { JetBrains_Mono, Merriweather, Source_Serif_4 } from "next/font/google";
 import { QueryProvider } from "@/lib/query-provider";
 import "./globals.css";
 
-const inter = Inter({
+const merriweather = Merriweather({
   subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600"],
-  variable: "--font-inter",
+  weight: ["300", "400", "700"],
+  variable: "--font-merriweather",
+  display: "swap",
+});
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-source-serif",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
@@ -14,15 +28,18 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL ?? "https://honeydewdone.app",
   ),
-  title: "honeydew — the quiet operating system for your home",
+  title: "Honeydew — your home's living encyclopedia",
   description:
-    "Honeydew keeps your household's chores, documents, and reminders in sync — even when the WiFi isn't.",
+    "Honeydew tracks your tasks, maintenance, and home history — and stays with the house when you move on.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
-      <body style={{ fontFamily: "var(--font-inter), system-ui, sans-serif" }}>
+    <html
+      lang="en"
+      className={`${merriweather.variable} ${sourceSerif.variable} ${jetbrainsMono.variable}`}
+    >
+      <body>
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>

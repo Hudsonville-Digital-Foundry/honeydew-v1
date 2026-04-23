@@ -23,22 +23,22 @@ export function InventoryRow({ item }: InventoryRowProps) {
   return (
     <Link
       href={`/inventory/${item.id}`}
-      className="flex items-center gap-3 py-4 first:pt-5 last:pb-5 transition-colors hover:bg-aether-linen/30"
+      className="flex items-center gap-3 py-4 first:pt-5 last:pb-5 transition-colors hover:bg-background/30"
     >
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-aether-stone text-aether-text-muted">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
         <CategoryIcon category={item.category} className="h-4 w-4" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-normal text-aether-text">{item.name}</p>
+        <p className="truncate font-normal text-foreground">{item.name}</p>
         {subtitle && (
-          <p className="truncate text-xs font-light text-aether-text-muted">{subtitle}</p>
+          <p className="truncate text-xs font-light text-muted-foreground">{subtitle}</p>
         )}
       </div>
       {hasExpiringWarranty && (
         <ShieldCheck
           className={cn(
             "h-3.5 w-3.5 shrink-0",
-            hasUrgentWarranty ? "text-aether-overdue" : "text-aether-due-soon",
+            hasUrgentWarranty ? "text-destructive" : "text-warning",
           )}
           aria-label="Warranty expiring soon"
         />

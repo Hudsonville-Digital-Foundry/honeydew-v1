@@ -119,7 +119,7 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
                 }
               }}
               placeholder="Item title"
-              className="text-2xl font-light tracking-[-0.02em] text-aether-text"
+              className="text-2xl font-light tracking-[-0.02em] text-foreground"
             />
           </SheetTitle>
         </SheetHeader>
@@ -127,17 +127,17 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
         {linkedInventoryItem && (
           <Link
             href={`/inventory/${linkedInventoryItem.id}`}
-            className="mt-4 flex items-center gap-3 rounded-2xl bg-aether-linen/50 px-4 py-3 transition-colors hover:bg-aether-linen"
+            className="mt-4 flex items-center gap-3 rounded-2xl bg-background/50 px-4 py-3 transition-colors hover:bg-background"
             onClick={() => onOpenChange(false)}
           >
-            <CategoryIcon category={linkedInventoryItem.category} className="h-4 w-4 text-aether-text-muted" />
+            <CategoryIcon category={linkedInventoryItem.category} className="h-4 w-4 text-muted-foreground" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-normal text-aether-text">{linkedInventoryItem.name}</p>
+              <p className="truncate text-sm font-normal text-foreground">{linkedInventoryItem.name}</p>
               {linkedInventoryItem.manufacturer && (
-                <p className="truncate text-xs font-light text-aether-text-muted">{linkedInventoryItem.manufacturer}</p>
+                <p className="truncate text-xs font-light text-muted-foreground">{linkedInventoryItem.manufacturer}</p>
               )}
             </div>
-            <span className="text-xs font-light text-aether-text-muted">→</span>
+            <span className="text-xs font-light text-muted-foreground">→</span>
           </Link>
         )}
 
@@ -188,10 +188,10 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
 
           {/* Documents */}
           <div className="space-y-3">
-            <h3 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">Documents</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Documents</h3>
 
             {docLinks.length === 0 ? (
-              <p className="text-sm font-light text-aether-text-muted">Nothing attached yet.</p>
+              <p className="text-sm font-light text-muted-foreground">Nothing attached yet.</p>
             ) : (
               <ul className="space-y-1.5">
                 {docLinks.map((link) => {
@@ -237,10 +237,10 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
 
           {/* Contractors */}
           <div className="space-y-3">
-            <h3 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">Contractors</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Contractors</h3>
 
             {contractorLinks.length === 0 ? (
-              <p className="text-sm font-light text-aether-text-muted">Nobody linked yet.</p>
+              <p className="text-sm font-light text-muted-foreground">Nobody linked yet.</p>
             ) : (
               <ul className="space-y-1.5">
                 {contractorLinks.map((link) => {
@@ -275,9 +275,9 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
 
           {/* History */}
           <div className="space-y-1">
-            <h3 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">History</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">History</h3>
             {itemCompletions.length === 0 ? (
-              <p className="text-sm font-light text-aether-text-muted">No completions logged yet.</p>
+              <p className="text-sm font-light text-muted-foreground">No completions logged yet.</p>
             ) : (
               <div className="group">
                 {itemCompletions.map((completion) => (

@@ -107,7 +107,7 @@ function FreeformCombobox({
               onClick={handleAddNew}
               className="hover:bg-accent border-border flex w-full items-center gap-2 border-t px-3 py-1.5 text-left text-sm transition-colors"
             >
-              <Plus className="h-3.5 w-3.5 shrink-0 text-aether-forest" />
+              <Plus className="h-3.5 w-3.5 shrink-0 text-primary" />
               <span>
                 Add <strong>"{input.trim()}"</strong> as a new {confirmLabel}
               </span>
@@ -362,7 +362,7 @@ export function AddPlantSheet() {
               id="plant-room"
               value={roomId ?? ""}
               onChange={(e) => setRoomId(e.target.value || null)}
-              className="w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors"
+              className="w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
             >
               <option value="">No room (optional)</option>
               {rooms
@@ -396,7 +396,7 @@ export function AddPlantSheet() {
               aria-checked={isEdible}
               onClick={() => setIsEdible((v) => !v)}
               className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
-                isEdible ? "bg-aether-mint" : "bg-input"
+                isEdible ? "bg-primary" : "bg-input"
               }`}
             >
               <span
@@ -415,7 +415,7 @@ export function AddPlantSheet() {
               aria-checked={isFixture}
               onClick={() => setIsFixture((v) => !v)}
               className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
-                isFixture ? "bg-aether-mint" : "bg-input"
+                isFixture ? "bg-primary" : "bg-input"
               }`}
             >
               <span

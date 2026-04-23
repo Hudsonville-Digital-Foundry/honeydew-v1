@@ -8,9 +8,9 @@ import { useTasks } from "@/lib/db";
 import { formatTaskDueDate } from "./relative-date";
 
 const PRIORITY_DOT_SIZE: Record<Task["priority"], string> = {
-  low: "h-1.5 w-1.5 bg-aether-outline",
-  medium: "h-2 w-2 bg-aether-outline",
-  high: "h-2 w-2 bg-aether-mint",
+  low: "h-1.5 w-1.5 bg-muted",
+  medium: "h-2 w-2 bg-muted",
+  high: "h-2 w-2 bg-primary",
   urgent: "h-2.5 w-2.5 bg-destructive",
 };
 
@@ -75,8 +75,8 @@ export function TaskRow({ task, onClick }: Props) {
         className={cn(
           "mt-0.5 shrink-0 transition-colors",
           isDone
-            ? "text-aether-mint hover:text-aether-text-muted"
-            : "text-aether-text-muted hover:text-aether-forest",
+            ? "text-primary hover:text-muted-foreground"
+            : "text-muted-foreground hover:text-primary",
         )}
         aria-label={isDone ? `Reopen "${task.title}"` : `Complete "${task.title}"`}
       >
@@ -92,8 +92,8 @@ export function TaskRow({ task, onClick }: Props) {
           />
           <span
             className={cn(
-              "font-normal leading-snug text-aether-text",
-              isDone && "text-aether-text-muted line-through",
+              "font-normal leading-snug text-foreground",
+              isDone && "text-muted-foreground line-through",
             )}
           >
             {task.title}
@@ -102,9 +102,9 @@ export function TaskRow({ task, onClick }: Props) {
             <span
               className={cn("text-xs font-light", {
                 "text-destructive": due.variant === "overdue",
-                "text-aether-overdue": due.variant === "today",
-                "text-aether-due-soon": due.variant === "soon",
-                "text-aether-text-muted": due.variant === "normal",
+                "text-destructive": due.variant === "today",
+                "text-warning": due.variant === "soon",
+                "text-muted-foreground": due.variant === "normal",
               })}
             >
               {due.label}
@@ -112,7 +112,7 @@ export function TaskRow({ task, onClick }: Props) {
           )}
         </div>
         {task.description && (
-          <p className="mt-1 text-sm font-light leading-snug text-aether-text-muted">
+          <p className="mt-1 text-sm font-light leading-snug text-muted-foreground">
             {task.description}
           </p>
         )}
@@ -123,7 +123,7 @@ export function TaskRow({ task, onClick }: Props) {
         type="button"
         onClick={handleDelete}
         disabled={deleting}
-        className="mt-0.5 shrink-0 text-aether-outline opacity-0 transition-all hover:text-destructive group-hover:opacity-100"
+        className="mt-0.5 shrink-0 text-muted-foreground opacity-0 transition-all hover:text-destructive group-hover:opacity-100"
         aria-label={`Delete "${task.title}"`}
       >
         <Trash2 className="h-4 w-4" />

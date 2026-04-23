@@ -16,13 +16,11 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        // Aether Mist variants — pill-shaped, palette-coherent, no harsh borders
+        // Kodama Grove variants — pill-shaped, warm & organic
         anchor:
-          "rounded-full bg-aether-forest text-white hover:scale-[1.02] active:scale-[0.98] transition-transform",
-        glass:
-          "rounded-full glass-surface border border-white/40 text-aether-text hover:bg-white/80 transition-colors",
+          "rounded-full bg-primary text-primary-foreground hover:scale-[1.02] active:scale-[0.98] transition-transform",
         whisper:
-          "text-aether-text hover:text-aether-mint transition-colors",
+          "text-muted-foreground hover:text-foreground transition-colors",
       },
       size: {
         default: "h-9 px-4 py-2",

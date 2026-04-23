@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { HomePulse } from "@/components/marketing/home-pulse";
 import { MarketingFooter } from "@/components/marketing/marketing-footer";
 
 interface LegalPageProps {
@@ -10,18 +9,17 @@ interface LegalPageProps {
 export function LegalPage({ title, children }: LegalPageProps) {
   return (
     <>
-      <header className="border-b border-aether-stone-high/60 px-6 py-6">
+      <header className="border-b border-border px-6 py-6">
         <div className="mx-auto flex max-w-3xl items-center justify-between">
           <Link
             href="/"
-            className="flex items-center gap-2 text-base font-normal tracking-tight text-aether-text"
+            className="font-serif text-base font-semibold tracking-tight text-foreground"
           >
-            <HomePulse />
-            <span>honeydew</span>
+            honeydew
           </Link>
           <Link
             href="/"
-            className="text-sm font-light text-aether-text-muted transition-colors hover:text-aether-forest"
+            className="font-sans text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             ← Back to home
           </Link>
@@ -29,10 +27,10 @@ export function LegalPage({ title, children }: LegalPageProps) {
       </header>
 
       <article className="mx-auto max-w-3xl px-6 py-24">
-        <h1 className="mb-12 text-5xl font-light text-aether-text tight-tracking">
+        <h1 className="mb-12 font-serif text-5xl font-semibold text-foreground">
           {title}
         </h1>
-        <div className="prose-honeydew space-y-6 text-base font-light leading-relaxed text-aether-text-muted [&_h2]:mt-12 [&_h2]:mb-4 [&_h2]:text-2xl [&_h2]:font-light [&_h2]:text-aether-text [&_h2]:tight-tracking-md [&_p]:max-w-2xl [&_strong]:font-medium [&_strong]:text-aether-text [&_a]:text-aether-forest [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-aether-mint">
+        <div className="space-y-6 font-sans text-base leading-relaxed text-muted-foreground [&_h2]:mt-12 [&_h2]:mb-4 [&_h2]:font-serif [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-foreground [&_p]:max-w-2xl [&_strong]:font-semibold [&_strong]:text-foreground [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-primary/80">
           {children}
         </div>
       </article>

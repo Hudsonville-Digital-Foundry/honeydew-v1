@@ -74,7 +74,7 @@ export function MembersSection({ members, pendingInvites, homeId }: Props) {
   return (
     <section className="mt-10">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+        <h2 className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
           Household
         </h2>
         <Button
@@ -91,22 +91,22 @@ export function MembersSection({ members, pendingInvites, homeId }: Props) {
         </Button>
       </div>
 
-      <div className="rounded-2xl bg-card px-5 whisper-lift">
+      <div className="rounded-2xl bg-card px-5 shadow-sm">
         {members.map((member) => (
           <div
             key={member.userId}
             className="flex items-center gap-3 py-4 first:pt-5 last:pb-5"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-aether-mint-soft text-xs font-medium text-aether-forest-deep">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-primary">
               {getInitials(member.userName)}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-normal text-aether-text truncate">{member.userName}</p>
-              <p className="text-xs font-light text-aether-text-muted truncate">
+              <p className="text-sm font-normal text-foreground truncate">{member.userName}</p>
+              <p className="text-xs font-light text-muted-foreground truncate">
                 {member.userEmail}
               </p>
             </div>
-            <span className="shrink-0 text-xs font-light text-aether-text-muted capitalize">
+            <span className="shrink-0 text-xs font-light text-muted-foreground capitalize">
               {member.role}
             </span>
           </div>
@@ -117,14 +117,14 @@ export function MembersSection({ members, pendingInvites, homeId }: Props) {
             key={invite.id}
             className="flex items-center gap-3 py-4 first:pt-5 last:pb-5"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-aether-mint-soft text-xs font-medium text-aether-forest-deep">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-primary">
               ?
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-normal text-aether-text truncate">{invite.email}</p>
-              <p className="text-xs font-light text-aether-text-muted">Invite pending</p>
+              <p className="text-sm font-normal text-foreground truncate">{invite.email}</p>
+              <p className="text-xs font-light text-muted-foreground">Invite pending</p>
             </div>
-            <span className="shrink-0 text-xs font-light text-aether-text-muted capitalize">
+            <span className="shrink-0 text-xs font-light text-muted-foreground capitalize">
               {invite.role}
             </span>
           </div>
@@ -132,10 +132,10 @@ export function MembersSection({ members, pendingInvites, homeId }: Props) {
       </div>
 
       {showForm && (
-        <form onSubmit={handleSubmit} className="mt-4 rounded-2xl bg-card px-5 py-5 whisper-lift">
+        <form onSubmit={handleSubmit} className="mt-4 rounded-2xl bg-card px-5 py-5 shadow-sm">
           <label
             htmlFor="invite-email"
-            className="mb-1 block text-xs font-medium text-aether-text-muted tracking-[0.02em]"
+            className="mb-1 block text-xs font-medium text-muted-foreground tracking-[0.02em]"
           >
             Their email
           </label>
@@ -147,7 +147,7 @@ export function MembersSection({ members, pendingInvites, homeId }: Props) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="partner@example.com"
-              className="flex-1 border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text placeholder:text-aether-text-muted focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors"
+              className="flex-1 border-0 border-b border-border bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
             />
             <Button
               variant="anchor"

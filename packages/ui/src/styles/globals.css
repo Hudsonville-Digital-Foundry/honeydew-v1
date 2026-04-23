@@ -1,117 +1,67 @@
 @theme inline {
-  /* shadcn tokens — mapped to Aether Mist palette (see .stitch/DESIGN.md) */
-  --color-background: #f4f6f3;            /* Soft Mist */
-  --color-foreground: #0e1410;            /* Almost-Black Forest */
-  --color-card: #ffffff;                  /* Whisper White */
-  --color-card-foreground: #0e1410;
-  --color-popover: #ffffff;
-  --color-popover-foreground: #0e1410;
-  --color-primary: #1f3a2e;               /* Deep Forest */
-  --color-primary-foreground: #ffffff;
-  --color-secondary: #f2f4f1;             /* Hushed Linen */
-  --color-secondary-foreground: #1f3a2e;
-  --color-muted: #eceeeb;                 /* Quiet Stone */
-  --color-muted-foreground: #5c6b62;      /* Muted Slate */
-  --color-accent: #b1edc7;                /* Mint Whisper */
-  --color-accent-foreground: #082419;     /* Pine Shadow */
-  --color-destructive: #ba1a1a;
-  --color-destructive-foreground: #ffffff;
-  --color-border: #e7e9e6;                /* Settled Stone */
-  --color-input: #e7e9e6;
-  --color-ring: #7fb996;                  /* Honeydew Mint */
-  --color-chart-1: #1f3a2e;
-  --color-chart-2: #7fb996;
-  --color-chart-3: #5c6b62;
-  --color-chart-4: #fce4d2;
-  --color-chart-5: #dde9f2;
-  --color-sidebar: #f2f4f1;
-  --color-sidebar-foreground: #0e1410;
-  --color-sidebar-primary: #1f3a2e;
-  --color-sidebar-primary-foreground: #ffffff;
-  --color-sidebar-accent: #b1edc7;
-  --color-sidebar-accent-foreground: #082419;
-  --color-sidebar-border: #e7e9e6;
-  --color-sidebar-ring: #7fb996;
-  --radius: 0.75rem;
+  /* Kodama Grove — light mode */
+  --color-background: oklch(0.8798 0.0534 91.7893);
+  --color-foreground: oklch(0.4265 0.0310 59.2153);
+  --color-card: oklch(0.8937 0.0395 87.5676);
+  --color-card-foreground: oklch(0.4265 0.0310 59.2153);
+  --color-popover: oklch(0.9378 0.0331 89.8515);
+  --color-popover-foreground: oklch(0.4265 0.0310 59.2153);
+  --color-primary: oklch(0.6657 0.1050 118.9078);
+  --color-primary-foreground: oklch(0.9882 0.0069 88.6415);
+  --color-secondary: oklch(0.8532 0.0631 91.1493);
+  --color-secondary-foreground: oklch(0.4265 0.0310 59.2153);
+  --color-muted: oklch(0.8532 0.0631 91.1493);
+  --color-muted-foreground: oklch(0.5761 0.0259 60.9323);
+  --color-accent: oklch(0.8361 0.0713 90.3269);
+  --color-accent-foreground: oklch(0.4265 0.0310 59.2153);
+  --color-destructive: oklch(0.7136 0.0981 29.9827);
+  --color-destructive-foreground: oklch(0.9790 0.0082 91.4818);
+  --color-border: oklch(0.6918 0.0440 59.8448);
+  --color-input: oklch(0.8361 0.0713 90.3269);
+  --color-ring: oklch(0.7350 0.0564 130.8494);
+  --color-chart-1: oklch(0.7350 0.0564 130.8494);
+  --color-chart-2: oklch(0.6762 0.0567 132.4479);
+  --color-chart-3: oklch(0.8185 0.0332 136.6539);
+  --color-chart-4: oklch(0.5929 0.0464 137.6224);
+  --color-chart-5: oklch(0.5183 0.0390 137.1892);
+  --color-sidebar: oklch(0.8631 0.0645 90.5161);
+  --color-sidebar-foreground: oklch(0.4265 0.0310 59.2153);
+  --color-sidebar-primary: oklch(0.7350 0.0564 130.8494);
+  --color-sidebar-primary-foreground: oklch(0.9882 0.0069 88.6415);
+  --color-sidebar-accent: oklch(0.9225 0.0169 88.0027);
+  --color-sidebar-accent-foreground: oklch(0.4265 0.0310 59.2153);
+  --color-sidebar-border: oklch(0.9073 0.0170 88.0044);
+  --color-sidebar-ring: oklch(0.7350 0.0564 130.8494);
 
-  /* Aether Mist — full palette (see .stitch/DESIGN.md) */
-  --color-aether-mist: #f4f6f3;
-  --color-aether-linen: #f2f4f1;
-  --color-aether-stone: #eceeeb;
-  --color-aether-stone-high: #e7e9e6;
-  --color-aether-forest: #1f3a2e;
-  --color-aether-forest-deep: #082419;
-  --color-aether-mint: #7fb996;
-  --color-aether-mint-soft: #b1edc7;
-  --color-aether-text: #0e1410;
-  --color-aether-text-muted: #5c6b62;
-  --color-aether-outline: #c2c8c2;
-  --color-aether-mesh-mint: #d6ebd8;
-  --color-aether-mesh-peach: #fce4d2;
-  --color-aether-mesh-sky: #dde9f2;
+  /* Warning — warm amber for "due soon" status */
+  --color-warning: oklch(0.72 0.10 65);
+  --color-warning-foreground: oklch(0.30 0.05 65);
 
-  /* Status semantics — earthy, palette-coherent */
-  --color-aether-overdue: #c47a5b;        /* Mesh Peach darkened — earthy, not emergency */
-  --color-aether-overdue-bg: #fce4d2;     /* Mesh Peach */
-  --color-aether-due-soon: #8a7b4a;       /* Warm slate */
-  --color-aether-due-soon-bg: #f0e6c8;
-  --color-aether-success: #7fb996;        /* alias of mint */
-  --color-aether-priority-urgent: #ba1a1a;
+  --radius: 0.425rem;
+
+  /* Kodama shadow tokens */
+  --shadow-2xs: 3px 3px 2px 0px hsl(88 22% 35% / 0.07);
+  --shadow-xs: 3px 3px 2px 0px hsl(88 22% 35% / 0.07);
+  --shadow-sm: 3px 3px 2px 0px hsl(88 22% 35% / 0.15), 3px 1px 2px -1px hsl(88 22% 35% / 0.15);
+  --shadow-md: 3px 3px 2px 0px hsl(88 22% 35% / 0.15), 3px 2px 4px -1px hsl(88 22% 35% / 0.15);
+  --shadow-lg: 3px 3px 2px 0px hsl(88 22% 35% / 0.15), 3px 4px 6px -1px hsl(88 22% 35% / 0.15);
+  --shadow-xl: 3px 3px 2px 0px hsl(88 22% 35% / 0.15), 3px 8px 10px -1px hsl(88 22% 35% / 0.15);
+  --shadow-2xl: 3px 3px 2px 0px hsl(88 22% 35% / 0.38);
 }
 
-/* Aether Mist atmospheric utilities — available across marketing + dashboard */
-
-@utility mesh-gradient {
-  background:
-    radial-gradient(at 0% 0%, var(--color-aether-mesh-mint) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, var(--color-aether-mesh-peach) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, var(--color-aether-mesh-sky) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, var(--color-aether-mesh-mint) 0px, transparent 50%);
-  opacity: 0.3;
+/* Font tokens — separate @theme (not inline) so next/font var() references resolve */
+@theme {
+  --font-sans: var(--font-merriweather), Merriweather, serif;
+  --font-serif: var(--font-source-serif), "Source Serif 4", serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", monospace;
 }
 
-@utility mesh-wash {
-  background:
-    radial-gradient(at 30% 0%, var(--color-aether-mesh-mint) 0px, transparent 60%);
-  opacity: 0.08;
-}
-
-@utility glass-surface {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
-
-@utility whisper-lift {
-  box-shadow: 0 4px 12px rgba(14, 20, 16, 0.04);
-}
-
-@utility soft-float {
-  box-shadow: 0 12px 32px rgba(14, 20, 16, 0.05);
-}
-
-@utility quiet-shadow {
-  box-shadow: 0 24px 48px rgba(14, 20, 16, 0.06);
-}
-
-@utility atmospheric-drop {
-  box-shadow: 0 24px 64px rgba(14, 20, 16, 0.06);
-}
-
-@utility tight-tracking {
-  letter-spacing: -0.04em;
-}
-
-@utility tight-tracking-md {
-  letter-spacing: -0.02em;
-}
-
-/* Home Pulse — signature mint dot with breathing rings */
+/* Home Pulse — single semantic instance for sync indicator */
 .home-pulse {
   position: relative;
   width: 8px;
   height: 8px;
-  background-color: var(--color-aether-mint);
+  background-color: var(--color-primary);
   border-radius: 9999px;
   flex-shrink: 0;
   display: inline-block;
@@ -122,7 +72,7 @@
   content: "";
   position: absolute;
   inset: -4px;
-  border: 1px solid var(--color-aether-mint);
+  border: 1px solid var(--color-primary);
   border-radius: 9999px;
   opacity: 0;
   animation: home-pulse-ring 2.4s ease-out infinite;
@@ -133,14 +83,8 @@
 }
 
 @keyframes home-pulse-ring {
-  0% {
-    transform: scale(0.8);
-    opacity: 0.6;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
+  0%  { transform: scale(0.8); opacity: 0.6; }
+  100% { transform: scale(2.4); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -154,6 +98,7 @@
 
 @layer base {
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    letter-spacing: 0em;
   }
 }

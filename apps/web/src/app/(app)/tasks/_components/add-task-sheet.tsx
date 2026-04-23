@@ -15,14 +15,14 @@ import { useState } from "react";
 import { useDb, useTasks } from "@/lib/db";
 
 const PRIORITIES: { value: Priority; label: string; dot: string }[] = [
-  { value: "low", label: "Low", dot: "h-1.5 w-1.5 bg-aether-outline" },
-  { value: "medium", label: "Medium", dot: "h-2 w-2 bg-aether-outline" },
-  { value: "high", label: "High", dot: "h-2 w-2 bg-aether-mint" },
+  { value: "low", label: "Low", dot: "h-1.5 w-1.5 bg-muted" },
+  { value: "medium", label: "Medium", dot: "h-2 w-2 bg-muted" },
+  { value: "high", label: "High", dot: "h-2 w-2 bg-primary" },
   { value: "urgent", label: "Urgent", dot: "h-2.5 w-2.5 bg-destructive" },
 ];
 
 const ghostInputClass =
-  "w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text placeholder:text-aether-text-muted focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors";
+  "w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors";
 
 export function AddTaskSheet() {
   const { homeId } = useDb();
@@ -73,7 +73,7 @@ export function AddTaskSheet() {
 
         <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <label htmlFor="task-title" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+            <label htmlFor="task-title" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
               What needs doing
             </label>
             <input
@@ -88,7 +88,7 @@ export function AddTaskSheet() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="task-description" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+            <label htmlFor="task-description" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
               Notes
             </label>
             <textarea
@@ -102,7 +102,7 @@ export function AddTaskSheet() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">Priority</span>
+            <span className="text-xs font-medium text-muted-foreground tracking-[0.02em]">Priority</span>
             <div className="flex flex-wrap gap-2">
               {PRIORITIES.map((p) => {
                 const selected = priority === p.value;
@@ -114,8 +114,8 @@ export function AddTaskSheet() {
                     className={cn(
                       "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs transition-colors",
                       selected
-                        ? "bg-aether-mint-soft text-aether-forest-deep"
-                        : "bg-aether-stone-high text-aether-text hover:bg-aether-stone",
+                        ? "bg-accent text-primary"
+                        : "bg-muted text-foreground hover:bg-muted",
                     )}
                   >
                     <span className={cn("inline-block rounded-full", p.dot)} />
@@ -127,7 +127,7 @@ export function AddTaskSheet() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="task-due" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+            <label htmlFor="task-due" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
               Due date
             </label>
             <input

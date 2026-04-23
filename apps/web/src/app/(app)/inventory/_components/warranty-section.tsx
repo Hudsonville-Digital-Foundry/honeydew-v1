@@ -16,7 +16,7 @@ type DocumentRecord = {
 };
 
 const ghostInputClass =
-  "w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text placeholder:text-aether-text-muted focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors";
+  "w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors";
 
 function expiryLabel(date: Date): { text: string; overdue: boolean } {
   const now = new Date();
@@ -99,10 +99,10 @@ export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }
 
   return (
     <div className="space-y-3">
-      <h2 className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">Warranties</h2>
+      <h2 className="text-xs font-medium text-muted-foreground tracking-[0.02em]">Warranties</h2>
 
       {warranties.length === 0 && !showForm && (
-        <p className="text-sm font-light text-aether-text-muted">
+        <p className="text-sm font-light text-muted-foreground">
           No warranties tracked. Add a manufacturer warranty, service plan, or extended coverage.
         </p>
       )}
@@ -115,36 +115,36 @@ export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }
             return (
               <div
                 key={w.id}
-                className="rounded-2xl bg-card px-5 py-3.5 whisper-lift flex items-start gap-3"
+                className="rounded-2xl bg-card px-5 py-3.5 shadow-sm flex items-start gap-3"
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
-                  <p className="text-sm font-normal text-aether-text">{w.name}</p>
+                  <p className="text-sm font-normal text-foreground">{w.name}</p>
                   {w.provider && (
-                    <p className="text-xs font-light text-aether-text-muted">{w.provider}</p>
+                    <p className="text-xs font-light text-muted-foreground">{w.provider}</p>
                   )}
                   <p
                     className={cn(
                       "text-xs font-light",
-                      overdue ? "text-aether-overdue" : "text-aether-text-muted",
+                      overdue ? "text-destructive" : "text-muted-foreground",
                     )}
                   >
                     {text}
                   </p>
                   {linkedDoc && (
-                    <p className="text-xs font-light text-aether-text-muted">
+                    <p className="text-xs font-light text-muted-foreground">
                       Doc:{" "}
                       <a
                         href={`/api/documents/${linkedDoc.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline underline-offset-2 hover:text-aether-text transition-colors"
+                        className="underline underline-offset-2 hover:text-foreground transition-colors"
                       >
                         {linkedDoc.name}
                       </a>
                     </p>
                   )}
                   {w.notes && (
-                    <p className="text-xs font-light text-aether-text-muted">{w.notes}</p>
+                    <p className="text-xs font-light text-muted-foreground">{w.notes}</p>
                   )}
                 </div>
                 <button
@@ -162,7 +162,7 @@ export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }
       )}
 
       {showForm ? (
-        <div className="space-y-3 rounded-2xl bg-card px-5 py-4 whisper-lift">
+        <div className="space-y-3 rounded-2xl bg-card px-5 py-4 shadow-sm">
           <input
             type="text"
             placeholder="Warranty name"
@@ -188,7 +188,7 @@ export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }
             <select
               value={form.documentId}
               onChange={(e) => setForm((f) => ({ ...f, documentId: e.target.value }))}
-              className="w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors"
+              className="w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
             >
               <option value="">No document</option>
               {warrantyDocs.map((d) => (
@@ -203,14 +203,14 @@ export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }
             value={form.notes}
             onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
             rows={2}
-            className="w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text placeholder:text-aether-text-muted focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors resize-none"
+            className="w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors resize-none"
           />
           <div className="flex items-center gap-3 pt-1">
             <button
               type="button"
               onClick={handleAdd}
               disabled={!form.name.trim() || !form.expiresAt}
-              className="rounded-full bg-aether-text px-3 py-1 text-xs font-medium text-aether-linen transition-colors hover:opacity-80 disabled:opacity-40"
+              className="rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background transition-colors hover:opacity-80 disabled:opacity-40"
             >
               Add
             </button>
@@ -220,7 +220,7 @@ export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }
                 setShowForm(false);
                 setForm(emptyForm());
               }}
-              className="text-xs font-light text-aether-text-muted hover:text-aether-text transition-colors"
+              className="text-xs font-light text-muted-foreground hover:text-foreground transition-colors"
             >
               Cancel
             </button>
@@ -230,7 +230,7 @@ export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }
         <button
           type="button"
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-1.5 text-sm font-light text-aether-text-muted hover:text-aether-text transition-colors"
+          className="flex items-center gap-1.5 text-sm font-light text-muted-foreground hover:text-foreground transition-colors"
         >
           <Plus className="h-3.5 w-3.5" />
           Add a warranty

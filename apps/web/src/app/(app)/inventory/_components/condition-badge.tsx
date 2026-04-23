@@ -1,11 +1,11 @@
 import type { InventoryCondition } from "@honeydew/core";
 
 const CONDITION_STYLES: Record<string, string> = {
-  new: "bg-aether-mint-soft text-aether-forest-deep",
-  good: "bg-aether-mint-soft text-aether-forest-deep",
-  fair: "bg-aether-stone-high text-aether-text-muted",
-  poor: "bg-aether-overdue-bg text-aether-overdue",
-  needs_replacement: "bg-aether-overdue-bg text-aether-overdue",
+  new: "bg-accent text-primary",
+  good: "bg-accent text-primary",
+  fair: "bg-muted text-muted-foreground",
+  poor: "bg-destructive/10 text-destructive",
+  needs_replacement: "bg-destructive/10 text-destructive",
 };
 
 const CONDITION_LABELS: Record<string, string> = {

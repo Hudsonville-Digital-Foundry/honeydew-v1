@@ -32,8 +32,8 @@ export default function TasksPage() {
     <div className="mx-auto max-w-2xl p-6 md:p-8">
       <div className="mb-8 flex items-end justify-between">
         <div>
-          <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Tasks</h1>
-          <p className="mt-1 text-sm font-light text-aether-text-muted">
+          <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Tasks</h1>
+          <p className="mt-1 text-sm font-light text-muted-foreground">
             {open.length} open{done.length > 0 ? ` · ${done.length} completed` : ""}
           </p>
         </div>
@@ -42,17 +42,17 @@ export default function TasksPage() {
 
       {tasks.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-24 text-center">
-          <p className="text-2xl font-light text-aether-text tracking-[-0.02em]">
+          <p className="text-2xl font-light text-foreground tracking-[-0.02em]">
             The list is empty.
           </p>
-          <p className="max-w-xs text-sm font-light text-aether-text-muted">
+          <p className="max-w-xs text-sm font-light text-muted-foreground">
             Add the thing you keep meaning to do.
           </p>
         </div>
       )}
 
       {open.length > 0 && (
-        <div className="mb-8 rounded-2xl bg-card px-5 whisper-lift">
+        <div className="mb-8 rounded-2xl bg-card px-5 shadow-sm">
           {open.map((task) => (
             <TaskRow key={task.id} task={task} onClick={() => setSelectedTask(task)} />
           ))}
@@ -61,10 +61,10 @@ export default function TasksPage() {
 
       {done.length > 0 && (
         <section>
-          <h2 className="mb-3 text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+          <h2 className="mb-3 text-xs font-medium text-muted-foreground tracking-[0.02em]">
             Completed
           </h2>
-          <div className="rounded-2xl bg-card px-5 whisper-lift">
+          <div className="rounded-2xl bg-card px-5 shadow-sm">
             {done.map((task) => (
               <TaskRow key={task.id} task={task} onClick={() => setSelectedTask(task)} />
             ))}

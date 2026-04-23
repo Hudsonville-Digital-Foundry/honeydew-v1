@@ -17,8 +17,8 @@ export default function ContractorsPage() {
     <div className="mx-auto max-w-2xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Contractors</h1>
-          <p className="mt-1 text-sm font-light text-aether-text-muted">
+          <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Contractors</h1>
+          <p className="mt-1 text-sm font-light text-muted-foreground">
             The plumber, the electrician, the gutter person — kept where you'll find them.
           </p>
         </div>

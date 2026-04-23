@@ -1,7 +1,7 @@
 "use client";
 
-import { cn, HomePulse, TooltipProvider } from "@honeydew/ui";
-import { CheckSquare, FileText, Gauge, Leaf, LogOut, Package, Settings, Users, Wrench } from "lucide-react";
+import { cn, TooltipProvider } from "@honeydew/ui";
+import { CheckSquare, FileText, Gauge, Home, Leaf, LogOut, Package, Settings, Users, Wrench } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "@/lib/auth-client";
@@ -22,11 +22,11 @@ export function Sidebar({ homeName, homeId: _homeId }: { homeName: string; homeI
 
   return (
     <TooltipProvider delayDuration={0}>
-      <aside className="flex h-full w-56 flex-col bg-aether-linen">
+      <aside className="flex h-full w-56 flex-col bg-sidebar">
         {/* Home identity */}
         <div className="flex h-14 items-center gap-2.5 px-4">
-          <HomePulse />
-          <span className="truncate text-sm font-normal text-aether-text">{homeName}</span>
+          <Home className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <span className="truncate text-sm font-normal text-foreground">{homeName}</span>
         </div>
 
         {/* Nav items */}
@@ -41,8 +41,8 @@ export function Sidebar({ homeName, homeId: _homeId }: { homeName: string; homeI
                     className={cn(
                       "flex items-center gap-3 rounded-full px-3 py-2 text-sm transition-colors",
                       active
-                        ? "bg-aether-mint-soft text-aether-forest-deep"
-                        : "text-aether-text-muted hover:text-aether-forest",
+                        ? "bg-accent text-accent-foreground"
+                        : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
@@ -61,8 +61,8 @@ export function Sidebar({ homeName, homeId: _homeId }: { homeName: string; homeI
             className={cn(
               "flex items-center gap-3 rounded-full px-3 py-2 text-sm transition-colors",
               pathname.startsWith("/settings")
-                ? "bg-aether-mint-soft text-aether-forest-deep"
-                : "text-aether-text-muted hover:text-aether-forest",
+                ? "bg-accent text-accent-foreground"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             <Settings className="h-4 w-4 shrink-0" />
@@ -74,7 +74,7 @@ export function Sidebar({ homeName, homeId: _homeId }: { homeName: string; homeI
               await signOut();
               router.push("/login");
             }}
-            className="flex w-full items-center gap-3 rounded-full px-3 py-2 text-sm text-aether-text-muted transition-colors hover:text-aether-forest"
+            className="flex w-full items-center gap-3 rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <LogOut className="h-4 w-4 shrink-0" />
             Sign out
@@ -85,7 +85,7 @@ export function Sidebar({ homeName, homeId: _homeId }: { homeName: string; homeI
   );
 }
 
-// Mobile bottom tab bar — floating glass pill
+// Mobile bottom tab bar
 const mobileNavItems = [
   { href: "/dashboard", label: "Home", icon: Gauge },
   { href: "/tasks", label: "Tasks", icon: CheckSquare },
@@ -98,7 +98,7 @@ export function BottomTabBar() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full glass-surface px-2 py-2 soft-float md:hidden">
+    <nav className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full bg-card px-2 py-2 shadow-sm md:hidden">
       {mobileNavItems.map(({ href, label, icon: Icon }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
         return (
@@ -109,8 +109,8 @@ export function BottomTabBar() {
             className={cn(
               "flex flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[10px] transition-colors",
               active
-                ? "bg-aether-mint-soft text-aether-forest-deep"
-                : "text-aether-text-muted hover:text-aether-forest",
+                ? "bg-accent text-accent-foreground"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             <Icon className="h-5 w-5" />

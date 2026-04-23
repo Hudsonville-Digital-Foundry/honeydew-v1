@@ -54,8 +54,8 @@ export default function DocumentsPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <div className="mb-6">
-        <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Documents</h1>
-        <p className="mt-1 text-sm font-light text-aether-text-muted">
+        <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Documents</h1>
+        <p className="mt-1 text-sm font-light text-muted-foreground">
           {docs.length} document{docs.length !== 1 ? "s" : ""} — the warranties, the manuals, the inspection reports — one quiet place that knows where everything is.
         </p>
       </div>
@@ -67,8 +67,8 @@ export default function DocumentsPage() {
           className={cn(
             "rounded-full px-3 py-1.5 text-xs transition-colors",
             categoryFilter === null
-              ? "bg-aether-mint-soft text-aether-forest-deep"
-              : "bg-aether-stone-high text-aether-text hover:bg-aether-stone",
+              ? "bg-accent text-primary"
+              : "bg-muted text-foreground hover:bg-muted",
           )}
         >
           All
@@ -81,8 +81,8 @@ export default function DocumentsPage() {
             className={cn(
               "rounded-full px-3 py-1.5 text-xs transition-colors",
               categoryFilter === cat
-                ? "bg-aether-mint-soft text-aether-forest-deep"
-                : "bg-aether-stone-high text-aether-text hover:bg-aether-stone",
+                ? "bg-accent text-primary"
+                : "bg-muted text-foreground hover:bg-muted",
             )}
           >
             {CATEGORY_LABELS[cat]}
@@ -93,7 +93,7 @@ export default function DocumentsPage() {
       <UploadZone homeId={homeId} onUploadComplete={() => refetch()} />
 
       {isFetching && docs.length === 0 ? (
-        <div className="rounded-2xl bg-card px-5 whisper-lift">
+        <div className="rounded-2xl bg-card px-5 shadow-sm">
           {[...Array(3)].map((_, i) => (
             <div key={i} className="flex items-center gap-3 py-3">
               <div className="bg-muted h-5 w-5 rounded animate-pulse shrink-0" />
@@ -106,14 +106,14 @@ export default function DocumentsPage() {
         </div>
       ) : docs.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-24 text-center">
-          <p className="text-2xl font-light text-aether-text tracking-[-0.02em]">No documents yet.</p>
-          <p className="max-w-sm text-sm font-light text-aether-text-muted">
+          <p className="text-2xl font-light text-foreground tracking-[-0.02em]">No documents yet.</p>
+          <p className="max-w-sm text-sm font-light text-muted-foreground">
             Upload a warranty, a manual, or an inspection report — they'll be here when you need them.
           </p>
         </div>
       ) : (
         <>
-          <div className="rounded-2xl bg-card px-5 whisper-lift">
+          <div className="rounded-2xl bg-card px-5 shadow-sm">
             {filteredDocs.map((doc) => (
               <DocumentRow
                 key={doc.id}
@@ -126,7 +126,7 @@ export default function DocumentsPage() {
 
           {categoryFilter && filteredDocs.length === 0 && docs.length > 0 && (
             <div className="flex flex-col items-center gap-3 py-16 text-center">
-              <p className="text-sm font-light text-aether-text-muted">
+              <p className="text-sm font-light text-muted-foreground">
                 No {CATEGORY_LABELS[categoryFilter]?.toLowerCase()} documents.
               </p>
             </div>

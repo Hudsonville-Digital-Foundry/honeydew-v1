@@ -50,7 +50,7 @@ export default function TermsPage() {
         <a href="mailto:hello@honeydew.app">hello@honeydew.app</a>.
       </p>
 
-      <p className="text-xs text-aether-text-muted/70">
+      <p className="text-xs text-muted-foreground/70">
         Last updated: 2026-04-15. Placeholder version pending formal terms.
       </p>
     </LegalPage>

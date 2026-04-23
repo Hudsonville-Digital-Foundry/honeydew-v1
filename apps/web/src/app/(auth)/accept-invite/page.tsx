@@ -9,8 +9,8 @@ export default function AcceptInvitePageWrapper() {
   return (
     <Suspense
       fallback={
-        <div className="w-full max-w-sm rounded-2xl bg-card p-10 quiet-shadow">
-          <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">
+        <div className="w-full max-w-sm rounded-2xl bg-card p-10 shadow-sm">
+          <h1 className="font-serif text-3xl font-light text-foreground tracking-[-0.02em]">
             Joining the home…
           </h1>
         </div>
@@ -76,11 +76,11 @@ function AcceptInvitePage() {
 
   if (state === "loading") {
     return (
-      <div className="w-full max-w-sm rounded-2xl bg-card p-10 quiet-shadow">
-        <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">
+      <div className="w-full max-w-sm rounded-2xl bg-card p-10 shadow-sm">
+        <h1 className="font-serif text-3xl font-light text-foreground tracking-[-0.02em]">
           Joining the home…
         </h1>
-        <p className="mt-3 text-sm font-light text-aether-text-muted">
+        <p className="mt-3 text-sm font-light text-muted-foreground">
           Just a moment while we set things up.
         </p>
       </div>
@@ -89,13 +89,13 @@ function AcceptInvitePage() {
 
   if (state === "error") {
     return (
-      <div className="w-full max-w-sm rounded-2xl bg-card p-10 quiet-shadow">
-        <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">
+      <div className="w-full max-w-sm rounded-2xl bg-card p-10 shadow-sm">
+        <h1 className="font-serif text-3xl font-light text-foreground tracking-[-0.02em]">
           Something went wrong.
         </h1>
-        <p className="mt-3 text-sm font-light text-aether-text-muted">{errorMessage}</p>
-        <p className="mt-6 text-sm font-light text-aether-text-muted">
-          <Link href="/" className="text-aether-forest underline underline-offset-4 hover:text-aether-mint">
+        <p className="mt-3 text-sm font-light text-muted-foreground">{errorMessage}</p>
+        <p className="mt-6 text-sm font-light text-muted-foreground">
+          <Link href="/" className="text-primary underline underline-offset-4 hover:text-primary/80">
             Back to home
           </Link>
         </p>
@@ -105,12 +105,12 @@ function AcceptInvitePage() {
 
   // unauthenticated
   return (
-    <div className="w-full max-w-sm rounded-2xl bg-card p-10 quiet-shadow">
+    <div className="w-full max-w-sm rounded-2xl bg-card p-10 shadow-sm">
       <div className="mb-8">
-        <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">
+        <h1 className="font-serif text-3xl font-light text-foreground tracking-[-0.02em]">
           You've been invited.
         </h1>
-        <p className="mt-3 text-sm font-light text-aether-text-muted">
+        <p className="mt-3 text-sm font-light text-muted-foreground">
           Sign in or create an account to join the home.
         </p>
       </div>
@@ -118,13 +118,13 @@ function AcceptInvitePage() {
       <div className="flex flex-col gap-4">
         <Link
           href={`/login?redirect=${encodeURIComponent(redirectBase)}`}
-          className="w-full rounded-full bg-aether-forest px-6 py-3 text-center text-sm font-medium text-white transition-transform hover:scale-[1.02] active:scale-[0.98]"
+          className="w-full rounded-full bg-primary px-6 py-3 text-center text-sm font-medium text-white transition-transform hover:scale-[1.02] active:scale-[0.98]"
         >
           Sign in
         </Link>
         <Link
           href={`/register?redirect=${encodeURIComponent(redirectBase)}`}
-          className="w-full rounded-full border border-aether-outline/40 px-6 py-3 text-center text-sm font-light text-aether-text transition-colors hover:border-aether-mint"
+          className="w-full rounded-full border border-border/40 px-6 py-3 text-center text-sm font-light text-foreground transition-colors hover:border-primary"
         >
           Create an account
         </Link>

@@ -162,8 +162,8 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted, onUpda
                 className={cn(
                   "rounded-full px-2.5 py-1 text-[10px] font-medium tracking-[0.02em] transition-colors",
                   doc.category === cat
-                    ? "bg-aether-mint-soft text-aether-forest-deep"
-                    : "bg-aether-stone-high/50 text-aether-text-muted hover:bg-aether-stone-high",
+                    ? "bg-accent text-primary"
+                    : "bg-muted/50 text-muted-foreground hover:bg-muted",
                 )}
               >
                 {CATEGORY_LABELS[cat]}
@@ -195,7 +195,7 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted, onUpda
 
           {/* Linked to */}
           <div className="space-y-3">
-            <h3 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">Linked to</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Linked to</h3>
 
             {links.length === 0 ? (
               <p className="text-muted-foreground text-sm font-light">Not linked to anything yet.</p>

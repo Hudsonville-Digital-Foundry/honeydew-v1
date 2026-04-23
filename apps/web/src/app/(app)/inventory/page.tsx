@@ -35,8 +35,8 @@ export default function InventoryPage() {
     <div className="mx-auto max-w-2xl p-6 md:p-8">
       <div className="mb-8 flex items-end justify-between">
         <div>
-          <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Inventory</h1>
-          <p className="mt-1 text-sm font-light text-aether-text-muted">
+          <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Inventory</h1>
+          <p className="mt-1 text-sm font-light text-muted-foreground">
             {items.length === 0
               ? "Nothing tracked yet"
               : `${items.length} ${items.length === 1 ? "item" : "items"} in the home`}
@@ -47,10 +47,10 @@ export default function InventoryPage() {
 
       {items.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-24 text-center">
-          <p className="text-2xl font-light text-aether-text tracking-[-0.02em]">
+          <p className="text-2xl font-light text-foreground tracking-[-0.02em]">
             Nothing tracked yet.
           </p>
-          <p className="max-w-sm text-sm font-light text-aether-text-muted">
+          <p className="max-w-sm text-sm font-light text-muted-foreground">
             The water heater, the furnace, the fridge — start with whatever's most important.
           </p>
         </div>
@@ -58,8 +58,8 @@ export default function InventoryPage() {
 
       {sortedGroups.map(([location, { items: groupItems }]) => (
         <section key={location} className="mb-8">
-          <h2 className="mb-3 text-sm font-normal text-aether-text">{location}</h2>
-          <div className="rounded-2xl bg-card px-5 whisper-lift">
+          <h2 className="mb-3 text-sm font-normal text-foreground">{location}</h2>
+          <div className="rounded-2xl bg-card px-5 shadow-sm">
             {groupItems.map((item) => (
               <InventoryRow key={item.id} item={item} />
             ))}

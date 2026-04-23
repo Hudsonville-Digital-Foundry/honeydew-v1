@@ -58,13 +58,13 @@ export function PlantRow({ plant, plantTasks, tasks, onClick }: Props) {
       <div className="flex h-5 w-5 shrink-0 items-center justify-center">
         {indicator === "overdue" && (
           <span
-            className="h-2.5 w-2.5 rounded-full bg-aether-overdue"
+            className="h-2.5 w-2.5 rounded-full bg-destructive"
             title="Care task is overdue"
           />
         )}
         {indicator === "soon" && (
           <span
-            className="h-2 w-2 rounded-full bg-aether-due-soon"
+            className="h-2 w-2 rounded-full bg-warning"
             title="Care task due soon"
           />
         )}
@@ -73,16 +73,16 @@ export function PlantRow({ plant, plantTasks, tasks, onClick }: Props) {
       {/* Plant info */}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className="font-normal leading-snug text-aether-text">{plant.name}</span>
-          <span className="rounded-full bg-aether-stone-high px-2 py-0.5 text-[10px] font-medium tracking-[0.02em] text-aether-text-muted">
+          <span className="font-normal leading-snug text-foreground">{plant.name}</span>
+          <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium tracking-[0.02em] text-muted-foreground">
             {TYPE_LABEL[plant.type] ?? plant.type}
           </span>
           {plant.location && (
-            <span className="text-xs font-light text-aether-text-muted">{plant.location}</span>
+            <span className="text-xs font-light text-muted-foreground">{plant.location}</span>
           )}
         </div>
         {plant.species && (
-          <p className="mt-1 text-sm font-light italic leading-snug text-aether-text-muted">
+          <p className="mt-1 text-sm font-light italic leading-snug text-muted-foreground">
             {plant.species}
           </p>
         )}

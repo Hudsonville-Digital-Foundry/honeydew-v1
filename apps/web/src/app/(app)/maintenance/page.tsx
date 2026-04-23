@@ -38,14 +38,14 @@ export default function MaintenancePage() {
     <div className="mx-auto max-w-2xl p-6 md:p-8">
       <div className="mb-8 flex items-end justify-between">
         <div>
-          <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Maintenance</h1>
-          <p className="mt-1 text-sm font-light text-aether-text-muted">
+          <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Maintenance</h1>
+          <p className="mt-1 text-sm font-light text-muted-foreground">
             {items.length} {items.length === 1 ? "thing" : "things"} Honeydew is tracking
             {overdue.length > 0 ? ` · ${overdue.length} overdue` : ""}
           </p>
           <Link
             href="/maintenance/history"
-            className="mt-1 inline-block text-xs font-light text-aether-text-muted transition-colors hover:text-aether-forest"
+            className="mt-1 inline-block text-xs font-light text-muted-foreground transition-colors hover:text-primary"
           >
             View history →
           </Link>
@@ -55,10 +55,10 @@ export default function MaintenancePage() {
 
       {items.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-24 text-center">
-          <p className="text-2xl font-light text-aether-text tracking-[-0.02em]">
+          <p className="text-2xl font-light text-foreground tracking-[-0.02em]">
             Nothing scheduled yet.
           </p>
-          <p className="max-w-sm text-sm font-light text-aether-text-muted">
+          <p className="max-w-sm text-sm font-light text-muted-foreground">
             The HVAC filter, the smoke alarm batteries, the gutter clean — Honeydew will remember them for you.
           </p>
         </div>
@@ -133,17 +133,17 @@ function Section({
         <h2
           className={
             variant === "overdue"
-              ? "text-sm font-normal text-aether-overdue"
-              : "text-sm font-normal text-aether-text"
+              ? "text-sm font-normal text-destructive"
+              : "text-sm font-normal text-foreground"
           }
         >
           {title}
         </h2>
         {count !== undefined && (
-          <span className="text-xs font-light text-aether-text-muted">·  {count}</span>
+          <span className="text-xs font-light text-muted-foreground">·  {count}</span>
         )}
       </div>
-      <div className="rounded-2xl bg-card px-5 whisper-lift">{children}</div>
+      <div className="rounded-2xl bg-card px-5 shadow-sm">{children}</div>
     </section>
   );
 }

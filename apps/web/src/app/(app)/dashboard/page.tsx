@@ -2,8 +2,8 @@
 
 import type { MaintenanceCompletion, MaintenanceItem, Task } from "@honeydew/core";
 import { calculateNextDueAt, getCurrentSeason, getSeasonalTasks } from "@honeydew/core";
-import { cn, HomePulse } from "@honeydew/ui";
-import { CalendarClock, CheckCircle2, Circle, ClipboardList, History, Leaf, ShieldCheck, Wrench } from "lucide-react";
+import { Badge, Card, CardContent, CardHeader, CardTitle, cn, HomePulse } from "@honeydew/ui";
+import { CalendarClock, CheckCircle2, Circle, ClipboardList, History, Home, Leaf, ShieldCheck, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -17,9 +17,9 @@ import {
 import { useSyncStatus } from "@/lib/use-sync-status";
 
 const PRIORITY_DOT_SIZE: Record<Task["priority"], string> = {
-  low: "h-1.5 w-1.5 bg-aether-outline",
-  medium: "h-2 w-2 bg-aether-outline",
-  high: "h-2 w-2 bg-aether-mint",
+  low: "h-1.5 w-1.5 bg-muted-foreground",
+  medium: "h-2 w-2 bg-warning",
+  high: "h-2 w-2 bg-destructive",
   urgent: "h-2.5 w-2.5 bg-destructive",
 };
 
@@ -135,7 +135,7 @@ export default function DashboardPage() {
 
       {/* Header */}
       <div className="mb-8 flex items-end justify-between">
-        <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Dashboard</h1>
+        <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Dashboard</h1>
         <SyncIndicator status={syncStatus} />
       </div>
 
@@ -144,7 +144,7 @@ export default function DashboardPage() {
       {/* Overdue maintenance */}
       {overdueItems.length > 0 && (
         <Section
-          icon={<Circle className="h-3 w-3 fill-aether-overdue text-aether-overdue" />}
+          icon={<Circle className="h-3 w-3 fill-destructive text-destructive" />}
           title="Overdue maintenance"
           count={overdueItems.length}
           href="/maintenance"
@@ -161,7 +161,7 @@ export default function DashboardPage() {
             <div className="py-3 text-center">
               <Link
                 href="/maintenance"
-                className="text-xs font-light text-aether-text-muted hover:text-aether-forest"
+                className="text-xs font-light text-muted-foreground hover:text-primary"
               >
                 See the rest
               </Link>
@@ -173,7 +173,7 @@ export default function DashboardPage() {
       {/* Upcoming maintenance */}
       {upcomingItems.length > 0 && (
         <Section
-          icon={<Wrench className="h-4 w-4 text-aether-text-muted" />}
+          icon={<Wrench className="h-4 w-4 text-muted-foreground" />}
           title="Upcoming maintenance"
           href="/maintenance"
         >
@@ -191,7 +191,7 @@ export default function DashboardPage() {
       {/* Open tasks */}
       {openTasks.length > 0 && (
         <Section
-          icon={<ClipboardList className="h-4 w-4 text-aether-text-muted" />}
+          icon={<ClipboardList className="h-4 w-4 text-muted-foreground" />}
           title="Open tasks"
           count={tasks.filter((t) => t.status === "todo" || t.status === "in_progress").length}
           href="/tasks"
@@ -209,7 +209,7 @@ export default function DashboardPage() {
       {/* Warranty watch */}
       {warrantyWatch.length > 0 && (
         <Section
-          icon={<ShieldCheck className="h-4 w-4 text-aether-text-muted" />}
+          icon={<ShieldCheck className="h-4 w-4 text-muted-foreground" />}
           title="Warranty watch"
           href="/inventory"
         >
@@ -227,16 +227,16 @@ export default function DashboardPage() {
                 <ShieldCheck
                   className={cn(
                     "h-3.5 w-3.5 shrink-0",
-                    isExpired || isUrgent ? "text-aether-overdue" : "text-aether-text-muted",
+                    isExpired || isUrgent ? "text-destructive" : "text-muted-foreground",
                   )}
                 />
-                <span className="min-w-0 flex-1 truncate text-sm font-light text-aether-text-muted">
+                <span className="min-w-0 flex-1 truncate text-sm font-light text-muted-foreground">
                   {itemName} — {w.name}
                 </span>
                 <span
                   className={cn(
                     "shrink-0 text-xs font-light",
-                    isExpired || isUrgent ? "text-aether-overdue" : "text-aether-text-muted",
+                    isExpired || isUrgent ? "text-destructive" : "text-muted-foreground",
                   )}
                 >
                   {label}
@@ -251,14 +251,14 @@ export default function DashboardPage() {
       {climateZone ? (
         seasonalTasks.length > 0 && (
           <Section
-            icon={<Leaf className="h-4 w-4 text-aether-text-muted" />}
+            icon={<Leaf className="h-4 w-4 text-muted-foreground" />}
             title="This season"
             href="/settings"
           >
             {seasonalTasks.slice(0, 5).map((task) => (
               <div key={task.title} className="py-3 first:pt-4 last:pb-4">
-                <p className="text-sm font-normal text-aether-text">{task.title}</p>
-                <p className="mt-0.5 text-xs font-light text-aether-text-muted line-clamp-2">
+                <p className="text-sm font-normal text-foreground">{task.title}</p>
+                <p className="mt-0.5 text-xs font-light text-muted-foreground line-clamp-2">
                   {task.description}
                 </p>
               </div>
@@ -267,8 +267,8 @@ export default function DashboardPage() {
         )
       ) : (
         <section className="mb-8">
-          <p className="text-sm font-light text-aether-text-muted">
-            <a href="/settings" className="text-aether-forest underline underline-offset-4 hover:text-aether-mint">
+          <p className="text-sm font-light text-muted-foreground">
+            <a href="/settings" className="text-primary underline underline-offset-4 hover:text-primary/80">
               Set your climate zone
             </a>{" "}
             in settings to get seasonal maintenance tips.
@@ -279,7 +279,7 @@ export default function DashboardPage() {
       {/* Activity feed */}
       {activityFeed.length > 0 && (
         <Section
-          icon={<History className="h-4 w-4 text-aether-text-muted" />}
+          icon={<History className="h-4 w-4 text-muted-foreground" />}
           title="Recent activity"
           href="/maintenance/history"
         >
@@ -310,33 +310,33 @@ function SyncIndicator({
 }) {
   if (status === "idle") {
     return (
-      <span className="flex items-center gap-2 text-xs font-light text-aether-text-muted">
+      <Badge variant="secondary" className="flex items-center gap-2 font-light">
         <HomePulse />
         All in sync
-      </span>
+      </Badge>
     );
   }
   if (status === "syncing") {
     return (
-      <span className="flex items-center gap-2 text-xs font-light text-aether-text-muted">
+      <Badge variant="secondary" className="flex items-center gap-2 font-light">
         <HomePulse />
         Catching up
-      </span>
+      </Badge>
     );
   }
   if (status === "offline") {
     return (
-      <span className="flex items-center gap-2 text-xs font-light text-aether-text-muted">
-        <span className="h-2 w-2 rounded-full bg-aether-outline" />
+      <Badge variant="outline" className="flex items-center gap-2 font-light text-muted-foreground">
+        <span className="h-2 w-2 rounded-full bg-muted-foreground" />
         Saved locally
-      </span>
+      </Badge>
     );
   }
   return (
-    <span className="flex items-center gap-2 text-xs font-light text-destructive">
+    <Badge variant="outline" className="flex items-center gap-2 font-light text-destructive">
       <span className="h-2 w-2 rounded-full bg-destructive" />
       Sync error
-    </span>
+    </Badge>
   );
 }
 
@@ -353,11 +353,13 @@ function EmptyState({ nextItem }: { nextItem: MaintenanceItem | undefined }) {
   })();
 
   return (
-    <div className="flex flex-col items-center gap-4 py-24 text-center">
-      <HomePulse className="!h-3 !w-3" />
-      <p className="text-2xl font-light text-aether-text tracking-[-0.02em]">All caught up.</p>
-      <p className="max-w-xs text-sm font-light text-aether-text-muted">{tagline}</p>
-    </div>
+    <Card className="mb-8">
+      <CardContent className="flex flex-col items-center gap-4 py-16 text-center">
+        <Home className="h-8 w-8 text-muted-foreground/50" />
+        <p className="text-2xl font-light text-foreground tracking-[-0.02em]">All caught up.</p>
+        <p className="max-w-xs text-sm font-light text-muted-foreground">{tagline}</p>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -375,24 +377,24 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mb-8">
-      <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
+    <Card className="mb-8">
+      <CardHeader className="flex flex-row items-center justify-between pb-3">
+        <CardTitle className="flex items-center gap-2 text-sm font-normal text-foreground">
           {icon}
-          <h2 className="text-sm font-normal text-aether-text">{title}</h2>
+          {title}
           {count !== undefined && (
-            <span className="text-xs font-light text-aether-text-muted">· {count}</span>
+            <span className="text-xs font-light text-muted-foreground">· {count}</span>
           )}
-        </div>
+        </CardTitle>
         <Link
           href={href}
-          className="text-xs font-light text-aether-text-muted transition-colors hover:text-aether-forest"
+          className="text-xs font-light text-muted-foreground transition-colors hover:text-primary"
         >
           See all →
         </Link>
-      </div>
-      <div className="rounded-2xl bg-card px-5 whisper-lift">{children}</div>
-    </section>
+      </CardHeader>
+      <CardContent className="px-5 pt-0">{children}</CardContent>
+    </Card>
   );
 }
 
@@ -444,9 +446,9 @@ function MaintenanceRow({
         className={cn(
           "shrink-0 transition-colors",
           isOverdue
-            ? "text-aether-overdue hover:text-aether-forest"
-            : "text-aether-text-muted hover:text-aether-mint",
-          completing && "text-aether-mint",
+            ? "text-destructive hover:text-primary"
+            : "text-muted-foreground hover:text-primary",
+          completing && "text-primary",
         )}
         aria-label={`Complete "${item.title}"`}
       >
@@ -456,14 +458,14 @@ function MaintenanceRow({
           <Circle className="h-4 w-4" />
         )}
       </button>
-      <span className="min-w-0 flex-1 truncate text-sm font-normal text-aether-text">
+      <span className="min-w-0 flex-1 truncate text-sm font-normal text-foreground">
         {item.title}
       </span>
       {dateLabel && (
         <span
           className={cn(
             "shrink-0 text-xs font-light",
-            isOverdue ? "text-aether-overdue" : "text-aether-text-muted",
+            isOverdue ? "text-destructive" : "text-muted-foreground",
           )}
         >
           {dateLabel}
@@ -497,8 +499,8 @@ function TaskRow({
         onClick={handleClick}
         disabled={completing}
         className={cn(
-          "shrink-0 transition-colors text-aether-text-muted hover:text-aether-mint",
-          completing && "text-aether-mint",
+          "shrink-0 transition-colors text-muted-foreground hover:text-primary",
+          completing && "text-primary",
         )}
         aria-label={`Complete "${task.title}"`}
       >
@@ -512,11 +514,11 @@ function TaskRow({
         className={cn("shrink-0 rounded-full", PRIORITY_DOT_SIZE[task.priority])}
         title={`${task.priority} priority`}
       />
-      <span className="min-w-0 flex-1 truncate text-sm font-normal text-aether-text">
+      <span className="min-w-0 flex-1 truncate text-sm font-normal text-foreground">
         {task.title}
       </span>
       {task.dueDate && (
-        <span className="shrink-0 text-xs font-light text-aether-text-muted">
+        <span className="shrink-0 text-xs font-light text-muted-foreground">
           {task.dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
         </span>
       )}
@@ -544,11 +546,11 @@ function ActivityRow({ activity, now }: { activity: ActivityItem; now: Date }) {
 
   return (
     <div className="flex items-center gap-3 py-3 first:pt-4 last:pb-4">
-      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-aether-mint" />
-      <span className="min-w-0 flex-1 truncate text-sm font-light text-aether-text-muted">
+      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />
+      <span className="min-w-0 flex-1 truncate text-sm font-light text-muted-foreground">
         {activity.label}
       </span>
-      <span className="shrink-0 text-xs font-light text-aether-outline">{timeLabel}</span>
+      <span className="shrink-0 text-xs font-light text-muted-foreground">{timeLabel}</span>
     </div>
   );
 }

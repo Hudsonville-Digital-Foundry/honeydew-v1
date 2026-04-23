@@ -1,17 +1,13 @@
 import Link from "next/link";
-import { HomePulse } from "@honeydew/ui";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-screen flex-col bg-aether-mist text-aether-text">
-      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[60vh] mesh-wash" />
-
+    <div className="relative flex min-h-screen flex-col bg-background text-foreground">
       <header className="px-6 py-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-base font-normal text-aether-text"
+          className="inline-flex items-center gap-2 text-base font-normal text-foreground"
         >
-          <HomePulse />
           <span>honeydew</span>
         </Link>
       </header>
