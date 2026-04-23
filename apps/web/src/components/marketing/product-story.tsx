@@ -1,28 +1,20 @@
-import Image from "next/image";
-import Link from "next/link";
-import { HomePulse } from "./home-pulse";
-import { MaterialIcon } from "./material-icon";
+import { Check } from "lucide-react";
+import { Card, CardContent, cn } from "@honeydew/ui";
 
 interface ProductStoryProps {
   readonly title: string;
+  readonly headline: string;
   readonly body: string;
   readonly bullets?: readonly string[];
-  readonly chips?: readonly string[];
-  readonly link?: { readonly label: string; readonly href: string };
-  readonly image: { readonly src: string; readonly alt: string };
-  readonly glow: string;
   readonly imagePosition: "left" | "right";
   readonly className?: string;
 }
 
 export function ProductStory({
   title,
+  headline,
   body,
   bullets,
-  chips,
-  link,
-  image,
-  glow,
   imagePosition,
   className,
 }: ProductStoryProps) {
@@ -30,67 +22,47 @@ export function ProductStory({
 
   return (
     <div
-      className={`mx-auto grid max-w-6xl grid-cols-1 items-center gap-20 px-6 md:grid-cols-2 ${className ?? ""}`}
+      className={cn(
+        "mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 py-16 md:grid-cols-2",
+        className,
+      )}
     >
-      <div className={textOnLeft ? "order-2 md:order-1" : "order-2"}>
-        <h2 className="mb-6 text-4xl font-light text-aether-text tight-tracking">
+      <div className={cn("flex flex-col gap-6", textOnLeft ? "order-2 md:order-1" : "order-2")}>
+        <span className="font-serif text-sm font-semibold uppercase tracking-widest text-primary">
           {title}
+        </span>
+        <h2 className="font-serif text-4xl font-semibold leading-tight text-foreground">
+          {headline}
         </h2>
-        <p className="mb-8 text-lg leading-relaxed font-light text-aether-text-muted">
+        <p className="font-sans text-lg leading-relaxed text-muted-foreground">
           {body}
         </p>
-
         {bullets && (
-          <ul className="space-y-4">
+          <ul className="flex flex-col gap-3">
             {bullets.map((bullet) => (
-              <li
-                key={bullet}
-                className="flex items-center gap-3 text-sm font-light text-aether-text"
-              >
-                <HomePulse className="ml-1" />
+              <li key={bullet} className="flex items-center gap-3 font-sans text-sm text-foreground">
+                <Check className="h-4 w-4 shrink-0 text-primary" />
                 {bullet}
               </li>
             ))}
           </ul>
         )}
-
-        {chips && (
-          <div className="flex flex-wrap gap-3">
-            {chips.map((chip) => (
-              <span
-                key={chip}
-                className="rounded-full border border-white/40 glass-surface px-4 py-2 text-xs font-medium text-aether-text"
-              >
-                {chip}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {link && (
-          <Link
-            href={link.href}
-            className="inline-flex items-center gap-2 font-medium text-aether-forest transition-transform hover:translate-x-2"
-          >
-            {link.label}
-            <MaterialIcon name="arrow_forward" />
-          </Link>
-        )}
       </div>
 
-      <div className={textOnLeft ? "relative order-1 md:order-2" : "relative order-1"}>
-        <div
-          aria-hidden
-          className={`absolute inset-0 rounded-full bg-gradient-to-tr ${glow} opacity-50 blur-3xl`}
-        />
-        <Image
-          src={image.src}
-          alt={image.alt}
-          width={1200}
-          height={900}
-          unoptimized
-          className="relative z-10 rounded-2xl quiet-shadow"
-        />
+      <div className={cn("relative", textOnLeft ? "order-1 md:order-2" : "order-1")}>
+        <Card className="overflow-hidden">
+          <CardContent className="flex flex-col gap-3 p-8">
+            <div className="h-3 w-2/3 rounded-full bg-primary/25" />
+            <div className="h-3 w-1/2 rounded-full bg-primary/15" />
+            <div className="mt-2 h-2 w-full rounded-full bg-muted-foreground/15" />
+            <div className="h-2 w-5/6 rounded-full bg-muted-foreground/15" />
+            <div className="h-2 w-3/4 rounded-full bg-muted-foreground/10" />
+            <div className="mt-4 flex gap-2">
+              <div className="h-6 w-20 rounded-full bg-primary/20" />
+              <div className="h-6 w-16 rounded-full bg-accent/40" />
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
