@@ -1,5 +1,6 @@
 export { Avatar, AvatarFallback, AvatarImage } from "./components/avatar";
 export { Badge, badgeVariants } from "./components/badge";
+export { Button, buttonVariants } from "./components/button";
 export {
   Card,
   CardContent,
@@ -8,7 +9,6 @@ export {
   CardHeader,
   CardTitle,
 } from "./components/card";
-export { Button, buttonVariants } from "./components/button";
 export { HomePulse } from "./components/home-pulse";
 export {
   DropdownMenu,
