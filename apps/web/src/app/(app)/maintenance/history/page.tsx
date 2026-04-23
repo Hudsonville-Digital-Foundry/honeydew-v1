@@ -30,16 +30,16 @@ export default function MaintenanceHistoryPage() {
     <div className="mx-auto max-w-2xl p-6 md:p-8">
       <Link
         href="/maintenance"
-        className="text-sm font-light text-aether-text-muted transition-colors hover:text-aether-forest"
+        className="text-sm font-light text-muted-foreground transition-colors hover:text-primary"
       >
         ← Maintenance
       </Link>
 
       <div className="mt-6 mb-8">
-        <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">
+        <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">
           Maintenance history
         </h1>
-        <p className="mt-1 text-sm font-light text-aether-text-muted">
+        <p className="mt-1 text-sm font-light text-muted-foreground">
           {completions.length === 0
             ? "Nothing logged yet"
             : `${completions.length} ${completions.length === 1 ? "completion" : "completions"} logged`}
@@ -48,10 +48,10 @@ export default function MaintenanceHistoryPage() {
 
       {completions.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-24 text-center">
-          <p className="text-2xl font-light text-aether-text tracking-[-0.02em]">
+          <p className="text-2xl font-light text-foreground tracking-[-0.02em]">
             No maintenance has been logged yet.
           </p>
-          <p className="max-w-sm text-sm font-light text-aether-text-muted">
+          <p className="max-w-sm text-sm font-light text-muted-foreground">
             Complete a maintenance item to start the record.
           </p>
         </div>
@@ -59,8 +59,8 @@ export default function MaintenanceHistoryPage() {
 
       {[...groups.entries()].map(([month, monthCompletions]) => (
         <section key={month} className="mb-8">
-          <h2 className="mb-3 text-sm font-normal text-aether-text">{month}</h2>
-          <div className="rounded-2xl bg-card px-5 whisper-lift group">
+          <h2 className="mb-3 text-sm font-normal text-foreground">{month}</h2>
+          <div className="rounded-2xl bg-card px-5 shadow-sm group">
             {monthCompletions.map((completion) => (
               <CompletionRow
                 key={completion.id}

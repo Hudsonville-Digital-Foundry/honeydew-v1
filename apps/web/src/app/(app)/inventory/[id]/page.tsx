@@ -93,11 +93,11 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
       <div className="mx-auto max-w-3xl p-6 md:p-8">
         <Link
           href="/inventory"
-          className="mb-6 inline-flex items-center gap-1.5 text-sm font-light text-aether-text-muted transition-colors hover:text-aether-text"
+          className="mb-6 inline-flex items-center gap-1.5 text-sm font-light text-muted-foreground transition-colors hover:text-foreground"
         >
           ← Inventory
         </Link>
-        <p className="mt-8 text-aether-text-muted font-light">Item not found.</p>
+        <p className="mt-8 text-muted-foreground font-light">Item not found.</p>
       </div>
     );
   }
@@ -167,20 +167,20 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
       {/* Back link */}
       <Link
         href="/inventory"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm font-light text-aether-text-muted transition-colors hover:text-aether-text"
+        className="mb-6 inline-flex items-center gap-1.5 text-sm font-light text-muted-foreground transition-colors hover:text-foreground"
       >
         ← Inventory
       </Link>
 
       {/* H1: editable name */}
-      <h1 className="text-3xl font-light tracking-[-0.02em] text-aether-text">
+      <h1 className="text-3xl font-light tracking-[-0.02em] text-foreground">
         <EditableField
           value={item.name}
           onSave={(v) => {
             if (v.trim()) update({ name: v.trim() });
           }}
           placeholder="Item name"
-          className="text-3xl font-light tracking-[-0.02em] text-aether-text"
+          className="text-3xl font-light tracking-[-0.02em] text-foreground"
         />
       </h1>
 
@@ -195,8 +195,8 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
               onClick={() => update({ category: cat })}
               className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
                 isSelected
-                  ? "bg-aether-text text-aether-linen"
-                  : "bg-aether-stone text-aether-text-muted hover:bg-aether-stone-high"
+                  ? "bg-foreground text-background"
+                  : "bg-muted text-muted-foreground hover:bg-muted"
               }`}
             >
               <CategoryIcon category={cat} className="h-3 w-3" />
@@ -211,16 +211,16 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
       <div className="mt-10 grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
         {/* Left: Details */}
         <div className="space-y-4">
-          <h2 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">Details</h2>
+          <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Details</h2>
 
           <div className="space-y-2">
             {/* Room select */}
             <div className="flex items-center gap-4 py-4">
-              <span className="w-24 shrink-0 text-xs font-light text-aether-text-muted">Room</span>
+              <span className="w-24 shrink-0 text-xs font-light text-muted-foreground">Room</span>
               <select
                 value={item.roomId ?? ""}
                 onChange={(e) => update({ roomId: e.target.value || null })}
-                className="flex-1 border-0 border-b border-aether-outline/40 bg-transparent px-0 py-1 text-sm text-aether-text focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors"
+                className="flex-1 border-0 border-b border-border/40 bg-transparent px-0 py-1 text-sm text-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
               >
                 <option value="">No room</option>
                 {rooms
@@ -243,7 +243,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
               ] as const
             ).map(({ label, field, value }) => (
               <div key={field} className="flex items-start gap-3">
-                <span className="w-24 shrink-0 pt-1.5 text-xs font-light text-aether-text-muted">
+                <span className="w-24 shrink-0 pt-1.5 text-xs font-light text-muted-foreground">
                   {label}
                 </span>
                 <EditableField
@@ -258,14 +258,14 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
         {/* Right: Dates & value */}
         <div className="space-y-4">
-          <h2 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">
+          <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
             Dates & Value
           </h2>
 
           <div className="space-y-2">
             {/* Install date */}
             <div className="flex items-start gap-3">
-              <span className="w-24 shrink-0 pt-1.5 text-xs font-light text-aether-text-muted">
+              <span className="w-24 shrink-0 pt-1.5 text-xs font-light text-muted-foreground">
                 Installed
               </span>
               <EditableField
@@ -278,7 +278,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
             {/* Purchase price */}
             <div className="flex items-start gap-3">
-              <span className="w-24 shrink-0 pt-1.5 text-xs font-light text-aether-text-muted">
+              <span className="w-24 shrink-0 pt-1.5 text-xs font-light text-muted-foreground">
                 Price
               </span>
               <EditableField
@@ -290,7 +290,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
             {/* Condition selector */}
             <div className="flex items-start gap-3">
-              <span className="w-24 shrink-0 pt-1.5 text-xs font-light text-aether-text-muted">
+              <span className="w-24 shrink-0 pt-1.5 text-xs font-light text-muted-foreground">
                 Condition
               </span>
               <div className="flex flex-wrap gap-1.5 pt-1">
@@ -303,8 +303,8 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
                       onClick={() => update({ condition: cond })}
                       className={`rounded-full px-2 py-0.5 text-[10px] font-medium tracking-[0.02em] transition-colors ${
                         isSelected
-                          ? "bg-aether-text text-aether-linen"
-                          : "bg-aether-stone text-aether-text-muted hover:bg-aether-stone-high"
+                          ? "bg-foreground text-background"
+                          : "bg-muted text-muted-foreground hover:bg-muted"
                       }`}
                     >
                       {CONDITION_LABELS[cond]}
@@ -324,15 +324,15 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
         {/* Maintenance schedules */}
         <div className="space-y-3">
-          <h2 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">
+          <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
             Maintenance
           </h2>
           {linkedMaintenance.length === 0 ? (
-            <p className="text-sm font-light text-aether-text-muted">
+            <p className="text-sm font-light text-muted-foreground">
               No maintenance scheduled for this item.
             </p>
           ) : (
-            <div className="rounded-2xl bg-card px-5 whisper-lift">
+            <div className="rounded-2xl bg-card px-5 shadow-sm">
               {linkedMaintenance.map((m, idx) => (
                 <div
                   key={m.id}
@@ -341,9 +341,9 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
                   }`}
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-normal text-aether-text">{m.title}</p>
+                    <p className="truncate text-sm font-normal text-foreground">{m.title}</p>
                     {m.nextDueAt && (
-                      <p className="mt-0.5 truncate text-xs font-light text-aether-text-muted">
+                      <p className="mt-0.5 truncate text-xs font-light text-muted-foreground">
                         Due{" "}
                         {m.nextDueAt.toLocaleDateString("en-US", {
                           month: "short",
@@ -361,11 +361,11 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
         {/* Documents */}
         <div className="space-y-3">
-          <h2 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">
+          <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
             Documents
           </h2>
           {docLinks.length === 0 ? (
-            <p className="text-sm font-light text-aether-text-muted">Nothing attached yet.</p>
+            <p className="text-sm font-light text-muted-foreground">Nothing attached yet.</p>
           ) : (
             <ul className="space-y-1.5">
               {docLinks.map((link) => {
@@ -408,11 +408,11 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
         {/* Contractors */}
         <div className="space-y-3">
-          <h2 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">
+          <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
             Contractors
           </h2>
           {contractorLinks.length === 0 ? (
-            <p className="text-sm font-light text-aether-text-muted">Nobody linked yet.</p>
+            <p className="text-sm font-light text-muted-foreground">Nobody linked yet.</p>
           ) : (
             <ul className="space-y-1.5">
               {contractorLinks.map((link) => {
@@ -444,7 +444,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
         {/* Notes */}
         <div className="space-y-3">
-          <h2 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">Notes</h2>
+          <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Notes</h2>
           <EditableField
             value={item.notes}
             onSave={(v) => update({ notes: v.trim() || null })}

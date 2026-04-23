@@ -30,14 +30,14 @@ const CONDITION_LABELS: Record<string, string> = {
 };
 
 const ghostInputClass =
-  "w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text placeholder:text-aether-text-muted focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors";
+  "w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors";
 
 function pillClass(selected: boolean) {
   return cn(
     "rounded-full px-3 py-1.5 text-xs transition-colors",
     selected
-      ? "bg-aether-mint-soft text-aether-forest-deep"
-      : "bg-aether-stone-high text-aether-text hover:bg-aether-stone",
+      ? "bg-accent text-primary"
+      : "bg-muted text-foreground hover:bg-muted",
   );
 }
 
@@ -137,7 +137,7 @@ export function AddItemSheet() {
           <div className="flex flex-col gap-2">
             <label
               htmlFor="item-name"
-              className="text-xs font-medium text-aether-text-muted tracking-[0.02em]"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
             >
               Name
             </label>
@@ -154,7 +154,7 @@ export function AddItemSheet() {
 
           {/* Category */}
           <div className="flex flex-col gap-2">
-            <p className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+            <p className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
               Category
             </p>
             <div className="flex flex-wrap gap-2">
@@ -173,14 +173,14 @@ export function AddItemSheet() {
 
           {/* Room */}
           <div className="flex flex-col gap-2">
-            <label htmlFor="inv-room" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+            <label htmlFor="inv-room" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
               Room
             </label>
             <select
               id="inv-room"
               value={roomId ?? ""}
               onChange={(e) => setRoomId(e.target.value || null)}
-              className="w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors"
+              className="w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
             >
               <option value="">No room (optional)</option>
               {rooms
@@ -197,7 +197,7 @@ export function AddItemSheet() {
           <div className="flex flex-col gap-2">
             <label
               htmlFor="item-manufacturer"
-              className="text-xs font-medium text-aether-text-muted tracking-[0.02em]"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
             >
               Manufacturer
             </label>
@@ -215,7 +215,7 @@ export function AddItemSheet() {
           <div className="flex flex-col gap-2">
             <label
               htmlFor="item-model"
-              className="text-xs font-medium text-aether-text-muted tracking-[0.02em]"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
             >
               Model number
             </label>
@@ -233,7 +233,7 @@ export function AddItemSheet() {
           <button
             type="button"
             onClick={() => setShowMore((v) => !v)}
-            className="flex items-center gap-1 text-xs text-aether-text-muted hover:text-aether-text transition-colors self-start"
+            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors self-start"
           >
             <ChevronDown
               className={cn("h-3.5 w-3.5 transition-transform", showMore && "rotate-180")}
@@ -243,12 +243,12 @@ export function AddItemSheet() {
 
           {/* Expandable section */}
           {showMore && (
-            <div className="flex flex-col gap-6 border-t border-aether-outline/20 pt-5">
+            <div className="flex flex-col gap-6 border-t border-border/20 pt-5">
               {/* Serial number */}
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor="item-serial"
-                  className="text-xs font-medium text-aether-text-muted tracking-[0.02em]"
+                  className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
                 >
                   Serial number
                 </label>
@@ -266,7 +266,7 @@ export function AddItemSheet() {
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor="item-install-date"
-                  className="text-xs font-medium text-aether-text-muted tracking-[0.02em]"
+                  className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
                 >
                   Install date
                 </label>
@@ -283,7 +283,7 @@ export function AddItemSheet() {
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor="item-price"
-                  className="text-xs font-medium text-aether-text-muted tracking-[0.02em]"
+                  className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
                 >
                   Purchase price
                 </label>
@@ -301,7 +301,7 @@ export function AddItemSheet() {
 
               {/* Condition */}
               <div className="flex flex-col gap-2">
-                <p className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+                <p className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
                   Condition
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -322,7 +322,7 @@ export function AddItemSheet() {
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor="item-color"
-                  className="text-xs font-medium text-aether-text-muted tracking-[0.02em]"
+                  className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
                 >
                   Color
                 </label>
@@ -340,7 +340,7 @@ export function AddItemSheet() {
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor="item-dimensions"
-                  className="text-xs font-medium text-aether-text-muted tracking-[0.02em]"
+                  className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
                 >
                   Dimensions
                 </label>
@@ -358,7 +358,7 @@ export function AddItemSheet() {
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor="item-notes"
-                  className="text-xs font-medium text-aether-text-muted tracking-[0.02em]"
+                  className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
                 >
                   Notes
                 </label>
