@@ -2,7 +2,7 @@
 
 import type { MaintenanceCompletion, MaintenanceItem, Task } from "@honeydew/core";
 import { calculateNextDueAt, getCurrentSeason, getSeasonalTasks } from "@honeydew/core";
-import { cn, HomePulse } from "@honeydew/ui";
+import { Card, CardContent, CardHeader, CardTitle, cn, HomePulse } from "@honeydew/ui";
 import { CalendarClock, CheckCircle2, Circle, ClipboardList, History, Leaf, ShieldCheck, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -375,24 +375,24 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mb-8">
-      <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
+    <Card className="mb-8">
+      <CardHeader className="flex flex-row items-center justify-between pb-3">
+        <CardTitle className="flex items-center gap-2 text-sm font-normal text-aether-text">
           {icon}
-          <h2 className="text-sm font-normal text-aether-text">{title}</h2>
+          {title}
           {count !== undefined && (
             <span className="text-xs font-light text-aether-text-muted">· {count}</span>
           )}
-        </div>
+        </CardTitle>
         <Link
           href={href}
           className="text-xs font-light text-aether-text-muted transition-colors hover:text-aether-forest"
         >
           See all →
         </Link>
-      </div>
-      <div className="rounded-2xl bg-card px-5 whisper-lift">{children}</div>
-    </section>
+      </CardHeader>
+      <CardContent className="px-5 pt-0">{children}</CardContent>
+    </Card>
   );
 }
 
