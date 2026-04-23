@@ -161,7 +161,7 @@ export default function DashboardPage() {
             <div className="py-3 text-center">
               <Link
                 href="/maintenance"
-                className="text-xs font-light text-muted-foreground hover:text-accent-foreground"
+                className="text-xs font-light text-muted-foreground hover:text-primary"
               >
                 See the rest
               </Link>
@@ -268,7 +268,7 @@ export default function DashboardPage() {
       ) : (
         <section className="mb-8">
           <p className="text-sm font-light text-muted-foreground">
-            <a href="/settings" className="text-accent-foreground underline underline-offset-4 hover:text-accent-foreground/80">
+            <a href="/settings" className="text-primary underline underline-offset-4 hover:text-primary/80">
               Set your climate zone
             </a>{" "}
             in settings to get seasonal maintenance tips.
@@ -386,7 +386,7 @@ function Section({
         </CardTitle>
         <Link
           href={href}
-          className="text-xs font-light text-muted-foreground transition-colors hover:text-accent-foreground"
+          className="text-xs font-light text-muted-foreground transition-colors hover:text-primary"
         >
           See all →
         </Link>
@@ -444,9 +444,9 @@ function MaintenanceRow({
         className={cn(
           "shrink-0 transition-colors",
           isOverdue
-            ? "text-destructive hover:text-accent-foreground"
-            : "text-muted-foreground hover:text-accent-foreground",
-          completing && "text-accent-foreground",
+            ? "text-destructive hover:text-primary"
+            : "text-muted-foreground hover:text-primary",
+          completing && "text-primary",
         )}
         aria-label={`Complete "${item.title}"`}
       >
@@ -497,8 +497,8 @@ function TaskRow({
         onClick={handleClick}
         disabled={completing}
         className={cn(
-          "shrink-0 transition-colors text-muted-foreground hover:text-accent-foreground",
-          completing && "text-accent-foreground",
+          "shrink-0 transition-colors text-muted-foreground hover:text-primary",
+          completing && "text-primary",
         )}
         aria-label={`Complete "${task.title}"`}
       >
@@ -544,7 +544,7 @@ function ActivityRow({ activity, now }: { activity: ActivityItem; now: Date }) {
 
   return (
     <div className="flex items-center gap-3 py-3 first:pt-4 last:pb-4">
-      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent-foreground" />
+      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />
       <span className="min-w-0 flex-1 truncate text-sm font-light text-muted-foreground">
         {activity.label}
       </span>
