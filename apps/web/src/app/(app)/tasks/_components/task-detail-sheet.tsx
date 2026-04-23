@@ -94,7 +94,7 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
               value={task.title}
               onSave={(v) => { if (v.trim()) tasksCollection.update(task.id, (draft) => { draft.title = v.trim(); draft.updatedAt = new Date(); }); }}
               placeholder="Task title"
-              className="text-2xl font-light tracking-[-0.02em] text-aether-text"
+              className="text-2xl font-light tracking-[-0.02em] text-foreground"
             />
           </SheetTitle>
         </SheetHeader>
@@ -105,7 +105,7 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
             <select
               value={task.status}
               onChange={(e) => { const v = e.target.value as Task["status"]; tasksCollection.update(task.id, (draft) => { draft.status = v; draft.updatedAt = new Date(); }); }}
-              className="rounded-full border border-aether-outline/40 bg-transparent px-3 py-1 text-xs text-aether-text focus:border-aether-mint focus:outline-none"
+              className="rounded-full border border-border/40 bg-transparent px-3 py-1 text-xs text-foreground focus:border-primary focus:outline-none"
             >
               <option value="todo">To do</option>
               <option value="in_progress">In progress</option>
@@ -115,7 +115,7 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
             <select
               value={task.priority}
               onChange={(e) => { const v = e.target.value as Task["priority"]; tasksCollection.update(task.id, (draft) => { draft.priority = v; draft.updatedAt = new Date(); }); }}
-              className="rounded-full border border-aether-outline/40 bg-transparent px-3 py-1 text-xs text-aether-text focus:border-aether-mint focus:outline-none"
+              className="rounded-full border border-border/40 bg-transparent px-3 py-1 text-xs text-foreground focus:border-primary focus:outline-none"
             >
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -142,10 +142,10 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
 
           {/* Documents */}
           <div className="space-y-3">
-            <h3 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">Documents</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Documents</h3>
 
             {docLinks.length === 0 ? (
-              <p className="text-sm font-light text-aether-text-muted">Nothing attached yet.</p>
+              <p className="text-sm font-light text-muted-foreground">Nothing attached yet.</p>
             ) : (
               <ul className="space-y-1.5">
                 {docLinks.map((link) => {
@@ -191,10 +191,10 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
 
           {/* Contractors */}
           <div className="space-y-3">
-            <h3 className="text-xs font-medium tracking-[0.02em] text-aether-text-muted">Contractors</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Contractors</h3>
 
             {contractorLinks.length === 0 ? (
-              <p className="text-sm font-light text-aether-text-muted">Nobody linked yet.</p>
+              <p className="text-sm font-light text-muted-foreground">Nobody linked yet.</p>
             ) : (
               <ul className="space-y-1.5">
                 {contractorLinks.map((link) => {
