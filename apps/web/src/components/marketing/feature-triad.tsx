@@ -22,7 +22,7 @@ export function FeatureTriad({ className }: FeatureTriadProps) {
         {featureTriad.map((feature) => {
           const Icon = ICONS[feature.icon];
           return (
-            <Card key={feature.title} className="flex flex-col gap-2 p-6">
+            <Card key={feature.title} className="p-6">
               <CardContent className="flex flex-col gap-4 p-0">
                 {Icon && <Icon className="h-6 w-6 text-primary" />}
                 <h3 className="font-sans text-xl font-semibold text-foreground">
