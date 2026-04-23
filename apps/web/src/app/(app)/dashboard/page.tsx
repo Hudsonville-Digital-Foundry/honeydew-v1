@@ -2,8 +2,8 @@
 
 import type { MaintenanceCompletion, MaintenanceItem, Task } from "@honeydew/core";
 import { calculateNextDueAt, getCurrentSeason, getSeasonalTasks } from "@honeydew/core";
-import { Card, CardContent, CardHeader, CardTitle, cn, HomePulse } from "@honeydew/ui";
-import { CalendarClock, CheckCircle2, Circle, ClipboardList, History, Leaf, ShieldCheck, Wrench } from "lucide-react";
+import { Badge, Card, CardContent, CardHeader, CardTitle, cn, HomePulse } from "@honeydew/ui";
+import { CalendarClock, CheckCircle2, Circle, ClipboardList, History, Home, Leaf, ShieldCheck, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -310,33 +310,33 @@ function SyncIndicator({
 }) {
   if (status === "idle") {
     return (
-      <span className="flex items-center gap-2 text-xs font-light text-aether-text-muted">
+      <Badge variant="secondary" className="flex items-center gap-2 font-light">
         <HomePulse />
         All in sync
-      </span>
+      </Badge>
     );
   }
   if (status === "syncing") {
     return (
-      <span className="flex items-center gap-2 text-xs font-light text-aether-text-muted">
+      <Badge variant="secondary" className="flex items-center gap-2 font-light">
         <HomePulse />
         Catching up
-      </span>
+      </Badge>
     );
   }
   if (status === "offline") {
     return (
-      <span className="flex items-center gap-2 text-xs font-light text-aether-text-muted">
-        <span className="h-2 w-2 rounded-full bg-aether-outline" />
+      <Badge variant="outline" className="flex items-center gap-2 font-light text-muted-foreground">
+        <span className="h-2 w-2 rounded-full bg-muted-foreground" />
         Saved locally
-      </span>
+      </Badge>
     );
   }
   return (
-    <span className="flex items-center gap-2 text-xs font-light text-destructive">
+    <Badge variant="outline" className="flex items-center gap-2 font-light text-destructive">
       <span className="h-2 w-2 rounded-full bg-destructive" />
       Sync error
-    </span>
+    </Badge>
   );
 }
 
@@ -353,11 +353,13 @@ function EmptyState({ nextItem }: { nextItem: MaintenanceItem | undefined }) {
   })();
 
   return (
-    <div className="flex flex-col items-center gap-4 py-24 text-center">
-      <HomePulse className="!h-3 !w-3" />
-      <p className="text-2xl font-light text-aether-text tracking-[-0.02em]">All caught up.</p>
-      <p className="max-w-xs text-sm font-light text-aether-text-muted">{tagline}</p>
-    </div>
+    <Card className="mb-8">
+      <CardContent className="flex flex-col items-center gap-4 py-16 text-center">
+        <Home className="h-8 w-8 text-muted-foreground/50" />
+        <p className="text-2xl font-light text-foreground tracking-[-0.02em]">All caught up.</p>
+        <p className="max-w-xs text-sm font-light text-muted-foreground">{tagline}</p>
+      </CardContent>
+    </Card>
   );
 }
 
