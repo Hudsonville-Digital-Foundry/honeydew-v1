@@ -1,0 +1,4 @@
+{"type":"server-started","port":57117,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:57117","screen_dir":"/Users/mmcnees/Developer/honeydew/.claude/worktrees/practical-haslett-e98116/.superpowers/brainstorm/31392-1776962321/content","state_dir":"/Users/mmcnees/Developer/honeydew/.claude/worktrees/practical-haslett-e98116/.superpowers/brainstorm/31392-1776962321/state"}
+{"type":"screen-added","file":"/Users/mmcnees/Developer/honeydew/.claude/worktrees/practical-haslett-e98116/.superpowers/brainstorm/31392-1776962321/content/q1-scope.html"}
+{"type":"screen-added","file":"/Users/mmcnees/Developer/honeydew/.claude/worktrees/practical-haslett-e98116/.superpowers/brainstorm/31392-1776962321/content/q1-scope-v2.html"}
+{"type":"server-stopped","reason":"idle timeout"}

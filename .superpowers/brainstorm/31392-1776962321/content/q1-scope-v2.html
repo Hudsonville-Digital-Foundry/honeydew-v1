@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f8f9fa;
+      color: #1a1a1a;
+      padding: 2rem;
+      line-height: 1.5;
+    }
+    h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 0.5rem; color: #1a1a1a; }
+    .subtitle { color: #555; margin-bottom: 1.5rem; font-size: 0.95rem; }
+    .options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .option {
+      background: #ffffff;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .option:hover { border-color: #0071e3; }
+    .option.selected { background: #e8f4fd; border-color: #0071e3; }
+    .letter {
+      background: #eee;
+      color: #555;
+      width: 1.75rem; height: 1.75rem;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .option.selected .letter { background: #0071e3; color: white; }
+    .content h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.15rem; color: #1a1a1a; }
+    .content p { color: #555; font-size: 0.85rem; }
+    .footer { margin-top: 1.5rem; text-align: center; font-size: 0.75rem; color: #888; }
+  </style>
+</head>
+<body>
+  <h2>How much should the landing page change?</h2>
+  <p class="subtitle">The current page has a strong identity — moody, minimal, glassmorphic. How much of that carries over into the Kodama Grove theme?</p>
+
+  <div class="options">
+    <div class="option" data-choice="a" onclick="this.classList.toggle('selected')">
+      <div class="letter">A</div>
+      <div class="content">
+        <h3>Retokenize only</h3>
+        <p>Keep the exact same sections, layouts, and components. Just swap the Aether Mist tokens for Kodama Grove tokens — new colors, new feel, same structure. Fastest path.</p>
+      </div>
+    </div>
+    <div class="option" data-choice="b" onclick="this.classList.toggle('selected')">
+      <div class="letter">B</div>
+      <div class="content">
+        <h3>Retokenize + refine</h3>
+        <p>Swap tokens, then selectively redesign sections that feel off with the new palette — probably Hero, Pricing, and FeatureTriad. Keep what works (ProductStory, Nav, Footer).</p>
+      </div>
+    </div>
+    <div class="option" data-choice="c" onclick="this.classList.toggle('selected')">
+      <div class="letter">C</div>
+      <div class="content">
+        <h3>Full redesign</h3>
+        <p>Start fresh with the new theme as the creative foundation. New section layouts, new copy rhythm, new component choices. Aether Mist sections are reference, not constraints.</p>
+      </div>
+    </div>
+  </div>
+  <p class="footer">Click to select, then reply in the terminal</p>
+</body>
+</html>
