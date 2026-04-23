@@ -47,7 +47,7 @@ export default function PrivacyPage() {
         respond within five business days.
       </p>
 
-      <p className="text-xs text-aether-text-muted/70">
+      <p className="text-xs text-muted-foreground/70">
         Last updated: 2026-04-15. Placeholder version pending formal policy.
       </p>
     </LegalPage>

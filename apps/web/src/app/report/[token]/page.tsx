@@ -1,4 +1,3 @@
-import { HomePulse } from "@honeydew/ui";
 import {
   contractors,
   documents,
@@ -57,8 +56,8 @@ function ProfileField({
   if (value == null || value === "") return null;
   return (
     <div className="py-2">
-      <dt className="text-xs font-light text-aether-text-muted">{label}</dt>
-      <dd className="text-sm font-normal text-aether-text">{String(value)}</dd>
+      <dt className="text-xs font-light text-muted-foreground">{label}</dt>
+      <dd className="text-sm font-normal text-foreground">{String(value)}</dd>
     </div>
   );
 }
@@ -103,18 +102,17 @@ export default async function ReportPage({
   // 2. Revoked or expired — show a simple message
   if (link.revokedAt || link.expiresAt < new Date()) {
     return (
-      <div className="bg-aether-mist min-h-screen flex items-center justify-center">
+      <div className="bg-background min-h-screen flex items-center justify-center">
         <div className="text-center max-w-sm">
           <div className="flex items-center justify-center gap-2 mb-6">
-            <HomePulse />
-            <span className="text-base font-normal text-aether-text">
+            <span className="text-base font-normal text-foreground">
               honeydew
             </span>
           </div>
-          <h1 className="text-2xl font-light text-aether-text mb-3">
+          <h1 className="font-serif text-2xl font-light text-foreground mb-3">
             Report Expired
           </h1>
-          <p className="text-sm font-light text-aether-text-muted">
+          <p className="text-sm font-light text-muted-foreground">
             This home report link is no longer active. Please ask the homeowner
             to generate a new one.
           </p>
@@ -228,21 +226,20 @@ export default async function ReportPage({
   // ---------------------------------------------------------------------------
 
   return (
-    <div className="bg-aether-mist min-h-screen">
+    <div className="bg-background min-h-screen">
       <div className="report-container max-w-3xl mx-auto px-6 py-12">
         {/* Header */}
         <header className="mb-12">
           <div className="flex items-center gap-2 mb-6">
-            <HomePulse />
-            <span className="text-base font-normal text-aether-text">
+            <span className="text-base font-normal text-foreground">
               honeydew
             </span>
           </div>
-          <h1 className="text-4xl font-light text-aether-text tracking-[-0.03em] mb-2">
+          <h1 className="font-serif text-4xl font-light text-foreground tracking-[-0.03em] mb-2">
             {home.name}
           </h1>
           {home.address && (
-            <p className="text-lg font-light text-aether-text-muted">
+            <p className="text-lg font-light text-muted-foreground">
               {home.address}
             </p>
           )}
@@ -250,10 +247,10 @@ export default async function ReportPage({
 
         {/* Home Profile */}
         <section className="report-section mb-12">
-          <h2 className="report-section-header text-2xl font-light text-aether-text tracking-[-0.02em] mb-6">
+          <h2 className="report-section-header font-serif text-2xl font-light text-foreground tracking-[-0.02em] mb-6">
             Home Profile
           </h2>
-          <div className="rounded-2xl bg-card px-6 py-5 whisper-lift">
+          <div className="rounded-2xl bg-card px-6 py-5 shadow-sm">
             <dl className="grid grid-cols-2 gap-x-8">
               <ProfileField
                 label="Home Type"
@@ -298,7 +295,7 @@ export default async function ReportPage({
         {/* Rooms & Inventory */}
         {hasRoomsOrInventory && (
           <section className="report-section mb-12">
-            <h2 className="report-section-header text-2xl font-light text-aether-text tracking-[-0.02em] mb-6">
+            <h2 className="report-section-header font-serif text-2xl font-light text-foreground tracking-[-0.02em] mb-6">
               Rooms &amp; Inventory
             </h2>
             <div className="space-y-4">
@@ -307,18 +304,18 @@ export default async function ReportPage({
                 return (
                   <div
                     key={room.id}
-                    className="rounded-2xl bg-card px-6 py-5 whisper-lift"
+                    className="rounded-2xl bg-card px-6 py-5 shadow-sm"
                   >
-                    <h3 className="text-base font-medium text-aether-text mb-1">
+                    <h3 className="text-base font-medium text-foreground mb-1">
                       {room.name}
                     </h3>
                     {room.floor && (
-                      <p className="text-xs font-light text-aether-text-muted mb-3">
+                      <p className="text-xs font-light text-muted-foreground mb-3">
                         {room.floor}
                       </p>
                     )}
                     {items.length > 0 && (
-                      <div className="divide-y divide-aether-outline/10">
+                      <div className="divide-y divide-border/10">
                         {items.map((item) => (
                           <InventoryItemRow
                             key={item.id}
@@ -337,11 +334,11 @@ export default async function ReportPage({
                 const unassigned = inventoryByRoom.get(null) ?? [];
                 if (unassigned.length === 0) return null;
                 return (
-                  <div className="rounded-2xl bg-card px-6 py-5 whisper-lift">
-                    <h3 className="text-base font-medium text-aether-text mb-3">
+                  <div className="rounded-2xl bg-card px-6 py-5 shadow-sm">
+                    <h3 className="text-base font-medium text-foreground mb-3">
                       Other
                     </h3>
-                    <div className="divide-y divide-aether-outline/10">
+                    <div className="divide-y divide-border/10">
                       {unassigned.map((item) => (
                         <InventoryItemRow
                           key={item.id}
@@ -360,7 +357,7 @@ export default async function ReportPage({
         {/* Maintenance */}
         {hasMaintenance && (
           <section className="report-section mb-12">
-            <h2 className="report-section-header text-2xl font-light text-aether-text tracking-[-0.02em] mb-6">
+            <h2 className="report-section-header font-serif text-2xl font-light text-foreground tracking-[-0.02em] mb-6">
               Maintenance
             </h2>
             <div className="space-y-4">
@@ -375,24 +372,24 @@ export default async function ReportPage({
                 return (
                   <div
                     key={item.id}
-                    className="rounded-2xl bg-card px-6 py-5 whisper-lift"
+                    className="rounded-2xl bg-card px-6 py-5 shadow-sm"
                   >
                     <div className="flex items-start justify-between gap-4 mb-1">
-                      <h3 className="text-base font-medium text-aether-text">
+                      <h3 className="text-base font-medium text-foreground">
                         {item.title}
                       </h3>
                       {item.nextDueAt && (
-                        <span className="text-xs font-light text-aether-text-muted whitespace-nowrap">
+                        <span className="text-xs font-light text-muted-foreground whitespace-nowrap">
                           {daysUntil(item.nextDueAt)}
                         </span>
                       )}
                     </div>
                     {item.description && (
-                      <p className="text-sm font-light text-aether-text-muted mb-2">
+                      <p className="text-sm font-light text-muted-foreground mb-2">
                         {item.description}
                       </p>
                     )}
-                    <p className="text-xs font-light text-aether-text-muted">
+                    <p className="text-xs font-light text-muted-foreground">
                       Every {item.intervalValue}{" "}
                       {item.intervalType === "seasonal"
                         ? item.season
@@ -406,8 +403,8 @@ export default async function ReportPage({
 
                     {/* Completion history */}
                     {itemCompletions.length > 0 && (
-                      <div className="mt-4 pt-3 border-t border-aether-outline/10">
-                        <p className="text-xs font-light text-aether-text-muted mb-2">
+                      <div className="mt-4 pt-3 border-t border-border/10">
+                        <p className="text-xs font-light text-muted-foreground mb-2">
                           History
                         </p>
                         <div className="space-y-2">
@@ -418,9 +415,9 @@ export default async function ReportPage({
                             return (
                               <div
                                 key={comp.id}
-                                className="text-xs font-light text-aether-text"
+                                className="text-xs font-light text-foreground"
                               >
-                                <span className="text-aether-text-muted">
+                                <span className="text-muted-foreground">
                                   {formatDate(comp.completedAt)}
                                 </span>
                                 {contractor && (
@@ -432,7 +429,7 @@ export default async function ReportPage({
                                   </span>
                                 )}
                                 {comp.notes && (
-                                  <span className="text-aether-text-muted">
+                                  <span className="text-muted-foreground">
                                     {" "}
                                     — {comp.notes}
                                   </span>
@@ -453,34 +450,34 @@ export default async function ReportPage({
         {/* Contractors */}
         {hasContractors && (
           <section className="report-section mb-12">
-            <h2 className="report-section-header text-2xl font-light text-aether-text tracking-[-0.02em] mb-6">
+            <h2 className="report-section-header font-serif text-2xl font-light text-foreground tracking-[-0.02em] mb-6">
               Contractors
             </h2>
-            <div className="rounded-2xl bg-card px-6 py-5 whisper-lift">
-              <div className="divide-y divide-aether-outline/10">
+            <div className="rounded-2xl bg-card px-6 py-5 shadow-sm">
+              <div className="divide-y divide-border/10">
                 {contractorRows.map((c) => (
                   <div key={c.id} className="py-3 first:pt-4 last:pb-4">
-                    <p className="text-sm font-normal text-aether-text">
+                    <p className="text-sm font-normal text-foreground">
                       {c.name}
                     </p>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1">
                       {c.company && (
-                        <span className="text-xs font-light text-aether-text-muted">
+                        <span className="text-xs font-light text-muted-foreground">
                           {c.company}
                         </span>
                       )}
                       {c.specialty && (
-                        <span className="text-xs font-light text-aether-text-muted">
+                        <span className="text-xs font-light text-muted-foreground">
                           {c.specialty}
                         </span>
                       )}
                       {c.phone && (
-                        <span className="text-xs font-light text-aether-text-muted">
+                        <span className="text-xs font-light text-muted-foreground">
                           {c.phone}
                         </span>
                       )}
                       {c.email && (
-                        <span className="text-xs font-light text-aether-text-muted">
+                        <span className="text-xs font-light text-muted-foreground">
                           {c.email}
                         </span>
                       )}
@@ -495,26 +492,26 @@ export default async function ReportPage({
         {/* Documents */}
         {hasDocuments && (
           <section className="report-section mb-12">
-            <h2 className="report-section-header text-2xl font-light text-aether-text tracking-[-0.02em] mb-6">
+            <h2 className="report-section-header font-serif text-2xl font-light text-foreground tracking-[-0.02em] mb-6">
               Documents
             </h2>
-            <div className="rounded-2xl bg-card px-6 py-5 whisper-lift">
-              <div className="divide-y divide-aether-outline/10">
+            <div className="rounded-2xl bg-card px-6 py-5 shadow-sm">
+              <div className="divide-y divide-border/10">
                 {documentRows.map((doc) => (
                   <div
                     key={doc.id}
                     className="py-3 first:pt-4 last:pb-4 flex items-center justify-between gap-4"
                   >
                     <div>
-                      <p className="text-sm font-normal text-aether-text">
+                      <p className="text-sm font-normal text-foreground">
                         {doc.name}
                       </p>
-                      <p className="text-xs font-light text-aether-text-muted mt-0.5">
+                      <p className="text-xs font-light text-muted-foreground mt-0.5">
                         Uploaded {formatDate(doc.createdAt)}
                       </p>
                     </div>
                     {doc.category && (
-                      <span className="text-[10px] font-light text-aether-text-muted bg-aether-mist px-2 py-0.5 rounded-full whitespace-nowrap">
+                      <span className="text-[10px] font-light text-muted-foreground bg-secondary/40 px-2 py-0.5 rounded-full whitespace-nowrap">
                         {formatEnumLabel(doc.category)}
                       </span>
                     )}
@@ -528,29 +525,29 @@ export default async function ReportPage({
         {/* Fixture Plants */}
         {hasPlants && (
           <section className="report-section mb-12">
-            <h2 className="report-section-header text-2xl font-light text-aether-text tracking-[-0.02em] mb-6">
+            <h2 className="report-section-header font-serif text-2xl font-light text-foreground tracking-[-0.02em] mb-6">
               Fixture Plants
             </h2>
-            <div className="rounded-2xl bg-card px-6 py-5 whisper-lift">
-              <div className="divide-y divide-aether-outline/10">
+            <div className="rounded-2xl bg-card px-6 py-5 shadow-sm">
+              <div className="divide-y divide-border/10">
                 {plantRows.map((p) => {
                   const room = p.roomId ? roomById.get(p.roomId) : null;
                   return (
                     <div key={p.id} className="py-3 first:pt-4 last:pb-4">
-                      <p className="text-sm font-normal text-aether-text">
+                      <p className="text-sm font-normal text-foreground">
                         {p.name}
                       </p>
                       <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1">
                         {p.species && (
-                          <span className="text-xs font-light text-aether-text-muted">
+                          <span className="text-xs font-light text-muted-foreground">
                             {p.species}
                           </span>
                         )}
-                        <span className="text-xs font-light text-aether-text-muted">
+                        <span className="text-xs font-light text-muted-foreground">
                           {formatEnumLabel(p.type)}
                         </span>
                         {room && (
-                          <span className="text-xs font-light text-aether-text-muted">
+                          <span className="text-xs font-light text-muted-foreground">
                             {room.name}
                           </span>
                         )}
@@ -564,12 +561,12 @@ export default async function ReportPage({
         )}
 
         {/* Footer */}
-        <footer className="mt-16 pt-8 border-t border-aether-outline/20 text-center">
-          <p className="text-xs font-light text-aether-text-muted">
+        <footer className="mt-16 pt-8 border-t border-border/20 text-center">
+          <p className="text-xs font-light text-muted-foreground">
             This report was generated by Honeydew — the quiet operating system
             for your home.
           </p>
-          <p className="text-[10px] font-light text-aether-outline mt-2">
+          <p className="text-[10px] font-light text-muted-foreground mt-2">
             Generated{" "}
             {link.createdAt.toLocaleDateString("en-US", {
               month: "short",
@@ -628,13 +625,13 @@ function InventoryItemRow({
 
   return (
     <div className="py-3 first:pt-4 last:pb-4">
-      <p className="text-sm font-normal text-aether-text">{item.name}</p>
+      <p className="text-sm font-normal text-foreground">{item.name}</p>
       {details.length > 0 && (
         <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1">
           {details.map((d, i) => (
             <span
               key={`${item.id}-${i}`}
-              className="text-xs font-light text-aether-text-muted"
+              className="text-xs font-light text-muted-foreground"
             >
               {d}
             </span>
@@ -646,7 +643,7 @@ function InventoryItemRow({
           {itemWarranties.map((w) => (
             <div
               key={w.id}
-              className="text-xs font-light text-aether-text-muted"
+              className="text-xs font-light text-muted-foreground"
             >
               Warranty: {w.name}
               {w.provider && <> &middot; {w.provider}</>} &middot;{" "}

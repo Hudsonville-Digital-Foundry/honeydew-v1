@@ -6,7 +6,7 @@ import { useState } from "react";
 import { signUp } from "@/lib/auth-client";
 
 const ghostInputClass =
-  "w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text placeholder:text-aether-text-muted focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors";
+  "w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -32,17 +32,17 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="w-full max-w-sm rounded-2xl bg-card p-10 quiet-shadow">
+    <div className="w-full max-w-sm rounded-2xl bg-card p-10 shadow-sm">
       <div className="mb-8">
-        <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Make a home.</h1>
-        <p className="mt-2 text-sm font-light text-aether-text-muted">
+        <h1 className="font-serif text-3xl font-light text-foreground tracking-[-0.02em]">Make a home.</h1>
+        <p className="mt-2 text-sm font-light text-muted-foreground">
           Honeydew is the quiet OS for the place you live.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <label htmlFor="name" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+          <label htmlFor="name" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
             Your name
           </label>
           <input
@@ -57,7 +57,7 @@ export default function RegisterPage() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="email" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+          <label htmlFor="email" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
             Email
           </label>
           <input
@@ -72,7 +72,7 @@ export default function RegisterPage() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="password" className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+          <label htmlFor="password" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
             Password
           </label>
           <input
@@ -85,7 +85,7 @@ export default function RegisterPage() {
             onChange={(e) => setPassword(e.target.value)}
             className={ghostInputClass}
           />
-          <p className="text-xs font-light text-aether-text-muted">At least 8 characters.</p>
+          <p className="text-xs font-light text-muted-foreground">At least 8 characters.</p>
         </div>
 
         {error && <p className="text-sm font-light text-destructive">{error}</p>}
@@ -93,15 +93,15 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 w-full rounded-full bg-aether-forest px-6 py-3 text-sm font-medium text-white transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+          className="mt-2 w-full rounded-full bg-primary px-6 py-3 text-sm font-medium text-white transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
         >
           {loading ? "Setting things up…" : "Continue"}
         </button>
       </form>
 
-      <p className="mt-8 text-center text-sm font-light text-aether-text-muted">
+      <p className="mt-8 text-center text-sm font-light text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/login" className="text-aether-forest underline underline-offset-4 hover:text-aether-mint">
+        <Link href="/login" className="text-primary underline underline-offset-4 hover:text-primary/80">
           Sign in
         </Link>
       </p>
