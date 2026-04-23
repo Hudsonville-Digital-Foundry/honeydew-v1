@@ -85,7 +85,7 @@ export function Sidebar({ homeName, homeId: _homeId }: { homeName: string; homeI
   );
 }
 
-// Mobile bottom tab bar — floating glass pill
+// Mobile bottom tab bar
 const mobileNavItems = [
   { href: "/dashboard", label: "Home", icon: Gauge },
   { href: "/tasks", label: "Tasks", icon: CheckSquare },
