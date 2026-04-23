@@ -10,6 +10,22 @@
         "typescript": "^5.8.0",
       },
     },
+    "apps/notifications": {
+      "name": "@honeydew/notifications",
+      "version": "0.0.0",
+      "dependencies": {
+        "@honeydew/core": "workspace:*",
+        "@honeydew/db": "workspace:*",
+        "drizzle-orm": "^0.45.2",
+        "hono": "^4.7.0",
+      },
+      "devDependencies": {
+        "@cloudflare/workers-types": "^4.0.0",
+        "@honeydew/tsconfig": "workspace:*",
+        "typescript": "^5.8.0",
+        "wrangler": "^4.0.0",
+      },
+    },
     "apps/sync-engine": {
       "name": "@honeydew/sync-engine",
       "version": "0.0.0",
@@ -385,6 +401,8 @@
     "@honeydew/core": ["@honeydew/core@workspace:packages/core"],
 
     "@honeydew/db": ["@honeydew/db@workspace:packages/db"],
+
+    "@honeydew/notifications": ["@honeydew/notifications@workspace:apps/notifications"],
 
     "@honeydew/sync-client": ["@honeydew/sync-client@workspace:packages/sync-client"],
 
