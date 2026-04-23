@@ -1,8 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
+import { Button, cn } from "@honeydew/ui";
 import { hero } from "@/data/marketing";
-import { HomePulse } from "./home-pulse";
-import { MaterialIcon } from "./material-icon";
 
 interface HeroProps {
   readonly className?: string;
@@ -10,61 +8,48 @@ interface HeroProps {
 
 export function Hero({ className }: HeroProps) {
   return (
-    <section className={`relative overflow-hidden px-6 pt-44 pb-32 ${className ?? ""}`}>
-      <div aria-hidden className="absolute inset-0 -z-10 mesh-gradient" />
+    <section
+      className={cn(
+        "relative overflow-hidden px-6 py-24 md:py-32",
+        className,
+      )}
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_60%_40%,hsl(var(--color-accent)/0.4)_0%,transparent_70%)]"
+      />
 
-      <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
-        <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-aether-outline/40 bg-white/50 px-4 py-1 text-[11px] font-medium tracking-widest text-aether-text-muted uppercase">
-          {hero.badge}
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-16 md:grid-cols-2">
+        {/* Left: copy */}
+        <div className="flex flex-col items-start gap-8">
+          <h1 className="font-serif text-5xl font-semibold leading-tight text-foreground md:text-6xl">
+            {hero.headline}
+          </h1>
+          <p className="max-w-md font-sans text-lg leading-relaxed text-muted-foreground">
+            {hero.subhead}
+          </p>
+          <Button asChild size="lg">
+            <Link href={hero.primaryCta.href}>{hero.primaryCta.label}</Link>
+          </Button>
         </div>
 
-        <h1 className="mb-8 text-6xl leading-[1.05] font-light text-aether-text tight-tracking md:text-8xl">
-          {hero.headline}
-        </h1>
-
-        <p className="mb-12 max-w-2xl text-lg leading-relaxed font-light text-aether-text-muted md:text-xl">
-          {hero.subhead}
-        </p>
-
-        <div className="flex flex-col items-center gap-6 md:flex-row">
-          <Link
-            href={hero.primaryCta.href}
-            className="rounded-full bg-aether-forest px-8 py-4 text-base font-medium text-white transition-transform duration-300 hover:scale-105 active:scale-95"
-          >
-            {hero.primaryCta.label}
-          </Link>
-          <Link
-            href={hero.secondaryCta.href}
-            className="flex items-center gap-2 rounded-full px-8 py-4 text-base font-light text-aether-text transition-colors hover:bg-white/40"
-          >
-            {hero.secondaryCta.label}
-            <MaterialIcon name="arrow_downward" className="text-sm" />
-          </Link>
-        </div>
-      </div>
-
-      <div className="relative mx-auto mt-24 max-w-6xl">
-        <div className="relative z-10 flex items-end justify-center">
-          <div className="group relative">
-            <div className="absolute -top-12 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/40 glass-surface px-4 py-2 text-xs font-medium soft-float">
-              <HomePulse />
-              <span>{hero.syncBadge}</span>
+        {/* Right: editorial illustration */}
+        <div aria-hidden className="relative hidden md:flex md:items-center md:justify-center">
+          <div className="relative h-80 w-80">
+            {/* Layered parchment shapes suggesting depth and record */}
+            <div className="absolute inset-8 rotate-6 rounded-2xl bg-card shadow-md" />
+            <div className="absolute inset-6 rotate-3 rounded-2xl bg-accent/60 shadow-md" />
+            <div className="absolute inset-4 rounded-2xl bg-card shadow-lg">
+              <div className="flex h-full flex-col justify-center gap-3 p-8">
+                <div className="h-2 w-3/4 rounded-full bg-primary/30" />
+                <div className="h-2 w-1/2 rounded-full bg-primary/20" />
+                <div className="mt-2 h-2 w-2/3 rounded-full bg-muted-foreground/20" />
+                <div className="h-2 w-1/3 rounded-full bg-muted-foreground/15" />
+                <div className="h-2 w-3/5 rounded-full bg-muted-foreground/15" />
+              </div>
             </div>
-            <Image
-              src={hero.deviceImage.src}
-              alt={hero.deviceImage.alt}
-              width={1600}
-              height={1000}
-              priority
-              unoptimized
-              className="rounded-2xl quiet-shadow opacity-95 transition-opacity duration-700 group-hover:opacity-100"
-            />
           </div>
         </div>
-        <div
-          aria-hidden
-          className="absolute top-1/2 left-1/2 -z-10 h-full w-full -translate-x-1/2 -translate-y-1/2 rounded-full bg-aether-mesh-mint/20 blur-[120px]"
-        />
       </div>
     </section>
   );
