@@ -102,8 +102,7 @@ export function TaskRow({ task, onClick }: Props) {
             <span
               className={cn("text-xs font-light", {
                 "text-destructive": due.variant === "overdue",
-                "text-destructive": due.variant === "today",
-                "text-warning": due.variant === "soon",
+                "text-warning": due.variant === "soon" || due.variant === "today",
                 "text-muted-foreground": due.variant === "normal",
               })}
             >
