@@ -16,7 +16,7 @@ export function Hero({ className }: HeroProps) {
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_60%_40%,hsl(var(--color-accent)/0.4)_0%,transparent_70%)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_60%_40%,oklch(0.8361_0.0713_90.3269/0.4)_0%,transparent_70%)]"
       />
 
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-16 md:grid-cols-2">
