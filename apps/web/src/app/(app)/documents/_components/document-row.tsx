@@ -58,11 +58,11 @@ export function DocumentRow({ doc, onDeleted, onClick }: Props) {
       onKeyDown={(e) => e.key === "Enter" && onClick()}
       className={cn("group flex cursor-pointer items-center gap-3 py-4 first:pt-5 last:pb-5", deleting && "opacity-50")}
     >
-      <Icon className="text-aether-text-muted h-5 w-5 shrink-0" />
+      <Icon className="text-muted-foreground h-5 w-5 shrink-0" />
 
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-normal text-aether-text">{doc.name}</p>
-        <p className="text-xs font-light text-aether-text-muted">
+        <p className="truncate text-sm font-normal text-foreground">{doc.name}</p>
+        <p className="text-xs font-light text-muted-foreground">
           {fileTypeLabel(doc.mimeType)} · {formatFileSize(doc.size)} ·{" "}
           {createdAt.toLocaleDateString("en-US", {
             month: "short",
@@ -73,7 +73,7 @@ export function DocumentRow({ doc, onDeleted, onClick }: Props) {
       </div>
 
       {doc.category && (
-        <span className="shrink-0 rounded-full bg-aether-stone-high px-2.5 py-0.5 text-[10px] font-medium tracking-[0.02em] text-aether-text-muted">
+        <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-[10px] font-medium tracking-[0.02em] text-muted-foreground">
           {CATEGORY_LABELS[doc.category] ?? doc.category}
         </span>
       )}
@@ -84,7 +84,7 @@ export function DocumentRow({ doc, onDeleted, onClick }: Props) {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="text-aether-text-muted hover:text-aether-forest rounded p-1 transition-colors"
+          className="text-muted-foreground hover:text-primary rounded p-1 transition-colors"
           title="Open"
         >
           <ExternalLink className="h-4 w-4" />
@@ -93,7 +93,7 @@ export function DocumentRow({ doc, onDeleted, onClick }: Props) {
           type="button"
           onClick={handleDelete}
           disabled={deleting}
-          className="text-aether-text-muted hover:text-destructive rounded p-1 transition-colors"
+          className="text-muted-foreground hover:text-destructive rounded p-1 transition-colors"
           title="Delete"
         >
           <Trash2 className="h-4 w-4" />

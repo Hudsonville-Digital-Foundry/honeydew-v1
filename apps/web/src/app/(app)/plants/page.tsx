@@ -40,8 +40,8 @@ export default function PlantsPage() {
     <div className="mx-auto max-w-2xl p-6 md:p-8">
       <div className="mb-8 flex items-end justify-between">
         <div>
-          <h1 className="text-3xl font-light text-aether-text tracking-[-0.02em]">Plants</h1>
-          <p className="mt-1 text-sm font-light text-aether-text-muted">
+          <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Plants</h1>
+          <p className="mt-1 text-sm font-light text-muted-foreground">
             {plants.length === 0
               ? "Nothing growing yet"
               : `${plants.length} ${plants.length === 1 ? "plant" : "plants"} in the home`}
@@ -52,8 +52,8 @@ export default function PlantsPage() {
 
       {plants.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-24 text-center">
-          <p className="text-2xl font-light text-aether-text tracking-[-0.02em]">No plants yet.</p>
-          <p className="max-w-sm text-sm font-light text-aether-text-muted">
+          <p className="text-2xl font-light text-foreground tracking-[-0.02em]">No plants yet.</p>
+          <p className="max-w-sm text-sm font-light text-muted-foreground">
             The basil on the sill, the fig by the window — start with whichever one you keep
             forgetting to water.
           </p>
@@ -61,7 +61,7 @@ export default function PlantsPage() {
       )}
 
       {sorted.length > 0 && (
-        <div className="rounded-2xl bg-card px-5 whisper-lift">
+        <div className="rounded-2xl bg-card px-5 shadow-sm">
           {sorted.map((plant) => (
             <PlantRow
               key={plant.id}

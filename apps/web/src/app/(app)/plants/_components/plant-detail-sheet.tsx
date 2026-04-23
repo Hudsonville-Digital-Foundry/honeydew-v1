@@ -120,7 +120,7 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                 }
               }}
               placeholder="Plant name"
-              className="text-2xl font-light tracking-[-0.02em] text-aether-text"
+              className="text-2xl font-light tracking-[-0.02em] text-foreground"
             />
           </SheetTitle>
         </SheetHeader>
@@ -133,7 +133,7 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                 {plant.type.replace(/_/g, " ")}
               </Badge>
               {plant.isEdible && (
-                <Badge variant="outline" className="text-aether-mint">
+                <Badge variant="outline" className="text-primary">
                   Edible
                 </Badge>
               )}
@@ -150,7 +150,7 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                   })
                 }
                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
-                  plant.isFixture ? "bg-aether-mint" : "bg-input"
+                  plant.isFixture ? "bg-primary" : "bg-input"
                 }`}
               >
                 <span
@@ -180,7 +180,7 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                   draft.updatedAt = new Date();
                 })
               }
-              className="w-full border-0 border-b border-aether-outline/40 bg-transparent px-0 py-2 text-sm text-aether-text focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors"
+              className="w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
             >
               <option value="">No room</option>
               {rooms
@@ -271,8 +271,8 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                               isOverdue(task)
                                 ? "font-medium text-destructive"
                                 : isDueSoon(task)
-                                  ? "font-medium text-aether-overdue"
-                                  : "text-aether-text-muted"
+                                  ? "font-medium text-warning"
+                                  : "text-muted-foreground"
                             }`}
                           >
                             {isOverdue(task) ? "Overdue · " : ""}
@@ -432,7 +432,7 @@ function AddCareTaskInline({ onAdd }: AddCareTaskInlineProps) {
         <button
           type="submit"
           disabled={!title.trim()}
-          className="rounded-full bg-aether-forest px-4 py-1.5 text-xs font-medium text-white transition-transform hover:scale-[1.02] disabled:opacity-50"
+          className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-white transition-transform hover:scale-[1.02] disabled:opacity-50"
         >
           Add
         </button>
@@ -579,7 +579,7 @@ function LogHarvestForm({ onLog }: LogHarvestFormProps) {
       />
       <button
         type="submit"
-        className="rounded-full bg-aether-forest px-4 py-1.5 text-xs font-medium text-white transition-transform hover:scale-[1.02]"
+        className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-white transition-transform hover:scale-[1.02]"
       >
         Log harvest
       </button>
