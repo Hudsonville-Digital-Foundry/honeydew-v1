@@ -65,10 +65,10 @@ export function HomeSettings({ home }: { home: Home }) {
     <div className="space-y-10">
       {/* Identity */}
       <section>
-        <h2 className="mb-4 text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+        <h2 className="mb-4 text-xs font-medium text-muted-foreground tracking-[0.02em]">
           Identity
         </h2>
-        <div className="rounded-2xl bg-card px-5 whisper-lift">
+        <div className="rounded-2xl bg-card px-5 shadow-sm">
           <Row label="Name">
             <EditableField
               value={home.name}
@@ -88,13 +88,13 @@ export function HomeSettings({ home }: { home: Home }) {
 
       {/* About this home */}
       <section>
-        <h2 className="mb-4 text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+        <h2 className="mb-4 text-xs font-medium text-muted-foreground tracking-[0.02em]">
           About this home
         </h2>
-        <div className="rounded-2xl bg-card px-5 whisper-lift">
+        <div className="rounded-2xl bg-card px-5 shadow-sm">
           {/* Home type pills */}
           <div className="py-4 first:pt-5">
-            <span className="mb-3 block text-sm font-normal text-aether-text-muted">Type</span>
+            <span className="mb-3 block text-sm font-normal text-muted-foreground">Type</span>
             <PillSelector
               options={HOME_TYPES}
               value={home.homeType}
@@ -147,7 +147,7 @@ export function HomeSettings({ home }: { home: Home }) {
 
           {/* System pills */}
           <div className="py-4">
-            <span className="mb-3 block text-sm font-normal text-aether-text-muted">Heating</span>
+            <span className="mb-3 block text-sm font-normal text-muted-foreground">Heating</span>
             <PillSelector
               options={HEATING_TYPES}
               value={home.heatingType}
@@ -156,7 +156,7 @@ export function HomeSettings({ home }: { home: Home }) {
           </div>
 
           <div className="py-4">
-            <span className="mb-3 block text-sm font-normal text-aether-text-muted">Cooling</span>
+            <span className="mb-3 block text-sm font-normal text-muted-foreground">Cooling</span>
             <PillSelector
               options={COOLING_TYPES}
               value={home.coolingType}
@@ -165,7 +165,7 @@ export function HomeSettings({ home }: { home: Home }) {
           </div>
 
           <div className="py-4">
-            <span className="mb-3 block text-sm font-normal text-aether-text-muted">Roof</span>
+            <span className="mb-3 block text-sm font-normal text-muted-foreground">Roof</span>
             <PillSelector
               options={ROOF_TYPES}
               value={home.roofType}
@@ -175,11 +175,11 @@ export function HomeSettings({ home }: { home: Home }) {
 
           <div className="flex flex-col gap-2 py-4 pb-5">
             <div className="flex items-center gap-4">
-              <span className="w-24 shrink-0 text-sm font-normal text-aether-text-muted">Climate zone</span>
+              <span className="w-24 shrink-0 text-sm font-normal text-muted-foreground">Climate zone</span>
               <select
                 value={home.climateZone ?? ""}
                 onChange={(e) => save("climateZone", e.target.value || null)}
-                className="flex-1 border-0 border-b border-aether-outline/40 bg-transparent px-0 py-1 text-sm text-aether-text focus:border-aether-mint focus:border-b-2 focus:outline-none transition-colors"
+                className="flex-1 border-0 border-b border-border bg-transparent px-0 py-1 text-sm text-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
               >
                 <option value="">Not set</option>
                 {USDA_ZONE_CODES.map((z) => (
@@ -191,7 +191,7 @@ export function HomeSettings({ home }: { home: Home }) {
               href="https://planthardiness.ars.usda.gov/"
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-28 text-xs font-light text-aether-text-muted transition-colors hover:text-aether-forest"
+              className="ml-28 text-xs font-light text-muted-foreground transition-colors hover:text-primary"
             >
               Find your zone →
             </a>
@@ -213,7 +213,7 @@ function Row({
 }) {
   return (
     <div className={cn("flex items-center gap-4 py-4", last && "pb-5")}>
-      <span className="w-24 shrink-0 text-sm font-normal text-aether-text-muted">{label}</span>
+      <span className="w-24 shrink-0 text-sm font-normal text-muted-foreground">{label}</span>
       {children}
     </div>
   );
@@ -238,8 +238,8 @@ function PillSelector({
           className={cn(
             "rounded-full px-3 py-1.5 text-xs transition-colors",
             value === opt
-              ? "bg-aether-mint-soft text-aether-forest-deep"
-              : "bg-aether-stone-high text-aether-text hover:bg-aether-stone",
+              ? "bg-accent text-primary"
+              : "bg-muted text-foreground hover:bg-muted/80",
           )}
         >
           {ENUM_LABELS[opt] ?? opt}

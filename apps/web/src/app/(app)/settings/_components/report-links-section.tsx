@@ -69,7 +69,7 @@ export function ReportLinksSection({ homeId, initialLinks }: Props) {
   return (
     <section className="mt-10">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-xs font-medium text-aether-text-muted tracking-[0.02em]">
+        <h2 className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
           Home report
         </h2>
         <Button
@@ -84,9 +84,9 @@ export function ReportLinksSection({ homeId, initialLinks }: Props) {
         </Button>
       </div>
 
-      <div className="rounded-2xl bg-card px-5 whisper-lift">
+      <div className="rounded-2xl bg-card px-5 shadow-sm">
         {links.length === 0 ? (
-          <p className="py-5 text-sm font-light text-aether-text-muted">
+          <p className="py-5 text-sm font-light text-muted-foreground">
             No active report links. Generate one to share a read-only view of your home.
           </p>
         ) : (
@@ -96,17 +96,17 @@ export function ReportLinksSection({ homeId, initialLinks }: Props) {
               className="group flex items-center gap-3 py-4 first:pt-5 last:pb-5"
             >
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-normal text-aether-text">
+                <p className="text-sm font-normal text-foreground">
                   Created {formatDate(link.createdAt)}
                 </p>
-                <p className="text-xs font-light text-aether-text-muted">
+                <p className="text-xs font-light text-muted-foreground">
                   Expires in {daysUntil(link.expiresAt)}d
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => handleCopy(link.token)}
-                className="shrink-0 text-aether-text-muted hover:text-aether-forest transition-colors"
+                className="shrink-0 text-muted-foreground hover:text-primary transition-colors"
                 aria-label="Copy report link"
               >
                 <LinkIcon className="h-4 w-4" />
@@ -114,7 +114,7 @@ export function ReportLinksSection({ homeId, initialLinks }: Props) {
               <button
                 type="button"
                 onClick={() => handleRevoke(link.id)}
-                className="shrink-0 text-aether-outline opacity-0 group-hover:opacity-100 hover:text-destructive transition-opacity"
+                className="shrink-0 text-muted opacity-0 group-hover:opacity-100 hover:text-destructive transition-opacity"
                 aria-label="Revoke report link"
               >
                 <Trash2 className="h-4 w-4" />
