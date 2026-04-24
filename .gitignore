@@ -35,3 +35,4 @@ Thumbs.db
 *.pem
 next-env.d.ts
 .worktrees/
+.claude/worktrees/
