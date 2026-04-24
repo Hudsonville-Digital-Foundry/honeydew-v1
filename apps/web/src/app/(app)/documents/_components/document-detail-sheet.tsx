@@ -3,7 +3,7 @@
 import type { Document } from "@honeydew/core";
 import { DOCUMENT_CATEGORIES } from "@honeydew/core";
 import { Button, cn, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
-import { ExternalLink, File, FileImage, FileText, Trash2 } from "lucide-react";
+import { ExternalLink, File, FileImage, FileText, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import {
   buildDocumentFileUrl,
@@ -14,6 +14,7 @@ import {
   useMaintenanceItems,
   usePlants,
   useTasks,
+  useUnlinkDocument,
   useUpdateDocument,
 } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
@@ -47,6 +48,7 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
   const { data: contractors = [] } = useContractors(homeId);
   const { data: plants = [] } = usePlants(homeId);
   const { data: inventoryItems = [] } = useInventoryItems(homeId);
+  const unlinkDoc = useUnlinkDocument(homeId);
 
   const linkedNames = links
     .map((link) => {
@@ -170,8 +172,19 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
                 </h3>
                 <ul className="space-y-1">
                   {linkedNames.map((n) => (
-                    <li key={n.id} className="text-sm text-foreground">
-                      {n.name}
+                    <li
+                      key={n.id}
+                      className="group flex items-center gap-2 text-sm text-foreground"
+                    >
+                      <span className="flex-1 min-w-0 truncate">{n.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => unlinkDoc.mutate({ documentId: doc.id, linkId: n.id })}
+                        className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition"
+                        aria-label={`Unlink ${n.name}`}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
                     </li>
                   ))}
                 </ul>

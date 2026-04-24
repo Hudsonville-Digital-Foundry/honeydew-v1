@@ -17,8 +17,6 @@ export function MembersSection() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  // TODO: needs user email lookup — the members response exposes userId/role
-  // only. We render them with a short ID prefix until a user lookup exists.
   const pendingInvites = invites.filter((i) => i.status === "pending");
 
   async function handleSubmit(e: React.FormEvent) {
@@ -53,25 +51,28 @@ export function MembersSection() {
 
       {members.length > 0 && (
         <div className="mb-4 rounded-2xl bg-card px-5 shadow-sm">
-          {members.map((m) => (
-            <div
-              key={`${m.homeId}-${m.userId}`}
-              className="flex items-center gap-3 py-4 first:pt-5 last:pb-5"
-            >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-primary">
-                {m.userId.slice(0, 2).toUpperCase()}
+          {members.map((m) => {
+            const primary = m.name?.trim() || m.email || `User ${m.userId.slice(0, 8)}`;
+            const secondary = m.name?.trim() && m.email ? m.email : "Active member";
+            const initials = (m.name?.trim() || m.email || m.userId).slice(0, 2).toUpperCase();
+            return (
+              <div
+                key={`${m.homeId}-${m.userId}`}
+                className="flex items-center gap-3 py-4 first:pt-5 last:pb-5"
+              >
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-primary">
+                  {initials}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-normal text-foreground truncate">{primary}</p>
+                  <p className="text-xs font-light text-muted-foreground truncate">{secondary}</p>
+                </div>
+                <span className="shrink-0 text-xs font-light text-muted-foreground capitalize">
+                  {m.role}
+                </span>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-normal text-foreground truncate">
-                  User {m.userId.slice(0, 8)}
-                </p>
-                <p className="text-xs font-light text-muted-foreground">Active member</p>
-              </div>
-              <span className="shrink-0 text-xs font-light text-muted-foreground capitalize">
-                {m.role}
-              </span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

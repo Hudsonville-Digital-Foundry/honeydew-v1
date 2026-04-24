@@ -13,13 +13,13 @@ export const entityContractorsKey = (homeId: string, entity: string, id: string)
 
 export type ContractorEntity = "tasks" | "inventory" | "maintenance";
 
+export type LinkedContractor = Contractor & { linkId: string };
+
 export function useContractorLinks(homeId: string, contractorId: string) {
   return useQuery({
     queryKey: contractorLinksKey(homeId, contractorId),
     queryFn: () =>
-      apiClient.get<ContractorLink[]>(
-        `/v1/homes/${homeId}/contractors/${contractorId}/links`,
-      ),
+      apiClient.get<ContractorLink[]>(`/v1/homes/${homeId}/contractors/${contractorId}/links`),
     enabled: Boolean(homeId) && Boolean(contractorId),
   });
 }
@@ -27,7 +27,8 @@ export function useContractorLinks(homeId: string, contractorId: string) {
 export function useEntityContractors(homeId: string, entity: ContractorEntity, id: string) {
   return useQuery({
     queryKey: entityContractorsKey(homeId, entity, id),
-    queryFn: () => apiClient.get<Contractor[]>(`/v1/homes/${homeId}/${entity}/${id}/contractors`),
+    queryFn: () =>
+      apiClient.get<LinkedContractor[]>(`/v1/homes/${homeId}/${entity}/${id}/contractors`),
     enabled: Boolean(homeId) && Boolean(id),
   });
 }

@@ -12,6 +12,17 @@ export const plantHarvestsKey = (homeId: string, plantId: string) =>
   ["plants", homeId, plantId, "harvests"] as const;
 export const plantTasksKey = (homeId: string, plantId: string) =>
   ["plants", homeId, plantId, "tasks"] as const;
+export const plantsOverdueSummaryKey = (homeId: string) =>
+  ["plants", homeId, "overdue-summary"] as const;
+
+export function usePlantsOverdueSummary(homeId: string) {
+  return useQuery({
+    queryKey: plantsOverdueSummaryKey(homeId),
+    queryFn: () =>
+      apiClient.get<{ plantId: string }[]>(`/v1/homes/${homeId}/plants/overdue-summary`),
+    enabled: Boolean(homeId),
+  });
+}
 
 export function usePlantTasks(homeId: string, plantId: string) {
   return useQuery({
@@ -26,8 +37,7 @@ export function useLinkPlantTask(homeId: string) {
   return useMutation({
     mutationFn: ({ plantId, taskId }: { plantId: string; taskId: string }) =>
       apiClient.post<PlantTask>(`/v1/homes/${homeId}/plants/${plantId}/tasks`, { taskId }),
-    onSuccess: (_, vars) =>
-      qc.invalidateQueries({ queryKey: plantTasksKey(homeId, vars.plantId) }),
+    onSuccess: (_, vars) => qc.invalidateQueries({ queryKey: plantTasksKey(homeId, vars.plantId) }),
   });
 }
 
@@ -36,8 +46,7 @@ export function useUnlinkPlantTask(homeId: string) {
   return useMutation({
     mutationFn: ({ plantId, linkId }: { plantId: string; linkId: string }) =>
       apiClient.delete(`/v1/homes/${homeId}/plants/${plantId}/tasks/${linkId}`),
-    onSuccess: (_, vars) =>
-      qc.invalidateQueries({ queryKey: plantTasksKey(homeId, vars.plantId) }),
+    onSuccess: (_, vars) => qc.invalidateQueries({ queryKey: plantTasksKey(homeId, vars.plantId) }),
   });
 }
 
@@ -133,9 +142,7 @@ export function useDeletePlantCareSchedule(homeId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ plantId, scheduleId }: { plantId: string; scheduleId: string }) =>
-      apiClient.delete(
-        `/v1/homes/${homeId}/plants/${plantId}/care-schedules/${scheduleId}`,
-      ),
+      apiClient.delete(`/v1/homes/${homeId}/plants/${plantId}/care-schedules/${scheduleId}`),
     onSuccess: (_v, vars) =>
       qc.invalidateQueries({ queryKey: plantSchedulesKey(homeId, vars.plantId) }),
   });
@@ -167,8 +174,7 @@ export function useLogPlantCareCompletion(homeId: string) {
 export function usePlantHarvests(homeId: string, plantId: string) {
   return useQuery({
     queryKey: plantHarvestsKey(homeId, plantId),
-    queryFn: () =>
-      apiClient.get<Harvest[]>(`/v1/homes/${homeId}/plants/${plantId}/harvests`),
+    queryFn: () => apiClient.get<Harvest[]>(`/v1/homes/${homeId}/plants/${plantId}/harvests`),
     enabled: Boolean(homeId) && Boolean(plantId),
   });
 }

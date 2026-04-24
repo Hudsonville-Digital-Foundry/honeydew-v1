@@ -4,6 +4,11 @@ import type { Home, HomeMember } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 
+export type HomeMemberWithUser = HomeMember & {
+  email: string | null;
+  name: string | null;
+};
+
 export const homesKey = ["homes"] as const;
 export const homeKey = (homeId: string) => ["homes", homeId] as const;
 export const homeMembersKey = (homeId: string) => ["home-members", homeId] as const;
@@ -26,7 +31,7 @@ export function useHome(homeId: string) {
 export function useHomeMembers(homeId: string) {
   return useQuery({
     queryKey: homeMembersKey(homeId),
-    queryFn: () => apiClient.get<HomeMember[]>(`/v1/homes/${homeId}/members`),
+    queryFn: () => apiClient.get<HomeMemberWithUser[]>(`/v1/homes/${homeId}/members`),
     enabled: Boolean(homeId),
   });
 }

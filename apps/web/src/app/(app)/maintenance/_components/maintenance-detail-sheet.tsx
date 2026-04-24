@@ -2,7 +2,7 @@
 
 import type { MaintenanceItem } from "@honeydew/core";
 import { Badge, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
-import { Trash2 } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { CategoryIcon } from "@/app/(app)/inventory/_components/category-icon";
 import { EditableField } from "@/components/editable-field";
@@ -13,6 +13,8 @@ import {
   useEntityContractors,
   useEntityDocuments,
   useInventoryItems,
+  useUnlinkContractor,
+  useUnlinkDocument,
   useUpdateMaintenanceItem,
 } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
@@ -31,6 +33,8 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
   const deleteItem = useDeleteMaintenanceItem(homeId);
   const { data: linkedDocs = [] } = useEntityDocuments(homeId, "maintenance", item.id);
   const { data: linkedContractors = [] } = useEntityContractors(homeId, "maintenance", item.id);
+  const unlinkDoc = useUnlinkDocument(homeId);
+  const unlinkContractor = useUnlinkContractor(homeId);
 
   // Per-item completions: filter the all-completions list client-side
   const { data: completions = [] } = useAllMaintenanceCompletions(homeId);
@@ -133,15 +137,23 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
               </h3>
               <ul className="space-y-1">
                 {linkedDocs.map((doc) => (
-                  <li key={doc.id}>
+                  <li key={doc.id} className="group flex items-center gap-2">
                     <a
                       href={buildDocumentFileUrl(homeId, doc.id)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-foreground hover:text-primary"
+                      className="text-sm text-foreground hover:text-primary flex-1 min-w-0 truncate"
                     >
                       {doc.name}
                     </a>
+                    <button
+                      type="button"
+                      onClick={() => unlinkDoc.mutate({ documentId: doc.id, linkId: doc.linkId })}
+                      className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition"
+                      aria-label={`Unlink ${doc.name}`}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -155,8 +167,18 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
               </h3>
               <ul className="space-y-1">
                 {linkedContractors.map((c) => (
-                  <li key={c.id} className="text-sm text-foreground">
-                    {c.name}
+                  <li key={c.id} className="group flex items-center gap-2 text-sm text-foreground">
+                    <span className="flex-1 min-w-0 truncate">{c.name}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        unlinkContractor.mutate({ contractorId: c.id, linkId: c.linkId })
+                      }
+                      className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition"
+                      aria-label={`Unlink ${c.name}`}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
                   </li>
                 ))}
               </ul>

@@ -13,6 +13,8 @@ export const entityDocumentsKey = (homeId: string, entity: string, id: string) =
 
 export type DocumentEntity = "tasks" | "inventory" | "maintenance" | "contractors" | "plants";
 
+export type LinkedDocument = Document & { linkId: string };
+
 export function useDocumentLinks(homeId: string, documentId: string) {
   return useQuery({
     queryKey: documentLinksKey(homeId, documentId),
@@ -25,7 +27,7 @@ export function useDocumentLinks(homeId: string, documentId: string) {
 export function useEntityDocuments(homeId: string, entity: DocumentEntity, id: string) {
   return useQuery({
     queryKey: entityDocumentsKey(homeId, entity, id),
-    queryFn: () => apiClient.get<Document[]>(`/v1/homes/${homeId}/${entity}/${id}/documents`),
+    queryFn: () => apiClient.get<LinkedDocument[]>(`/v1/homes/${homeId}/${entity}/${id}/documents`),
     enabled: Boolean(homeId) && Boolean(id),
   });
 }

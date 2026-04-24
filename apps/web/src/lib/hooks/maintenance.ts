@@ -124,9 +124,7 @@ export function useDeleteMaintenanceCompletion(homeId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ itemId, completionId }: { itemId: string; completionId: string }) =>
-      apiClient.delete(
-        `/v1/homes/${homeId}/maintenance/${itemId}/completions/${completionId}`,
-      ),
+      apiClient.delete(`/v1/homes/${homeId}/maintenance/${itemId}/completions/${completionId}`),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: maintenanceKey(homeId) });
       qc.invalidateQueries({ queryKey: maintenanceCompletionsKey(homeId) });

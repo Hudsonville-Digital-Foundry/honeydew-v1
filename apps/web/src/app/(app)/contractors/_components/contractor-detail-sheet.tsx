@@ -2,7 +2,7 @@
 
 import type { Contractor } from "@honeydew/core";
 import { Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
-import { Trash2 } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import { EditableField } from "@/components/editable-field";
 import {
   buildDocumentFileUrl,
@@ -12,6 +12,8 @@ import {
   useInventoryItems,
   useMaintenanceItems,
   useTasks,
+  useUnlinkContractor,
+  useUnlinkDocument,
   useUpdateContractor,
 } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
@@ -33,18 +35,29 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
   const { data: maintenanceItems = [] } = useMaintenanceItems(homeId);
   const { data: inventoryItems = [] } = useInventoryItems(homeId);
   const { data: contractorDocs = [] } = useEntityDocuments(homeId, "contractors", contractor.id);
+  const unlinkContractor = useUnlinkContractor(homeId);
+  const unlinkDoc = useUnlinkDocument(homeId);
 
   const linkedTasks = links
     .filter((l) => l.entityType === "task")
-    .map((l) => tasks.find((t) => t.id === l.entityId))
+    .map((l) => {
+      const t = tasks.find((t) => t.id === l.entityId);
+      return t ? { linkId: l.id, id: t.id, title: t.title } : null;
+    })
     .filter((t): t is NonNullable<typeof t> => Boolean(t));
   const linkedMaintenance = links
     .filter((l) => l.entityType === "maintenance_item")
-    .map((l) => maintenanceItems.find((m) => m.id === l.entityId))
+    .map((l) => {
+      const m = maintenanceItems.find((m) => m.id === l.entityId);
+      return m ? { linkId: l.id, id: m.id, title: m.title } : null;
+    })
     .filter((m): m is NonNullable<typeof m> => Boolean(m));
   const linkedInventory = links
     .filter((l) => l.entityType === "inventory_item")
-    .map((l) => inventoryItems.find((i) => i.id === l.entityId))
+    .map((l) => {
+      const i = inventoryItems.find((i) => i.id === l.entityId);
+      return i ? { linkId: l.id, id: i.id, name: i.name } : null;
+    })
     .filter((i): i is NonNullable<typeof i> => Boolean(i));
 
   // Field save handler — updates one field at a time (nullable string fields only)
@@ -152,8 +165,24 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
               </h3>
               <ul className="space-y-1">
                 {linkedTasks.map((t) => (
-                  <li key={t.id} className="text-sm text-foreground">
-                    {t.title}
+                  <li
+                    key={t.linkId}
+                    className="group flex items-center gap-2 text-sm text-foreground"
+                  >
+                    <span className="flex-1 min-w-0 truncate">{t.title}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        unlinkContractor.mutate({
+                          contractorId: contractor.id,
+                          linkId: t.linkId,
+                        })
+                      }
+                      className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition"
+                      aria-label={`Unlink ${t.title}`}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -167,8 +196,24 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
               </h3>
               <ul className="space-y-1">
                 {linkedMaintenance.map((m) => (
-                  <li key={m.id} className="text-sm text-foreground">
-                    {m.title}
+                  <li
+                    key={m.linkId}
+                    className="group flex items-center gap-2 text-sm text-foreground"
+                  >
+                    <span className="flex-1 min-w-0 truncate">{m.title}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        unlinkContractor.mutate({
+                          contractorId: contractor.id,
+                          linkId: m.linkId,
+                        })
+                      }
+                      className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition"
+                      aria-label={`Unlink ${m.title}`}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -182,8 +227,24 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
               </h3>
               <ul className="space-y-1">
                 {linkedInventory.map((i) => (
-                  <li key={i.id} className="text-sm text-foreground">
-                    {i.name}
+                  <li
+                    key={i.linkId}
+                    className="group flex items-center gap-2 text-sm text-foreground"
+                  >
+                    <span className="flex-1 min-w-0 truncate">{i.name}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        unlinkContractor.mutate({
+                          contractorId: contractor.id,
+                          linkId: i.linkId,
+                        })
+                      }
+                      className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition"
+                      aria-label={`Unlink ${i.name}`}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -197,15 +258,23 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
               </h3>
               <ul className="space-y-1">
                 {contractorDocs.map((doc) => (
-                  <li key={doc.id}>
+                  <li key={doc.id} className="group flex items-center gap-2">
                     <a
                       href={buildDocumentFileUrl(homeId, doc.id)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-foreground hover:text-primary"
+                      className="text-sm text-foreground hover:text-primary flex-1 min-w-0 truncate"
                     >
                       {doc.name}
                     </a>
+                    <button
+                      type="button"
+                      onClick={() => unlinkDoc.mutate({ documentId: doc.id, linkId: doc.linkId })}
+                      className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition"
+                      aria-label={`Unlink ${doc.name}`}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
                   </li>
                 ))}
               </ul>

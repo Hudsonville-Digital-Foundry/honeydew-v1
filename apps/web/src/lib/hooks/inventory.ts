@@ -5,8 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 
 export const inventoryKey = (homeId: string) => ["inventory", homeId] as const;
-export const inventoryItemKey = (homeId: string, id: string) =>
-  ["inventory", homeId, id] as const;
+export const inventoryItemKey = (homeId: string, id: string) => ["inventory", homeId, id] as const;
 
 export function useInventoryItems(homeId: string) {
   return useQuery({

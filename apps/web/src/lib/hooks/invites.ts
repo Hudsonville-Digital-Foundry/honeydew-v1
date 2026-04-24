@@ -26,8 +26,7 @@ export function useCreateInvite(homeId: string) {
 export function useRevokeInvite(homeId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (inviteId: string) =>
-      apiClient.delete(`/v1/homes/${homeId}/invites/${inviteId}`),
+    mutationFn: (inviteId: string) => apiClient.delete(`/v1/homes/${homeId}/invites/${inviteId}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: invitesKey(homeId) }),
   });
 }
