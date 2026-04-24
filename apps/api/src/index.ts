@@ -7,6 +7,7 @@ import { rateLimitMiddleware } from "./lib/rate-limit";
 import { authMiddleware } from "./middleware/auth";
 import avRouter from "./routes/av";
 import contractorsRouter from "./routes/contractors";
+import controlRouter from "./routes/control";
 import documentsRouter from "./routes/documents";
 import homesRouter from "./routes/homes";
 import inventoryRouter from "./routes/inventory";
@@ -59,6 +60,7 @@ app.route("/", reportLinksRouter);
 app.route("/", panelsRouter);
 app.route("/", networkRouter);
 app.route("/", avRouter);
+app.route("/", controlRouter);
 
 // OpenAPI spec + Scalar docs UI
 app.doc("/openapi.json", {
