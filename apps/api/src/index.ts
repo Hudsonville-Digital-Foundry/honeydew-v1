@@ -4,6 +4,7 @@ import { cors } from "hono/cors";
 import { createAuth } from "./auth";
 import { ApiError } from "./lib/errors";
 import { authMiddleware } from "./middleware/auth";
+import homesRouter from "./routes/homes";
 import type { AppEnv } from "./types";
 
 const app = new OpenAPIHono<AppEnv>();
@@ -28,6 +29,8 @@ app.on(["GET", "POST"], "/auth/*", async (c) => {
   const auth = createAuth(c.env.DB);
   return auth.handler(c.req.raw);
 });
+
+app.route("/", homesRouter);
 
 // OpenAPI spec + Scalar docs UI
 app.doc("/openapi.json", {
