@@ -94,6 +94,32 @@ export function useLogMaintenanceCompletion(homeId: string) {
   });
 }
 
+export function useUpdateMaintenanceCompletion(homeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      itemId,
+      completionId,
+      ...patch
+    }: {
+      itemId: string;
+      completionId: string;
+      completedAt?: Date | string;
+      cost?: number;
+      contractorId?: string | null;
+      notes?: string | null;
+    }) =>
+      apiClient.patch<MaintenanceCompletion>(
+        `/v1/homes/${homeId}/maintenance/${itemId}/completions/${completionId}`,
+        patch,
+      ),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: maintenanceKey(homeId) });
+      qc.invalidateQueries({ queryKey: maintenanceCompletionsKey(homeId) });
+    },
+  });
+}
+
 export function useDeleteMaintenanceCompletion(homeId: string) {
   const qc = useQueryClient();
   return useMutation({

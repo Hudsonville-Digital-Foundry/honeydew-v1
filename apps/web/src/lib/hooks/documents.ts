@@ -6,6 +6,29 @@ import { apiClient } from "@/lib/api";
 
 export const documentsKey = (homeId: string) => ["documents", homeId] as const;
 export const documentKey = (homeId: string, id: string) => ["documents", homeId, id] as const;
+export const documentLinksKey = (homeId: string, docId: string) =>
+  ["documents", homeId, docId, "links"] as const;
+export const entityDocumentsKey = (homeId: string, entity: string, id: string) =>
+  ["documents-by-entity", homeId, entity, id] as const;
+
+export type DocumentEntity = "tasks" | "inventory" | "maintenance" | "contractors" | "plants";
+
+export function useDocumentLinks(homeId: string, documentId: string) {
+  return useQuery({
+    queryKey: documentLinksKey(homeId, documentId),
+    queryFn: () =>
+      apiClient.get<DocumentLink[]>(`/v1/homes/${homeId}/documents/${documentId}/links`),
+    enabled: Boolean(homeId) && Boolean(documentId),
+  });
+}
+
+export function useEntityDocuments(homeId: string, entity: DocumentEntity, id: string) {
+  return useQuery({
+    queryKey: entityDocumentsKey(homeId, entity, id),
+    queryFn: () => apiClient.get<Document[]>(`/v1/homes/${homeId}/${entity}/${id}/documents`),
+    enabled: Boolean(homeId) && Boolean(id),
+  });
+}
 
 export function useDocuments(homeId: string) {
   return useQuery({
@@ -76,7 +99,11 @@ export function useLinkDocument(homeId: string) {
         entityType,
         entityId,
       }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: documentsKey(homeId) }),
+    onSuccess: (_, vars) => {
+      qc.invalidateQueries({ queryKey: documentsKey(homeId) });
+      qc.invalidateQueries({ queryKey: documentLinksKey(homeId, vars.documentId) });
+      qc.invalidateQueries({ queryKey: ["documents-by-entity", homeId] });
+    },
   });
 }
 
@@ -85,6 +112,10 @@ export function useUnlinkDocument(homeId: string) {
   return useMutation({
     mutationFn: ({ documentId, linkId }: { documentId: string; linkId: string }) =>
       apiClient.delete(`/v1/homes/${homeId}/documents/${documentId}/links/${linkId}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: documentsKey(homeId) }),
+    onSuccess: (_, vars) => {
+      qc.invalidateQueries({ queryKey: documentsKey(homeId) });
+      qc.invalidateQueries({ queryKey: documentLinksKey(homeId, vars.documentId) });
+      qc.invalidateQueries({ queryKey: ["documents-by-entity", homeId] });
+    },
   });
 }

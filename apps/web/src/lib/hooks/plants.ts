@@ -1,6 +1,6 @@
 "use client";
 
-import type { Harvest, Plant, PlantCareSchedule } from "@honeydew/core";
+import type { Harvest, Plant, PlantCareSchedule, PlantTask, Task } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 
@@ -10,6 +10,36 @@ export const plantSchedulesKey = (homeId: string, plantId: string) =>
   ["plants", homeId, plantId, "care-schedules"] as const;
 export const plantHarvestsKey = (homeId: string, plantId: string) =>
   ["plants", homeId, plantId, "harvests"] as const;
+export const plantTasksKey = (homeId: string, plantId: string) =>
+  ["plants", homeId, plantId, "tasks"] as const;
+
+export function usePlantTasks(homeId: string, plantId: string) {
+  return useQuery({
+    queryKey: plantTasksKey(homeId, plantId),
+    queryFn: () => apiClient.get<Task[]>(`/v1/homes/${homeId}/plants/${plantId}/tasks`),
+    enabled: Boolean(homeId) && Boolean(plantId),
+  });
+}
+
+export function useLinkPlantTask(homeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ plantId, taskId }: { plantId: string; taskId: string }) =>
+      apiClient.post<PlantTask>(`/v1/homes/${homeId}/plants/${plantId}/tasks`, { taskId }),
+    onSuccess: (_, vars) =>
+      qc.invalidateQueries({ queryKey: plantTasksKey(homeId, vars.plantId) }),
+  });
+}
+
+export function useUnlinkPlantTask(homeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ plantId, linkId }: { plantId: string; linkId: string }) =>
+      apiClient.delete(`/v1/homes/${homeId}/plants/${plantId}/tasks/${linkId}`),
+    onSuccess: (_, vars) =>
+      qc.invalidateQueries({ queryKey: plantTasksKey(homeId, vars.plantId) }),
+  });
+}
 
 export function usePlants(homeId: string) {
   return useQuery({

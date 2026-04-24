@@ -6,6 +6,31 @@ import { apiClient } from "@/lib/api";
 
 export const contractorsKey = (homeId: string) => ["contractors", homeId] as const;
 export const contractorKey = (homeId: string, id: string) => ["contractors", homeId, id] as const;
+export const contractorLinksKey = (homeId: string, contractorId: string) =>
+  ["contractors", homeId, contractorId, "links"] as const;
+export const entityContractorsKey = (homeId: string, entity: string, id: string) =>
+  ["contractors-by-entity", homeId, entity, id] as const;
+
+export type ContractorEntity = "tasks" | "inventory" | "maintenance";
+
+export function useContractorLinks(homeId: string, contractorId: string) {
+  return useQuery({
+    queryKey: contractorLinksKey(homeId, contractorId),
+    queryFn: () =>
+      apiClient.get<ContractorLink[]>(
+        `/v1/homes/${homeId}/contractors/${contractorId}/links`,
+      ),
+    enabled: Boolean(homeId) && Boolean(contractorId),
+  });
+}
+
+export function useEntityContractors(homeId: string, entity: ContractorEntity, id: string) {
+  return useQuery({
+    queryKey: entityContractorsKey(homeId, entity, id),
+    queryFn: () => apiClient.get<Contractor[]>(`/v1/homes/${homeId}/${entity}/${id}/contractors`),
+    enabled: Boolean(homeId) && Boolean(id),
+  });
+}
 
 export function useContractors(homeId: string) {
   return useQuery({
@@ -72,6 +97,8 @@ export function useLinkContractor(homeId: string) {
       }),
     onSuccess: (_link, vars) => {
       qc.invalidateQueries({ queryKey: contractorsKey(homeId) });
+      qc.invalidateQueries({ queryKey: contractorLinksKey(homeId, vars.contractorId) });
+      qc.invalidateQueries({ queryKey: ["contractors-by-entity", homeId] });
       // Surface in parent entity's cache too; caller may additionally invalidate.
       qc.invalidateQueries({ queryKey: [vars.entityType, homeId, vars.entityId] });
     },
@@ -83,6 +110,10 @@ export function useUnlinkContractor(homeId: string) {
   return useMutation({
     mutationFn: ({ contractorId, linkId }: { contractorId: string; linkId: string }) =>
       apiClient.delete(`/v1/homes/${homeId}/contractors/${contractorId}/links/${linkId}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: contractorsKey(homeId) }),
+    onSuccess: (_, vars) => {
+      qc.invalidateQueries({ queryKey: contractorsKey(homeId) });
+      qc.invalidateQueries({ queryKey: contractorLinksKey(homeId, vars.contractorId) });
+      qc.invalidateQueries({ queryKey: ["contractors-by-entity", homeId] });
+    },
   });
 }
