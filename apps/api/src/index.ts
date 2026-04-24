@@ -5,6 +5,7 @@ import { createAuth } from "./auth";
 import { ApiError } from "./lib/errors";
 import { authMiddleware } from "./middleware/auth";
 import contractorsRouter from "./routes/contractors";
+import documentsRouter from "./routes/documents";
 import homesRouter from "./routes/homes";
 import inventoryRouter from "./routes/inventory";
 import maintenanceRouter from "./routes/maintenance";
@@ -45,6 +46,7 @@ app.route("/", maintenanceRouter);
 app.route("/", contractorsRouter);
 app.route("/", warrantiesRouter);
 app.route("/", plantsRouter);
+app.route("/", documentsRouter);
 
 // OpenAPI spec + Scalar docs UI
 app.doc("/openapi.json", {
