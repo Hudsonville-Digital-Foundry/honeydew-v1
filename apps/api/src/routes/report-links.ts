@@ -161,6 +161,7 @@ const ReportResponseSchema = z.object({
   completions: z.array(z.record(z.unknown())),
   contractors: z.array(z.record(z.unknown())),
   documents: z.array(z.record(z.unknown())),
+  documentLinks: z.array(z.record(z.unknown())),
   plants: z.array(z.record(z.unknown())),
   reportLink: z.object({ createdAt: z.string(), expiresAt: z.string() }),
 });
@@ -206,6 +207,7 @@ router.openapi(
       completionRows,
       contractorRows,
       documentRows,
+      documentLinkRows,
       plantRows,
     ] = await Promise.all([
       db.select().from(schema.homes).where(eq(schema.homes.id, homeId)).limit(1),
@@ -229,6 +231,7 @@ router.openapi(
         .where(eq(schema.maintenanceCompletions.homeId, homeId)),
       db.select().from(schema.contractors).where(eq(schema.contractors.homeId, homeId)),
       db.select().from(schema.documents).where(eq(schema.documents.homeId, homeId)),
+      db.select().from(schema.documentLinks).where(eq(schema.documentLinks.homeId, homeId)),
       db
         .select()
         .from(schema.plants)
@@ -244,6 +247,7 @@ router.openapi(
       completions: serMany(completionRows),
       contractors: serMany(contractorRows),
       documents: serMany(documentRows),
+      documentLinks: serMany(documentLinkRows),
       plants: serMany(plantRows),
       reportLink: {
         createdAt: link.createdAt.toISOString(),
