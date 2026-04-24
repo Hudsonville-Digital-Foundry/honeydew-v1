@@ -22,6 +22,7 @@ const ITEMS = [
   { href: "/dashboard", icon: "dashboard", label: "Dashboard" },
   { href: "/tasks", icon: "checklist", label: "Tasks" },
   { href: "/maintenance", icon: "build_circle", label: "Maintenance" },
+  { href: "/electrical", icon: "electric_bolt", label: "Electrical" },
   { href: "/inventory", icon: "inventory_2", label: "Inventory" },
   { href: "/documents", icon: "folder", label: "Documents" },
   { href: "/contractors", icon: "handyman", label: "Contractors" },
