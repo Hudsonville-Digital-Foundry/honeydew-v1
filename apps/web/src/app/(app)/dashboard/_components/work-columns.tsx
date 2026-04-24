@@ -39,9 +39,7 @@ export function WorkColumns({ homeId }: { homeId: string }) {
       return ad - bd;
     });
 
-  const firstOverdue = openTasks.find(
-    (t) => t.dueDate !== null && new Date(t.dueDate) < now,
-  );
+  const firstOverdue = openTasks.find((t) => t.dueDate !== null && new Date(t.dueDate) < now);
   const overdueDays = firstOverdue?.dueDate
     ? Math.abs(Math.round((new Date(firstOverdue.dueDate).getTime() - now.getTime()) / DAY_MS))
     : 0;
@@ -68,10 +66,7 @@ export function WorkColumns({ homeId }: { homeId: string }) {
             <span className="text-sm text-foreground">Open work</span>
             <span className="text-xs text-muted-foreground">· {openTasks.length}</span>
           </div>
-          <Link
-            href="/tasks"
-            className="text-[11px] text-muted-foreground hover:text-primary"
-          >
+          <Link href="/tasks" className="text-[11px] text-muted-foreground hover:text-primary">
             See all →
           </Link>
         </div>
@@ -147,10 +142,7 @@ export function WorkColumns({ homeId }: { homeId: string }) {
 
         {remainingCount > 0 && (
           <div className="border-t border-border/20 px-5 py-3 text-center">
-            <Link
-              href="/tasks"
-              className="text-[11px] text-muted-foreground hover:text-primary"
-            >
+            <Link href="/tasks" className="text-[11px] text-muted-foreground hover:text-primary">
               + {remainingCount} more · open full list →
             </Link>
           </div>
@@ -202,9 +194,7 @@ export function WorkColumns({ homeId }: { homeId: string }) {
                   >
                     <MSym name="build_circle" size={14} />
                   </div>
-                  <span className="min-w-0 flex-1 truncate text-sm text-foreground">
-                    {m.title}
-                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm text-foreground">{m.title}</span>
                   <span
                     className={`text-[11px] font-light ${
                       tone === "destructive"

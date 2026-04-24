@@ -36,10 +36,7 @@ export function ContractorsCard({ homeId }: { homeId: string }) {
           <MSym name="handyman" size={16} className="text-muted-foreground" />
           <span className="text-sm text-foreground">Contractors</span>
         </div>
-        <Link
-          href="/contractors"
-          className="text-[11px] text-muted-foreground hover:text-primary"
-        >
+        <Link href="/contractors" className="text-[11px] text-muted-foreground hover:text-primary">
           Rolodex →
         </Link>
       </div>

@@ -28,10 +28,7 @@ export function WarrantyRunway({ homeId }: { homeId: string }) {
           <MSym name="verified" size={16} className="text-muted-foreground" />
           <span className="text-sm text-foreground">Warranty runway</span>
         </div>
-        <Link
-          href="/inventory"
-          className="text-[11px] text-muted-foreground hover:text-primary"
-        >
+        <Link href="/inventory" className="text-[11px] text-muted-foreground hover:text-primary">
           Inventory →
         </Link>
       </div>
@@ -59,28 +56,16 @@ export function WarrantyRunway({ homeId }: { homeId: string }) {
                   Math.round((expires.getTime() - now.getTime()) / DAY_MS),
                 );
                 const yearsRemaining = daysRemaining / YEAR_DAYS;
-                const pct = clamp(
-                  (daysRemaining / (MAX_WINDOW_YEARS * YEAR_DAYS)) * 100,
-                  3,
-                  100,
-                );
+                const pct = clamp((daysRemaining / (MAX_WINDOW_YEARS * YEAR_DAYS)) * 100, 3, 100);
                 const tone: "warning" | "primary" | "muted" =
-                  daysRemaining < YEAR_DAYS
-                    ? "warning"
-                    : yearsRemaining > 5
-                      ? "primary"
-                      : "muted";
+                  daysRemaining < YEAR_DAYS ? "warning" : yearsRemaining > 5 ? "primary" : "muted";
                 const monthLabel = expires.toLocaleDateString("en-US", { month: "short" });
                 const yearLabel = String(expires.getFullYear()).slice(2);
                 const rightLabel =
-                  daysRemaining < YEAR_DAYS
-                    ? "soon"
-                    : `${Math.round(yearsRemaining)}y left`;
+                  daysRemaining < YEAR_DAYS ? "soon" : `${Math.round(yearsRemaining)}y left`;
                 return (
                   <div key={w.id} className="flex items-center gap-3">
-                    <span className="w-36 shrink-0 truncate text-xs text-foreground">
-                      {w.name}
-                    </span>
+                    <span className="w-36 shrink-0 truncate text-xs text-foreground">{w.name}</span>
                     <div className="relative h-5 flex-1 overflow-hidden rounded-md bg-background">
                       <div
                         className="absolute inset-y-0 left-0 flex items-center px-2"
@@ -101,9 +86,7 @@ export function WarrantyRunway({ homeId }: { homeId: string }) {
                     </div>
                     <span
                       className={`w-16 shrink-0 text-right text-[11px] ${
-                        tone === "warning"
-                          ? "text-warning-foreground"
-                          : "text-muted-foreground"
+                        tone === "warning" ? "text-warning-foreground" : "text-muted-foreground"
                       }`}
                     >
                       {rightLabel}

@@ -38,8 +38,7 @@ export function ActivityStream({ homeId }: { homeId: string }) {
     .filter((t) => t.completedAt !== null)
     .sort(
       (a, b) =>
-        new Date(b.completedAt as Date).getTime() -
-        new Date(a.completedAt as Date).getTime(),
+        new Date(b.completedAt as Date).getTime() - new Date(a.completedAt as Date).getTime(),
     )
     .slice(0, 10)
     .map((t) => ({
@@ -53,9 +52,7 @@ export function ActivityStream({ homeId }: { homeId: string }) {
 
   const maintEntries: ActivityEntry[] = completions
     .slice()
-    .sort(
-      (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime(),
-    )
+    .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime())
     .slice(0, 10)
     .map((c) => {
       const item = itemMap.get(c.itemId);
@@ -100,9 +97,7 @@ export function ActivityStream({ homeId }: { homeId: string }) {
                   >
                     <MSym name={isTask ? "task_alt" : "build_circle"} size={14} />
                   </div>
-                  {i < entries.length - 1 && (
-                    <div className="mt-1 w-px flex-1 bg-border/30" />
-                  )}
+                  {i < entries.length - 1 && <div className="mt-1 w-px flex-1 bg-border/30" />}
                 </div>
                 <div className="min-w-0 flex-1 pb-1">
                   <div className="flex items-baseline justify-between gap-3">

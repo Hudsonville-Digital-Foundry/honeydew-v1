@@ -67,9 +67,7 @@ export function TopStrip({ homeId }: { homeId: string }) {
     { i: "sync", t: "All in sync", d: "Just now" },
   ];
 
-  const tagline = climateZone
-    ? SEASONAL_TAGLINE[season]
-    : SEASONAL_TAGLINE[season];
+  const tagline = climateZone ? SEASONAL_TAGLINE[season] : SEASONAL_TAGLINE[season];
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.4fr]">

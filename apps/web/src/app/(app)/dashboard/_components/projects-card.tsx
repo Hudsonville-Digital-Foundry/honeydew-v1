@@ -31,9 +31,7 @@ export function ProjectsCard() {
         <div className="rounded-md border border-border/30 bg-background/60 p-4">
           <div className="flex items-center justify-between">
             <div>
-              <div className="font-serif text-base text-foreground">
-                Kitchen refresh, phase 2
-              </div>
+              <div className="font-serif text-base text-foreground">Kitchen refresh, phase 2</div>
               <div className="text-[11px] text-muted-foreground">
                 Started Mar 8 · target Jun 1 · 3 contractors
               </div>
