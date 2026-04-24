@@ -1,5 +1,6 @@
 "use client";
 
+import type { Home } from "@honeydew/core";
 import {
   COOLING_TYPES,
   HEATING_TYPES,
@@ -8,25 +9,8 @@ import {
   USDA_ZONE_CODES,
 } from "@honeydew/core";
 import { cn } from "@honeydew/ui";
-import { useRouter } from "next/navigation";
 import { EditableField } from "@/components/editable-field";
-import { updateHome } from "../actions";
-
-type Home = {
-  id: string;
-  name: string;
-  address: string | null;
-  homeType: string | null;
-  yearBuilt: number | null;
-  squareFootage: number | null;
-  bedrooms: number | null;
-  bathrooms: number | null;
-  lotSize: number | null;
-  heatingType: string | null;
-  coolingType: string | null;
-  roofType: string | null;
-  climateZone: string | null;
-};
+import { useUpdateHome } from "@/lib/hooks";
 
 const ENUM_LABELS: Record<string, string> = {
   house: "House",
@@ -55,10 +39,10 @@ const ENUM_LABELS: Record<string, string> = {
 };
 
 export function HomeSettings({ home }: { home: Home }) {
-  const router = useRouter();
+  const updateHome = useUpdateHome(home.id);
 
   function save(field: string, value: string | number | null) {
-    updateHome(home.id, { [field]: value }).then(() => router.refresh());
+    updateHome.mutate({ [field]: value } as Partial<Home>);
   }
 
   function saveText(field: string) {

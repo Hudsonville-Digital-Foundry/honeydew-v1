@@ -2,64 +2,27 @@
 
 import { Button } from "@honeydew/ui";
 import { Link as LinkIcon, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useCreateReportLink, useReportLinks, useRevokeReportLink } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 
-type ReportLink = {
-  id: string;
-  token: string;
-  expiresAt: string;
-  createdAt: string;
-};
-
-type Props = {
-  homeId: string;
-  initialLinks: ReportLink[];
-};
-
-function daysUntil(isoString: string): number {
-  const ms = new Date(isoString).getTime() - Date.now();
+function daysUntil(date: Date | string): number {
+  const ms = new Date(date).getTime() - Date.now();
   return Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)));
 }
 
-function formatDate(isoString: string): string {
-  return new Date(isoString).toLocaleDateString(undefined, {
+function formatDate(date: Date | string): string {
+  return new Date(date).toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
 }
 
-export function ReportLinksSection({ homeId, initialLinks }: Props) {
-  const [links, setLinks] = useState<ReportLink[]>(initialLinks);
-  const [generating, setGenerating] = useState(false);
-
-  async function handleGenerate() {
-    setGenerating(true);
-    try {
-      const res = await fetch("/api/report-links", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ homeId }),
-      });
-      if (!res.ok) throw new Error("Failed to generate link");
-      const link = (await res.json()) as ReportLink;
-      setLinks((prev) => [link, ...prev]);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setGenerating(false);
-    }
-  }
-
-  async function handleRevoke(id: string) {
-    try {
-      const res = await fetch(`/api/report-links/${id}`, { method: "PATCH" });
-      if (!res.ok) throw new Error("Failed to revoke link");
-      setLinks((prev) => prev.filter((l) => l.id !== id));
-    } catch (err) {
-      console.error(err);
-    }
-  }
+export function ReportLinksSection() {
+  const { homeId } = useDb();
+  const { data: links = [] } = useReportLinks(homeId);
+  const createLink = useCreateReportLink(homeId);
+  const revokeLink = useRevokeReportLink(homeId);
 
   function handleCopy(token: string) {
     const url = `${window.location.origin}/report/${token}`;
@@ -74,8 +37,8 @@ export function ReportLinksSection({ homeId, initialLinks }: Props) {
           variant="whisper"
           size="pill-sm"
           type="button"
-          onClick={handleGenerate}
-          disabled={generating}
+          onClick={() => createLink.mutate({})}
+          disabled={createLink.isPending}
         >
           <Plus className="mr-1 h-3 w-3" />
           Generate a shareable link
@@ -108,7 +71,7 @@ export function ReportLinksSection({ homeId, initialLinks }: Props) {
               </button>
               <button
                 type="button"
-                onClick={() => handleRevoke(link.id)}
+                onClick={() => revokeLink.mutate(link.id)}
                 className="shrink-0 text-muted opacity-0 group-hover:opacity-100 hover:text-destructive transition-opacity"
                 aria-label="Revoke report link"
               >

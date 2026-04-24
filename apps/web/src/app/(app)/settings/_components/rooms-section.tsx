@@ -3,13 +3,16 @@
 import { Button } from "@honeydew/ui";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useDb, useInventoryItems, usePlants, useRooms } from "@/lib/db";
+import { useCreateRoom, useDeleteRoom, useInventoryItems, usePlants, useRooms } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 
 export function RoomsSection() {
-  const { data: rooms, collection: roomsCollection } = useRooms();
-  const { data: inventoryItems } = useInventoryItems();
-  const { data: plants } = usePlants();
   const { homeId } = useDb();
+  const { data: rooms = [] } = useRooms(homeId);
+  const { data: inventoryItems = [] } = useInventoryItems(homeId);
+  const { data: plants = [] } = usePlants(homeId);
+  const createRoom = useCreateRoom(homeId);
+  const deleteRoom = useDeleteRoom(homeId);
 
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState("");
@@ -21,15 +24,10 @@ export function RoomsSection() {
     const trimmedName = name.trim();
     if (!trimmedName) return;
 
-    const now = new Date();
-    roomsCollection.insert({
-      id: crypto.randomUUID(),
-      homeId,
+    createRoom.mutate({
       name: trimmedName,
       floor: floor.trim() || null,
       sortOrder: rooms.length,
-      createdAt: now,
-      updatedAt: now,
     });
 
     setName("");
@@ -49,7 +47,7 @@ export function RoomsSection() {
       if (!confirmed) return;
     }
 
-    roomsCollection.delete(roomId);
+    deleteRoom.mutate(roomId);
   }
 
   return (

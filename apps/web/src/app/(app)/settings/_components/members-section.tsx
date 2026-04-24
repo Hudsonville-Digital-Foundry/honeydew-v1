@@ -1,70 +1,34 @@
 "use client";
 
 import { Button } from "@honeydew/ui";
-import { Plus, Send } from "lucide-react";
+import { Plus, Send, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useCreateInvite, useInvites, useRevokeInvite } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 
-type Member = {
-  userId: string;
-  role: string;
-  userName: string;
-  userEmail: string;
-};
+export function MembersSection() {
+  const { homeId } = useDb();
+  const { data: invites = [] } = useInvites(homeId);
+  const createInvite = useCreateInvite(homeId);
+  const revokeInvite = useRevokeInvite(homeId);
 
-type PendingInvite = {
-  id: string;
-  email: string;
-  role: string;
-};
-
-type Props = {
-  members: Member[];
-  pendingInvites: PendingInvite[];
-  homeId: string;
-};
-
-function getInitials(name: string): string {
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-}
-
-export function MembersSection({ members, pendingInvites, homeId }: Props) {
   const [showForm, setShowForm] = useState(false);
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [localInvites, setLocalInvites] = useState<PendingInvite[]>(pendingInvites);
+
+  // TODO: needs API endpoint — GET /v1/homes/:homeId/members. Current members
+  // list is degraded until that exists; we only render pending invites below.
+  const pendingInvites = invites.filter((i) => i.status === "pending");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setIsSubmitting(true);
-
     try {
-      const res = await fetch("/api/invites", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ homeId, email }),
-      });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setError((data as { error?: string }).error ?? "Something went wrong. Please try again.");
-        return;
-      }
-
-      const data = (await res.json()) as { id: string; email: string; role: string };
-      setLocalInvites((prev) => [...prev, { id: data.id, email: data.email, role: data.role }]);
+      await createInvite.mutateAsync({ email });
       setEmail("");
       setShowForm(false);
-    } catch {
-      setError("Something went wrong. Please try again.");
-    } finally {
-      setIsSubmitting(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     }
   }
 
@@ -87,37 +51,37 @@ export function MembersSection({ members, pendingInvites, homeId }: Props) {
       </div>
 
       <div className="rounded-2xl bg-card px-5 shadow-sm">
-        {members.map((member) => (
-          <div key={member.userId} className="flex items-center gap-3 py-4 first:pt-5 last:pb-5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-primary">
-              {getInitials(member.userName)}
+        {pendingInvites.length === 0 ? (
+          <p className="py-5 text-sm font-light text-muted-foreground">
+            No pending invites. Invite someone to share this home.
+          </p>
+        ) : (
+          pendingInvites.map((invite) => (
+            <div
+              key={invite.id}
+              className="group flex items-center gap-3 py-4 first:pt-5 last:pb-5"
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-primary">
+                ?
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-normal text-foreground truncate">{invite.email}</p>
+                <p className="text-xs font-light text-muted-foreground">Invite pending</p>
+              </div>
+              <span className="shrink-0 text-xs font-light text-muted-foreground capitalize">
+                {invite.role}
+              </span>
+              <button
+                type="button"
+                onClick={() => revokeInvite.mutate(invite.id)}
+                className="shrink-0 text-muted opacity-0 group-hover:opacity-100 hover:text-destructive transition-opacity"
+                aria-label={`Revoke invite for ${invite.email}`}
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-normal text-foreground truncate">{member.userName}</p>
-              <p className="text-xs font-light text-muted-foreground truncate">
-                {member.userEmail}
-              </p>
-            </div>
-            <span className="shrink-0 text-xs font-light text-muted-foreground capitalize">
-              {member.role}
-            </span>
-          </div>
-        ))}
-
-        {localInvites.map((invite) => (
-          <div key={invite.id} className="flex items-center gap-3 py-4 first:pt-5 last:pb-5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-primary">
-              ?
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-normal text-foreground truncate">{invite.email}</p>
-              <p className="text-xs font-light text-muted-foreground">Invite pending</p>
-            </div>
-            <span className="shrink-0 text-xs font-light text-muted-foreground capitalize">
-              {invite.role}
-            </span>
-          </div>
-        ))}
+          ))
+        )}
       </div>
 
       {showForm && (
@@ -138,7 +102,7 @@ export function MembersSection({ members, pendingInvites, homeId }: Props) {
               placeholder="partner@example.com"
               className="flex-1 border-0 border-b border-border bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
             />
-            <Button variant="anchor" size="pill-sm" type="submit" disabled={isSubmitting}>
+            <Button variant="anchor" size="pill-sm" type="submit" disabled={createInvite.isPending}>
               <Send className="mr-1 h-3 w-3" />
               Send
             </Button>

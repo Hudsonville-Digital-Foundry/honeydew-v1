@@ -21,12 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <HomeProvider homeId={homeId} userId={user.id} climateZone={home?.climateZone ?? null}>
-      <AppShell
-        homeName={home?.name ?? "Home"}
-        homeId={homeId}
-        userId={user.id}
-        climateZone={home?.climateZone ?? null}
-      >
+      <AppShell homeName={home?.name ?? "Home"} homeId={homeId}>
         {children}
       </AppShell>
     </HomeProvider>

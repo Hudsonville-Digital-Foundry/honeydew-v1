@@ -1,10 +1,9 @@
 "use client";
 
-import type { MaintenanceCompletion, MaintenanceItem, Task } from "@honeydew/core";
-import { calculateNextDueAt, getCurrentSeason, getSeasonalTasks } from "@honeydew/core";
-import { Badge, Card, CardContent, CardHeader, CardTitle, cn, HomePulse } from "@honeydew/ui";
+import type { MaintenanceItem, Task } from "@honeydew/core";
+import { getCurrentSeason, getSeasonalTasks } from "@honeydew/core";
+import { Card, CardContent, CardHeader, CardTitle, cn } from "@honeydew/ui";
 import {
-  CalendarClock,
   CheckCircle2,
   Circle,
   ClipboardList,
@@ -17,14 +16,15 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import {
-  useDb,
+  useAllMaintenanceCompletions,
   useInventoryItems,
-  useMaintenanceCompletions,
+  useLogMaintenanceCompletion,
   useMaintenanceItems,
   useTasks,
+  useUpdateTask,
   useWarranties,
-} from "@/lib/db";
-import { useSyncStatus } from "@/lib/use-sync-status";
+} from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 
 const PRIORITY_DOT_SIZE: Record<Task["priority"], string> = {
   low: "h-1.5 w-1.5 bg-muted-foreground",
@@ -34,26 +34,31 @@ const PRIORITY_DOT_SIZE: Record<Task["priority"], string> = {
 };
 
 export default function DashboardPage() {
-  const syncStatus = useSyncStatus();
-  const { homeId, userId, climateZone } = useDb();
+  const { homeId, climateZone } = useDb();
   const currentSeason = getCurrentSeason();
   const seasonalTasks = getSeasonalTasks(currentSeason, climateZone);
-  const { data: tasks, collection: tasksCollection } = useTasks();
-  const { data: maintenance, collection: maintenanceCollection } = useMaintenanceItems();
-  const { data: completions, collection: completionsCollection } = useMaintenanceCompletions();
-  const { data: warranties } = useWarranties();
-  const { data: inventoryItems } = useInventoryItems();
+  const { data: tasks = [] } = useTasks(homeId);
+  const { data: maintenance = [] } = useMaintenanceItems(homeId);
+  const { data: completions = [] } = useAllMaintenanceCompletions(homeId);
+  const { data: warranties = [] } = useWarranties(homeId);
+  const { data: inventoryItems = [] } = useInventoryItems(homeId);
+  const logCompletion = useLogMaintenanceCompletion(homeId);
+  const updateTask = useUpdateTask(homeId);
 
   const now = new Date();
   const thirtyDays = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  const toDate = (v: Date | string | null | undefined) => (v ? new Date(v) : null);
 
   const overdueItems = maintenance
-    .filter((m) => m.nextDueAt !== null && m.nextDueAt < now)
-    .sort((a, b) => (a.nextDueAt?.getTime() ?? 0) - (b.nextDueAt?.getTime() ?? 0));
+    .filter((m) => m.nextDueAt !== null && new Date(m.nextDueAt) < now)
+    .sort((a, b) => (toDate(a.nextDueAt)?.getTime() ?? 0) - (toDate(b.nextDueAt)?.getTime() ?? 0));
 
   const upcomingItems = maintenance
-    .filter((m) => m.nextDueAt !== null && m.nextDueAt >= now && m.nextDueAt <= thirtyDays)
-    .sort((a, b) => (a.nextDueAt?.getTime() ?? 0) - (b.nextDueAt?.getTime() ?? 0))
+    .filter((m) => {
+      const d = toDate(m.nextDueAt);
+      return d !== null && d >= now && d <= thirtyDays;
+    })
+    .sort((a, b) => (toDate(a.nextDueAt)?.getTime() ?? 0) - (toDate(b.nextDueAt)?.getTime() ?? 0))
     .slice(0, 5);
 
   const openTasks = tasks
@@ -65,27 +70,29 @@ export default function DashboardPage() {
     .slice(0, 5);
 
   // Activity feed — recent completions + recently done tasks, merged by date
-  const recentCompletions: ActivityItem[] = completions
-    .sort((a, b) => b.completedAt.getTime() - a.completedAt.getTime())
+  const recentCompletions: ActivityItem[] = [...completions]
+    .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime())
     .slice(0, 10)
     .map((c) => {
       const item = maintenance.find((m) => m.id === c.itemId);
       return {
         id: c.id,
         label: item?.title ?? "Maintenance completed",
-        timestamp: c.completedAt,
+        timestamp: new Date(c.completedAt),
         type: "maintenance" as const,
       };
     });
 
   const recentlyDoneTasks: ActivityItem[] = tasks
     .filter((t) => t.completedAt != null)
-    .sort((a, b) => (b.completedAt?.getTime() ?? 0) - (a.completedAt?.getTime() ?? 0))
+    .sort(
+      (a, b) => (toDate(b.completedAt)?.getTime() ?? 0) - (toDate(a.completedAt)?.getTime() ?? 0),
+    )
     .slice(0, 10)
     .map((t) => ({
       id: t.id,
       label: t.title,
-      timestamp: t.completedAt!,
+      timestamp: new Date(t.completedAt as Date | string),
       type: "task" as const,
     }));
 
@@ -98,8 +105,11 @@ export default function DashboardPage() {
   const inventoryNameMap = new Map(inventoryItems.map((i) => [i.id, i.name]));
 
   const warrantyWatch = warranties
-    .filter((w) => w.expiresAt <= ninetyDaysFromNow && w.expiresAt >= thirtyDaysAgo)
-    .sort((a, b) => a.expiresAt.getTime() - b.expiresAt.getTime())
+    .filter((w) => {
+      const d = new Date(w.expiresAt);
+      return d <= ninetyDaysFromNow && d >= thirtyDaysAgo;
+    })
+    .sort((a, b) => new Date(a.expiresAt).getTime() - new Date(b.expiresAt).getTime())
     .slice(0, 5);
 
   const hasAnything =
@@ -110,36 +120,11 @@ export default function DashboardPage() {
   const nextUp = upcomingItems[0] ?? overdueItems[0];
 
   function handleCompleteMaintenance(item: MaintenanceItem) {
-    const now = new Date();
-    maintenanceCollection.update(item.id, (draft) => {
-      draft.lastCompletedAt = now;
-      draft.updatedAt = now;
-      draft.nextDueAt = calculateNextDueAt(
-        draft.intervalType,
-        draft.intervalValue,
-        now,
-        draft.season,
-      );
-    });
-    completionsCollection.insert({
-      id: crypto.randomUUID(),
-      itemId: item.id,
-      homeId,
-      completedById: userId,
-      completedAt: now,
-      cost: null,
-      contractorId: null,
-      notes: null,
-    });
+    logCompletion.mutate({ itemId: item.id, completedAt: new Date() });
   }
 
   function handleCompleteTask(task: Task) {
-    const now = new Date();
-    tasksCollection.update(task.id, (draft) => {
-      draft.status = "done";
-      draft.completedAt = now;
-      draft.updatedAt = now;
-    });
+    updateTask.mutate({ id: task.id, status: "done", completedAt: new Date() });
   }
 
   return (
@@ -149,7 +134,6 @@ export default function DashboardPage() {
       {/* Header */}
       <div className="mb-8 flex items-end justify-between">
         <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Dashboard</h1>
-        <SyncIndicator status={syncStatus} />
       </div>
 
       {!hasAnything && activityFeed.length === 0 && <EmptyState nextItem={nextUp} />}
@@ -223,7 +207,9 @@ export default function DashboardPage() {
           href="/inventory"
         >
           {warrantyWatch.map((w) => {
-            const daysUntil = Math.round((w.expiresAt.getTime() - now.getTime()) / 86400000);
+            const daysUntil = Math.round(
+              (new Date(w.expiresAt).getTime() - now.getTime()) / 86400000,
+            );
             const isExpired = daysUntil < 0;
             const isUrgent = daysUntil >= 0 && daysUntil <= 30;
             const itemName = inventoryNameMap.get(w.inventoryItemId) ?? "Unknown item";
@@ -315,45 +301,12 @@ type ActivityItem = {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-function SyncIndicator({ status }: { status: "idle" | "syncing" | "offline" | "error" }) {
-  if (status === "idle") {
-    return (
-      <Badge variant="secondary" className="flex items-center gap-2 font-light">
-        <HomePulse />
-        All in sync
-      </Badge>
-    );
-  }
-  if (status === "syncing") {
-    return (
-      <Badge variant="secondary" className="flex items-center gap-2 font-light">
-        <HomePulse />
-        Catching up
-      </Badge>
-    );
-  }
-  if (status === "offline") {
-    return (
-      <Badge variant="outline" className="flex items-center gap-2 font-light text-muted-foreground">
-        <span className="h-2 w-2 rounded-full bg-muted-foreground" />
-        Saved locally
-      </Badge>
-    );
-  }
-  return (
-    <Badge variant="outline" className="flex items-center gap-2 font-light text-destructive">
-      <span className="h-2 w-2 rounded-full bg-destructive" />
-      Sync error
-    </Badge>
-  );
-}
-
 function EmptyState({ nextItem }: { nextItem: MaintenanceItem | undefined }) {
   const tagline = (() => {
     if (!nextItem || !nextItem.nextDueAt) {
       return "Nothing on the calendar. Add a chore or a maintenance item to get started.";
     }
-    const date = nextItem.nextDueAt.toLocaleDateString("en-US", {
+    const date = new Date(nextItem.nextDueAt).toLocaleDateString("en-US", {
       month: "long",
       day: "numeric",
     });
@@ -415,11 +368,12 @@ function MaintenanceRow({
   now: Date;
   onComplete: () => void;
 }) {
-  const isOverdue = item.nextDueAt !== null && item.nextDueAt < now;
+  const nextDueAt = item.nextDueAt ? new Date(item.nextDueAt) : null;
+  const isOverdue = nextDueAt !== null && nextDueAt < now;
   const [completing, setCompleting] = useState(false);
   const daysUntil =
-    item.nextDueAt !== null
-      ? Math.round((item.nextDueAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+    nextDueAt !== null
+      ? Math.round((nextDueAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
       : null;
 
   let dateLabel = "";
@@ -513,7 +467,10 @@ function TaskRow({ task, onComplete }: { task: Task; onComplete: () => void }) {
       </span>
       {task.dueDate && (
         <span className="shrink-0 text-xs font-light text-muted-foreground">
-          {task.dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+          {new Date(task.dueDate).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+          })}
         </span>
       )}
     </div>
