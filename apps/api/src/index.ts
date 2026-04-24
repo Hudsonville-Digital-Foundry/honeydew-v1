@@ -4,6 +4,7 @@ import { cors } from "hono/cors";
 import { createAuth } from "./auth";
 import { ApiError } from "./lib/errors";
 import { authMiddleware } from "./middleware/auth";
+import contractorsRouter from "./routes/contractors";
 import homesRouter from "./routes/homes";
 import inventoryRouter from "./routes/inventory";
 import maintenanceRouter from "./routes/maintenance";
@@ -39,6 +40,7 @@ app.route("/", roomsRouter);
 app.route("/", inventoryRouter);
 app.route("/", tasksRouter);
 app.route("/", maintenanceRouter);
+app.route("/", contractorsRouter);
 
 // OpenAPI spec + Scalar docs UI
 app.doc("/openapi.json", {
