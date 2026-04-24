@@ -133,6 +133,34 @@ router.openapi(
 router.openapi(
   createRoute({
     method: "get",
+    path: "/v1/homes/{homeId}/maintenance/completions",
+    tags: ["Maintenance"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(CompletionSchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+    },
+  }),
+  async (c) => {
+    const { homeId } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+    const rows = await db
+      .select()
+      .from(schema.maintenanceCompletions)
+      .where(eq(schema.maintenanceCompletions.homeId, homeId))
+      .orderBy(desc(schema.maintenanceCompletions.completedAt));
+    return c.json(serMany(rows));
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "get",
     path: "/v1/homes/{homeId}/maintenance/{id}",
     tags: ["Maintenance"],
     security: [{ bearerAuth: [] }],
