@@ -1,37 +1,46 @@
-import { cn } from "@honeydew/ui";
-import { footer } from "@/data/marketing";
+import { Wordmark } from "@/components/wordmark";
 
-interface MarketingFooterProps {
-  readonly className?: string;
-}
+const COLUMNS = [
+  { h: "Product", l: ["Features", "Pricing", "Changelog", "Status"] },
+  { h: "Company", l: ["About", "Journal", "Hiring", "Press"] },
+  { h: "Legal", l: ["Privacy", "Terms", "Security", "Data export"] },
+];
 
-export function MarketingFooter({ className }: MarketingFooterProps) {
+export function MarketingFooter() {
   return (
-    <footer className={cn("pb-12 pt-24", className)}>
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-12 px-8 text-xs md:grid-cols-4">
-        <div className="col-span-2 flex flex-col gap-4 md:col-span-1">
-          <div className="font-serif text-base font-semibold text-foreground">{footer.brand}</div>
-          <p className="max-w-[200px] font-sans text-muted-foreground">{footer.tagline}</p>
+    <footer className="border-t border-border/30">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-6 py-12 md:grid-cols-5">
+        <div className="col-span-2">
+          <Wordmark size="md" />
+          <p className="mt-3 max-w-xs text-xs text-muted-foreground">
+            Your home&apos;s growing encyclopedia and work tracker. Built in Vermont by people with
+            too many binders.
+          </p>
+          <div className="mt-4 inline-flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
+            <span aria-hidden className="home-pulse" />
+            All systems nominal
+          </div>
         </div>
-
-        {footer.columns.map((column) => (
-          <div key={column.title} className="flex flex-col gap-3">
-            <span className="mb-2 font-sans font-semibold text-foreground">{column.title}</span>
-            {column.links.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="font-sans text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </a>
-            ))}
+        {COLUMNS.map((c) => (
+          <div key={c.h}>
+            <div className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+              {c.h}
+            </div>
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {c.l.map((i) => (
+                <li key={i}>
+                  <span className="text-foreground/80 hover:text-primary cursor-default">{i}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
       </div>
-
-      <div className="mx-auto mt-16 max-w-7xl border-t border-border px-8 pt-8">
-        <p className="font-sans text-xs text-muted-foreground">{footer.copyright}</p>
+      <div className="border-t border-border/30">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 text-[11px] text-muted-foreground">
+          <span>© 2026 Honeydew, Inc.</span>
+          <span className="font-mono">v0.8 · kodama-grove</span>
+        </div>
       </div>
     </footer>
   );

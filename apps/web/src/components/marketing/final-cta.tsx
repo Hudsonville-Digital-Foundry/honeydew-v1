@@ -1,22 +1,28 @@
-import { Button, cn } from "@honeydew/ui";
+import { Button } from "@honeydew/ui";
 import Link from "next/link";
-import { finalCta } from "@/data/marketing";
+import { MSym } from "@/components/msym";
 
-interface FinalCtaProps {
-  readonly className?: string;
-}
-
-export function FinalCta({ className }: FinalCtaProps) {
+export function FinalCta() {
   return (
-    <section className={cn("bg-secondary px-6 py-32 text-center", className)}>
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-6">
-        <h2 className="font-serif text-5xl font-semibold text-foreground md:text-6xl">
-          {finalCta.headline}
-        </h2>
-        <p className="font-sans text-lg text-muted-foreground">{finalCta.subhead}</p>
+    <section className="mx-auto max-w-4xl px-6 py-24 text-center">
+      <span aria-hidden className="home-pulse mx-auto mb-5 block !h-3 !w-3" />
+      <h2 className="font-serif text-4xl leading-tight tracking-tight text-foreground sm:text-5xl">
+        Give your house a <span className="italic text-primary">memory.</span>
+      </h2>
+      <p className="mx-auto mt-5 max-w-xl text-[15px] text-muted-foreground">
+        Ten minutes of set-up. A lifetime of not rummaging through a drawer for the warranty on an
+        appliance you no longer own.
+      </p>
+      <div className="mt-8 flex items-center justify-center gap-4">
         <Button asChild size="lg">
-          <Link href={finalCta.cta.href}>{finalCta.cta.label}</Link>
+          <Link href="/register">
+            Start your home, free
+            <MSym name="arrow_forward" size={18} />
+          </Link>
         </Button>
+        <a href="#pricing" className="text-sm text-muted-foreground hover:text-primary">
+          See Premium preview →
+        </a>
       </div>
     </section>
   );

@@ -1,40 +1,53 @@
-import { Button, cn } from "@honeydew/ui";
+"use client";
+
+import { Button } from "@honeydew/ui";
 import Link from "next/link";
-import { marketingNav } from "@/data/marketing";
+import { MSym } from "@/components/msym";
+import { Wordmark } from "@/components/wordmark";
 
-interface MarketingNavProps {
-  readonly className?: string;
-}
+const NAV_ITEMS = [
+  { label: "Features", href: "#features" },
+  { label: "How it works", href: "#how" },
+  { label: "Pricing", href: "#pricing" },
+  { label: "Knowledge base", href: "#kb" },
+];
 
-export function MarketingNav({ className }: MarketingNavProps) {
+export function MarketingNav() {
   return (
-    <nav className={cn("sticky top-0 z-50 border-b border-border bg-card", className)}>
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link href="/" className="font-serif text-lg font-semibold tracking-tight text-foreground">
-          {marketingNav.brand}
-        </Link>
-
-        <div className="hidden items-center gap-8 text-sm md:flex">
-          {marketingNav.links.map((link) => (
+    <nav className="sticky top-0 z-30 border-b border-border/30 bg-background/80 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+        <div className="flex items-center gap-3">
+          <Link href="/" className="inline-flex items-center">
+            <Wordmark size="md" />
+          </Link>
+          <span className="hidden items-center gap-2 rounded-md bg-accent/60 px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.12em] text-muted-foreground md:inline-flex">
+            <span aria-hidden className="home-pulse" />
+            Early access
+          </span>
+        </div>
+        <div className="hidden items-center gap-7 md:flex">
+          {NAV_ITEMS.map((n) => (
             <a
-              key={link.href}
-              href={link.href}
-              className="font-sans text-muted-foreground transition-colors hover:text-foreground"
+              key={n.href}
+              href={n.href}
+              className="nav-link text-sm text-muted-foreground transition-colors hover:text-primary"
             >
-              {link.label}
+              {n.label}
             </a>
           ))}
         </div>
-
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <Link
-            href={marketingNav.signInHref}
-            className="text-sm font-sans text-muted-foreground transition-colors hover:text-foreground"
+            href="/login"
+            className="hidden text-sm text-muted-foreground transition-colors hover:text-primary md:inline-flex"
           >
-            {marketingNav.signInLabel}
+            Sign in
           </Link>
-          <Button asChild size="sm">
-            <Link href={marketingNav.ctaHref}>{marketingNav.ctaLabel}</Link>
+          <Button asChild variant="default" size="default">
+            <Link href="/register">
+              Start a home
+              <MSym name="arrow_forward" size={16} />
+            </Link>
           </Button>
         </div>
       </div>

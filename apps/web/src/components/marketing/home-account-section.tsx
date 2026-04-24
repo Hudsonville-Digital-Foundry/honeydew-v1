@@ -1,68 +1,170 @@
-import { cn } from "@honeydew/ui";
-import { Home } from "lucide-react";
-import { homeAccountSection } from "@/data/marketing";
+"use client";
 
-const MEMBER_TONE: Record<(typeof homeAccountSection.members)[number]["tone"], string> = {
-  sage: "bg-primary/20 text-primary",
-  amber: "bg-warning/20 text-warning",
-  ochre: "bg-accent text-accent-foreground",
+import { useState } from "react";
+import { Eyebrow } from "@/components/eyebrow";
+import { KodamaCard } from "@/components/kodama-card";
+import { MSym } from "@/components/msym";
+
+type Home = {
+  name: string;
+  loc: string;
+  owned: string;
+  sqft: string;
+  tasks: number;
+  img: string;
 };
 
-interface HomeAccountSectionProps {
-  readonly className?: string;
-}
+const HOMES: Home[] = [
+  {
+    name: "The Willow House",
+    loc: "Burlington, VT · 1924",
+    owned: "4y",
+    sqft: "2,180",
+    tasks: 12,
+    img: "craftsman porch, autumn",
+  },
+  {
+    name: "Cedar + Third",
+    loc: "Portland, OR · 1968",
+    owned: "11m",
+    sqft: "1,640",
+    tasks: 4,
+    img: "mid-century flat front",
+  },
+  {
+    name: "Rental · Unit 3B",
+    loc: "Boston, MA · 1890",
+    owned: "2y",
+    sqft: "820",
+    tasks: 1,
+    img: "walk-up brownstone",
+  },
+];
 
-export function HomeAccountSection({ className }: HomeAccountSectionProps) {
+const FEATURES = [
+  {
+    i: "group",
+    t: "Share with a partner or tenant",
+    d: "Co-owners edit everything. Tenants see only what's useful — manuals, bulb sizes, emergency contacts.",
+  },
+  {
+    i: "swap_horiz",
+    t: "Transfer at closing",
+    d: "One link, one signature. The new owners inherit a fully-organized home record on day one.",
+  },
+  {
+    i: "file_download",
+    t: "Export anything, anytime",
+    d: "Receipts, contacts, histories. Your data is yours; leave whenever you want.",
+  },
+];
+
+export function HomeAccountSection() {
+  const [activeHome, setActiveHome] = useState(0);
   return (
-    <section id="story" className={cn("bg-secondary/40 py-32", className)}>
-      <div className="mx-auto max-w-4xl px-6 text-center">
-        <h2 className="mb-20 font-serif text-5xl font-semibold text-foreground md:text-6xl">
-          {homeAccountSection.headline}
-        </h2>
+    <section className="relative mx-auto max-w-6xl px-6 py-24">
+      <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+        <div>
+          <Eyebrow>The home is the account</Eyebrow>
+          <h2 className="mt-4 font-serif text-4xl leading-tight tracking-tight text-foreground">
+            Every home has a life before you. Give it one after.
+          </h2>
+          <p className="mt-4 max-w-[55ch] text-[15px] text-muted-foreground">
+            Honeydew attaches everything to the <em>house</em>, not your account. Keep multiple
+            homes. Share one with your partner. Hand the whole record — manuals, history,
+            contractors — to the next owners when you sell.
+          </p>
 
-        <div className="relative mx-auto h-80 w-80">
-          {/* Dashed ring */}
-          <div
-            aria-hidden
-            className="absolute inset-0 rounded-full border border-dashed border-border"
-          />
-
-          {/* Center home node */}
-          <div className="absolute top-1/2 left-1/2 z-20 flex h-32 w-32 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-card shadow-md">
-            <Home className="h-10 w-10 text-primary" />
-          </div>
-
-          {/* Members on ring perimeter */}
-          {homeAccountSection.members.map((member) => {
-            const radians = (member.angle - 90) * (Math.PI / 180);
-            const left = 50 + 50 * Math.cos(radians);
-            const top = 50 + 50 * Math.sin(radians);
-            return (
+          <div className="mt-8 space-y-3">
+            {FEATURES.map((x) => (
               <div
-                key={member.initials}
-                className="absolute"
-                style={{
-                  top: `${top}%`,
-                  left: `${left}%`,
-                  transform: "translate(-50%, -50%)",
-                }}
+                key={x.t}
+                className="flex gap-4 rounded-md border border-border/30 bg-card/60 p-4 shadow-xs"
               >
-                <div
-                  className={cn(
-                    "flex h-12 w-12 items-center justify-center rounded-full border border-border shadow-sm",
-                    MEMBER_TONE[member.tone],
-                  )}
-                >
-                  <span className="text-xs font-medium">{member.initials}</span>
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
+                  <MSym name={x.i} size={18} />
+                </div>
+                <div>
+                  <div className="text-sm font-normal text-foreground">{x.t}</div>
+                  <div className="mt-0.5 text-xs text-muted-foreground">{x.d}</div>
                 </div>
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
 
-        <p className="mx-auto mt-20 max-w-xl font-sans text-lg leading-relaxed text-muted-foreground">
-          {homeAccountSection.body}
-        </p>
+        {/* Homes switcher */}
+        <div className="relative">
+          <KodamaCard variant="lifted" className="overflow-hidden">
+            <div className="flex items-center justify-between border-b border-border/25 px-4 py-3">
+              <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+                <MSym name="home_work" size={14} /> Your homes
+              </div>
+              <button
+                type="button"
+                className="flex items-center gap-1 text-[11px] text-primary hover:underline"
+              >
+                <MSym name="add" size={14} /> Add home
+              </button>
+            </div>
+
+            <div className="divide-y divide-border/20">
+              {HOMES.map((h, i) => (
+                <button
+                  type="button"
+                  key={h.name}
+                  onClick={() => setActiveHome(i)}
+                  className={`flex w-full items-center gap-4 px-4 py-3 text-left transition-colors ${
+                    i === activeHome ? "bg-accent/60" : "hover:bg-accent/30"
+                  }`}
+                >
+                  <div
+                    className="flex h-12 w-16 shrink-0 items-center justify-center rounded-md border border-border/30 bg-background font-mono text-[9px] tracking-widest text-muted-foreground"
+                    style={{
+                      backgroundImage:
+                        "repeating-linear-gradient(135deg, oklch(0.88 0.05 91 / 1) 0 8px, oklch(0.84 0.07 90 / 1) 8px 9px)",
+                    }}
+                  >
+                    {h.img.split(" ")[0]}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="truncate font-serif text-base text-foreground">
+                        {h.name}
+                      </span>
+                      {i === activeHome && <span aria-hidden className="home-pulse" />}
+                    </div>
+                    <div className="truncate text-xs text-muted-foreground">{h.loc}</div>
+                  </div>
+                  <div className="hidden shrink-0 text-right md:block">
+                    <div className="font-mono text-[11px] text-muted-foreground">{h.sqft} sf</div>
+                    <div className="font-mono text-[11px] text-muted-foreground">
+                      {h.tasks} open
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="border-t border-border/20 bg-background/50 px-4 py-3">
+              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>
+                  Switching homes preserves everything — chores, receipts, contacts, history.
+                </span>
+                <MSym name="sync" size={14} />
+              </div>
+            </div>
+          </KodamaCard>
+
+          {/* Pill: transfer motion */}
+          <div className="absolute -bottom-5 left-8 hidden items-center gap-2 rounded-full border border-border/40 bg-card px-4 py-2 shadow-lg md:inline-flex">
+            <MSym name="swap_horiz" size={16} className="text-primary" />
+            <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+              Premium
+            </span>
+            <span className="text-xs text-foreground">Transfer home to new owner</span>
+          </div>
+        </div>
       </div>
     </section>
   );
