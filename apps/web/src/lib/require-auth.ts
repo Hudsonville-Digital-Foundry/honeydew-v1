@@ -1,24 +1,28 @@
 import type { Home } from "@honeydew/core";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ApiError } from "./api/errors";
 import { serverApi } from "./api/server";
 
+const ACTIVE_HOME_COOKIE = "honeydew_active_home";
+
 type SessionResponse = {
-  user: { id: string; email: string } | null;
+  user: { id: string; email: string; name?: string | null } | null;
   session: unknown;
 } | null;
 
 /**
- * Server-side auth guard. Returns the current session user + homeId.
+ * Server-side auth guard. Returns the current session user + active homeId.
  * Redirects to /login if no valid session exists.
  * Redirects to /onboarding if the user has no home yet.
  *
- * Both session and home membership lookups go through the API worker
- * (`/api/auth/get-session` and `/v1/homes`) via the service binding — no
+ * Active home is resolved from the `honeydew_active_home` cookie when present,
+ * falling back to the first home returned from the API. Both session and home
+ * membership lookups go through the API worker via the service binding — no
  * direct DB access from the Next.js app.
  */
 export async function requireAuth(): Promise<{
-  user: { id: string; email: string };
+  user: { id: string; email: string; name: string | null };
   homeId: string;
 }> {
   let session: SessionResponse = null;
@@ -49,8 +53,16 @@ export async function requireAuth(): Promise<{
     redirect("/onboarding");
   }
 
+  const cookieStore = await cookies();
+  const preferredId = cookieStore.get(ACTIVE_HOME_COOKIE)?.value;
+  const active = homes.find((h) => h.id === preferredId) ?? homes[0];
+
   return {
-    user: session.user,
-    homeId: homes[0].id,
+    user: {
+      id: session.user.id,
+      email: session.user.email,
+      name: session.user.name ?? null,
+    },
+    homeId: active.id,
   };
 }

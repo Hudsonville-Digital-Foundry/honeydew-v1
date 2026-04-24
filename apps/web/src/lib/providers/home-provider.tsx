@@ -5,6 +5,8 @@ import { createContext, useContext } from "react";
 type HomeContextValue = {
   homeId: string;
   userId: string;
+  userEmail: string;
+  userName: string | null;
   climateZone: string | null;
 };
 
@@ -22,10 +24,14 @@ export const useDb = useHomeContext;
 export function HomeProvider({
   homeId,
   userId,
+  userEmail,
+  userName,
   climateZone,
   children,
 }: HomeContextValue & { children: React.ReactNode }) {
   return (
-    <HomeContext.Provider value={{ homeId, userId, climateZone }}>{children}</HomeContext.Provider>
+    <HomeContext.Provider value={{ homeId, userId, userEmail, userName, climateZone }}>
+      {children}
+    </HomeContext.Provider>
   );
 }
