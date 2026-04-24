@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Button, cn } from "@honeydew/ui";
+import Link from "next/link";
 import { marketingNav } from "@/data/marketing";
 
 interface MarketingNavProps {
@@ -10,10 +10,7 @@ export function MarketingNav({ className }: MarketingNavProps) {
   return (
     <nav className={cn("sticky top-0 z-50 border-b border-border bg-card", className)}>
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link
-          href="/"
-          className="font-serif text-lg font-semibold tracking-tight text-foreground"
-        >
+        <Link href="/" className="font-serif text-lg font-semibold tracking-tight text-foreground">
           {marketingNav.brand}
         </Link>
 

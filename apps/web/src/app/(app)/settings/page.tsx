@@ -14,7 +14,12 @@ export default async function SettingsPage() {
   const db = drizzle(env.DB);
 
   const [home, memberships, pending, rawReportLinks] = await Promise.all([
-    db.select().from(homes).where(eq(homes.id, homeId)).limit(1).then((r) => r[0]),
+    db
+      .select()
+      .from(homes)
+      .where(eq(homes.id, homeId))
+      .limit(1)
+      .then((r) => r[0]),
     db
       .select({
         userId: homeMembers.userId,

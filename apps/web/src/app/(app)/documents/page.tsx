@@ -47,16 +47,15 @@ export default function DocumentsPage() {
     },
   });
 
-  const filteredDocs = categoryFilter
-    ? docs.filter((d) => d.category === categoryFilter)
-    : docs;
+  const filteredDocs = categoryFilter ? docs.filter((d) => d.category === categoryFilter) : docs;
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <div className="mb-6">
         <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Documents</h1>
         <p className="mt-1 text-sm font-light text-muted-foreground">
-          {docs.length} document{docs.length !== 1 ? "s" : ""} — the warranties, the manuals, the inspection reports — one quiet place that knows where everything is.
+          {docs.length} document{docs.length !== 1 ? "s" : ""} — the warranties, the manuals, the
+          inspection reports — one quiet place that knows where everything is.
         </p>
       </div>
 
@@ -106,9 +105,12 @@ export default function DocumentsPage() {
         </div>
       ) : docs.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-24 text-center">
-          <p className="text-2xl font-light text-foreground tracking-[-0.02em]">No documents yet.</p>
+          <p className="text-2xl font-light text-foreground tracking-[-0.02em]">
+            No documents yet.
+          </p>
           <p className="max-w-sm text-sm font-light text-muted-foreground">
-            Upload a warranty, a manual, or an inspection report — they'll be here when you need them.
+            Upload a warranty, a manual, or an inspection report — they'll be here when you need
+            them.
           </p>
         </div>
       ) : (

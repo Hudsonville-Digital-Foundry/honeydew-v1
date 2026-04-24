@@ -39,18 +39,23 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 }
 
 /** PATCH /api/documents/[id] — update category */
-export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { env } = await getCloudflareContext({ async: true });
   const auth = createAuth(env.DB);
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
-  type DocumentCategory = "warranty" | "manual" | "lease" | "insurance" | "receipt" | "inspection" | "permit" | "other";
-  const body = await request.json() as { category?: DocumentCategory | null };
+  type DocumentCategory =
+    | "warranty"
+    | "manual"
+    | "lease"
+    | "insurance"
+    | "receipt"
+    | "inspection"
+    | "permit"
+    | "other";
+  const body = (await request.json()) as { category?: DocumentCategory | null };
   const { category = null } = body;
 
   const db = drizzle(env.DB);

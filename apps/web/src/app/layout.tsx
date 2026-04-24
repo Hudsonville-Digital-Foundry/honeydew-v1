@@ -25,9 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "https://honeydewdone.app",
-  ),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://honeydewdone.app"),
   title: "Honeydew — your home's living encyclopedia",
   description:
     "Honeydew tracks your tasks, maintenance, and home history — and stays with the house when you move on.",

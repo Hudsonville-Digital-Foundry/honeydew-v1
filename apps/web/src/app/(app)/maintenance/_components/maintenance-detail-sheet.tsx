@@ -8,9 +8,17 @@ import Link from "next/link";
 import { CategoryIcon } from "@/app/(app)/inventory/_components/category-icon";
 import { AttachCombobox } from "@/components/attach-combobox";
 import { EditableField } from "@/components/editable-field";
-import { useContractorLinks, useContractors, useDb, useDocumentLinks, useInventoryItems, useMaintenanceCompletions, useMaintenanceItems } from "@/lib/db";
-import { formatDueDate, formatIntervalLabel } from "./relative-date";
+import {
+  useContractorLinks,
+  useContractors,
+  useDb,
+  useDocumentLinks,
+  useInventoryItems,
+  useMaintenanceCompletions,
+  useMaintenanceItems,
+} from "@/lib/db";
 import { CompletionRow } from "./completion-row";
+import { formatDueDate, formatIntervalLabel } from "./relative-date";
 
 type DocumentRecord = {
   id: string;
@@ -130,11 +138,18 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
             className="mt-4 flex items-center gap-3 rounded-2xl bg-background/50 px-4 py-3 transition-colors hover:bg-background"
             onClick={() => onOpenChange(false)}
           >
-            <CategoryIcon category={linkedInventoryItem.category} className="h-4 w-4 text-muted-foreground" />
+            <CategoryIcon
+              category={linkedInventoryItem.category}
+              className="h-4 w-4 text-muted-foreground"
+            />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-normal text-foreground">{linkedInventoryItem.name}</p>
+              <p className="truncate text-sm font-normal text-foreground">
+                {linkedInventoryItem.name}
+              </p>
               {linkedInventoryItem.manufacturer && (
-                <p className="truncate text-xs font-light text-muted-foreground">{linkedInventoryItem.manufacturer}</p>
+                <p className="truncate text-xs font-light text-muted-foreground">
+                  {linkedInventoryItem.manufacturer}
+                </p>
               )}
             </div>
             <span className="text-xs font-light text-muted-foreground">→</span>
@@ -188,7 +203,9 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
 
           {/* Documents */}
           <div className="space-y-3">
-            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Documents</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
+              Documents
+            </h3>
 
             {docLinks.length === 0 ? (
               <p className="text-sm font-light text-muted-foreground">Nothing attached yet.</p>
@@ -237,7 +254,9 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
 
           {/* Contractors */}
           <div className="space-y-3">
-            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Contractors</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
+              Contractors
+            </h3>
 
             {contractorLinks.length === 0 ? (
               <p className="text-sm font-light text-muted-foreground">Nobody linked yet.</p>

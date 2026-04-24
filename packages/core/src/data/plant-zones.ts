@@ -1068,12 +1068,7 @@ export const SUNSET_ZONES: SunsetZone[] = [
     name: "Arizona's Intermediate Desert",
     description:
       "The lower-elevation transitional desert around Tucson and similar areas with mild winters (lows rarely below 28°F) and extremely hot summers. This zone is warmer and drier than zone 10 but cooler than the low Sonoran Desert.",
-    typicalLocations: [
-      "Tucson, AZ",
-      "Green Valley, AZ",
-      "Benson, AZ",
-      "Sierra Vista, AZ",
-    ],
+    typicalLocations: ["Tucson, AZ", "Green Valley, AZ", "Benson, AZ", "Sierra Vista, AZ"],
     usdaEquivalent: [9],
     strengths: [
       "Sonoran Desert native plants (saguaro, mesquite, palo verde)",
@@ -1982,13 +1977,7 @@ export const SUNSET_ZONES: SunsetZone[] = [
     name: "Northern Plains — Dakotas and Montana Eastern Plains",
     description:
       "The coldest regularly cultivated agricultural zone in the continental United States, covering the northern Great Plains with winters to -30°F to -50°F, extreme wind, and a short growing season of 100–130 days.",
-    typicalLocations: [
-      "Bismarck, ND",
-      "Fargo, ND",
-      "Aberdeen, SD",
-      "Great Falls, MT",
-      "Havre, MT",
-    ],
+    typicalLocations: ["Bismarck, ND", "Fargo, ND", "Aberdeen, SD", "Great Falls, MT", "Havre, MT"],
     usdaEquivalent: [2, 3],
     strengths: [
       "Native Great Plains grasses and wildflowers",

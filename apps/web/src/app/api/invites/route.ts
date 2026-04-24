@@ -22,9 +22,7 @@ export async function GET(request: Request) {
   const [member] = await db
     .select()
     .from(homeMembers)
-    .where(
-      and(eq(homeMembers.homeId, homeId), eq(homeMembers.userId, session.user.id)),
-    )
+    .where(and(eq(homeMembers.homeId, homeId), eq(homeMembers.userId, session.user.id)))
     .limit(1);
   if (!member) return Response.json({ error: "Forbidden" }, { status: 403 });
 
@@ -44,7 +42,7 @@ export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
-  const body = await request.json() as {
+  const body = (await request.json()) as {
     homeId?: string;
     email?: string;
     role?: "member" | "guest";
@@ -62,9 +60,7 @@ export async function POST(request: Request) {
   const [member] = await db
     .select()
     .from(homeMembers)
-    .where(
-      and(eq(homeMembers.homeId, homeId), eq(homeMembers.userId, session.user.id)),
-    )
+    .where(and(eq(homeMembers.homeId, homeId), eq(homeMembers.userId, session.user.id)))
     .limit(1);
 
   if (!member || member.role === "guest") {

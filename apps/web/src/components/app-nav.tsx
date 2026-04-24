@@ -1,7 +1,18 @@
 "use client";
 
 import { cn, TooltipProvider } from "@honeydew/ui";
-import { CheckSquare, FileText, Gauge, Home, Leaf, LogOut, Package, Settings, Users, Wrench } from "lucide-react";
+import {
+  CheckSquare,
+  FileText,
+  Gauge,
+  Home,
+  Leaf,
+  LogOut,
+  Package,
+  Settings,
+  Users,
+  Wrench,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "@/lib/auth-client";

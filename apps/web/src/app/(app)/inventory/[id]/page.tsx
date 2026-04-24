@@ -227,7 +227,8 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
                   .sort((a, b) => a.sortOrder - b.sortOrder)
                   .map((r) => (
                     <option key={r.id} value={r.id}>
-                      {r.name}{r.floor ? ` (${r.floor})` : ""}
+                      {r.name}
+                      {r.floor ? ` (${r.floor})` : ""}
                     </option>
                   ))}
               </select>
@@ -361,9 +362,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
         {/* Documents */}
         <div className="space-y-3">
-          <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
-            Documents
-          </h2>
+          <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Documents</h2>
           {docLinks.length === 0 ? (
             <p className="text-sm font-light text-muted-foreground">Nothing attached yet.</p>
           ) : (

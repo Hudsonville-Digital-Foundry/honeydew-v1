@@ -2,7 +2,15 @@
 
 import type { InventoryCategory, InventoryCondition } from "@honeydew/core";
 import { INVENTORY_CATEGORIES, INVENTORY_CONDITIONS } from "@honeydew/core";
-import { Button, cn, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@honeydew/ui";
+import {
+  Button,
+  cn,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@honeydew/ui";
 import { ChevronDown, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -35,9 +43,7 @@ const ghostInputClass =
 function pillClass(selected: boolean) {
   return cn(
     "rounded-full px-3 py-1.5 text-xs transition-colors",
-    selected
-      ? "bg-accent text-primary"
-      : "bg-muted text-foreground hover:bg-muted",
+    selected ? "bg-accent text-primary" : "bg-muted text-foreground hover:bg-muted",
   );
 }
 
@@ -154,9 +160,7 @@ export function AddItemSheet() {
 
           {/* Category */}
           <div className="flex flex-col gap-2">
-            <p className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
-              Category
-            </p>
+            <p className="text-xs font-medium text-muted-foreground tracking-[0.02em]">Category</p>
             <div className="flex flex-wrap gap-2">
               {INVENTORY_CATEGORIES.map((cat) => (
                 <button
@@ -173,7 +177,10 @@ export function AddItemSheet() {
 
           {/* Room */}
           <div className="flex flex-col gap-2">
-            <label htmlFor="inv-room" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="inv-room"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               Room
             </label>
             <select
@@ -187,7 +194,8 @@ export function AddItemSheet() {
                 .sort((a, b) => a.sortOrder - b.sortOrder)
                 .map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.name}{r.floor ? ` (${r.floor})` : ""}
+                    {r.name}
+                    {r.floor ? ` (${r.floor})` : ""}
                   </option>
                 ))}
             </select>

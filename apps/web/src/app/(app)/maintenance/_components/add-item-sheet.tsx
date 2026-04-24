@@ -92,7 +92,10 @@ export function AddItemSheet() {
 
         <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <label htmlFor="title" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="title"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               What needs remembering
             </label>
             <input
@@ -107,7 +110,10 @@ export function AddItemSheet() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="description" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="description"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               Notes
             </label>
             <textarea
@@ -121,7 +127,10 @@ export function AddItemSheet() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="interval" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="interval"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               How often
             </label>
             <select
@@ -139,7 +148,10 @@ export function AddItemSheet() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="inv-link" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="inv-link"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               Linked to
             </label>
             <select
@@ -151,14 +163,21 @@ export function AddItemSheet() {
               <option value="">No appliance (optional)</option>
               {inventoryItems.map((inv) => (
                 <option key={inv.id} value={inv.id}>
-                  {inv.name}{inv.manufacturer ? ` — ${inv.manufacturer}` : ""}
+                  {inv.name}
+                  {inv.manufacturer ? ` — ${inv.manufacturer}` : ""}
                 </option>
               ))}
             </select>
           </div>
 
           <div className="flex gap-3 pt-4">
-            <Button type="submit" variant="anchor" size="pill" disabled={!title.trim()} className="flex-1">
+            <Button
+              type="submit"
+              variant="anchor"
+              size="pill"
+              disabled={!title.trim()}
+              className="flex-1"
+            >
               Add it
             </Button>
             <Button type="button" variant="whisper" size="pill" onClick={() => setOpen(false)}>

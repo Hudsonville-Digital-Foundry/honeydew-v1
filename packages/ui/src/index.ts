@@ -9,7 +9,6 @@ export {
   CardHeader,
   CardTitle,
 } from "./components/card";
-export { HomePulse } from "./components/home-pulse";
 export {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -27,6 +26,7 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./components/dropdown-menu";
+export { HomePulse } from "./components/home-pulse";
 export { ScrollArea, ScrollBar } from "./components/scroll-area";
 export { Separator } from "./components/separator";
 export {

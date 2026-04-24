@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Plus, Send } from "lucide-react";
 import { Button } from "@honeydew/ui";
+import { Plus, Send } from "lucide-react";
+import { useState } from "react";
 
 type Member = {
   userId: string;
@@ -58,10 +58,7 @@ export function MembersSection({ members, pendingInvites, homeId }: Props) {
       }
 
       const data = (await res.json()) as { id: string; email: string; role: string };
-      setLocalInvites((prev) => [
-        ...prev,
-        { id: data.id, email: data.email, role: data.role },
-      ]);
+      setLocalInvites((prev) => [...prev, { id: data.id, email: data.email, role: data.role }]);
       setEmail("");
       setShowForm(false);
     } catch {
@@ -74,9 +71,7 @@ export function MembersSection({ members, pendingInvites, homeId }: Props) {
   return (
     <section className="mt-10">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
-          Household
-        </h2>
+        <h2 className="text-xs font-medium text-muted-foreground tracking-[0.02em]">Household</h2>
         <Button
           variant="whisper"
           size="pill-sm"
@@ -93,10 +88,7 @@ export function MembersSection({ members, pendingInvites, homeId }: Props) {
 
       <div className="rounded-2xl bg-card px-5 shadow-sm">
         {members.map((member) => (
-          <div
-            key={member.userId}
-            className="flex items-center gap-3 py-4 first:pt-5 last:pb-5"
-          >
+          <div key={member.userId} className="flex items-center gap-3 py-4 first:pt-5 last:pb-5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-primary">
               {getInitials(member.userName)}
             </div>
@@ -113,10 +105,7 @@ export function MembersSection({ members, pendingInvites, homeId }: Props) {
         ))}
 
         {localInvites.map((invite) => (
-          <div
-            key={invite.id}
-            className="flex items-center gap-3 py-4 first:pt-5 last:pb-5"
-          >
+          <div key={invite.id} className="flex items-center gap-3 py-4 first:pt-5 last:pb-5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-primary">
               ?
             </div>
@@ -149,19 +138,12 @@ export function MembersSection({ members, pendingInvites, homeId }: Props) {
               placeholder="partner@example.com"
               className="flex-1 border-0 border-b border-border bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
             />
-            <Button
-              variant="anchor"
-              size="pill-sm"
-              type="submit"
-              disabled={isSubmitting}
-            >
+            <Button variant="anchor" size="pill-sm" type="submit" disabled={isSubmitting}>
               <Send className="mr-1 h-3 w-3" />
               Send
             </Button>
           </div>
-          {error && (
-            <p className="mt-2 text-xs text-red-500">{error}</p>
-          )}
+          {error && <p className="mt-2 text-xs text-red-500">{error}</p>}
         </form>
       )}
     </section>

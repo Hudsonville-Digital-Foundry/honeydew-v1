@@ -13,18 +13,18 @@ import {
   createDocumentLinksCollection,
   type DocumentLinksCollection,
 } from "./collections/document-links";
-import { type HarvestsCollection, createHarvestsCollection } from "./collections/harvests";
+import { createHarvestsCollection, type HarvestsCollection } from "./collections/harvests";
+import { createInventoryCollection, type InventoryCollection } from "./collections/inventory";
 import { createMaintenanceCollection, type MaintenanceCollection } from "./collections/maintenance";
 import {
-  type MaintenanceCompletionsCollection,
   createMaintenanceCompletionsCollection,
+  type MaintenanceCompletionsCollection,
 } from "./collections/maintenance-completions";
-import { type PlantTasksCollection, createPlantTasksCollection } from "./collections/plant-tasks";
-import { type PlantsCollection, createPlantsCollection } from "./collections/plants";
-import { type InventoryCollection, createInventoryCollection } from "./collections/inventory";
-import { type RoomsCollection, createRoomsCollection } from "./collections/rooms";
-import { type WarrantiesCollection, createWarrantiesCollection } from "./collections/warranties";
+import { createPlantTasksCollection, type PlantTasksCollection } from "./collections/plant-tasks";
+import { createPlantsCollection, type PlantsCollection } from "./collections/plants";
+import { createRoomsCollection, type RoomsCollection } from "./collections/rooms";
 import { createTasksCollection, type TasksCollection } from "./collections/tasks";
+import { createWarrantiesCollection, type WarrantiesCollection } from "./collections/warranties";
 
 type DbCollections = {
   homeId: string;

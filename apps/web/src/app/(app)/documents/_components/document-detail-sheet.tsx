@@ -2,7 +2,7 @@
 
 import type { DocumentLink } from "@honeydew/core";
 import { DOCUMENT_CATEGORIES } from "@honeydew/core";
-import { Button, Separator, Sheet, SheetContent, SheetHeader, SheetTitle, cn } from "@honeydew/ui";
+import { Button, cn, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { ExternalLink, File, FileImage, FileText, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { AttachCombobox } from "@/components/attach-combobox";
@@ -195,10 +195,14 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted, onUpda
 
           {/* Linked to */}
           <div className="space-y-3">
-            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Linked to</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
+              Linked to
+            </h3>
 
             {links.length === 0 ? (
-              <p className="text-muted-foreground text-sm font-light">Not linked to anything yet.</p>
+              <p className="text-muted-foreground text-sm font-light">
+                Not linked to anything yet.
+              </p>
             ) : (
               <ul className="space-y-1.5">
                 {links.map((link) => (

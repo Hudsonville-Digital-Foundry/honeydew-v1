@@ -74,10 +74,7 @@ export function RoomsSection() {
           </p>
         ) : (
           sorted.map((room) => (
-            <div
-              key={room.id}
-              className="group flex items-center gap-3 py-4 first:pt-5 last:pb-5"
-            >
+            <div key={room.id} className="group flex items-center gap-3 py-4 first:pt-5 last:pb-5">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-normal text-foreground">{room.name}</p>
                 {room.floor && (

@@ -42,7 +42,7 @@ export function ReportLinksSection({ homeId, initialLinks }: Props) {
         body: JSON.stringify({ homeId }),
       });
       if (!res.ok) throw new Error("Failed to generate link");
-      const link = await res.json() as ReportLink;
+      const link = (await res.json()) as ReportLink;
       setLinks((prev) => [link, ...prev]);
     } catch (err) {
       console.error(err);
@@ -69,9 +69,7 @@ export function ReportLinksSection({ homeId, initialLinks }: Props) {
   return (
     <section className="mt-10">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
-          Home report
-        </h2>
+        <h2 className="text-xs font-medium text-muted-foreground tracking-[0.02em]">Home report</h2>
         <Button
           variant="whisper"
           size="pill-sm"
@@ -91,10 +89,7 @@ export function ReportLinksSection({ homeId, initialLinks }: Props) {
           </p>
         ) : (
           links.map((link) => (
-            <div
-              key={link.id}
-              className="group flex items-center gap-3 py-4 first:pt-5 last:pb-5"
-            >
+            <div key={link.id} className="group flex items-center gap-3 py-4 first:pt-5 last:pb-5">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-normal text-foreground">
                   Created {formatDate(link.createdAt)}

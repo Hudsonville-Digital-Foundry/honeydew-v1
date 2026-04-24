@@ -143,9 +143,7 @@ export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }
                       </a>
                     </p>
                   )}
-                  {w.notes && (
-                    <p className="text-xs font-light text-muted-foreground">{w.notes}</p>
-                  )}
+                  {w.notes && <p className="text-xs font-light text-muted-foreground">{w.notes}</p>}
                 </div>
                 <button
                   type="button"

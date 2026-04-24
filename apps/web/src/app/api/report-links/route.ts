@@ -23,9 +23,7 @@ export async function GET(request: Request) {
   const [member] = await db
     .select()
     .from(homeMembers)
-    .where(
-      and(eq(homeMembers.homeId, homeId), eq(homeMembers.userId, session.user.id)),
-    )
+    .where(and(eq(homeMembers.homeId, homeId), eq(homeMembers.userId, session.user.id)))
     .limit(1);
   if (!member) return Response.json({ error: "Forbidden" }, { status: 403 });
 
@@ -65,9 +63,7 @@ export async function POST(request: Request) {
   const [member] = await db
     .select()
     .from(homeMembers)
-    .where(
-      and(eq(homeMembers.homeId, homeId), eq(homeMembers.userId, session.user.id)),
-    )
+    .where(and(eq(homeMembers.homeId, homeId), eq(homeMembers.userId, session.user.id)))
     .limit(1);
 
   if (!member || member.role !== "owner") {

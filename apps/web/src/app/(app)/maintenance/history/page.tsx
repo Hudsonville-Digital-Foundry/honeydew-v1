@@ -8,9 +8,7 @@ export default function MaintenanceHistoryPage() {
   const { data: completions } = useMaintenanceCompletions();
   const { data: items } = useMaintenanceItems();
 
-  const sorted = [...completions].sort(
-    (a, b) => b.completedAt.getTime() - a.completedAt.getTime(),
-  );
+  const sorted = [...completions].sort((a, b) => b.completedAt.getTime() - a.completedAt.getTime());
 
   // Group by month
   const groups = new Map<string, typeof sorted>();

@@ -3,7 +3,17 @@
 import type { MaintenanceCompletion, MaintenanceItem, Task } from "@honeydew/core";
 import { calculateNextDueAt, getCurrentSeason, getSeasonalTasks } from "@honeydew/core";
 import { Badge, Card, CardContent, CardHeader, CardTitle, cn, HomePulse } from "@honeydew/ui";
-import { CalendarClock, CheckCircle2, Circle, ClipboardList, History, Home, Leaf, ShieldCheck, Wrench } from "lucide-react";
+import {
+  CalendarClock,
+  CheckCircle2,
+  Circle,
+  ClipboardList,
+  History,
+  Home,
+  Leaf,
+  ShieldCheck,
+  Wrench,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -93,7 +103,10 @@ export default function DashboardPage() {
     .slice(0, 5);
 
   const hasAnything =
-    overdueItems.length > 0 || upcomingItems.length > 0 || openTasks.length > 0 || warrantyWatch.length > 0;
+    overdueItems.length > 0 ||
+    upcomingItems.length > 0 ||
+    openTasks.length > 0 ||
+    warrantyWatch.length > 0;
   const nextUp = upcomingItems[0] ?? overdueItems[0];
 
   function handleCompleteMaintenance(item: MaintenanceItem) {
@@ -197,11 +210,7 @@ export default function DashboardPage() {
           href="/tasks"
         >
           {openTasks.map((task) => (
-            <TaskRow
-              key={task.id}
-              task={task}
-              onComplete={() => handleCompleteTask(task)}
-            />
+            <TaskRow key={task.id} task={task} onComplete={() => handleCompleteTask(task)} />
           ))}
         </Section>
       )}
@@ -268,7 +277,10 @@ export default function DashboardPage() {
       ) : (
         <section className="mb-8">
           <p className="text-sm font-light text-muted-foreground">
-            <a href="/settings" className="text-primary underline underline-offset-4 hover:text-primary/80">
+            <a
+              href="/settings"
+              className="text-primary underline underline-offset-4 hover:text-primary/80"
+            >
               Set your climate zone
             </a>{" "}
             in settings to get seasonal maintenance tips.
@@ -303,11 +315,7 @@ type ActivityItem = {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-function SyncIndicator({
-  status,
-}: {
-  status: "idle" | "syncing" | "offline" | "error";
-}) {
+function SyncIndicator({ status }: { status: "idle" | "syncing" | "offline" | "error" }) {
   if (status === "idle") {
     return (
       <Badge variant="secondary" className="flex items-center gap-2 font-light">
@@ -452,11 +460,7 @@ function MaintenanceRow({
         )}
         aria-label={`Complete "${item.title}"`}
       >
-        {completing ? (
-          <CheckCircle2 className="h-4 w-4" />
-        ) : (
-          <Circle className="h-4 w-4" />
-        )}
+        {completing ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
       </button>
       <span className="min-w-0 flex-1 truncate text-sm font-normal text-foreground">
         {item.title}
@@ -475,13 +479,7 @@ function MaintenanceRow({
   );
 }
 
-function TaskRow({
-  task,
-  onComplete,
-}: {
-  task: Task;
-  onComplete: () => void;
-}) {
+function TaskRow({ task, onComplete }: { task: Task; onComplete: () => void }) {
   const [completing, setCompleting] = useState(false);
 
   function handleClick(e: React.MouseEvent) {
@@ -504,11 +502,7 @@ function TaskRow({
         )}
         aria-label={`Complete "${task.title}"`}
       >
-        {completing ? (
-          <CheckCircle2 className="h-4 w-4" />
-        ) : (
-          <Circle className="h-4 w-4" />
-        )}
+        {completing ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
       </button>
       <span
         className={cn("shrink-0 rounded-full", PRIORITY_DOT_SIZE[task.priority])}

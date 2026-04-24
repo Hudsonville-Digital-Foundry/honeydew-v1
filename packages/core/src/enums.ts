@@ -83,13 +83,7 @@ export const INVENTORY_CATEGORIES = [
 export type InventoryCategory = (typeof INVENTORY_CATEGORIES)[number];
 
 // Inventory condition
-export const INVENTORY_CONDITIONS = [
-  "new",
-  "good",
-  "fair",
-  "poor",
-  "needs_replacement",
-] as const;
+export const INVENTORY_CONDITIONS = ["new", "good", "fair", "poor", "needs_replacement"] as const;
 export type InventoryCondition = (typeof INVENTORY_CONDITIONS)[number];
 
 // Home types
@@ -97,22 +91,69 @@ export const HOME_TYPES = ["house", "condo", "apartment", "townhouse", "mobile",
 export type HomeType = (typeof HOME_TYPES)[number];
 
 // Heating types
-export const HEATING_TYPES = ["forced_air", "radiant", "baseboard", "heat_pump", "boiler", "wood", "none", "other"] as const;
+export const HEATING_TYPES = [
+  "forced_air",
+  "radiant",
+  "baseboard",
+  "heat_pump",
+  "boiler",
+  "wood",
+  "none",
+  "other",
+] as const;
 export type HeatingType = (typeof HEATING_TYPES)[number];
 
 // Cooling types
-export const COOLING_TYPES = ["central_ac", "window_unit", "mini_split", "evaporative", "none", "other"] as const;
+export const COOLING_TYPES = [
+  "central_ac",
+  "window_unit",
+  "mini_split",
+  "evaporative",
+  "none",
+  "other",
+] as const;
 export type CoolingType = (typeof COOLING_TYPES)[number];
 
 // Roof types
-export const ROOF_TYPES = ["asphalt_shingle", "metal", "tile", "flat", "slate", "wood_shake", "other"] as const;
+export const ROOF_TYPES = [
+  "asphalt_shingle",
+  "metal",
+  "tile",
+  "flat",
+  "slate",
+  "wood_shake",
+  "other",
+] as const;
 export type RoofType = (typeof ROOF_TYPES)[number];
 
 // USDA plant hardiness zone codes (string literals, e.g. "6b")
 export const USDA_ZONE_CODES = [
-  "1a", "1b", "2a", "2b", "3a", "3b", "4a", "4b",
-  "5a", "5b", "6a", "6b", "7a", "7b", "8a", "8b",
-  "9a", "9b", "10a", "10b", "11a", "11b", "12a", "12b", "13a", "13b",
+  "1a",
+  "1b",
+  "2a",
+  "2b",
+  "3a",
+  "3b",
+  "4a",
+  "4b",
+  "5a",
+  "5b",
+  "6a",
+  "6b",
+  "7a",
+  "7b",
+  "8a",
+  "8b",
+  "9a",
+  "9b",
+  "10a",
+  "10b",
+  "11a",
+  "11b",
+  "12a",
+  "12b",
+  "13a",
+  "13b",
 ] as const;
 export type UsdaZoneCode = (typeof USDA_ZONE_CODES)[number];
 

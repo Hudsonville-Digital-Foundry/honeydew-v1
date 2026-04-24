@@ -21,7 +21,9 @@ export default function OpengraphImage() {
         fontFamily: "Inter, system-ui, sans-serif",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 28, fontWeight: 400 }}>
+      <div
+        style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 28, fontWeight: 400 }}
+      >
         <div
           style={{
             width: 12,

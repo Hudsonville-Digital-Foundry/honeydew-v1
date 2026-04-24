@@ -37,11 +37,8 @@ type Options = {
 };
 
 export function createHarvestsCollection({ homeId, clientId, syncEngineUrl, client }: Options) {
-  const push = (
-    type: "insert" | "delete",
-    rowId: string,
-    data: Record<string, unknown> | null,
-  ) => pushMutation(client, clientId, "harvests", type, rowId, data);
+  const push = (type: "insert" | "delete", rowId: string, data: Record<string, unknown> | null) =>
+    pushMutation(client, clientId, "harvests", type, rowId, data);
 
   return createCollection<Harvest, string>({
     id: `harvests:${homeId}`,

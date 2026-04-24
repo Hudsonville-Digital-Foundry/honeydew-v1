@@ -29,14 +29,29 @@ type Home = {
 };
 
 const ENUM_LABELS: Record<string, string> = {
-  house: "House", condo: "Condo", apartment: "Apartment", townhouse: "Townhouse",
-  mobile: "Mobile", other: "Other",
-  forced_air: "Forced air", radiant: "Radiant", baseboard: "Baseboard",
-  heat_pump: "Heat pump", boiler: "Boiler", wood: "Wood", none: "None",
-  central_ac: "Central AC", window_unit: "Window unit", mini_split: "Mini split",
+  house: "House",
+  condo: "Condo",
+  apartment: "Apartment",
+  townhouse: "Townhouse",
+  mobile: "Mobile",
+  other: "Other",
+  forced_air: "Forced air",
+  radiant: "Radiant",
+  baseboard: "Baseboard",
+  heat_pump: "Heat pump",
+  boiler: "Boiler",
+  wood: "Wood",
+  none: "None",
+  central_ac: "Central AC",
+  window_unit: "Window unit",
+  mini_split: "Mini split",
   evaporative: "Evaporative",
-  asphalt_shingle: "Asphalt shingle", metal: "Metal", tile: "Tile",
-  flat: "Flat", slate: "Slate", wood_shake: "Wood shake",
+  asphalt_shingle: "Asphalt shingle",
+  metal: "Metal",
+  tile: "Tile",
+  flat: "Flat",
+  slate: "Slate",
+  wood_shake: "Wood shake",
 };
 
 export function HomeSettings({ home }: { home: Home }) {
@@ -175,7 +190,9 @@ export function HomeSettings({ home }: { home: Home }) {
 
           <div className="flex flex-col gap-2 py-4 pb-5">
             <div className="flex items-center gap-4">
-              <span className="w-24 shrink-0 text-sm font-normal text-muted-foreground">Climate zone</span>
+              <span className="w-24 shrink-0 text-sm font-normal text-muted-foreground">
+                Climate zone
+              </span>
               <select
                 value={home.climateZone ?? ""}
                 onChange={(e) => save("climateZone", e.target.value || null)}
@@ -183,7 +200,9 @@ export function HomeSettings({ home }: { home: Home }) {
               >
                 <option value="">Not set</option>
                 {USDA_ZONE_CODES.map((z) => (
-                  <option key={z} value={z}>Zone {z}</option>
+                  <option key={z} value={z}>
+                    Zone {z}
+                  </option>
                 ))}
               </select>
             </div>
@@ -237,9 +256,7 @@ function PillSelector({
           onClick={() => onSelect(value === opt ? null : opt)}
           className={cn(
             "rounded-full px-3 py-1.5 text-xs transition-colors",
-            value === opt
-              ? "bg-accent text-primary"
-              : "bg-muted text-foreground hover:bg-muted/80",
+            value === opt ? "bg-accent text-primary" : "bg-muted text-foreground hover:bg-muted/80",
           )}
         >
           {ENUM_LABELS[opt] ?? opt}

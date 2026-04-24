@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useRef } from "react";
 import { createHome } from "../actions";
 
 const ghostInputClass =
@@ -22,7 +22,10 @@ export function OnboardingForm() {
   return (
     <form action={action} className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <label htmlFor="name" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+        <label
+          htmlFor="name"
+          className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+        >
           What do you call this home?
         </label>
         <input
@@ -40,7 +43,10 @@ export function OnboardingForm() {
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="address" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+        <label
+          htmlFor="address"
+          className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+        >
           Where it lives <span className="font-light text-muted-foreground">(optional)</span>
         </label>
         <input

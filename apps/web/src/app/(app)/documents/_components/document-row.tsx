@@ -56,7 +56,10 @@ export function DocumentRow({ doc, onDeleted, onClick }: Props) {
       tabIndex={0}
       onClick={onClick}
       onKeyDown={(e) => e.key === "Enter" && onClick()}
-      className={cn("group flex cursor-pointer items-center gap-3 py-4 first:pt-5 last:pb-5", deleting && "opacity-50")}
+      className={cn(
+        "group flex cursor-pointer items-center gap-3 py-4 first:pt-5 last:pb-5",
+        deleting && "opacity-50",
+      )}
     >
       <Icon className="text-muted-foreground h-5 w-5 shrink-0" />
 

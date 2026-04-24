@@ -505,13 +505,7 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     commonName: "Golden Pothos",
     scientificName: "Epipremnum aureum",
     type: "houseplant",
-    alternateNames: [
-      "Pothos",
-      "Devil's Ivy",
-      "Money Plant",
-      "Hunter's Robe",
-      "Silver Vine",
-    ],
+    alternateNames: ["Pothos", "Devil's Ivy", "Money Plant", "Hunter's Robe", "Silver Vine"],
     hardyZones: [10, 12],
     sunsetZones: [25, 26],
   },
@@ -742,11 +736,7 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     commonName: "Monstera",
     scientificName: "Monstera deliciosa",
     type: "houseplant",
-    alternateNames: [
-      "Swiss Cheese Plant",
-      "Split-Leaf Philodendron",
-      "Mexican Breadfruit",
-    ],
+    alternateNames: ["Swiss Cheese Plant", "Split-Leaf Philodendron", "Mexican Breadfruit"],
     hardyZones: [10, 12],
     sunsetZones: [22, 23, 24, 25, 26],
   },
@@ -791,12 +781,7 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     commonName: "Nerve Plant",
     scientificName: "Fittonia albivenis",
     type: "houseplant",
-    alternateNames: [
-      "Mosaic Plant",
-      "Net Plant",
-      "Painted Net Leaf",
-      "Silver Net Plant",
-    ],
+    alternateNames: ["Mosaic Plant", "Net Plant", "Painted Net Leaf", "Silver Net Plant"],
     hardyZones: [11, 12],
     sunsetZones: [25, 26],
   },
@@ -828,12 +813,7 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     commonName: "Paddle Plant",
     scientificName: "Kalanchoe thyrsiflora",
     type: "houseplant",
-    alternateNames: [
-      "Flapjack Plant",
-      "Red Pancake",
-      "Desert Cabbage",
-      "White Lady",
-    ],
+    alternateNames: ["Flapjack Plant", "Red Pancake", "Desert Cabbage", "White Lady"],
     hardyZones: [9, 11],
     sunsetZones: [17, 22, 23, 24, 25],
   },
@@ -897,11 +877,7 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     commonName: "Philodendron Selloum",
     scientificName: "Thaumatophyllum bipinnatifidum",
     type: "houseplant",
-    alternateNames: [
-      "Tree Philodendron",
-      "Lacy Tree Philodendron",
-      "Split-Leaf Philodendron",
-    ],
+    alternateNames: ["Tree Philodendron", "Lacy Tree Philodendron", "Split-Leaf Philodendron"],
     hardyZones: [9, 11],
     sunsetZones: [23, 24, 25, 26, 27, 28],
   },
@@ -1241,7 +1217,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Rocket", "Rucola", "Garden Rocket", "Salad Rocket"],
     hardyZones: [3, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Asparagus",
@@ -1249,7 +1228,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Garden Asparagus", "Sparrowgrass"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 44],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+      40, 41, 44,
+    ],
   },
   {
     commonName: "Aubergine",
@@ -1257,7 +1239,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Eggplant", "Brinjal"],
     hardyZones: [5, 12],
-    sunsetZones: [7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31],
+    sunsetZones: [
+      7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+    ],
   },
   {
     commonName: "Beet",
@@ -1265,18 +1249,16 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Beetroot", "Garden Beet", "Red Beet", "Table Beet"],
     hardyZones: [2, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Bell Pepper",
     scientificName: "Capsicum annuum",
     type: "vegetable",
-    alternateNames: [
-      "Sweet Pepper",
-      "Capsicum",
-      "Paprika",
-      "Traffic Light Pepper",
-    ],
+    alternateNames: ["Sweet Pepper", "Capsicum", "Paprika", "Traffic Light Pepper"],
     hardyZones: [4, 12],
     sunsetZones: [7, 8, 9, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31],
   },
@@ -1294,7 +1276,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Pak Choi", "Chinese Cabbage", "Chinese White Cabbage"],
     hardyZones: [2, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31,
+    ],
   },
   {
     commonName: "Borlotti Bean",
@@ -1302,7 +1286,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Cranberry Bean", "Roman Bean", "Shell Bean"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Broad Bean",
@@ -1318,7 +1305,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Calabrese"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Broccoli Raab",
@@ -1342,7 +1332,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Butternut Pumpkin", "Gramma"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Cabbage",
@@ -1350,7 +1343,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Round Cabbage", "Head Cabbage"],
     hardyZones: [1, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Cantaloupe",
@@ -1366,7 +1362,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Garden Carrot"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Cauliflower",
@@ -1374,7 +1373,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: [],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Celeriac",
@@ -1382,7 +1384,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Celery Root", "Turnip-Rooted Celery", "Knob Celery"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "Celery",
@@ -1398,7 +1402,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Swiss Chard", "Silverbeet", "Rainbow Chard", "Leaf Beet"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Cherry Tomato",
@@ -1406,7 +1413,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Small Tomato", "Grape Tomato"],
     hardyZones: [3, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+      32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Chicory",
@@ -1430,7 +1440,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Napa Cabbage", "Wombok", "Peking Cabbage"],
     hardyZones: [4, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Collard Greens",
@@ -1446,7 +1459,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Sweet Corn", "Maize", "Sweetcorn"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Courgette",
@@ -1454,7 +1470,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Zucchini", "Summer Squash", "Italian Squash"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+      32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Cucumber",
@@ -1462,7 +1481,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Gherkin"],
     hardyZones: [4, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+      32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Daikon",
@@ -1494,21 +1516,21 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Common Garlic", "Hardneck Garlic", "Softneck Garlic"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Green Bean",
     scientificName: "Phaseolus vulgaris var. vulgaris",
     type: "vegetable",
-    alternateNames: [
-      "French Bean",
-      "String Bean",
-      "Snap Bean",
-      "Runner Bean",
-      "Haricot Vert",
-    ],
+    alternateNames: ["French Bean", "String Bean", "Snap Bean", "Runner Bean", "Haricot Vert"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+      32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Horseradish",
@@ -1516,7 +1538,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Mountain Radish", "Great Raifort"],
     hardyZones: [3, 7],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 44, 45],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 44,
+      45,
+    ],
   },
   {
     commonName: "Jalapeno",
@@ -1532,7 +1557,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Sunchoke", "Earth Apple", "Topinambur"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Kale",
@@ -1540,7 +1568,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Curly Kale", "Borecole", "Leaf Cabbage"],
     hardyZones: [2, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Kohlrabi",
@@ -1548,7 +1579,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["German Turnip", "Turnip Cabbage"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Leek",
@@ -1556,7 +1590,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Garden Leek"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Lettuce",
@@ -1564,7 +1601,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Garden Lettuce", "Cos Lettuce", "Romaine Lettuce"],
     hardyZones: [2, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Mache",
@@ -1572,7 +1612,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Corn Salad", "Lamb's Lettuce", "Field Salad"],
     hardyZones: [3, 7],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "Melon",
@@ -1588,7 +1630,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Indian Mustard", "Chinese Mustard", "Leaf Mustard"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+      32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Okra",
@@ -1604,7 +1649,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Bulb Onion", "Common Onion", "Garden Onion"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+      32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Pak Choi",
@@ -1612,7 +1660,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Bok Choy", "Chinese Chard", "Spoon Mustard"],
     hardyZones: [2, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31,
+    ],
   },
   {
     commonName: "Parsnip",
@@ -1620,7 +1670,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Wild Parsnip", "Garden Parsnip"],
     hardyZones: [2, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 34, 35, 37, 38, 41, 44],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 34, 35, 37, 38, 41, 44,
+    ],
   },
   {
     commonName: "Pea",
@@ -1628,7 +1680,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Garden Pea", "English Pea", "Shelling Pea"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Potato",
@@ -1636,7 +1691,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["White Potato", "Irish Potato", "Garden Potato"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Pumpkin",
@@ -1644,7 +1702,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Winter Squash", "Atlantic Giant"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+      32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Purple Sprouting Broccoli",
@@ -1668,7 +1729,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Garden Radish", "Table Radish"],
     hardyZones: [2, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Rhubarb",
@@ -1676,7 +1740,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Pie Plant", "Wine Plant"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 44, 45],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 44, 45,
+    ],
   },
   {
     commonName: "Rutabaga",
@@ -1684,7 +1750,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Swede", "Swedish Turnip", "Yellow Turnip", "Neeps"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 34, 35, 37, 38, 41, 44, 45],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 34, 35, 37, 38, 41, 44, 45,
+    ],
   },
   {
     commonName: "Shallot",
@@ -1692,7 +1760,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["French Shallot", "Eschalot"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Snap Pea",
@@ -1700,7 +1771,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Sugar Snap Pea", "Edible-Pod Pea"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Snow Pea",
@@ -1708,7 +1782,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Mangetout", "Chinese Pea", "Edible-Podded Pea"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Spinach",
@@ -1716,7 +1793,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Garden Spinach"],
     hardyZones: [2, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Spring Onion",
@@ -1724,7 +1804,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Scallion", "Green Onion", "Welsh Onion", "Bunching Onion"],
     hardyZones: [2, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+      32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Squash",
@@ -1732,7 +1815,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Acorn Squash", "Delicata Squash", "Spaghetti Squash"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+      32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Sweetcorn",
@@ -1740,7 +1826,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Sweet Corn", "Corn on the Cob"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Sweet Potato",
@@ -1764,7 +1853,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["Garden Tomato", "Salad Tomato"],
     hardyZones: [3, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+      32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Turnip",
@@ -1772,7 +1864,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "vegetable",
     alternateNames: ["White Turnip", "Garden Turnip"],
     hardyZones: [2, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Watermelon",
@@ -1806,7 +1901,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Sweet Basil", "Great Basil", "Common Basil"],
     hardyZones: [10, 12],
-    sunsetZones: [7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31],
+    sunsetZones: [
+      7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+    ],
   },
   {
     commonName: "Bay Laurel",
@@ -1822,7 +1919,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Bee Balm", "Scarlet Beebalm", "Oswego Tea", "Crimson Beebalm"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Borage",
@@ -1830,7 +1929,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Starflower", "Cool-Tankard"],
     hardyZones: [2, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "Caraway",
@@ -1846,7 +1947,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Catmint", "Catwort", "Field Balm"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 44, 45],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 44,
+      45,
+    ],
   },
   {
     commonName: "Chamomile",
@@ -1854,7 +1958,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["German Chamomile", "Wild Chamomile", "Blue Chamomile"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "Chervil",
@@ -1870,7 +1976,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Garden Chives", "Onion Chives"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Cilantro",
@@ -1878,7 +1987,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Coriander", "Chinese Parsley", "Dhania"],
     hardyZones: [2, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Comfrey",
@@ -1886,7 +1998,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Common Comfrey", "Knitbone", "Boneset"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Curry Plant",
@@ -1902,7 +2016,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Dill Weed", "Garden Dill"],
     hardyZones: [2, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Echinacea",
@@ -1910,7 +2027,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Purple Coneflower", "Eastern Purple Coneflower"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Elderflower",
@@ -1926,7 +2045,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Common Evening Primrose", "Suncups"],
     hardyZones: [4, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Feverfew",
@@ -1942,7 +2063,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Tarragon", "Estragon", "Little Dragon"],
     hardyZones: [4, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Garlic Chives",
@@ -1950,7 +2073,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Chinese Chives", "Oriental Garlic", "Nira"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Holy Basil",
@@ -1966,7 +2092,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Field Horsetail", "Common Horsetail", "Snake Grass"],
     hardyZones: [1, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 44, 45],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 44,
+      45,
+    ],
   },
   {
     commonName: "Hyssop",
@@ -1974,7 +2103,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Garden Hyssop", "Holy Herb"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Lavender",
@@ -1982,7 +2113,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["English Lavender", "True Lavender", "Common Lavender"],
     hardyZones: [5, 8],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38,
+      41,
+    ],
   },
   {
     commonName: "Lemon Balm",
@@ -1990,7 +2124,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Common Balm", "Balm Mint", "Bee Balm"],
     hardyZones: [3, 7],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "Lemon Thyme",
@@ -2030,7 +2166,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Garden Lovage", "Old English Lovage", "Sea Parsley"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Marjoram",
@@ -2062,7 +2200,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Spearmint", "Garden Mint", "Common Mint"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Mugwort",
@@ -2070,7 +2211,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Common Mugwort", "Wild Wormwood"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Nasturtium",
@@ -2078,7 +2221,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Garden Nasturtium", "Indian Cress", "Monks Cress"],
     hardyZones: [4, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "Oregano",
@@ -2086,7 +2231,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Wild Marjoram", "Pot Marjoram", "Turkish Oregano"],
     hardyZones: [5, 10],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38,
+      41,
+    ],
   },
   {
     commonName: "Parsley",
@@ -2094,7 +2242,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Garden Parsley", "Curly Parsley", "Flat-Leaf Parsley"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Pennyroyal",
@@ -2110,7 +2261,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Candy Mint", "Cool Mint"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37,
+      38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Rosemary",
@@ -2134,7 +2288,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Common Sage", "Garden Sage", "Culinary Sage"],
     hardyZones: [5, 8],
-    sunsetZones: [2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35,
+      37, 38, 41,
+    ],
   },
   {
     commonName: "Salad Burnet",
@@ -2158,7 +2315,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Common Sorrel", "Garden Sorrel", "Broad-Leaved Sorrel"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "Stevia",
@@ -2214,7 +2373,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Common Thyme", "Garden Thyme"],
     hardyZones: [4, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35,
+      37, 38, 41,
+    ],
   },
   {
     commonName: "Valerian",
@@ -2262,7 +2424,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Absinthe Wormwood", "Absinthium", "Common Wormwood"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Yarrow",
@@ -2270,7 +2434,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "herb",
     alternateNames: ["Common Yarrow", "Milfoil", "Nosebleed Plant"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
 
   // ─── FRUIT ───────────────────────────────────────────────────────────────────
@@ -2280,7 +2447,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "fruit",
     alternateNames: ["Wild Strawberry", "Woodland Strawberry", "Fraises des Bois"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "Apple",
@@ -2288,7 +2457,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "fruit",
     alternateNames: ["Eating Apple", "Culinary Apple", "Dessert Apple"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Apricot",
@@ -2304,7 +2476,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "fruit",
     alternateNames: ["Japanese Pear", "Nashi Pear", "Apple Pear"],
     hardyZones: [5, 9],
-    sunsetZones: [3, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38],
+    sunsetZones: [
+      3, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38,
+    ],
   },
   {
     commonName: "Blackberry",
@@ -2352,7 +2526,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "fruit",
     alternateNames: ["Myrobalan Plum"],
     hardyZones: [4, 8],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37,
+      38,
+    ],
   },
   {
     commonName: "Crabapple",
@@ -2360,7 +2537,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "fruit",
     alternateNames: ["Wild Apple", "European Crab Apple"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Cranberry",
@@ -2392,7 +2571,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "fruit",
     alternateNames: ["Common Fig", "Edible Fig"],
     hardyZones: [7, 11],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+    ],
   },
   {
     commonName: "Gooseberry",
@@ -2408,7 +2589,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "fruit",
     alternateNames: ["Wine Grape", "Table Grape", "Common Grape Vine"],
     hardyZones: [6, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 37, 38],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 37, 38,
+    ],
   },
   {
     commonName: "Grapefruit",
@@ -2512,7 +2695,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "fruit",
     alternateNames: ["Black Mulberry", "Common Mulberry"],
     hardyZones: [6, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 37, 38],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 37, 38,
+    ],
   },
   {
     commonName: "Nectarine",
@@ -2544,7 +2729,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "fruit",
     alternateNames: ["Common Pear", "European Pear"],
     hardyZones: [4, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35,
+      37, 38, 41,
+    ],
   },
   {
     commonName: "Persimmon",
@@ -2560,7 +2748,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "fruit",
     alternateNames: ["European Plum", "Garden Plum"],
     hardyZones: [4, 8],
-    sunsetZones: [2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35,
+      37, 38, 41,
+    ],
   },
   {
     commonName: "Pomegranate",
@@ -2568,7 +2759,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "fruit",
     alternateNames: ["Chinese Apple"],
     hardyZones: [7, 11],
-    sunsetZones: [7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31],
+    sunsetZones: [
+      7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+    ],
   },
   {
     commonName: "Quince",
@@ -2576,7 +2769,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "fruit",
     alternateNames: ["Common Quince"],
     hardyZones: [5, 9],
-    sunsetZones: [2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38],
+    sunsetZones: [
+      2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35,
+      37, 38,
+    ],
   },
   {
     commonName: "Raspberry",
@@ -2608,7 +2804,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "fruit",
     alternateNames: ["Garden Strawberry", "Pineapple Strawberry"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+      34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "Tayberry",
@@ -2682,7 +2881,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Columbine", "Granny's Bonnet", "Granny's Nightcap"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Aster",
@@ -2690,7 +2891,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Michaelmas Daisy", "New York Aster", "Fall Aster"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Astilbe",
@@ -2714,7 +2917,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Fibrous Begonia", "Annual Begonia", "Wax Begonia"],
     hardyZones: [10, 12],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 27, 28, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 27, 28, 29, 31, 34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "Bergenia",
@@ -2730,7 +2935,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Gloriosa Daisy", "Brown-Eyed Susan"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Bleeding Heart",
@@ -2744,12 +2952,7 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     commonName: "Bluebell",
     scientificName: "Hyacinthoides non-scripta",
     type: "outdoor_ornamental",
-    alternateNames: [
-      "English Bluebell",
-      "Wood Hyacinth",
-      "Wild Hyacinth",
-      "Common Bluebell",
-    ],
+    alternateNames: ["English Bluebell", "Wood Hyacinth", "Wild Hyacinth", "Common Bluebell"],
     hardyZones: [4, 9],
     sunsetZones: [4, 5, 6, 7, 14, 15, 16, 17, 34, 35, 37, 38, 41],
   },
@@ -2759,7 +2962,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Raceme Catmint", "Dwarf Catmint"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Chrysanthemum",
@@ -2767,7 +2973,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Mum", "Florist's Chrysanthemum", "Hardy Chrysanthemum"],
     hardyZones: [5, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Clematis",
@@ -2775,7 +2984,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Italian Clematis", "Virgin's Bower"],
     hardyZones: [4, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Coneflower",
@@ -2783,7 +2994,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Purple Coneflower", "Eastern Coneflower"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Coreopsis",
@@ -2791,7 +3005,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Tickseed", "Large-Flowered Coreopsis"],
     hardyZones: [5, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Cornflower",
@@ -2799,7 +3016,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Bachelor's Button", "Basket Flower", "Bluebottle"],
     hardyZones: [2, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Cosmos",
@@ -2807,7 +3027,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Garden Cosmos", "Mexican Aster"],
     hardyZones: [2, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Crocus",
@@ -2815,7 +3038,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Spring Crocus", "Dutch Crocus", "Giant Crocus"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Dahlia",
@@ -2831,7 +3056,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Wild Daffodil", "Lent Lily", "Trumpet Narcissus"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37,
+      38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Daylily",
@@ -2839,7 +3067,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Orange Daylily", "Tawny Daylily", "Ditch Lily"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Delphinium",
@@ -2855,7 +3086,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Sweet William", "Bunch Pink"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37,
+      38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Echinops",
@@ -2863,7 +3097,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Globe Thistle", "Blue Globe Thistle"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Erysimum",
@@ -2879,7 +3115,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Winter Creeper", "Climbing Euonymus"],
     hardyZones: [5, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Fuchsia",
@@ -2911,7 +3149,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Blanket Flower", "Indian Blanket"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Geranium",
@@ -2935,7 +3176,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Armenian Grape Hyacinth", "Blue Bottlebrush"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37,
+      38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Hardy Geranium",
@@ -2951,7 +3195,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Sneezeweed", "Common Sneezeweed", "Autumn Sneezeweed"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Heliotrope",
@@ -2975,7 +3221,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Common Hollyhock", "Garden Hollyhock"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Hosta",
@@ -2983,7 +3232,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Siebold's Plantain Lily", "Plantain Lily", "Funkia"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Hydrangea",
@@ -2999,7 +3250,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Common Hyacinth", "Garden Hyacinth", "Dutch Hyacinth"],
     hardyZones: [4, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "Impatiens",
@@ -3015,7 +3268,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Bearded Iris", "German Iris", "Flag Iris"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Japanese Anemone",
@@ -3039,7 +3295,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Rocket Larkspur", "Annual Delphinium"],
     hardyZones: [2, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "Lavender (Ornamental)",
@@ -3055,7 +3313,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Blazing Star", "Dense Blazing Star", "Gayfeather"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Lobelia",
@@ -3079,7 +3339,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["African Marigold", "Aztec Marigold"],
     hardyZones: [2, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+      32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Nerine",
@@ -3095,7 +3358,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Garden Pansy", "Heartsease hybrid"],
     hardyZones: [4, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37,
+      38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Peony",
@@ -3103,7 +3369,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Chinese Peony", "Common Garden Peony"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Petunia",
@@ -3111,7 +3379,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Surfinia", "Garden Petunia"],
     hardyZones: [10, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Phlox",
@@ -3119,7 +3390,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Garden Phlox", "Perennial Phlox", "Tall Phlox"],
     hardyZones: [4, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Poppy",
@@ -3127,7 +3400,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Oriental Poppy"],
     hardyZones: [3, 7],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Primrose",
@@ -3143,7 +3418,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Rambling Rose", "Climbing Rose"],
     hardyZones: [5, 9],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38,
+      41,
+    ],
   },
   {
     commonName: "Rose (Hybrid Tea)",
@@ -3151,7 +3429,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Large-Flowered Rose", "Hybrid Tea Rose"],
     hardyZones: [5, 9],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38,
+      41,
+    ],
   },
   {
     commonName: "Rose (Shrub)",
@@ -3159,7 +3440,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Japanese Rose", "Rugosa Rose", "Beach Rose"],
     hardyZones: [2, 7],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 44, 45],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 44,
+      45,
+    ],
   },
   {
     commonName: "Rudbeckia",
@@ -3167,7 +3451,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Orange Coneflower", "Black-Eyed Susan"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Salvia",
@@ -3175,7 +3462,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Woodland Sage", "Balkan Clary"],
     hardyZones: [4, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Scabiosa",
@@ -3191,7 +3481,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Ice Plant", "Showy Stonecrop", "Butterfly Stonecrop"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Snapdragon",
@@ -3215,7 +3508,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Goldenrod", "Canadian Goldenrod"],
     hardyZones: [2, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Stock",
@@ -3231,7 +3526,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Common Sunflower", "Annual Sunflower"],
     hardyZones: [2, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+      32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Sweet Pea",
@@ -3247,7 +3545,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Garden Tulip", "Didier's Tulip"],
     hardyZones: [3, 7],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37,
+      38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Verbena",
@@ -3263,7 +3564,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Spiked Speedwell", "Spike Speedwell"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Viola",
@@ -3279,7 +3582,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Chinese Wisteria"],
     hardyZones: [5, 9],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38,
+      41,
+    ],
   },
   {
     commonName: "Zinnia",
@@ -3287,7 +3593,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "outdoor_ornamental",
     alternateNames: ["Common Zinnia", "Youth-and-Old-Age"],
     hardyZones: [2, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32,
+      33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
 
   // ─── TREES AND SHRUBS ─────────────────────────────────────────────────────────
@@ -3297,7 +3606,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Japanese Azalea", "Kurume Azalea"],
     hardyZones: [5, 9],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 41],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37,
+      38, 39, 41,
+    ],
   },
   {
     commonName: "Bay Tree",
@@ -3305,7 +3617,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Bay Laurel", "Sweet Bay", "True Laurel"],
     hardyZones: [8, 11],
-    sunsetZones: [5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31],
+    sunsetZones: [
+      5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31,
+    ],
   },
   {
     commonName: "Birch",
@@ -3321,19 +3635,21 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Common Box", "European Box", "English Boxwood"],
     hardyZones: [5, 9],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38,
+      41,
+    ],
   },
   {
     commonName: "Buddleia",
     scientificName: "Buddleja davidii",
     type: "tree_shrub",
-    alternateNames: [
-      "Butterfly Bush",
-      "Summer Lilac",
-      "Orange Eye Butterfly Bush",
-    ],
+    alternateNames: ["Butterfly Bush", "Summer Lilac", "Orange Eye Butterfly Bush"],
     hardyZones: [5, 9],
-    sunsetZones: [2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35,
+      37, 38, 41,
+    ],
   },
   {
     commonName: "Camellia",
@@ -3397,7 +3713,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Mediterranean Cypress", "Italian Cypress", "Pencil Pine"],
     hardyZones: [7, 11],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31,
+    ],
   },
   {
     commonName: "Dogwood",
@@ -3429,7 +3747,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Japanese Spindle", "Evergreen Spindle"],
     hardyZones: [6, 9],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38,
+      41,
+    ],
   },
   {
     commonName: "Forsythia",
@@ -3437,7 +3758,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Border Forsythia", "Golden Bells"],
     hardyZones: [5, 8],
-    sunsetZones: [2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Griselinia",
@@ -3453,7 +3776,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Rose of Sharon", "Shrub Althea", "Korean Rose"],
     hardyZones: [5, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33,
+      34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Hawthorn",
@@ -3493,7 +3819,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Panicle Hydrangea", "PeeGee Hydrangea"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Japanese Maple",
@@ -3501,7 +3829,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Palmate Maple", "Smooth Japanese Maple"],
     hardyZones: [5, 8],
-    sunsetZones: [2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 34, 35, 37, 38,
+      41,
+    ],
   },
   {
     commonName: "Juniper",
@@ -3509,7 +3840,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Common Juniper"],
     hardyZones: [2, 6],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43, 44, 45],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 32, 33,
+      34, 35, 36, 37, 38, 39, 40, 41, 43, 44, 45,
+    ],
   },
   {
     commonName: "Laburnum",
@@ -3541,7 +3875,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Leylandii", "Leyland Conifer"],
     hardyZones: [6, 10],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37,
+      38,
+    ],
   },
   {
     commonName: "Lilac",
@@ -3573,7 +3910,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Oregon Grape", "Holly-Leaved Barberry"],
     hardyZones: [5, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 34, 35, 37, 38,
+      41,
+    ],
   },
   {
     commonName: "Mock Orange",
@@ -3629,7 +3969,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Firethorn", "Scarlet Firethorn"],
     hardyZones: [5, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37,
+      38, 41,
+    ],
   },
   {
     commonName: "Redbud",
@@ -3637,7 +3980,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Eastern Redbud", "American Redbud", "Judas Tree"],
     hardyZones: [4, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37,
+      38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Rhododendron",
@@ -3661,7 +4007,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Garden Rosemary"],
     hardyZones: [7, 11],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31,
+    ],
   },
   {
     commonName: "Skimmia",
@@ -3677,7 +4025,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Japanese Spiraea", "Japanese Meadowsweet"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 32, 33, 34, 35,
+      37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Viburnum",
@@ -3685,7 +4036,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Guelder Rose", "European Cranberrybush", "Water Elder"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 34, 35, 37, 38, 41, 43, 44, 45],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 34, 35, 37, 38, 41, 43, 44, 45,
+    ],
   },
   {
     commonName: "Weigela",
@@ -3719,7 +4072,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Scarlet Maple", "Swamp Maple", "Water Maple"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+      41,
+    ],
   },
   {
     commonName: "Sugar Maple",
@@ -3735,7 +4091,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Soft Maple", "Creek Maple", "White Maple"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Red Oak",
@@ -3743,7 +4101,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Northern Red Oak", "Champion Oak"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Pin Oak",
@@ -3751,7 +4111,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Swamp Spanish Oak", "Water Oak"],
     hardyZones: [4, 8],
-    sunsetZones: [2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "White Oak",
@@ -3759,7 +4121,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Eastern White Oak", "Stave Oak"],
     hardyZones: [3, 9],
-    sunsetZones: [2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Willow Oak",
@@ -3767,7 +4131,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Pin Oak (willow-leaved)"],
     hardyZones: [5, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "American Elm",
@@ -3775,7 +4141,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["White Elm", "Water Elm", "Soft Elm"],
     hardyZones: [2, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Lacebark Elm",
@@ -3783,7 +4151,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Chinese Elm", "Drake Elm"],
     hardyZones: [5, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33,
+      34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Tulip Tree",
@@ -3791,7 +4162,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Tulip Poplar", "Yellow Poplar", "Whitewood"],
     hardyZones: [4, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Sweetgum",
@@ -3799,7 +4172,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["American Sweetgum", "Redgum", "Starleaf Gum"],
     hardyZones: [5, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33,
+      34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "London Plane",
@@ -3807,7 +4183,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["London Planetree", "Sycamore Maple", "Hybrid Plane"],
     hardyZones: [5, 9],
-    sunsetZones: [2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29, 31, 32, 33,
+      34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Ginkgo",
@@ -3815,7 +4194,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Maidenhair Tree", "Fossil Tree"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 32, 33, 34, 35,
+      37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Littleleaf Linden",
@@ -3839,7 +4221,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Common Honey Locust", "Thorny Locust", "Sweet Bean Tree"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 32, 33, 34, 35,
+      37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "River Birch",
@@ -3847,7 +4232,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Black Birch", "Water Birch", "Red Birch"],
     hardyZones: [4, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Weeping Willow",
@@ -3855,7 +4242,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Babylon Willow", "Napoleon's Willow"],
     hardyZones: [6, 8],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 34, 35, 37, 38],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 34, 35,
+      37, 38,
+    ],
   },
   {
     commonName: "Dawn Redwood",
@@ -3863,7 +4253,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Living Fossil Tree"],
     hardyZones: [4, 8],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Bald Cypress",
@@ -3871,7 +4263,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Swamp Cypress", "Tidewater Red Cypress", "Gulf Cypress"],
     hardyZones: [4, 10],
-    sunsetZones: [2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39,
+      40, 41,
+    ],
   },
   // Ornamental/flowering trees
   {
@@ -3896,7 +4291,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Shadblow", "Shadbush", "Juneberry", "Canadian Serviceberry"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Crape Myrtle",
@@ -3904,7 +4301,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Crepe Myrtle", "Crêpe Myrtle", "Indian Crapemyrtle"],
     hardyZones: [6, 9],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33,
+      34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Hawthorn (Ornamental)",
@@ -3920,7 +4320,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Smoke Bush", "Eurasian Smoke Tree", "Venetian Sumach"],
     hardyZones: [4, 8],
-    sunsetZones: [2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 29, 31, 34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "Japanese Tree Lilac",
@@ -3953,7 +4355,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Weymouth Pine", "Northern White Pine", "Soft Pine"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43, 44, 45],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43, 44, 45,
+    ],
   },
   {
     commonName: "Blue Spruce",
@@ -4001,7 +4405,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Atlantic Cedar", "Blue Atlas Cedar"],
     hardyZones: [6, 9],
-    sunsetZones: [2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 34, 35, 37, 38],
+    sunsetZones: [
+      2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 34, 35, 37, 38,
+    ],
   },
   {
     commonName: "Coast Redwood",
@@ -4017,7 +4423,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["White Holly", "Christmas Holly"],
     hardyZones: [5, 9],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   // Fruit/nut trees (landscaping context)
   {
@@ -4050,7 +4458,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Illinois Nut", "Sweet Pecan"],
     hardyZones: [5, 9],
-    sunsetZones: [8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 37, 38],
+    sunsetZones: [
+      8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 37, 38,
+    ],
   },
   {
     commonName: "Osage Orange",
@@ -4058,7 +4468,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Hedge Apple", "Horse Apple", "Bodark", "Bois d'Arc"],
     hardyZones: [4, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37,
+      38, 39, 40, 41,
+    ],
   },
   // Ornamental shrubs
   {
@@ -4067,7 +4480,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Oak-Leaf Hydrangea"],
     hardyZones: [5, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Virginia Sweetspire",
@@ -4075,7 +4490,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Virginia Willow", "Tassel-White"],
     hardyZones: [5, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Beautyberry",
@@ -4083,7 +4500,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["American Beautyberry", "French Mulberry"],
     hardyZones: [6, 10],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Buttonbush",
@@ -4091,7 +4510,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "tree_shrub",
     alternateNames: ["Common Buttonbush", "Honey Bells", "Button Willow"],
     hardyZones: [5, 10],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40,
+      41,
+    ],
   },
   {
     commonName: "Fothergilla",
@@ -4117,7 +4539,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "lawn",
     alternateNames: ["Bugle", "Carpet Bugle", "Common Bugle", "Bugleweed"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37,
+      38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Bermuda Grass",
@@ -4125,7 +4550,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "lawn",
     alternateNames: ["Devil's Grass", "Couch Grass", "Wiregrass"],
     hardyZones: [7, 11],
-    sunsetZones: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 37, 38],
+    sunsetZones: [
+      8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32,
+      33, 34, 35, 37, 38,
+    ],
   },
   {
     commonName: "Buffalo Grass",
@@ -4157,7 +4585,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "lawn",
     alternateNames: ["White Clover", "Dutch Clover", "Ladino Clover"],
     hardyZones: [3, 10],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37,
+      38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Creeping Jenny",
@@ -4173,7 +4604,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "lawn",
     alternateNames: ["Moss Phlox", "Mountain Phlox", "Moss Pink"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Creeping Thyme",
@@ -4189,7 +4622,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "lawn",
     alternateNames: ["Common Ivy", "Ground Ivy"],
     hardyZones: [5, 11],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "Fine Fescue",
@@ -4221,7 +4656,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "lawn",
     alternateNames: ["Monkey Grass", "Border Grass", "Blue Lily-Turf"],
     hardyZones: [5, 10],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34,
+      35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Mondo Grass",
@@ -4229,7 +4667,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "lawn",
     alternateNames: ["Dwarf Mondo Grass", "Monkey Grass", "Snakesbeard"],
     hardyZones: [6, 11],
-    sunsetZones: [5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35,
+      37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Pachysandra",
@@ -4237,7 +4678,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "lawn",
     alternateNames: ["Japanese Spurge", "Japanese Pachysandra"],
     hardyZones: [4, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Perennial Ryegrass",
@@ -4245,7 +4688,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "lawn",
     alternateNames: ["English Ryegrass", "Winter Ryegrass"],
     hardyZones: [3, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41,
+    ],
   },
   {
     commonName: "St. Augustine Grass",
@@ -4261,7 +4706,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "lawn",
     alternateNames: ["Alta Fescue", "Coarse Fescue"],
     hardyZones: [4, 8],
-    sunsetZones: [2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 32, 33, 34, 35,
+      37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Vinca",
@@ -4269,7 +4717,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "lawn",
     alternateNames: ["Periwinkle", "Myrtle", "Lesser Periwinkle", "Creeping Myrtle"],
     hardyZones: [4, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 20, 21, 22, 23, 24, 25, 26, 29, 31, 34, 35, 37, 38,
+      41,
+    ],
   },
   {
     commonName: "Zoysia Grass",
@@ -4277,7 +4728,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "lawn",
     alternateNames: ["Japanese Lawngrass", "Korean Lawngrass", "Zoysiagrass"],
     hardyZones: [5, 11],
-    sunsetZones: [8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 37, 38],
+    sunsetZones: [
+      8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34,
+      35, 37, 38,
+    ],
   },
 
   // ─── OTHER (specialty / climbers / water / indoor trees) ─────────────────────
@@ -4287,7 +4741,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "other",
     alternateNames: ["Golden Bamboo", "Fish-Pole Bamboo", "Fairground Bamboo"],
     hardyZones: [6, 10],
-    sunsetZones: [4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 34, 35, 37, 38],
+    sunsetZones: [
+      4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 34, 35, 37,
+      38,
+    ],
   },
   {
     commonName: "Black Bamboo",
@@ -4319,7 +4776,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "other",
     alternateNames: ["Fox Grape", "Northern Fox Grape", "Concord Grape"],
     hardyZones: [4, 8],
-    sunsetZones: [2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Hops",
@@ -4335,7 +4794,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "other",
     alternateNames: ["Japanese Honeysuckle", "Gold-and-Silver Honeysuckle"],
     hardyZones: [4, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Ivy (Boston)",
@@ -4343,7 +4804,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "other",
     alternateNames: ["Boston Ivy", "Japanese Creeper", "Grape Ivy"],
     hardyZones: [4, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Ornamental Grass (Blue Fescue)",
@@ -4351,7 +4814,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "other",
     alternateNames: ["Blue Fescue", "Grey Fescue"],
     hardyZones: [4, 8],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 34, 35, 37, 38, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 34, 35, 37, 38,
+      41,
+    ],
   },
   {
     commonName: "Ornamental Grass (Fountain)",
@@ -4359,7 +4825,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "other",
     alternateNames: ["Fountain Grass", "Chinese Pennisetum", "Swamp Foxtail"],
     hardyZones: [5, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33,
+      34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Ornamental Grass (Miscanthus)",
@@ -4367,7 +4836,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "other",
     alternateNames: ["Chinese Silver Grass", "Eulalia Grass", "Maiden Grass"],
     hardyZones: [4, 9],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 31, 32, 33,
+      34, 35, 37, 38, 39, 40, 41,
+    ],
   },
   {
     commonName: "Ornamental Grass (Stipa)",
@@ -4375,7 +4847,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "other",
     alternateNames: ["Mexican Feather Grass", "Nassella tenuissima", "Fine-Leaf Nassella"],
     hardyZones: [6, 11],
-    sunsetZones: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 34, 35, 37, 38],
+    sunsetZones: [
+      3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31, 34,
+      35, 37, 38,
+    ],
   },
   {
     commonName: "Passion Flower",
@@ -4399,7 +4874,10 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "other",
     alternateNames: ["Woodbine", "Five-Leaved Ivy", "American Ivy"],
     hardyZones: [3, 9],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 25, 26, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+      40, 41,
+    ],
   },
   {
     commonName: "Water Lily",
@@ -4407,6 +4885,9 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     type: "other",
     alternateNames: ["Fragrant Water Lily", "Pond Lily", "American White Water Lily"],
     hardyZones: [3, 11],
-    sunsetZones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41],
+    sunsetZones: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31,
+      32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+    ],
   },
 ];

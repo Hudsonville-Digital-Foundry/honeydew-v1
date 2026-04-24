@@ -56,7 +56,7 @@ function AcceptInvitePage() {
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
           setErrorMessage(
-            (body as { error?: string }).error ?? "Something went wrong accepting the invite."
+            (body as { error?: string }).error ?? "Something went wrong accepting the invite.",
           );
           setState("error");
           return;
@@ -95,7 +95,10 @@ function AcceptInvitePage() {
         </h1>
         <p className="mt-3 text-sm font-light text-muted-foreground">{errorMessage}</p>
         <p className="mt-6 text-sm font-light text-muted-foreground">
-          <Link href="/" className="text-primary underline underline-offset-4 hover:text-primary/80">
+          <Link
+            href="/"
+            className="text-primary underline underline-offset-4 hover:text-primary/80"
+          >
             Back to home
           </Link>
         </p>

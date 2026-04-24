@@ -30,10 +30,7 @@ export async function POST(request: Request) {
 
   // Check expiry
   if (invite.expiresAt < new Date()) {
-    await db
-      .update(homeInvites)
-      .set({ status: "expired" })
-      .where(eq(homeInvites.id, invite.id));
+    await db.update(homeInvites).set({ status: "expired" }).where(eq(homeInvites.id, invite.id));
     return NextResponse.json({ error: "Invite has expired" }, { status: 410 });
   }
 
@@ -47,10 +44,7 @@ export async function POST(request: Request) {
     .limit(1);
 
   // Mark invite accepted
-  await db
-    .update(homeInvites)
-    .set({ status: "accepted" })
-    .where(eq(homeInvites.id, invite.id));
+  await db.update(homeInvites).set({ status: "accepted" }).where(eq(homeInvites.id, invite.id));
 
   if (existingMember) {
     return NextResponse.json({ homeId: invite.homeId, alreadyMember: true });

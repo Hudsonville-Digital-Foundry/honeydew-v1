@@ -1,4 +1,4 @@
-import { drizzle } from "drizzle-orm/d1";
+import { getCurrentSeason, getSeasonalTasks } from "@honeydew/core";
 import {
   documents,
   homeMembers,
@@ -11,7 +11,7 @@ import {
   warranties,
 } from "@honeydew/db";
 import { and, count, eq, gte, inArray, isNotNull, lt, lte } from "drizzle-orm";
-import { getCurrentSeason, getSeasonalTasks } from "@honeydew/core";
+import { drizzle } from "drizzle-orm/d1";
 import type { Env, HomeDigest } from "./types";
 
 const DAY_NAMES = [
@@ -32,7 +32,9 @@ export async function buildAllDigests(
   const sevenDaysFromNow = new Date(now.getTime() + 7 * 86400000);
   const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
 
-  const allHomes = await db.select({ id: homes.id, name: homes.name, climateZone: homes.climateZone }).from(homes);
+  const allHomes = await db
+    .select({ id: homes.id, name: homes.name, climateZone: homes.climateZone })
+    .from(homes);
 
   const digests: HomeDigest[] = [];
   let skipped = 0;
@@ -154,8 +156,7 @@ export async function buildAllDigests(
 
     const openTasks = openTaskRows.map((row) => {
       const dueDate = row.dueDate as Date;
-      const dueLabel: string | null =
-        dueDate < now ? "Overdue" : DAY_NAMES[dueDate.getDay()];
+      const dueLabel: string | null = dueDate < now ? "Overdue" : DAY_NAMES[dueDate.getDay()];
       return { title: row.title, dueLabel };
     });
 
@@ -174,7 +175,9 @@ export async function buildAllDigests(
     if (isSeasonTransition && home.climateZone) {
       const season = getCurrentSeason();
       const seasonTasks = getSeasonalTasks(season, home.climateZone as string);
-      seasonalTasks = seasonTasks.slice(0, 4).map((t) => ({ title: t.title, description: t.description }));
+      seasonalTasks = seasonTasks
+        .slice(0, 4)
+        .map((t) => ({ title: t.title, description: t.description }));
     }
 
     // Skip homes where all five content arrays are empty

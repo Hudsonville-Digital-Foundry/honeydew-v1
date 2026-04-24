@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { Check } from "lucide-react";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, cn } from "@honeydew/ui";
+import { Check } from "lucide-react";
+import Link from "next/link";
 import { pricing } from "@/data/marketing";
 
 interface PricingProps {
@@ -9,10 +9,7 @@ interface PricingProps {
 
 export function Pricing({ className }: PricingProps) {
   return (
-    <section
-      id="pricing"
-      className={cn("py-32", className)}
-    >
+    <section id="pricing" className={cn("py-32", className)}>
       <div className="mx-auto max-w-5xl px-6">
         <div className="mb-20 text-center">
           <h2 className="mb-4 font-serif text-4xl font-semibold text-foreground">

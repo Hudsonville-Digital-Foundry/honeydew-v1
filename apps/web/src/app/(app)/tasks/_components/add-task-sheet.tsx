@@ -73,7 +73,10 @@ export function AddTaskSheet() {
 
         <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <label htmlFor="task-title" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="task-title"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               What needs doing
             </label>
             <input
@@ -88,7 +91,10 @@ export function AddTaskSheet() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="task-description" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="task-description"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               Notes
             </label>
             <textarea
@@ -102,7 +108,9 @@ export function AddTaskSheet() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium text-muted-foreground tracking-[0.02em]">Priority</span>
+            <span className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+              Priority
+            </span>
             <div className="flex flex-wrap gap-2">
               {PRIORITIES.map((p) => {
                 const selected = priority === p.value;
@@ -127,7 +135,10 @@ export function AddTaskSheet() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="task-due" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="task-due"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               Due date
             </label>
             <input
@@ -140,7 +151,13 @@ export function AddTaskSheet() {
           </div>
 
           <div className="flex gap-3 pt-4">
-            <Button type="submit" variant="anchor" size="pill" disabled={!title.trim()} className="flex-1">
+            <Button
+              type="submit"
+              variant="anchor"
+              size="pill"
+              disabled={!title.trim()}
+              className="flex-1"
+            >
               Add it
             </Button>
             <Button type="button" variant="whisper" size="pill" onClick={() => setOpen(false)}>

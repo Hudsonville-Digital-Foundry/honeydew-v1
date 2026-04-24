@@ -1,5 +1,5 @@
-import { Check } from "lucide-react";
 import { Card, CardContent, cn } from "@honeydew/ui";
+import { Check } from "lucide-react";
 
 interface ProductStoryProps {
   readonly title: string;
@@ -34,13 +34,14 @@ export function ProductStory({
         <h2 className="font-serif text-4xl font-semibold leading-tight text-foreground">
           {headline}
         </h2>
-        <p className="font-sans text-lg leading-relaxed text-muted-foreground">
-          {body}
-        </p>
+        <p className="font-sans text-lg leading-relaxed text-muted-foreground">{body}</p>
         {bullets && (
           <ul className="flex flex-col gap-3">
             {bullets.map((bullet) => (
-              <li key={bullet} className="flex items-center gap-3 font-sans text-sm text-foreground">
+              <li
+                key={bullet}
+                className="flex items-center gap-3 font-sans text-sm text-foreground"
+              >
                 <Check className="h-4 w-4 shrink-0 text-primary" />
                 {bullet}
               </li>

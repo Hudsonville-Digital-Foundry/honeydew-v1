@@ -150,14 +150,15 @@ function SpeciesCombobox({ id, value, onChange }: SpeciesComboboxProps) {
   }, []);
 
   const q = input.trim().toLowerCase();
-  const results = q.length < 2
-    ? []
-    : PLANT_SPECIES.filter(
-        (s) =>
-          s.commonName.toLowerCase().includes(q) ||
-          s.scientificName.toLowerCase().includes(q) ||
-          (s.alternateNames ?? []).some((n) => n.toLowerCase().includes(q)),
-      ).slice(0, 8);
+  const results =
+    q.length < 2
+      ? []
+      : PLANT_SPECIES.filter(
+          (s) =>
+            s.commonName.toLowerCase().includes(q) ||
+            s.scientificName.toLowerCase().includes(q) ||
+            (s.alternateNames ?? []).some((n) => n.toLowerCase().includes(q)),
+        ).slice(0, 8);
 
   function handleSelect(scientificName: string) {
     setInput(scientificName);
@@ -369,7 +370,8 @@ export function AddPlantSheet() {
                 .sort((a, b) => a.sortOrder - b.sortOrder)
                 .map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.name}{r.floor ? ` (${r.floor})` : ""}
+                    {r.name}
+                    {r.floor ? ` (${r.floor})` : ""}
                   </option>
                 ))}
             </select>
@@ -426,7 +428,9 @@ export function AddPlantSheet() {
             </button>
             <label className="text-sm font-medium">Permanent fixture</label>
           </div>
-          <p className="text-muted-foreground text-xs ml-12">Built-in planters, raised beds, mature trees — things that stay with the home.</p>
+          <p className="text-muted-foreground text-xs ml-12">
+            Built-in planters, raised beds, mature trees — things that stay with the home.
+          </p>
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="plant-planted" className="text-sm font-medium">

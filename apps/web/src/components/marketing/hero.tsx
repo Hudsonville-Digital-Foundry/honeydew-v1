@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Button, cn } from "@honeydew/ui";
+import Link from "next/link";
 import { hero } from "@/data/marketing";
 
 interface HeroProps {
@@ -8,12 +8,7 @@ interface HeroProps {
 
 export function Hero({ className }: HeroProps) {
   return (
-    <section
-      className={cn(
-        "relative overflow-hidden px-6 py-24 md:py-32",
-        className,
-      )}
-    >
+    <section className={cn("relative overflow-hidden px-6 py-24 md:py-32", className)}>
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_60%_40%,oklch(0.8361_0.0713_90.3269/0.4)_0%,transparent_70%)]"

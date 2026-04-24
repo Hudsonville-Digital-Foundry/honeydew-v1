@@ -105,12 +105,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -182,9 +178,7 @@
       "indexes": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         }
       },
@@ -193,12 +187,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -264,9 +254,7 @@
       "indexes": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },
@@ -376,11 +364,7 @@
       "indexes": {
         "contractor_links_uidx": {
           "name": "contractor_links_uidx",
-          "columns": [
-            "contractor_id",
-            "entity_type",
-            "entity_id"
-          ],
+          "columns": ["contractor_id", "entity_type", "entity_id"],
           "isUnique": true
         }
       },
@@ -389,12 +373,8 @@
           "name": "contractor_links_contractor_id_contractors_id_fk",
           "tableFrom": "contractor_links",
           "tableTo": "contractors",
-          "columnsFrom": [
-            "contractor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["contractor_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -402,12 +382,8 @@
           "name": "contractor_links_home_id_homes_id_fk",
           "tableFrom": "contractor_links",
           "tableTo": "homes",
-          "columnsFrom": [
-            "home_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["home_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -503,12 +479,8 @@
           "name": "contractors_home_id_homes_id_fk",
           "tableFrom": "contractors",
           "tableTo": "homes",
-          "columnsFrom": [
-            "home_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["home_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -566,11 +538,7 @@
       "indexes": {
         "document_links_doc_entity_uidx": {
           "name": "document_links_doc_entity_uidx",
-          "columns": [
-            "document_id",
-            "entity_type",
-            "entity_id"
-          ],
+          "columns": ["document_id", "entity_type", "entity_id"],
           "isUnique": true
         }
       },
@@ -579,12 +547,8 @@
           "name": "document_links_document_id_documents_id_fk",
           "tableFrom": "document_links",
           "tableTo": "documents",
-          "columnsFrom": [
-            "document_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["document_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -592,12 +556,8 @@
           "name": "document_links_home_id_homes_id_fk",
           "tableFrom": "document_links",
           "tableTo": "homes",
-          "columnsFrom": [
-            "home_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["home_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -672,12 +632,8 @@
           "name": "documents_home_id_homes_id_fk",
           "tableFrom": "documents",
           "tableTo": "homes",
-          "columnsFrom": [
-            "home_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["home_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -725,12 +681,8 @@
           "name": "home_members_home_id_homes_id_fk",
           "tableFrom": "home_members",
           "tableTo": "homes",
-          "columnsFrom": [
-            "home_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["home_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -829,12 +781,8 @@
           "name": "maintenance_completions_item_id_maintenance_items_id_fk",
           "tableFrom": "maintenance_completions",
           "tableTo": "maintenance_items",
-          "columnsFrom": [
-            "item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["item_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -930,12 +878,8 @@
           "name": "maintenance_items_home_id_homes_id_fk",
           "tableFrom": "maintenance_items",
           "tableTo": "homes",
-          "columnsFrom": [
-            "home_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["home_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1003,12 +947,8 @@
           "name": "harvests_plant_id_plants_id_fk",
           "tableFrom": "harvests",
           "tableTo": "plants",
-          "columnsFrom": [
-            "plant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["plant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1062,12 +1002,8 @@
           "name": "plant_care_completions_schedule_id_plant_care_schedules_id_fk",
           "tableFrom": "plant_care_completions",
           "tableTo": "plant_care_schedules",
-          "columnsFrom": [
-            "schedule_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["schedule_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1156,12 +1092,8 @@
           "name": "plant_care_schedules_plant_id_plants_id_fk",
           "tableFrom": "plant_care_schedules",
           "tableTo": "plants",
-          "columnsFrom": [
-            "plant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["plant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1212,10 +1144,7 @@
       "indexes": {
         "plant_tasks_uidx": {
           "name": "plant_tasks_uidx",
-          "columns": [
-            "plant_id",
-            "task_id"
-          ],
+          "columns": ["plant_id", "task_id"],
           "isUnique": true
         }
       },
@@ -1224,12 +1153,8 @@
           "name": "plant_tasks_plant_id_plants_id_fk",
           "tableFrom": "plant_tasks",
           "tableTo": "plants",
-          "columnsFrom": [
-            "plant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["plant_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1237,12 +1162,8 @@
           "name": "plant_tasks_task_id_tasks_id_fk",
           "tableFrom": "plant_tasks",
           "tableTo": "tasks",
-          "columnsFrom": [
-            "task_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["task_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1250,12 +1171,8 @@
           "name": "plant_tasks_home_id_homes_id_fk",
           "tableFrom": "plant_tasks",
           "tableTo": "homes",
-          "columnsFrom": [
-            "home_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["home_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1359,12 +1276,8 @@
           "name": "plants_home_id_homes_id_fk",
           "tableFrom": "plants",
           "tableTo": "homes",
-          "columnsFrom": [
-            "home_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["home_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1455,12 +1368,8 @@
           "name": "tasks_home_id_homes_id_fk",
           "tableFrom": "tasks",
           "tableTo": "homes",
-          "columnsFrom": [
-            "home_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["home_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }

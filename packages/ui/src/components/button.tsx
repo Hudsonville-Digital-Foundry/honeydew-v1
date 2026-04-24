@@ -19,8 +19,7 @@ const buttonVariants = cva(
         // Kodama Grove variants — pill-shaped, warm & organic
         anchor:
           "rounded-full bg-primary text-primary-foreground hover:scale-[1.02] active:scale-[0.98] transition-transform",
-        whisper:
-          "text-muted-foreground hover:text-foreground transition-colors",
+        whisper: "text-muted-foreground hover:text-foreground transition-colors",
       },
       size: {
         default: "h-9 px-4 py-2",

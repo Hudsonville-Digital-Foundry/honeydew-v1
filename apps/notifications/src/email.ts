@@ -8,8 +8,7 @@ const COLOR_TEXT = "#0e1410";
 const COLOR_MUTED = "#5c6b62";
 const COLOR_OVERDUE = "#c47a5b";
 
-const FONT_STACK =
-  "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif";
+const FONT_STACK = "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif";
 const APP_URL = "https://honeydewdone.app";
 const FROM_EMAIL = "home@honeydewdone.app";
 const FROM_NAME = "Honeydew";
@@ -31,11 +30,7 @@ export function escapeHtml(str: string): string {
  * `tableRows` is an array of [leftCell, rightCell] tuples (already escaped /
  * HTML-safe strings).
  */
-function sectionBlock(
-  title: string,
-  tableRows: [string, string][],
-  titleColor: string,
-): string {
+function sectionBlock(title: string, tableRows: [string, string][], titleColor: string): string {
   const rowsHtml = tableRows
     .map(
       ([left, right]) => `
@@ -109,9 +104,7 @@ export function buildDigestHtml(digest: HomeDigest): string {
   if (digest.expiringWarranties.length > 0) {
     const rows: [string, string][] = digest.expiringWarranties.map((w) => {
       const label =
-        w.daysUntil < 0
-          ? `expired ${Math.abs(w.daysUntil)}d ago`
-          : `expires in ${w.daysUntil}d`;
+        w.daysUntil < 0 ? `expired ${Math.abs(w.daysUntil)}d ago` : `expires in ${w.daysUntil}d`;
       const color = w.daysUntil <= 30 ? COLOR_OVERDUE : COLOR_MUTED;
       return [
         `${escapeHtml(w.itemName)} — ${escapeHtml(w.warrantyName)}`,
@@ -124,10 +117,7 @@ export function buildDigestHtml(digest: HomeDigest): string {
   // 6. Seasonal tasks
   if (digest.seasonalTasks.length > 0) {
     const rows: [string, string][] = digest.seasonalTasks.flatMap((t) => [
-      [
-        `<span style="font-weight:500;">${escapeHtml(t.title)}</span>`,
-        "",
-      ] as [string, string],
+      [`<span style="font-weight:500;">${escapeHtml(t.title)}</span>`, ""] as [string, string],
       [
         `<span style="font-size:12px;color:${COLOR_MUTED};">${escapeHtml(t.description)}</span>`,
         "",
@@ -266,9 +256,7 @@ export async function sendDigestEmail(
         sent++;
       } else {
         const text = await response.text().catch(() => "(unreadable body)");
-        errors.push(
-          `Failed to send to ${member.email}: HTTP ${response.status} — ${text}`,
-        );
+        errors.push(`Failed to send to ${member.email}: HTTP ${response.status} — ${text}`);
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

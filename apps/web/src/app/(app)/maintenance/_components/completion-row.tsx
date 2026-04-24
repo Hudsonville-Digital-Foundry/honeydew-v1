@@ -140,9 +140,7 @@ export function CompletionRow({ completion, showItemTitle }: CompletionRowProps)
   return (
     <div className="group flex items-start gap-2">
       <div className="min-w-0 flex-1">
-        {showItemTitle && (
-          <p className="mb-0.5 font-normal text-foreground">{showItemTitle}</p>
-        )}
+        {showItemTitle && <p className="mb-0.5 font-normal text-foreground">{showItemTitle}</p>}
 
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span className="text-xs font-light text-muted-foreground">

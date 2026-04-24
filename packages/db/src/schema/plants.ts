@@ -49,9 +49,7 @@ export const plantTasks = sqliteTable(
       .notNull()
       .$defaultFn(() => new Date()),
   },
-  (table) => [
-    uniqueIndex("plant_tasks_uidx").on(table.plantId, table.taskId),
-  ],
+  (table) => [uniqueIndex("plant_tasks_uidx").on(table.plantId, table.taskId)],
 );
 
 export const plantCareSchedules = sqliteTable("plant_care_schedules", {

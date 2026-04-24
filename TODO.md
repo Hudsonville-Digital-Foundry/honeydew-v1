@@ -1,0 +1,11 @@
+- [ ] Add option to upload document from inventory item page
+- [ ] Add option to link document for warranty
+- [ ] Remove container wrapper for main pages (wasted space)
+- [ ] Swap inventory item type selector to a dropdown
+- [ ] Swap inventory condition to dropdown
+- [ ] Changing document category on edit sheet does not update until reloaded
+- [ ] Hide "Set your climate zone" after it's been set
+- [ ] Fix focus state inputs causing items below it to shift 1 pixel down
+- [ ] Documents list on the shareable report is not very useful unless we show them categorized or what they are associated with since they are not viewable. This could be organized by entity like "Dishwasher (2)\n filename.pdf [manual]\n filename2.pdf [warranty]
+- [ ] Add support for renaming files
+- [ ] Electrical panel documentation — circuits, breaker sizes and types, service size

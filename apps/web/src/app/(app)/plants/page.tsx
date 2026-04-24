@@ -2,7 +2,7 @@
 
 import type { Plant, PlantTask, Task } from "@honeydew/core";
 import { useState } from "react";
-import { usePlantTasks, usePlants, useTasks } from "@/lib/db";
+import { usePlants, usePlantTasks, useTasks } from "@/lib/db";
 import { AddPlantSheet } from "./_components/add-plant-sheet";
 import { PlantDetailSheet } from "./_components/plant-detail-sheet";
 import { PlantRow } from "./_components/plant-row";

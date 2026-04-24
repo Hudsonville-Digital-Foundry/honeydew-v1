@@ -36,17 +36,17 @@ export function MaintenanceItemRow({ item, isOverdue, onClick }: Props) {
           draft.season,
         );
       });
-    completionsCollection.insert({
-      id: crypto.randomUUID(),
-      itemId: item.id,
-      homeId,
-      completedById: userId,
-      completedAt: now,
-      cost: null,
-      contractorId: null,
-      notes: null,
-    });
-    await tx.isPersisted.promise;
+      completionsCollection.insert({
+        id: crypto.randomUUID(),
+        itemId: item.id,
+        homeId,
+        completedById: userId,
+        completedAt: now,
+        cost: null,
+        contractorId: null,
+        notes: null,
+      });
+      await tx.isPersisted.promise;
     } finally {
       setCompleting(false);
     }

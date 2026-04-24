@@ -16,10 +16,7 @@ import { drizzle } from "drizzle-orm/d1";
 import { NextResponse } from "next/server";
 
 /** GET /api/report/[token] — public endpoint, no auth required */
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ token: string }> },
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
 
   const { env } = await getCloudflareContext({ async: true });

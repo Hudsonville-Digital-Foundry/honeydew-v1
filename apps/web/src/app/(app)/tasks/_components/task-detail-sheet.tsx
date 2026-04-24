@@ -15,7 +15,6 @@ type DocumentRecord = {
   createdAt: string | Date;
 };
 
-
 type Props = {
   task: Task;
   open: boolean;
@@ -92,7 +91,13 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
           <SheetTitle>
             <EditableField
               value={task.title}
-              onSave={(v) => { if (v.trim()) tasksCollection.update(task.id, (draft) => { draft.title = v.trim(); draft.updatedAt = new Date(); }); }}
+              onSave={(v) => {
+                if (v.trim())
+                  tasksCollection.update(task.id, (draft) => {
+                    draft.title = v.trim();
+                    draft.updatedAt = new Date();
+                  });
+              }}
               placeholder="Task title"
               className="text-2xl font-light tracking-[-0.02em] text-foreground"
             />
@@ -104,7 +109,13 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
           <div className="flex flex-wrap gap-2">
             <select
               value={task.status}
-              onChange={(e) => { const v = e.target.value as Task["status"]; tasksCollection.update(task.id, (draft) => { draft.status = v; draft.updatedAt = new Date(); }); }}
+              onChange={(e) => {
+                const v = e.target.value as Task["status"];
+                tasksCollection.update(task.id, (draft) => {
+                  draft.status = v;
+                  draft.updatedAt = new Date();
+                });
+              }}
               className="rounded-full border border-border/40 bg-transparent px-3 py-1 text-xs text-foreground focus:border-primary focus:outline-none"
             >
               <option value="todo">To do</option>
@@ -114,7 +125,13 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
             </select>
             <select
               value={task.priority}
-              onChange={(e) => { const v = e.target.value as Task["priority"]; tasksCollection.update(task.id, (draft) => { draft.priority = v; draft.updatedAt = new Date(); }); }}
+              onChange={(e) => {
+                const v = e.target.value as Task["priority"];
+                tasksCollection.update(task.id, (draft) => {
+                  draft.priority = v;
+                  draft.updatedAt = new Date();
+                });
+              }}
               className="rounded-full border border-border/40 bg-transparent px-3 py-1 text-xs text-foreground focus:border-primary focus:outline-none"
             >
               <option value="low">Low</option>
@@ -124,7 +141,12 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
             </select>
             <EditableField
               value={task.dueDate ? task.dueDate.toISOString().slice(0, 10) : null}
-              onSave={(v) => tasksCollection.update(task.id, (draft) => { draft.dueDate = v ? new Date(v) : null; draft.updatedAt = new Date(); })}
+              onSave={(v) =>
+                tasksCollection.update(task.id, (draft) => {
+                  draft.dueDate = v ? new Date(v) : null;
+                  draft.updatedAt = new Date();
+                })
+              }
               placeholder="When?"
               type="date"
               className="text-xs"
@@ -133,7 +155,12 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
 
           <EditableField
             value={task.description}
-            onSave={(v) => tasksCollection.update(task.id, (draft) => { draft.description = v.trim() || null; draft.updatedAt = new Date(); })}
+            onSave={(v) =>
+              tasksCollection.update(task.id, (draft) => {
+                draft.description = v.trim() || null;
+                draft.updatedAt = new Date();
+              })
+            }
             placeholder="Notes, if you want them."
             type="textarea"
           />
@@ -142,7 +169,9 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
 
           {/* Documents */}
           <div className="space-y-3">
-            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Documents</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
+              Documents
+            </h3>
 
             {docLinks.length === 0 ? (
               <p className="text-sm font-light text-muted-foreground">Nothing attached yet.</p>
@@ -191,7 +220,9 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
 
           {/* Contractors */}
           <div className="space-y-3">
-            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Contractors</h3>
+            <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
+              Contractors
+            </h3>
 
             {contractorLinks.length === 0 ? (
               <p className="text-sm font-light text-muted-foreground">Nobody linked yet.</p>

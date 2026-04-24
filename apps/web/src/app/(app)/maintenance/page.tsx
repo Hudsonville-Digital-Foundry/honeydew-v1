@@ -59,7 +59,8 @@ export default function MaintenancePage() {
             Nothing scheduled yet.
           </p>
           <p className="max-w-sm text-sm font-light text-muted-foreground">
-            The HVAC filter, the smoke alarm batteries, the gutter clean — Honeydew will remember them for you.
+            The HVAC filter, the smoke alarm batteries, the gutter clean — Honeydew will remember
+            them for you.
           </p>
         </div>
       )}
@@ -140,7 +141,7 @@ function Section({
           {title}
         </h2>
         {count !== undefined && (
-          <span className="text-xs font-light text-muted-foreground">·  {count}</span>
+          <span className="text-xs font-light text-muted-foreground">· {count}</span>
         )}
       </div>
       <div className="rounded-2xl bg-card px-5 shadow-sm">{children}</div>

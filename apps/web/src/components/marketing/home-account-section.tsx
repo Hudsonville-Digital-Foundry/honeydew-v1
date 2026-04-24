@@ -1,11 +1,8 @@
-import { Home } from "lucide-react";
 import { cn } from "@honeydew/ui";
+import { Home } from "lucide-react";
 import { homeAccountSection } from "@/data/marketing";
 
-const MEMBER_TONE: Record<
-  (typeof homeAccountSection.members)[number]["tone"],
-  string
-> = {
+const MEMBER_TONE: Record<(typeof homeAccountSection.members)[number]["tone"], string> = {
   sage: "bg-primary/20 text-primary",
   amber: "bg-warning/20 text-warning",
   ochre: "bg-accent text-accent-foreground",
@@ -17,10 +14,7 @@ interface HomeAccountSectionProps {
 
 export function HomeAccountSection({ className }: HomeAccountSectionProps) {
   return (
-    <section
-      id="story"
-      className={cn("bg-secondary/40 py-32", className)}
-    >
+    <section id="story" className={cn("bg-secondary/40 py-32", className)}>
       <div className="mx-auto max-w-4xl px-6 text-center">
         <h2 className="mb-20 font-serif text-5xl font-semibold text-foreground md:text-6xl">
           {homeAccountSection.headline}

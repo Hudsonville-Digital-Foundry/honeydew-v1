@@ -9,18 +9,12 @@ type Props = {
   onClick: () => void;
 };
 
-function getTaskIndicator(
-  plantTasks: PlantTask[],
-  tasks: Task[],
-): "overdue" | "soon" | null {
+function getTaskIndicator(plantTasks: PlantTask[], tasks: Task[]): "overdue" | "soon" | null {
   const now = new Date();
   const sevenDays = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
   const linkedTaskIds = new Set(plantTasks.map((pt) => pt.taskId));
   const linked = tasks.filter(
-    (t) =>
-      linkedTaskIds.has(t.id) &&
-      t.status !== "done" &&
-      t.status !== "cancelled",
+    (t) => linkedTaskIds.has(t.id) && t.status !== "done" && t.status !== "cancelled",
   );
 
   const hasOverdue = linked.some((t) => t.dueDate && t.dueDate < now);
@@ -57,16 +51,10 @@ export function PlantRow({ plant, plantTasks, tasks, onClick }: Props) {
       {/* Care status indicator */}
       <div className="flex h-5 w-5 shrink-0 items-center justify-center">
         {indicator === "overdue" && (
-          <span
-            className="h-2.5 w-2.5 rounded-full bg-destructive"
-            title="Care task is overdue"
-          />
+          <span className="h-2.5 w-2.5 rounded-full bg-destructive" title="Care task is overdue" />
         )}
         {indicator === "soon" && (
-          <span
-            className="h-2 w-2 rounded-full bg-warning"
-            title="Care task due soon"
-          />
+          <span className="h-2 w-2 rounded-full bg-warning" title="Care task due soon" />
         )}
       </div>
 

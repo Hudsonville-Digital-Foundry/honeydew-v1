@@ -19,18 +19,13 @@ async function runDigest(env: Env) {
 
   const { digests, skipped } = await buildAllDigests(env);
 
-  console.log(
-    `[notifications] Built ${digests.length} digests, skipped ${skipped}`,
-  );
+  console.log(`[notifications] Built ${digests.length} digests, skipped ${skipped}`);
 
   let totalSent = 0;
   const allErrors: string[] = [];
 
   for (const digest of digests) {
-    const { sent, errors } = await sendDigestEmail(
-      digest,
-      env.SENDGRID_API_KEY,
-    );
+    const { sent, errors } = await sendDigestEmail(digest, env.SENDGRID_API_KEY);
     totalSent += sent;
     if (errors.length > 0) {
       console.error(
@@ -52,11 +47,7 @@ async function runDigest(env: Env) {
 
 export default {
   fetch: app.fetch,
-  async scheduled(
-    event: ScheduledEvent,
-    env: Env,
-    ctx: ExecutionContext,
-  ) {
+  async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(runDigest(env));
   },
 };

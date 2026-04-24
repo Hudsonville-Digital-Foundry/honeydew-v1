@@ -5,9 +5,9 @@ import { HARVEST_UNITS } from "@honeydew/core";
 import { Badge, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
-import { useSession } from "@/lib/auth-client";
 import { EditableField } from "@/components/editable-field";
-import { useDb, useHarvests, usePlantTasks, usePlants, useRooms, useTasks } from "@/lib/db";
+import { useSession } from "@/lib/auth-client";
+import { useDb, useHarvests, usePlants, usePlantTasks, useRooms, useTasks } from "@/lib/db";
 
 type Props = {
   plant: Plant;
@@ -53,10 +53,7 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
     });
 
   const attachableTasks = allTasks.filter(
-    (t) =>
-      !linkedTaskIds.has(t.id) &&
-      t.status !== "done" &&
-      t.status !== "cancelled",
+    (t) => !linkedTaskIds.has(t.id) && t.status !== "done" && t.status !== "cancelled",
   );
 
   // Harvests
@@ -187,7 +184,8 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                 .sort((a, b) => a.sortOrder - b.sortOrder)
                 .map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.name}{r.floor ? ` (${r.floor})` : ""}
+                    {r.name}
+                    {r.floor ? ` (${r.floor})` : ""}
                   </option>
                 ))}
             </select>
@@ -528,12 +526,7 @@ function LogHarvestForm({ onLog }: LogHarvestFormProps) {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    onLog(
-      quantity ? Number(quantity) : null,
-      unit,
-      new Date(date),
-      notes.trim() || null,
-    );
+    onLog(quantity ? Number(quantity) : null, unit, new Date(date), notes.trim() || null);
     setQuantity("");
     setUnit("count");
     setDate(new Date().toISOString().slice(0, 10));
