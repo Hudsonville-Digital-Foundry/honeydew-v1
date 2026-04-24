@@ -1,16 +1,13 @@
 "use client";
 
 import type { Plant } from "@honeydew/core";
+import { usePlantTasks } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 
 type Props = {
   plant: Plant;
   onClick: () => void;
 };
-
-// TODO: needs API endpoint — care-task overdue indicator dot. The old row
-// received linked plant_tasks + tasks and showed an overdue/due-soon dot.
-// Re-add once GET /v1/homes/:homeId/plants/:id/tasks (or a derived indicator)
-// is exposed.
 
 const TYPE_LABEL: Record<string, string> = {
   houseplant: "Houseplant",
@@ -24,6 +21,16 @@ const TYPE_LABEL: Record<string, string> = {
 };
 
 export function PlantRow({ plant, onClick }: Props) {
+  const { homeId } = useDb();
+  const { data: plantTasks = [] } = usePlantTasks(homeId, plant.id);
+  const hasOverdue = plantTasks.some(
+    (t) =>
+      t.dueDate &&
+      t.status !== "done" &&
+      t.status !== "cancelled" &&
+      new Date(t.dueDate).getTime() < Date.now(),
+  );
+
   return (
     <div
       role="button"
@@ -32,8 +39,9 @@ export function PlantRow({ plant, onClick }: Props) {
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onClick()}
       className="group flex cursor-pointer items-center gap-3 py-4 first:pt-5 last:pb-5"
     >
-      {/* Placeholder space where the care-status indicator used to live */}
-      <div className="flex h-5 w-5 shrink-0 items-center justify-center" />
+      <div className="flex h-5 w-5 shrink-0 items-center justify-center">
+        {hasOverdue && <span className="h-2 w-2 rounded-full bg-destructive" />}
+      </div>
 
       {/* Plant info */}
       <div className="min-w-0 flex-1">

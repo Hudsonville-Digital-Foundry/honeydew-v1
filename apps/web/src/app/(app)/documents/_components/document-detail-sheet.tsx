@@ -5,7 +5,17 @@ import { DOCUMENT_CATEGORIES } from "@honeydew/core";
 import { Button, cn, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { ExternalLink, File, FileImage, FileText, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { buildDocumentFileUrl, useDeleteDocument, useUpdateDocument } from "@/lib/hooks";
+import {
+  buildDocumentFileUrl,
+  useContractors,
+  useDeleteDocument,
+  useDocumentLinks,
+  useInventoryItems,
+  useMaintenanceItems,
+  usePlants,
+  useTasks,
+  useUpdateDocument,
+} from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 import { fileTypeLabel, formatFileSize, isImage, isPdf } from "./file-utils";
 
@@ -27,16 +37,42 @@ const CATEGORY_LABELS: Record<string, string> = {
   other: "Other",
 };
 
-// TODO: needs API endpoint — document "linked to" list (the old UI pulled
-// document_links filtered by documentId and resolved titles of linked
-// tasks / maintenance / contractors). The new API has POST/DELETE for
-// /v1/homes/:homeId/documents/:id/links but no GET. Re-add when
-// GET /v1/homes/:homeId/documents/:id/links exists.
-
 export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Props) {
   const { homeId } = useDb();
   const updateDoc = useUpdateDocument(homeId);
   const deleteDoc = useDeleteDocument(homeId);
+  const { data: links = [] } = useDocumentLinks(homeId, doc.id);
+  const { data: tasks = [] } = useTasks(homeId);
+  const { data: maintenanceItems = [] } = useMaintenanceItems(homeId);
+  const { data: contractors = [] } = useContractors(homeId);
+  const { data: plants = [] } = usePlants(homeId);
+  const { data: inventoryItems = [] } = useInventoryItems(homeId);
+
+  const linkedNames = links
+    .map((link) => {
+      let name: string | null | undefined;
+      switch (link.entityType) {
+        case "task":
+          name = tasks.find((t) => t.id === link.entityId)?.title;
+          break;
+        case "maintenance_item":
+          name = maintenanceItems.find((m) => m.id === link.entityId)?.title;
+          break;
+        case "contractor":
+          name = contractors.find((c) => c.id === link.entityId)?.name;
+          break;
+        case "plant":
+          name = plants.find((p) => p.id === link.entityId)?.name;
+          break;
+        case "inventory_item":
+          name = inventoryItems.find((i) => i.id === link.entityId)?.name;
+          break;
+        default:
+          name = null;
+      }
+      return name ? { id: link.id, name } : null;
+    })
+    .filter((n): n is { id: string; name: string } => Boolean(n));
   const [deleting, setDeleting] = useState(false);
 
   async function handleDelete() {
@@ -125,7 +161,23 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
             </Button>
           </div>
 
-          <Separator />
+          {linkedNames.length > 0 && (
+            <>
+              <Separator />
+              <div>
+                <h3 className="mb-2 text-xs font-medium tracking-[0.02em] text-muted-foreground">
+                  Linked to
+                </h3>
+                <ul className="space-y-1">
+                  {linkedNames.map((n) => (
+                    <li key={n.id} className="text-sm text-foreground">
+                      {n.name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          )}
         </div>
       </SheetContent>
     </Sheet>

@@ -8,10 +8,6 @@ import { AddPlantSheet } from "./_components/add-plant-sheet";
 import { PlantDetailSheet } from "./_components/plant-detail-sheet";
 import { PlantRow } from "./_components/plant-row";
 
-// TODO: needs API endpoint — plant <-> task links (the old UI sorted plants
-// by whether any linked task was overdue). The new API doesn't expose
-// plant_tasks. Re-add when GET /v1/homes/:homeId/plants/:id/tasks exists.
-
 export default function PlantsPage() {
   const { homeId } = useDb();
   const { data: plants = [] } = usePlants(homeId);

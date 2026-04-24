@@ -4,7 +4,16 @@ import type { Contractor } from "@honeydew/core";
 import { Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { Trash2 } from "lucide-react";
 import { EditableField } from "@/components/editable-field";
-import { useDeleteContractor, useUpdateContractor } from "@/lib/hooks";
+import {
+  buildDocumentFileUrl,
+  useContractorLinks,
+  useDeleteContractor,
+  useEntityDocuments,
+  useInventoryItems,
+  useMaintenanceItems,
+  useTasks,
+  useUpdateContractor,
+} from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 
 type Props = {
@@ -19,11 +28,24 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
   const updateContractor = useUpdateContractor(homeId);
   const deleteContractor = useDeleteContractor(homeId);
 
-  // TODO: needs API endpoint — tasks, maintenance items, and documents linked
-  // to this contractor. The old UI pulled top-level contractor_links /
-  // document_links tables and filtered by contractorId. The new API doesn't
-  // expose those lists for an arbitrary contractor. Re-add when
-  // GET /v1/homes/:homeId/contractors/:id/tasks (etc.) endpoints exist.
+  const { data: links = [] } = useContractorLinks(homeId, contractor.id);
+  const { data: tasks = [] } = useTasks(homeId);
+  const { data: maintenanceItems = [] } = useMaintenanceItems(homeId);
+  const { data: inventoryItems = [] } = useInventoryItems(homeId);
+  const { data: contractorDocs = [] } = useEntityDocuments(homeId, "contractors", contractor.id);
+
+  const linkedTasks = links
+    .filter((l) => l.entityType === "task")
+    .map((l) => tasks.find((t) => t.id === l.entityId))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t));
+  const linkedMaintenance = links
+    .filter((l) => l.entityType === "maintenance_item")
+    .map((l) => maintenanceItems.find((m) => m.id === l.entityId))
+    .filter((m): m is NonNullable<typeof m> => Boolean(m));
+  const linkedInventory = links
+    .filter((l) => l.entityType === "inventory_item")
+    .map((l) => inventoryItems.find((i) => i.id === l.entityId))
+    .filter((i): i is NonNullable<typeof i> => Boolean(i));
 
   // Field save handler — updates one field at a time (nullable string fields only)
   function saveField(
@@ -123,9 +145,72 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
 
           <Separator />
 
-          {/* TODO: needs API endpoint — tasks linked to this contractor */}
-          {/* TODO: needs API endpoint — maintenance items linked to this contractor */}
-          {/* TODO: needs API endpoint — documents attached to this contractor */}
+          {linkedTasks.length > 0 && (
+            <div>
+              <h3 className="mb-2 text-xs font-medium tracking-[0.02em] text-muted-foreground">
+                Tasks
+              </h3>
+              <ul className="space-y-1">
+                {linkedTasks.map((t) => (
+                  <li key={t.id} className="text-sm text-foreground">
+                    {t.title}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {linkedMaintenance.length > 0 && (
+            <div>
+              <h3 className="mb-2 text-xs font-medium tracking-[0.02em] text-muted-foreground">
+                Maintenance
+              </h3>
+              <ul className="space-y-1">
+                {linkedMaintenance.map((m) => (
+                  <li key={m.id} className="text-sm text-foreground">
+                    {m.title}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {linkedInventory.length > 0 && (
+            <div>
+              <h3 className="mb-2 text-xs font-medium tracking-[0.02em] text-muted-foreground">
+                Inventory
+              </h3>
+              <ul className="space-y-1">
+                {linkedInventory.map((i) => (
+                  <li key={i.id} className="text-sm text-foreground">
+                    {i.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {contractorDocs.length > 0 && (
+            <div>
+              <h3 className="mb-2 text-xs font-medium tracking-[0.02em] text-muted-foreground">
+                Documents
+              </h3>
+              <ul className="space-y-1">
+                {contractorDocs.map((doc) => (
+                  <li key={doc.id}>
+                    <a
+                      href={buildDocumentFileUrl(homeId, doc.id)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-foreground hover:text-primary"
+                    >
+                      {doc.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* Delete */}
           <button

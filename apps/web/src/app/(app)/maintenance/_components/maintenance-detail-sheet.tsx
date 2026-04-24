@@ -7,8 +7,11 @@ import Link from "next/link";
 import { CategoryIcon } from "@/app/(app)/inventory/_components/category-icon";
 import { EditableField } from "@/components/editable-field";
 import {
+  buildDocumentFileUrl,
   useAllMaintenanceCompletions,
   useDeleteMaintenanceItem,
+  useEntityContractors,
+  useEntityDocuments,
   useInventoryItems,
   useUpdateMaintenanceItem,
 } from "@/lib/hooks";
@@ -22,16 +25,12 @@ type Props = {
   onOpenChange: (open: boolean) => void;
 };
 
-// TODO: needs API endpoint — documents and contractors linked to this
-// maintenance item. The old UI pulled top-level document_links /
-// contractor_links tables and filtered by entityType=maintenance_item.
-// The new API doesn't expose those lists for an arbitrary entity.
-// Re-add when GET /v1/homes/:homeId/maintenance/:id/links (or similar) exists.
-
 export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
   const { homeId } = useDb();
   const updateItem = useUpdateMaintenanceItem(homeId);
   const deleteItem = useDeleteMaintenanceItem(homeId);
+  const { data: linkedDocs = [] } = useEntityDocuments(homeId, "maintenance", item.id);
+  const { data: linkedContractors = [] } = useEntityContractors(homeId, "maintenance", item.id);
 
   // Per-item completions: filter the all-completions list client-side
   const { data: completions = [] } = useAllMaintenanceCompletions(homeId);
@@ -126,6 +125,43 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
               Delete item
             </button>
           </div>
+
+          {linkedDocs.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
+                Documents
+              </h3>
+              <ul className="space-y-1">
+                {linkedDocs.map((doc) => (
+                  <li key={doc.id}>
+                    <a
+                      href={buildDocumentFileUrl(homeId, doc.id)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-foreground hover:text-primary"
+                    >
+                      {doc.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {linkedContractors.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
+                Contractors
+              </h3>
+              <ul className="space-y-1">
+                {linkedContractors.map((c) => (
+                  <li key={c.id} className="text-sm text-foreground">
+                    {c.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <Separator />
 

@@ -3,12 +3,13 @@
 import { Button } from "@honeydew/ui";
 import { Plus, Send, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useCreateInvite, useInvites, useRevokeInvite } from "@/lib/hooks";
+import { useCreateInvite, useHomeMembers, useInvites, useRevokeInvite } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 
 export function MembersSection() {
   const { homeId } = useDb();
   const { data: invites = [] } = useInvites(homeId);
+  const { data: members = [] } = useHomeMembers(homeId);
   const createInvite = useCreateInvite(homeId);
   const revokeInvite = useRevokeInvite(homeId);
 
@@ -16,8 +17,8 @@ export function MembersSection() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  // TODO: needs API endpoint — GET /v1/homes/:homeId/members. Current members
-  // list is degraded until that exists; we only render pending invites below.
+  // TODO: needs user email lookup — the members response exposes userId/role
+  // only. We render them with a short ID prefix until a user lookup exists.
   const pendingInvites = invites.filter((i) => i.status === "pending");
 
   async function handleSubmit(e: React.FormEvent) {
@@ -49,6 +50,30 @@ export function MembersSection() {
           Invite someone
         </Button>
       </div>
+
+      {members.length > 0 && (
+        <div className="mb-4 rounded-2xl bg-card px-5 shadow-sm">
+          {members.map((m) => (
+            <div
+              key={`${m.homeId}-${m.userId}`}
+              className="flex items-center gap-3 py-4 first:pt-5 last:pb-5"
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-primary">
+                {m.userId.slice(0, 2).toUpperCase()}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-normal text-foreground truncate">
+                  User {m.userId.slice(0, 8)}
+                </p>
+                <p className="text-xs font-light text-muted-foreground">Active member</p>
+              </div>
+              <span className="shrink-0 text-xs font-light text-muted-foreground capitalize">
+                {m.role}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="rounded-2xl bg-card px-5 shadow-sm">
         {pendingInvites.length === 0 ? (

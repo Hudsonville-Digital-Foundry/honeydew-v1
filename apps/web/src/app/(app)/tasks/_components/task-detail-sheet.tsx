@@ -3,7 +3,12 @@
 import type { Task } from "@honeydew/core";
 import { Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { EditableField } from "@/components/editable-field";
-import { useUpdateTask } from "@/lib/hooks";
+import {
+  buildDocumentFileUrl,
+  useEntityContractors,
+  useEntityDocuments,
+  useUpdateTask,
+} from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 
 type Props = {
@@ -15,17 +20,12 @@ type Props = {
 export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
   const { homeId } = useDb();
   const updateTask = useUpdateTask(homeId);
+  const { data: linkedDocs = [] } = useEntityDocuments(homeId, "tasks", task.id);
+  const { data: linkedContractors = [] } = useEntityContractors(homeId, "tasks", task.id);
 
   function update(patch: Parameters<typeof updateTask.mutate>[0]) {
     updateTask.mutate(patch);
   }
-
-  // TODO: needs API endpoint — linked documents/contractors per entity.
-  // The new API doesn't expose a list of document_links / contractor_links for
-  // an arbitrary entity. Re-add once GET /v1/homes/:homeId/tasks/:id/documents
-  // and .../contractors endpoints exist. Home context still required for future
-  // wiring.
-  void homeId;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -90,8 +90,42 @@ export function TaskDetailSheet({ task, open, onOpenChange }: Props) {
 
           <Separator />
 
-          {/* TODO: needs API endpoint — documents linked to this task */}
-          {/* TODO: needs API endpoint — contractors linked to this task */}
+          {linkedDocs.length > 0 && (
+            <div>
+              <h3 className="mb-2 text-xs font-medium text-muted-foreground tracking-[0.02em]">
+                Documents
+              </h3>
+              <ul className="space-y-1">
+                {linkedDocs.map((doc) => (
+                  <li key={doc.id}>
+                    <a
+                      href={buildDocumentFileUrl(homeId, doc.id)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-foreground hover:text-primary"
+                    >
+                      {doc.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {linkedContractors.length > 0 && (
+            <div>
+              <h3 className="mb-2 text-xs font-medium text-muted-foreground tracking-[0.02em]">
+                Contractors
+              </h3>
+              <ul className="space-y-1">
+                {linkedContractors.map((c) => (
+                  <li key={c.id} className="text-sm text-foreground">
+                    {c.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </SheetContent>
     </Sheet>

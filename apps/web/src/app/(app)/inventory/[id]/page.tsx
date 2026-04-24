@@ -7,7 +7,10 @@ import { useRouter } from "next/navigation";
 import { use } from "react";
 import { EditableField } from "@/components/editable-field";
 import {
+  buildDocumentFileUrl,
   useDeleteInventoryItem,
+  useEntityContractors,
+  useEntityDocuments,
   useInventoryItems,
   useMaintenanceItems,
   useRooms,
@@ -64,6 +67,8 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
   const { data: maintenanceItems = [] } = useMaintenanceItems(homeId);
   const updateItem = useUpdateInventoryItem(homeId);
   const deleteItem = useDeleteInventoryItem(homeId);
+  const { data: linkedDocs = [] } = useEntityDocuments(homeId, "inventory", id);
+  const { data: linkedContractors = [] } = useEntityContractors(homeId, "inventory", id);
 
   const item = items.find((i) => i.id === id);
 
@@ -90,12 +95,6 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
   // Maintenance schedules linked to this item
   const linkedMaintenance = maintenanceItems.filter((m) => m.inventoryItemId === item.id);
-
-  // TODO: needs API endpoint — documents and contractors linked to this inventory item.
-  // Previously this page showed attached documents and linked contractors via the
-  // document_links and contractor_links tables. The new API does not expose a list
-  // of links for an arbitrary entity. Re-add when
-  // GET /v1/homes/:homeId/inventory/:id/documents and .../contractors endpoints exist.
 
   return (
     <div className="mx-auto max-w-3xl p-6 md:p-8">
@@ -295,8 +294,46 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
           )}
         </div>
 
-        {/* TODO: needs API endpoint — documents attached to this item */}
-        {/* TODO: needs API endpoint — contractors linked to this item */}
+        {linkedDocs.length > 0 && (
+          <div className="space-y-3">
+            <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
+              Documents
+            </h2>
+            <div className="rounded-2xl bg-card px-5 py-4 shadow-sm">
+              <ul className="space-y-2">
+                {linkedDocs.map((doc) => (
+                  <li key={doc.id}>
+                    <a
+                      href={buildDocumentFileUrl(homeId, doc.id)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-foreground hover:text-primary"
+                    >
+                      {doc.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
+        {linkedContractors.length > 0 && (
+          <div className="space-y-3">
+            <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
+              Contractors
+            </h2>
+            <div className="rounded-2xl bg-card px-5 py-4 shadow-sm">
+              <ul className="space-y-2">
+                {linkedContractors.map((c) => (
+                  <li key={c.id} className="text-sm text-foreground">
+                    {c.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
 
         {/* Notes */}
         <div className="space-y-3">

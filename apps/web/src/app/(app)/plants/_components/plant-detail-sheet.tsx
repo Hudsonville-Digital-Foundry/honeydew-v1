@@ -11,6 +11,7 @@ import {
   useDeleteHarvest,
   useDeletePlant,
   usePlantHarvests,
+  usePlantTasks,
   useRooms,
   useUpdatePlant,
 } from "@/lib/hooks";
@@ -30,17 +31,13 @@ function formatDate(d: Date | string): string {
   });
 }
 
-// TODO: needs API endpoint — plant <-> task linking. The old UI surfaced
-// care tasks linked via plant_tasks, and allowed creating a new task +
-// linking it in one step. The new API doesn't expose plant_tasks. Re-add
-// once GET/POST /v1/homes/:homeId/plants/:id/tasks (or similar) exists.
-
 export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
   const { homeId } = useDb();
   const { data: rooms = [] } = useRooms(homeId);
   const updatePlant = useUpdatePlant(homeId);
   const deletePlant = useDeletePlant(homeId);
   const { data: harvests = [] } = usePlantHarvests(homeId, plant.id);
+  const { data: plantTasks = [] } = usePlantTasks(homeId, plant.id);
   const createHarvest = useCreateHarvest(homeId);
   const deleteHarvest = useDeleteHarvest(homeId);
 
@@ -154,6 +151,37 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
               Delete plant
             </button>
           </div>
+
+          {plantTasks.length > 0 && (
+            <>
+              <Separator />
+              <div className="space-y-2">
+                <h3 className="text-sm font-medium">Care tasks</h3>
+                <ul className="space-y-1.5">
+                  {plantTasks.map((t) => {
+                    const overdue =
+                      t.dueDate &&
+                      t.status !== "done" &&
+                      t.status !== "cancelled" &&
+                      new Date(t.dueDate).getTime() < Date.now();
+                    return (
+                      <li key={t.id} className="flex items-center gap-2">
+                        {overdue && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-destructive shrink-0" />
+                        )}
+                        <span className="text-sm text-foreground truncate">{t.title}</span>
+                        {t.dueDate && (
+                          <span className="ml-auto text-xs text-muted-foreground shrink-0">
+                            {formatDate(t.dueDate)}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </>
+          )}
 
           {/* Harvests — only for edible plants */}
           {plant.isEdible && (
