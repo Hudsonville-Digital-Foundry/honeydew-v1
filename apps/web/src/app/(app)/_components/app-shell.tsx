@@ -1,21 +1,14 @@
-"use client";
+import { AppSidebar } from "./app-sidebar";
+import { AppTopbar } from "./app-topbar";
 
-import { BottomTabBar, Sidebar } from "@/components/app-nav";
-
-type Props = {
-  homeName: string;
-  homeId: string;
-  children: React.ReactNode;
-};
-
-export function AppShell({ homeName, homeId, children }: Props) {
+export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-screen overflow-hidden">
-      <div className="hidden md:flex md:shrink-0">
-        <Sidebar homeName={homeName} homeId={homeId} />
-      </div>
-      <main className="flex-1 overflow-y-auto pb-16 md:pb-0">{children}</main>
-      <BottomTabBar />
+    <div className="flex min-h-screen">
+      <AppSidebar />
+      <main className="relative flex-1 overflow-x-hidden">
+        <AppTopbar />
+        <div className="mx-auto max-w-7xl p-6 md:p-8">{children}</div>
+      </main>
     </div>
   );
 }
