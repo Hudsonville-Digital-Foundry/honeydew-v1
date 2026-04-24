@@ -1,3 +1,4 @@
+import { apiKey } from "@better-auth/api-key";
 import * as schema from "@honeydew/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -23,7 +24,6 @@ export function createAuth(d1: D1Database) {
       requireEmailVerification: false,
     },
 
-    // apiKey plugin intentionally deferred — will be added when Better Auth version supports it
     plugins: [
       bearer(),
       magicLink({
@@ -33,6 +33,7 @@ export function createAuth(d1: D1Database) {
           console.log(`[auth] magic link for ${email}: ${url}`);
         },
       }),
+      apiKey(),
     ],
 
     session: {
