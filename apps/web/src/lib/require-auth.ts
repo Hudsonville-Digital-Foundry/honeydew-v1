@@ -1,30 +1,37 @@
 import type { Home } from "@honeydew/core";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ApiError } from "./api/errors";
 import { serverApi } from "./api/server";
-import { createAuth } from "./auth";
+
+type SessionResponse = {
+  user: { id: string; email: string } | null;
+  session: unknown;
+} | null;
 
 /**
  * Server-side auth guard. Returns the current session user + homeId.
  * Redirects to /login if no valid session exists.
  * Redirects to /onboarding if the user has no home yet.
  *
- * Home membership lookup goes through the API worker's `/v1/homes` endpoint
- * (via service binding) rather than a direct Drizzle query. Session lookup
- * still uses Better Auth locally — that's removed later when `auth.ts` goes
- * away.
+ * Both session and home membership lookups go through the API worker
+ * (`/auth/get-session` and `/v1/homes`) via the service binding — no
+ * direct DB access from the Next.js app.
  */
-export async function requireAuth() {
-  const { env } = await getCloudflareContext({ async: true });
-  const auth = createAuth(env.DB);
+export async function requireAuth(): Promise<{
+  user: { id: string; email: string };
+  homeId: string;
+}> {
+  let session: SessionResponse = null;
+  try {
+    session = await serverApi.get<SessionResponse>("/auth/get-session");
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      redirect("/login");
+    }
+    throw err;
+  }
 
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session) {
+  if (!session?.user) {
     redirect("/login");
   }
 
