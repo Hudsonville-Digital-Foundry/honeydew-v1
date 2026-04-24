@@ -24,14 +24,35 @@ const RoomSchema = z
 
 const CreateRoomSchema = z.object({
   name: z.string().min(1).max(100),
-  floor: z.string().max(50).optional(),
-  sortOrder: z.number().int().optional(),
+  floor: z
+    .string()
+    .max(50)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  sortOrder: z
+    .number()
+    .int()
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 
 const UpdateRoomSchema = z.object({
-  name: z.string().min(1).max(100).optional(),
-  floor: z.string().max(50).nullable().optional(),
-  sortOrder: z.number().int().optional(),
+  name: z
+    .string()
+    .min(1)
+    .max(100)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  floor: z
+    .string()
+    .max(50)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  sortOrder: z
+    .number()
+    .int()
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 
 const HomeIdParams = z.object({ homeId: z.string() });

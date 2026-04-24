@@ -47,15 +47,43 @@ const PlantSchema = z
 
 const CreatePlantSchema = z.object({
   name: z.string().min(1).max(200),
-  species: z.string().max(200).optional(),
+  species: z
+    .string()
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
   type: z.string().min(1).max(100),
-  location: z.string().max(200).optional(),
-  roomId: z.string().optional(),
-  zone: z.string().max(50).optional(),
-  isEdible: z.boolean().optional(),
-  isFixture: z.boolean().optional(),
-  notes: z.string().max(5000).optional(),
-  plantedAt: z.coerce.date().optional(),
+  location: z
+    .string()
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  roomId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  zone: z
+    .string()
+    .max(50)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  isEdible: z
+    .boolean()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  isFixture: z
+    .boolean()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  notes: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  plantedAt: z.coerce
+    .date()
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 const UpdatePlantSchema = CreatePlantSchema.partial();
 
@@ -78,12 +106,21 @@ const CreateScheduleSchema = z.object({
   careType: CareTypeEnum,
   intervalType: IntervalTypeEnum,
   intervalValue: z.number().int().positive(),
-  season: SeasonEnum.optional(),
-  assignedTo: z.string().optional(),
-  nextDueAt: z.coerce.date().optional(),
+  season: SeasonEnum.nullish().transform((v) => v ?? undefined),
+  assignedTo: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  nextDueAt: z.coerce
+    .date()
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 const UpdateScheduleSchema = CreateScheduleSchema.partial().extend({
-  lastCompletedAt: z.coerce.date().nullable().optional(),
+  lastCompletedAt: z.coerce
+    .date()
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 
 const CompletionSchema = z
@@ -96,8 +133,15 @@ const CompletionSchema = z
   })
   .openapi("PlantCareCompletion");
 const CreateCompletionSchema = z.object({
-  completedAt: z.coerce.date().optional(),
-  notes: z.string().max(5000).optional(),
+  completedAt: z.coerce
+    .date()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  notes: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 
 const HarvestSchema = z
@@ -112,10 +156,21 @@ const HarvestSchema = z
   })
   .openapi("Harvest");
 const CreateHarvestSchema = z.object({
-  harvestedAt: z.coerce.date().optional(),
-  quantity: z.number().min(0).optional(),
-  unit: UnitEnum.optional(),
-  notes: z.string().max(5000).optional(),
+  harvestedAt: z.coerce
+    .date()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  quantity: z
+    .number()
+    .min(0)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  unit: UnitEnum.nullish().transform((v) => v ?? undefined),
+  notes: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 
 const HomeIdParams = z.object({ homeId: z.string() });

@@ -62,17 +62,49 @@ const HomeSchema = z
 
 const CreateHomeSchema = z.object({
   name: z.string().min(1).max(200),
-  address: z.string().max(500).optional(),
-  homeType: HomeTypeEnum.optional(),
-  yearBuilt: z.number().int().min(1600).max(2100).optional(),
-  squareFootage: z.number().int().positive().optional(),
-  bedrooms: z.number().int().min(0).optional(),
-  bathrooms: z.number().min(0).optional(),
-  lotSize: z.number().min(0).optional(),
-  heatingType: HeatingEnum.optional(),
-  coolingType: CoolingEnum.optional(),
-  roofType: RoofEnum.optional(),
-  climateZone: z.string().max(50).optional(),
+  address: z
+    .string()
+    .max(500)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  homeType: HomeTypeEnum.nullish().transform((v) => v ?? undefined),
+  yearBuilt: z
+    .number()
+    .int()
+    .min(1600)
+    .max(2100)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  squareFootage: z
+    .number()
+    .int()
+    .positive()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  bedrooms: z
+    .number()
+    .int()
+    .min(0)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  bathrooms: z
+    .number()
+    .min(0)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  lotSize: z
+    .number()
+    .min(0)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  heatingType: HeatingEnum.nullish().transform((v) => v ?? undefined),
+  coolingType: CoolingEnum.nullish().transform((v) => v ?? undefined),
+  roofType: RoofEnum.nullish().transform((v) => v ?? undefined),
+  climateZone: z
+    .string()
+    .max(50)
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 
 const UpdateHomeSchema = CreateHomeSchema.partial();

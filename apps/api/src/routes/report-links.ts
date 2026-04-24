@@ -24,7 +24,13 @@ const ReportLinkSchema = z
   .openapi("ReportLink");
 
 const CreateReportLinkSchema = z.object({
-  expiresInDays: z.number().int().min(1).max(365).optional(),
+  expiresInDays: z
+    .number()
+    .int()
+    .min(1)
+    .max(365)
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 
 const DEFAULT_EXPIRY_DAYS = 30;

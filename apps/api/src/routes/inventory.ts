@@ -48,18 +48,57 @@ const InventorySchema = z
 
 const CreateSchema = z.object({
   name: z.string().min(1).max(200),
-  category: CategoryEnum.optional(),
-  location: z.string().max(200).optional(),
-  roomId: z.string().optional(),
-  manufacturer: z.string().max(200).optional(),
-  modelNumber: z.string().max(200).optional(),
-  serialNumber: z.string().max(200).optional(),
-  installDate: z.coerce.date().optional(),
-  purchasePrice: z.number().int().min(0).optional(),
-  condition: ConditionEnum.optional(),
-  color: z.string().max(100).optional(),
-  dimensions: z.string().max(200).optional(),
-  notes: z.string().max(5000).optional(),
+  category: CategoryEnum.nullish().transform((v) => v ?? undefined),
+  location: z
+    .string()
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  roomId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  manufacturer: z
+    .string()
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  modelNumber: z
+    .string()
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  serialNumber: z
+    .string()
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  installDate: z.coerce
+    .date()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  purchasePrice: z
+    .number()
+    .int()
+    .min(0)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  condition: ConditionEnum.nullish().transform((v) => v ?? undefined),
+  color: z
+    .string()
+    .max(100)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  dimensions: z
+    .string()
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  notes: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 const UpdateSchema = CreateSchema.partial();
 

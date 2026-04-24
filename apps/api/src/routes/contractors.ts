@@ -30,12 +30,36 @@ const ContractorSchema = z
 
 const CreateSchema = z.object({
   name: z.string().min(1).max(200),
-  company: z.string().max(200).optional(),
-  phone: z.string().max(50).optional(),
-  email: z.string().email().max(200).optional(),
-  specialty: z.string().max(200).optional(),
-  notes: z.string().max(5000).optional(),
-  lastServiceDate: z.coerce.date().optional(),
+  company: z
+    .string()
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  phone: z
+    .string()
+    .max(50)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  email: z
+    .string()
+    .email()
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  specialty: z
+    .string()
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  notes: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  lastServiceDate: z.coerce
+    .date()
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 const UpdateSchema = CreateSchema.partial();
 

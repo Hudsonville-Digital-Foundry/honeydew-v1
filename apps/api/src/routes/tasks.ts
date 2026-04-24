@@ -31,20 +31,48 @@ const TaskSchema = z
 
 const CreateSchema = z.object({
   title: z.string().min(1).max(200),
-  description: z.string().max(5000).optional(),
-  status: StatusEnum.optional(),
-  priority: PriorityEnum.optional(),
-  dueDate: z.coerce.date().optional(),
-  assignedTo: z.string().optional(),
+  description: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  status: StatusEnum.nullish().transform((v) => v ?? undefined),
+  priority: PriorityEnum.nullish().transform((v) => v ?? undefined),
+  dueDate: z.coerce
+    .date()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  assignedTo: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 const UpdateSchema = z.object({
-  title: z.string().min(1).max(200).optional(),
-  description: z.string().max(5000).nullable().optional(),
-  status: StatusEnum.optional(),
-  priority: PriorityEnum.optional(),
-  dueDate: z.coerce.date().nullable().optional(),
-  assignedTo: z.string().nullable().optional(),
-  completedAt: z.coerce.date().nullable().optional(),
+  title: z
+    .string()
+    .min(1)
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  description: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  status: StatusEnum.nullish().transform((v) => v ?? undefined),
+  priority: PriorityEnum.nullish().transform((v) => v ?? undefined),
+  dueDate: z.coerce
+    .date()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  assignedTo: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  completedAt: z.coerce
+    .date()
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 
 const HomeIdParams = z.object({ homeId: z.string() });

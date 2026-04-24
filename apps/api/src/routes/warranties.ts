@@ -28,17 +28,47 @@ const WarrantySchema = z
 const CreateSchema = z.object({
   inventoryItemId: z.string(),
   name: z.string().min(1).max(200),
-  provider: z.string().max(200).optional(),
+  provider: z
+    .string()
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
   expiresAt: z.coerce.date(),
-  documentId: z.string().optional(),
-  notes: z.string().max(5000).optional(),
+  documentId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  notes: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 const UpdateSchema = z.object({
-  name: z.string().min(1).max(200).optional(),
-  provider: z.string().max(200).nullable().optional(),
-  expiresAt: z.coerce.date().optional(),
-  documentId: z.string().nullable().optional(),
-  notes: z.string().max(5000).nullable().optional(),
+  name: z
+    .string()
+    .min(1)
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  provider: z
+    .string()
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  expiresAt: z.coerce
+    .date()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  documentId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  notes: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 
 const HomeIdParams = z.object({ homeId: z.string() });

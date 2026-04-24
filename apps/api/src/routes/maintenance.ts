@@ -32,15 +32,28 @@ const MaintenanceSchema = z
 
 const CreateSchema = z.object({
   title: z.string().min(1).max(200),
-  description: z.string().max(5000).optional(),
+  description: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
   intervalType: IntervalTypeEnum,
   intervalValue: z.number().int().positive(),
-  season: SeasonEnum.optional(),
-  nextDueAt: z.coerce.date().optional(),
-  inventoryItemId: z.string().optional(),
+  season: SeasonEnum.nullish().transform((v) => v ?? undefined),
+  nextDueAt: z.coerce
+    .date()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  inventoryItemId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 const UpdateSchema = CreateSchema.partial().extend({
-  lastCompletedAt: z.coerce.date().nullable().optional(),
+  lastCompletedAt: z.coerce
+    .date()
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 
 const CompletionSchema = z
@@ -57,10 +70,25 @@ const CompletionSchema = z
   .openapi("MaintenanceCompletion");
 
 const CreateCompletionSchema = z.object({
-  completedAt: z.coerce.date().optional(),
-  cost: z.number().int().min(0).optional(),
-  contractorId: z.string().optional(),
-  notes: z.string().max(5000).optional(),
+  completedAt: z.coerce
+    .date()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  cost: z
+    .number()
+    .int()
+    .min(0)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  contractorId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  notes: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 
 const HomeIdParams = z.object({ homeId: z.string() });

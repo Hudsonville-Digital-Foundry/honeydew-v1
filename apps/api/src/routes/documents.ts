@@ -44,8 +44,13 @@ const DocumentSchema = z
   .openapi("Document");
 
 const UpdateDocumentSchema = z.object({
-  category: CategoryEnum.nullable().optional(),
-  name: z.string().min(1).max(500).optional(),
+  category: CategoryEnum.nullish().transform((v) => v ?? undefined),
+  name: z
+    .string()
+    .min(1)
+    .max(500)
+    .nullish()
+    .transform((v) => v ?? undefined),
 });
 
 const DocumentLinkSchema = z

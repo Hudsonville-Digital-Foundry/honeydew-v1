@@ -28,7 +28,7 @@ const InviteSchema = z
 
 const CreateInviteSchema = z.object({
   email: z.string().email(),
-  role: RoleEnum.optional(),
+  role: RoleEnum.nullish().transform((v) => v ?? undefined),
 });
 
 const AcceptInviteSchema = z.object({
