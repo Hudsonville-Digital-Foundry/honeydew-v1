@@ -5,8 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 
 export const lvCabinetsKey = (homeId: string) => ["lv-cabinets", homeId] as const;
-export const lvCabinetKey = (homeId: string, id: string) =>
-  ["lv-cabinets", homeId, id] as const;
+export const lvCabinetKey = (homeId: string, id: string) => ["lv-cabinets", homeId, id] as const;
 export const lvCabinetRunsKey = (homeId: string, cabinetId: string) =>
   ["lv-cabinets", homeId, cabinetId, "runs"] as const;
 
@@ -58,8 +57,7 @@ export function useDeleteCabinet(homeId: string) {
 export function useCabinetRuns(homeId: string, cabinetId: string) {
   return useQuery({
     queryKey: lvCabinetRunsKey(homeId, cabinetId),
-    queryFn: () =>
-      apiClient.get<LvRun[]>(`/v1/homes/${homeId}/cabinets/${cabinetId}/runs`),
+    queryFn: () => apiClient.get<LvRun[]>(`/v1/homes/${homeId}/cabinets/${cabinetId}/runs`),
     enabled: Boolean(homeId) && Boolean(cabinetId),
   });
 }

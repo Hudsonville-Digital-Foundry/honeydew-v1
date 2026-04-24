@@ -78,10 +78,7 @@ export function useCreateCircuit(homeId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ panelId, ...body }: CreateCircuitInput) =>
-      apiClient.post<ElectricalCircuit>(
-        `/v1/homes/${homeId}/panels/${panelId}/circuits`,
-        body,
-      ),
+      apiClient.post<ElectricalCircuit>(`/v1/homes/${homeId}/panels/${panelId}/circuits`, body),
     onSuccess: (_c, vars) =>
       qc.invalidateQueries({ queryKey: panelCircuitsKey(homeId, vars.panelId) }),
   });

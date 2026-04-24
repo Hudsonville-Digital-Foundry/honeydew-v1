@@ -17,9 +17,9 @@ export function useAvZones(homeId: string) {
   });
 }
 
-export type CreateZoneInput = Partial<
-  Omit<AvZone, "id" | "homeId" | "createdAt" | "updatedAt">
-> & { name: string };
+export type CreateZoneInput = Partial<Omit<AvZone, "id" | "homeId" | "createdAt" | "updatedAt">> & {
+  name: string;
+};
 
 export function useCreateZone(homeId: string) {
   const qc = useQueryClient();
@@ -57,8 +57,7 @@ export function useDeleteZone(homeId: string) {
 export function useZoneSpeakers(homeId: string, zoneId: string) {
   return useQuery({
     queryKey: avZoneSpeakersKey(homeId, zoneId),
-    queryFn: () =>
-      apiClient.get<AvSpeaker[]>(`/v1/homes/${homeId}/av/zones/${zoneId}/speakers`),
+    queryFn: () => apiClient.get<AvSpeaker[]>(`/v1/homes/${homeId}/av/zones/${zoneId}/speakers`),
     enabled: Boolean(homeId) && Boolean(zoneId),
   });
 }
@@ -101,10 +100,7 @@ export function useUpdateSpeaker(homeId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ zoneId, id, ...patch }: UpdateSpeakerInput) =>
-      apiClient.patch<AvSpeaker>(
-        `/v1/homes/${homeId}/av/zones/${zoneId}/speakers/${id}`,
-        patch,
-      ),
+      apiClient.patch<AvSpeaker>(`/v1/homes/${homeId}/av/zones/${zoneId}/speakers/${id}`, patch),
     onSuccess: (_s, vars) =>
       qc.invalidateQueries({ queryKey: avZoneSpeakersKey(homeId, vars.zoneId) }),
   });
