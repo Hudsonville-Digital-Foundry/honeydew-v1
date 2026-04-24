@@ -11,6 +11,7 @@ import inventoryRouter from "./routes/inventory";
 import invitesRouter from "./routes/invites";
 import maintenanceRouter from "./routes/maintenance";
 import plantsRouter from "./routes/plants";
+import reportLinksRouter from "./routes/report-links";
 import roomsRouter from "./routes/rooms";
 import tasksRouter from "./routes/tasks";
 import warrantiesRouter from "./routes/warranties";
@@ -49,6 +50,7 @@ app.route("/", warrantiesRouter);
 app.route("/", plantsRouter);
 app.route("/", documentsRouter);
 app.route("/", invitesRouter);
+app.route("/", reportLinksRouter);
 
 // OpenAPI spec + Scalar docs UI
 app.doc("/openapi.json", {
