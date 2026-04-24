@@ -111,17 +111,6 @@
         "typescript": "^5.8.0",
       },
     },
-    "packages/sync-client": {
-      "name": "@honeydew/sync-client",
-      "version": "0.0.0",
-      "dependencies": {
-        "@honeydew/core": "workspace:*",
-      },
-      "devDependencies": {
-        "@honeydew/tsconfig": "workspace:*",
-        "typescript": "^5.8.0",
-      },
-    },
     "packages/tsconfig": {
       "name": "@honeydew/tsconfig",
       "version": "0.0.0",
@@ -410,8 +399,6 @@
     "@honeydew/db": ["@honeydew/db@workspace:packages/db"],
 
     "@honeydew/notifications": ["@honeydew/notifications@workspace:apps/notifications"],
-
-    "@honeydew/sync-client": ["@honeydew/sync-client@workspace:packages/sync-client"],
 
     "@honeydew/tsconfig": ["@honeydew/tsconfig@workspace:packages/tsconfig"],
 
