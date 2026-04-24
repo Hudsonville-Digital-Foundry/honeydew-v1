@@ -14,7 +14,7 @@ type SessionResponse = {
  * Redirects to /onboarding if the user has no home yet.
  *
  * Both session and home membership lookups go through the API worker
- * (`/auth/get-session` and `/v1/homes`) via the service binding — no
+ * (`/api/auth/get-session` and `/v1/homes`) via the service binding — no
  * direct DB access from the Next.js app.
  */
 export async function requireAuth(): Promise<{
@@ -23,7 +23,7 @@ export async function requireAuth(): Promise<{
 }> {
   let session: SessionResponse = null;
   try {
-    session = await serverApi.get<SessionResponse>("/auth/get-session");
+    session = await serverApi.get<SessionResponse>("/api/auth/get-session");
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) {
       redirect("/login");

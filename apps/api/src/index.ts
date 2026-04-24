@@ -36,8 +36,8 @@ app.get("/", (c) => c.json({ service: "honeydew-api", status: "ok" }));
 app.use("/v1/*", authMiddleware);
 app.use("/v1/*", rateLimitMiddleware);
 
-// Better Auth handler — mounted at /auth/* for all auth flows
-app.on(["GET", "POST"], "/auth/*", async (c) => {
+// Better Auth handler — mounted at /api/auth/* (Better Auth's default basePath)
+app.on(["GET", "POST"], "/api/auth/*", async (c) => {
   const auth = createAuth(c.env.DB);
   return auth.handler(c.req.raw);
 });
