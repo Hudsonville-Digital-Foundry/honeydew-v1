@@ -1,10 +1,10 @@
 "use client";
 
 import { INVENTORY_CATEGORIES, INVENTORY_CONDITIONS } from "@honeydew/core";
-import { Trash2, X } from "lucide-react";
+import { Paperclip, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { use } from "react";
+import { use, useRef } from "react";
 import { EditableField } from "@/components/editable-field";
 import {
   buildDocumentFileUrl,
@@ -12,11 +12,13 @@ import {
   useEntityContractors,
   useEntityDocuments,
   useInventoryItems,
+  useLinkDocument,
   useMaintenanceItems,
   useRooms,
   useUnlinkContractor,
   useUnlinkDocument,
   useUpdateInventoryItem,
+  useUploadDocument,
 } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 import { CategoryIcon } from "../_components/category-icon";
@@ -73,6 +75,21 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
   const { data: linkedContractors = [] } = useEntityContractors(homeId, "inventory", id);
   const unlinkDoc = useUnlinkDocument(homeId);
   const unlinkContractor = useUnlinkContractor(homeId);
+  const uploadDoc = useUploadDocument(homeId);
+  const linkDoc = useLinkDocument(homeId);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handleUploadFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const created = await uploadDoc.mutateAsync({ file });
+    await linkDoc.mutateAsync({
+      documentId: created.id,
+      entityType: "inventory_item",
+      entityId: id,
+    });
+  }
 
   const item = items.find((i) => i.id === id);
 
@@ -122,26 +139,27 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
         />
       </h1>
 
-      {/* Category pills + condition badge */}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        {INVENTORY_CATEGORIES.map((cat) => {
-          const isSelected = item.category === cat;
-          return (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => update({ category: cat })}
-              className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
-                isSelected
-                  ? "bg-foreground text-background"
-                  : "bg-muted text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              <CategoryIcon category={cat} className="h-3 w-3" />
+      {/* Category dropdown + condition badge */}
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        {item.category ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
+            <CategoryIcon category={item.category} className="h-3 w-3" />
+            {CATEGORY_LABELS[item.category]}
+          </span>
+        ) : null}
+        <select
+          value={item.category ?? ""}
+          onChange={(e) => update({ category: (e.target.value || null) as typeof item.category })}
+          aria-label="Category"
+          className="border-0 border-b-2 border-border/40 bg-transparent px-0 py-0.5 text-xs text-muted-foreground focus:border-primary focus:outline-none transition-colors"
+        >
+          <option value="">Uncategorized</option>
+          {INVENTORY_CATEGORIES.map((cat) => (
+            <option key={cat} value={cat}>
               {CATEGORY_LABELS[cat]}
-            </button>
-          );
-        })}
+            </option>
+          ))}
+        </select>
         <ConditionBadge condition={item.condition} />
       </div>
 
@@ -158,7 +176,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
               <select
                 value={item.roomId ?? ""}
                 onChange={(e) => update({ roomId: e.target.value || null })}
-                className="flex-1 border-0 border-b border-border/40 bg-transparent px-0 py-1 text-sm text-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
+                className="flex-1 border-0 border-b-2 border-border/40 bg-transparent px-0 py-1 text-sm text-foreground focus:border-primary focus:outline-none transition-colors"
               >
                 <option value="">No room</option>
                 {rooms
@@ -232,25 +250,20 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
               <span className="w-24 shrink-0 pt-1.5 text-xs font-light text-muted-foreground">
                 Condition
               </span>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {INVENTORY_CONDITIONS.map((cond) => {
-                  const isSelected = item.condition === cond;
-                  return (
-                    <button
-                      key={cond}
-                      type="button"
-                      onClick={() => update({ condition: cond })}
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium tracking-[0.02em] transition-colors ${
-                        isSelected
-                          ? "bg-foreground text-background"
-                          : "bg-muted text-muted-foreground hover:bg-muted"
-                      }`}
-                    >
-                      {CONDITION_LABELS[cond]}
-                    </button>
-                  );
-                })}
-              </div>
+              <select
+                value={item.condition ?? ""}
+                onChange={(e) =>
+                  update({ condition: (e.target.value || null) as typeof item.condition })
+                }
+                className="flex-1 border-0 border-b-2 border-border/40 bg-transparent px-0 py-1 text-sm text-foreground focus:border-primary focus:outline-none transition-colors"
+              >
+                <option value="">Not set</option>
+                {INVENTORY_CONDITIONS.map((cond) => (
+                  <option key={cond} value={cond}>
+                    {CONDITION_LABELS[cond]}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </div>
@@ -298,11 +311,25 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
           )}
         </div>
 
-        {linkedDocs.length > 0 && (
-          <div className="space-y-3">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
             <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
               Documents
             </h2>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploadDoc.isPending || linkDoc.isPending}
+              className="flex items-center gap-1.5 text-xs font-light text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+            >
+              <Paperclip className="h-3.5 w-3.5" />
+              {uploadDoc.isPending || linkDoc.isPending ? "Uploading…" : "Upload"}
+            </button>
+            <input ref={fileInputRef} type="file" className="hidden" onChange={handleUploadFile} />
+          </div>
+          {linkedDocs.length === 0 ? (
+            <p className="text-sm font-light text-muted-foreground">No documents attached.</p>
+          ) : (
             <div className="rounded-2xl bg-card px-5 py-4 shadow-sm">
               <ul className="space-y-2">
                 {linkedDocs.map((doc) => (
@@ -327,8 +354,8 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
                 ))}
               </ul>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
         {linkedContractors.length > 0 && (
           <div className="space-y-3">

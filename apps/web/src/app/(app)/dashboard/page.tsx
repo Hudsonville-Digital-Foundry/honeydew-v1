@@ -128,7 +128,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <main className="relative mx-auto max-w-2xl p-6 md:p-8">
+    <main className="relative mx-auto max-w-4xl p-6 md:p-8">
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-64 mesh-wash" />
 
       {/* Header */}

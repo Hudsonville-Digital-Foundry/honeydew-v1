@@ -1,13 +1,20 @@
 "use client";
 
 import { cn } from "@honeydew/ui";
-import { Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
-import { useCreateWarranty, useDeleteWarranty, useDocuments, useWarranties } from "@/lib/hooks";
+import { Paperclip, Plus, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
+import {
+  useCreateWarranty,
+  useDeleteWarranty,
+  useDocuments,
+  useLinkDocument,
+  useUploadDocument,
+  useWarranties,
+} from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 
 const ghostInputClass =
-  "w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors";
+  "w-full border-0 border-b-2 border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors";
 
 function expiryLabel(date: Date): { text: string; overdue: boolean } {
   const now = new Date();
@@ -48,11 +55,33 @@ export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }
   const createWarranty = useCreateWarranty(homeId);
   const deleteWarranty = useDeleteWarranty(homeId);
   const { data: allDocs = [] } = useDocuments(homeId);
+  const uploadDoc = useUploadDocument(homeId);
+  const linkDoc = useLinkDocument(homeId);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm());
 
   const warranties = allWarranties.filter((w) => w.inventoryItemId === inventoryItemId);
-  const warrantyDocs = allDocs.filter((d) => d.category === "warranty");
+  // Prefer warranty-categorized documents at the top, then the rest. Gives users
+  // a narrow-by-default choice without hiding everything else.
+  const sortedDocs = [...allDocs].sort((a, b) => {
+    const aw = a.category === "warranty" ? 0 : 1;
+    const bw = b.category === "warranty" ? 0 : 1;
+    return aw - bw || a.name.localeCompare(b.name);
+  });
+
+  async function handleUploadDoc(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const created = await uploadDoc.mutateAsync({ file, category: "warranty" });
+    await linkDoc.mutateAsync({
+      documentId: created.id,
+      entityType: "inventory_item",
+      entityId: inventoryItemId,
+    });
+    setForm((f) => ({ ...f, documentId: created.id }));
+  }
 
   async function handleAdd() {
     if (!form.name.trim() || !form.expiresAt) return;
@@ -157,26 +186,37 @@ export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }
             onChange={(e) => setForm((f) => ({ ...f, expiresAt: e.target.value }))}
             className={ghostInputClass}
           />
-          {warrantyDocs.length > 0 && (
+          <div className="flex items-center gap-2">
             <select
               value={form.documentId}
               onChange={(e) => setForm((f) => ({ ...f, documentId: e.target.value }))}
-              className="w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
+              className="flex-1 border-0 border-b-2 border-border/40 bg-transparent px-0 py-2 text-sm text-foreground focus:border-primary focus:outline-none transition-colors"
             >
               <option value="">No document</option>
-              {warrantyDocs.map((d) => (
+              {sortedDocs.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
+                  {d.category ? ` · ${d.category}` : ""}
                 </option>
               ))}
             </select>
-          )}
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploadDoc.isPending || linkDoc.isPending}
+              className="shrink-0 flex items-center gap-1 text-xs font-light text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+            >
+              <Paperclip className="h-3.5 w-3.5" />
+              {uploadDoc.isPending || linkDoc.isPending ? "Uploading…" : "Upload"}
+            </button>
+            <input ref={fileInputRef} type="file" className="hidden" onChange={handleUploadDoc} />
+          </div>
           <textarea
             placeholder="Notes (optional)"
             value={form.notes}
             onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
             rows={2}
-            className="w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors resize-none"
+            className="w-full border-0 border-b-2 border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors resize-none"
           />
           <div className="flex items-center gap-3 pt-1">
             <button

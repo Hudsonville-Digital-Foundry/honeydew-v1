@@ -101,7 +101,7 @@ export function RoomsSection() {
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Kitchen"
             autoFocus
-            className="w-full border-0 border-b border-border bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
+            className="w-full border-0 border-b-2 border-border bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
             onKeyDown={(e) => {
               if (e.key === "Enter") handleAdd();
               if (e.key === "Escape") {
@@ -116,7 +116,7 @@ export function RoomsSection() {
             value={floor}
             onChange={(e) => setFloor(e.target.value)}
             placeholder="e.g. 1st"
-            className="mt-3 w-full border-0 border-b border-border bg-transparent px-0 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
+            className="mt-3 w-full border-0 border-b-2 border-border bg-transparent px-0 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
             onKeyDown={(e) => {
               if (e.key === "Enter") handleAdd();
               if (e.key === "Escape") {

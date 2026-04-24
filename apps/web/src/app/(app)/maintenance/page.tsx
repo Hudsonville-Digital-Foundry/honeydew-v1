@@ -37,7 +37,7 @@ export default function MaintenancePage() {
     });
 
   return (
-    <div className="mx-auto max-w-2xl p-6 md:p-8">
+    <div className="mx-auto max-w-4xl p-6 md:p-8">
       <div className="mb-8 flex items-end justify-between">
         <div>
           <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Maintenance</h1>

@@ -31,7 +31,7 @@ export default function DocumentsPage() {
   const filteredDocs = categoryFilter ? docs.filter((d) => d.category === categoryFilter) : docs;
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
+    <div className="mx-auto max-w-4xl px-4 py-8">
       <div className="mb-6">
         <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Documents</h1>
         <p className="mt-1 text-sm font-light text-muted-foreground">

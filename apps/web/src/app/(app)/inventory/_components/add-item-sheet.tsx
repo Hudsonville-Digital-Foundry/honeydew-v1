@@ -39,14 +39,7 @@ const CONDITION_LABELS: Record<string, string> = {
 };
 
 const ghostInputClass =
-  "w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors";
-
-function pillClass(selected: boolean) {
-  return cn(
-    "rounded-full px-3 py-1.5 text-xs transition-colors",
-    selected ? "bg-accent text-primary" : "bg-muted text-foreground hover:bg-muted",
-  );
-}
+  "w-full border-0 border-b-2 border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors";
 
 function resetForm() {
   return {
@@ -153,19 +146,27 @@ export function AddItemSheet() {
 
           {/* Category */}
           <div className="flex flex-col gap-2">
-            <p className="text-xs font-medium text-muted-foreground tracking-[0.02em]">Category</p>
-            <div className="flex flex-wrap gap-2">
+            <label
+              htmlFor="item-category"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
+              Category
+            </label>
+            <select
+              id="item-category"
+              value={fields.category ?? ""}
+              onChange={(e) =>
+                set("category", (e.target.value || null) as InventoryCategory | null)
+              }
+              className={ghostInputClass}
+            >
+              <option value="">Uncategorized</option>
               {INVENTORY_CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  className={pillClass(fields.category === cat)}
-                  onClick={() => set("category", fields.category === cat ? null : cat)}
-                >
+                <option key={cat} value={cat}>
                   {CATEGORY_LABELS[cat]}
-                </button>
+                </option>
               ))}
-            </div>
+            </select>
           </div>
 
           {/* Room */}
@@ -180,7 +181,7 @@ export function AddItemSheet() {
               id="inv-room"
               value={roomId ?? ""}
               onChange={(e) => setRoomId(e.target.value || null)}
-              className="w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
+              className="w-full border-0 border-b-2 border-border/40 bg-transparent px-0 py-2 text-sm text-foreground focus:border-primary focus:outline-none transition-colors"
             >
               <option value="">No room (optional)</option>
               {rooms
@@ -302,21 +303,27 @@ export function AddItemSheet() {
 
               {/* Condition */}
               <div className="flex flex-col gap-2">
-                <p className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+                <label
+                  htmlFor="item-condition"
+                  className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+                >
                   Condition
-                </p>
-                <div className="flex flex-wrap gap-2">
+                </label>
+                <select
+                  id="item-condition"
+                  value={fields.condition ?? ""}
+                  onChange={(e) =>
+                    set("condition", (e.target.value || null) as InventoryCondition | null)
+                  }
+                  className={ghostInputClass}
+                >
+                  <option value="">Not set</option>
                   {INVENTORY_CONDITIONS.map((cond) => (
-                    <button
-                      key={cond}
-                      type="button"
-                      className={pillClass(fields.condition === cond)}
-                      onClick={() => set("condition", fields.condition === cond ? null : cond)}
-                    >
+                    <option key={cond} value={cond}>
                       {CONDITION_LABELS[cond]}
-                    </button>
+                    </option>
                   ))}
-                </div>
+                </select>
               </div>
 
               {/* Color */}

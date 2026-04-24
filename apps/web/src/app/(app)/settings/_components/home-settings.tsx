@@ -180,7 +180,7 @@ export function HomeSettings({ home }: { home: Home }) {
               <select
                 value={home.climateZone ?? ""}
                 onChange={(e) => save("climateZone", e.target.value || null)}
-                className="flex-1 border-0 border-b border-border bg-transparent px-0 py-1 text-sm text-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
+                className="flex-1 border-0 border-b-2 border-border bg-transparent px-0 py-1 text-sm text-foreground focus:border-primary focus:outline-none transition-colors"
               >
                 <option value="">Not set</option>
                 {USDA_ZONE_CODES.map((z) => (

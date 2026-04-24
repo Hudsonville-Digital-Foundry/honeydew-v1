@@ -103,7 +103,7 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
             <select
               value={plant.roomId ?? ""}
               onChange={(e) => updatePlant.mutate({ id: plant.id, roomId: e.target.value || null })}
-              className="w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
+              className="w-full border-0 border-b-2 border-border/40 bg-transparent px-0 py-2 text-sm text-foreground focus:border-primary focus:outline-none transition-colors"
             >
               <option value="">No room</option>
               {rooms

@@ -6,7 +6,7 @@ import { ApiError } from "@/lib/api/errors";
 import { useCreateHome } from "@/lib/hooks";
 
 const ghostInputClass =
-  "w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors";
+  "w-full border-0 border-b-2 border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors";
 
 export function OnboardingForm() {
   const router = useRouter();

@@ -5,6 +5,7 @@ import { DOCUMENT_CATEGORIES } from "@honeydew/core";
 import { Button, cn, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { ExternalLink, File, FileImage, FileText, Trash2, X } from "lucide-react";
 import { useState } from "react";
+import { EditableField } from "@/components/editable-field";
 import {
   buildDocumentFileUrl,
   useContractors,
@@ -93,6 +94,12 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
     updateDoc.mutate({ id: doc.id, category: cat });
   }
 
+  function handleNameChange(name: string) {
+    const trimmed = name.trim();
+    if (!trimmed || trimmed === doc.name) return;
+    updateDoc.mutate({ id: doc.id, name: trimmed });
+  }
+
   const Icon = isPdf(doc.mimeType) ? FileText : isImage(doc.mimeType) ? FileImage : File;
   const createdAt = new Date(doc.createdAt);
   const fileUrl = buildDocumentFileUrl(homeId, doc.id);
@@ -103,7 +110,13 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2 pr-6">
             <Icon className="text-muted-foreground h-4 w-4 shrink-0" />
-            <span className="truncate">{doc.name}</span>
+            <div className="min-w-0 flex-1">
+              <EditableField
+                value={doc.name}
+                onSave={handleNameChange}
+                placeholder="Document name"
+              />
+            </div>
           </SheetTitle>
         </SheetHeader>
 

@@ -29,7 +29,7 @@ export default function MaintenanceHistoryPage() {
   const itemTitleMap = new Map(items.map((i) => [i.id, i.title]));
 
   return (
-    <div className="mx-auto max-w-2xl p-6 md:p-8">
+    <div className="mx-auto max-w-4xl p-6 md:p-8">
       <Link
         href="/maintenance"
         className="text-sm font-light text-muted-foreground transition-colors hover:text-primary"

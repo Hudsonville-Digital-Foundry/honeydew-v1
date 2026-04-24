@@ -126,7 +126,7 @@ export function MembersSection() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="partner@example.com"
-              className="flex-1 border-0 border-b border-border bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
+              className="flex-1 border-0 border-b-2 border-border bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
             />
             <Button variant="anchor" size="pill-sm" type="submit" disabled={createInvite.isPending}>
               <Send className="mr-1 h-3 w-3" />
