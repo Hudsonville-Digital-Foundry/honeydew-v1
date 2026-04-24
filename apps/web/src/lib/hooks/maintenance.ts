@@ -1,0 +1,104 @@
+"use client";
+
+import type { MaintenanceCompletion, MaintenanceItem } from "@honeydew/core";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiClient } from "@/lib/api";
+
+export const maintenanceKey = (homeId: string) => ["maintenance", homeId] as const;
+export const maintenanceItemKey = (homeId: string, id: string) =>
+  ["maintenance", homeId, id] as const;
+export const maintenanceCompletionsKey = (homeId: string) =>
+  ["maintenance-completions", homeId] as const;
+
+export function useMaintenanceItems(homeId: string) {
+  return useQuery({
+    queryKey: maintenanceKey(homeId),
+    queryFn: () => apiClient.get<MaintenanceItem[]>(`/v1/homes/${homeId}/maintenance`),
+    enabled: Boolean(homeId),
+  });
+}
+
+export type CreateMaintenanceInput = Partial<
+  Omit<MaintenanceItem, "id" | "homeId" | "createdAt" | "updatedAt">
+> & {
+  title: string;
+  intervalType: "days" | "weeks" | "months" | "seasonal";
+  intervalValue: number;
+};
+
+export function useCreateMaintenanceItem(homeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateMaintenanceInput) =>
+      apiClient.post<MaintenanceItem>(`/v1/homes/${homeId}/maintenance`, input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: maintenanceKey(homeId) }),
+  });
+}
+
+export type UpdateMaintenanceInput = { id: string } & Partial<
+  Omit<MaintenanceItem, "id" | "homeId" | "createdAt" | "updatedAt">
+>;
+
+export function useUpdateMaintenanceItem(homeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...patch }: UpdateMaintenanceInput) =>
+      apiClient.patch<MaintenanceItem>(`/v1/homes/${homeId}/maintenance/${id}`, patch),
+    onSuccess: (item) => {
+      qc.setQueryData(maintenanceItemKey(homeId, item.id), item);
+      qc.invalidateQueries({ queryKey: maintenanceKey(homeId) });
+    },
+  });
+}
+
+export function useDeleteMaintenanceItem(homeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiClient.delete(`/v1/homes/${homeId}/maintenance/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: maintenanceKey(homeId) }),
+  });
+}
+
+// ─── Completions ───────────────────────────────────────────────────────────
+// There's no top-level list endpoint for completions in the API — all pages
+// that need "recent completions across items" should query per-item or we
+// add a batched endpoint later. For now, expose the create/delete mutations
+// which the UI uses when logging/unlogging a completion on a specific item.
+
+export type LogCompletionInput = {
+  itemId: string;
+  completedAt?: Date | string;
+  cost?: number;
+  contractorId?: string;
+  notes?: string;
+};
+
+export function useLogMaintenanceCompletion(homeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ itemId, ...body }: LogCompletionInput) =>
+      apiClient.post<MaintenanceCompletion>(
+        `/v1/homes/${homeId}/maintenance/${itemId}/completions`,
+        body,
+      ),
+    onSuccess: (_c, vars) => {
+      qc.invalidateQueries({ queryKey: maintenanceKey(homeId) });
+      qc.invalidateQueries({ queryKey: maintenanceItemKey(homeId, vars.itemId) });
+      qc.invalidateQueries({ queryKey: maintenanceCompletionsKey(homeId) });
+    },
+  });
+}
+
+export function useDeleteMaintenanceCompletion(homeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ itemId, completionId }: { itemId: string; completionId: string }) =>
+      apiClient.delete(
+        `/v1/homes/${homeId}/maintenance/${itemId}/completions/${completionId}`,
+      ),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: maintenanceKey(homeId) });
+      qc.invalidateQueries({ queryKey: maintenanceCompletionsKey(homeId) });
+    },
+  });
+}
