@@ -268,6 +268,56 @@ router.openapi(
   },
 );
 
+// Overdue summary — lists plant IDs that have at least one overdue linked task.
+// Must be registered BEFORE the /plants/{id} singleton routes so the literal
+// path takes precedence.
+const PlantOverdueSummarySchema = z.object({ plantId: z.string() }).openapi("PlantOverdueSummary");
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/plants/overdue-summary",
+    tags: ["Plants"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(PlantOverdueSummarySchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+    },
+  }),
+  async (c) => {
+    const { homeId } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+    const rows = await db
+      .select({
+        plantId: schema.plantTasks.plantId,
+        dueDate: schema.tasks.dueDate,
+        status: schema.tasks.status,
+      })
+      .from(schema.plantTasks)
+      .innerJoin(schema.tasks, eq(schema.tasks.id, schema.plantTasks.taskId))
+      .where(eq(schema.plantTasks.homeId, homeId));
+
+    const now = new Date();
+    const overdue = new Set<string>();
+    for (const r of rows) {
+      if (
+        r.dueDate &&
+        new Date(r.dueDate).getTime() < now.getTime() &&
+        r.status !== "done" &&
+        r.status !== "cancelled"
+      ) {
+        overdue.add(r.plantId);
+      }
+    }
+    return c.json([...overdue].map((plantId) => ({ plantId })));
+  },
+);
+
 router.openapi(
   createRoute({
     method: "get",

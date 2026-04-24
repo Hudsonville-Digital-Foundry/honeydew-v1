@@ -68,6 +68,10 @@ const DocumentLinkSchema = z
     createdAt: z.string(),
   })
   .openapi("DocumentLink");
+
+const LinkedDocumentSchema = DocumentSchema.extend({
+  linkId: z.string(),
+}).openapi("LinkedDocument");
 const CreateLinkSchema = z.object({
   entityType: LinkEntityEnum,
   entityId: z.string(),
@@ -390,7 +394,7 @@ function makeEntityDocsRoute(path: string) {
     request: { params: HomeIdWithIdParams },
     responses: {
       200: {
-        content: { "application/json": { schema: z.array(DocumentSchema) } },
+        content: { "application/json": { schema: z.array(LinkedDocumentSchema) } },
         description: "OK",
       },
       401: { description: "Unauthorized" },
@@ -410,7 +414,7 @@ async function entityDocsHandler(
   const { homeId, id } = c.req.valid("param");
   const db = getDb(c.env.DB);
   const rows = await db
-    .select(getTableColumns(schema.documents))
+    .select({ ...getTableColumns(schema.documents), linkId: schema.documentLinks.id })
     .from(schema.documents)
     .innerJoin(schema.documentLinks, eq(schema.documentLinks.documentId, schema.documents.id))
     .where(

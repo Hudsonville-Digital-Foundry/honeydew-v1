@@ -201,6 +201,8 @@ const HomeMemberSchema = z
     userId: z.string(),
     role: z.enum(["owner", "member", "guest"]),
     createdAt: z.string(),
+    email: z.string().nullable(),
+    name: z.string().nullable(),
   })
   .openapi("HomeMember");
 
@@ -225,8 +227,16 @@ router.openapi(membersRoute, async (c) => {
   const { homeId } = c.req.valid("param");
   const db = getDb(c.env.DB);
   const rows = await db
-    .select()
+    .select({
+      homeId: schema.homeMembers.homeId,
+      userId: schema.homeMembers.userId,
+      role: schema.homeMembers.role,
+      createdAt: schema.homeMembers.createdAt,
+      email: schema.user.email,
+      name: schema.user.name,
+    })
     .from(schema.homeMembers)
+    .leftJoin(schema.user, eq(schema.user.id, schema.homeMembers.userId))
     .where(eq(schema.homeMembers.homeId, homeId));
   return c.json(serMany(rows));
 });

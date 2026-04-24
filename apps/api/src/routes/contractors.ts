@@ -76,6 +76,10 @@ const LinkSchema = z
     createdAt: z.string(),
   })
   .openapi("ContractorLink");
+
+const LinkedContractorSchema = ContractorSchema.extend({
+  linkId: z.string(),
+}).openapi("LinkedContractor");
 const CreateLinkSchema = z.object({
   entityType: EntityTypeEnum,
   entityId: z.string(),
@@ -335,7 +339,7 @@ router.openapi(
     request: { params: HomeIdWithIdParams },
     responses: {
       200: {
-        content: { "application/json": { schema: z.array(ContractorSchema) } },
+        content: { "application/json": { schema: z.array(LinkedContractorSchema) } },
         description: "OK",
       },
       401: { description: "Unauthorized" },
@@ -346,7 +350,7 @@ router.openapi(
     const { homeId, id } = c.req.valid("param");
     const db = getDb(c.env.DB);
     const rows = await db
-      .select(getTableColumns(schema.contractors))
+      .select({ ...getTableColumns(schema.contractors), linkId: schema.contractorLinks.id })
       .from(schema.contractors)
       .innerJoin(
         schema.contractorLinks,
@@ -372,7 +376,7 @@ router.openapi(
     request: { params: HomeIdWithIdParams },
     responses: {
       200: {
-        content: { "application/json": { schema: z.array(ContractorSchema) } },
+        content: { "application/json": { schema: z.array(LinkedContractorSchema) } },
         description: "OK",
       },
       401: { description: "Unauthorized" },
@@ -383,7 +387,7 @@ router.openapi(
     const { homeId, id } = c.req.valid("param");
     const db = getDb(c.env.DB);
     const rows = await db
-      .select(getTableColumns(schema.contractors))
+      .select({ ...getTableColumns(schema.contractors), linkId: schema.contractorLinks.id })
       .from(schema.contractors)
       .innerJoin(
         schema.contractorLinks,
@@ -409,7 +413,7 @@ router.openapi(
     request: { params: HomeIdWithIdParams },
     responses: {
       200: {
-        content: { "application/json": { schema: z.array(ContractorSchema) } },
+        content: { "application/json": { schema: z.array(LinkedContractorSchema) } },
         description: "OK",
       },
       401: { description: "Unauthorized" },
@@ -420,7 +424,7 @@ router.openapi(
     const { homeId, id } = c.req.valid("param");
     const db = getDb(c.env.DB);
     const rows = await db
-      .select(getTableColumns(schema.contractors))
+      .select({ ...getTableColumns(schema.contractors), linkId: schema.contractorLinks.id })
       .from(schema.contractors)
       .innerJoin(
         schema.contractorLinks,
