@@ -5,6 +5,7 @@ import { createAuth } from "./auth";
 import { ApiError } from "./lib/errors";
 import { authMiddleware } from "./middleware/auth";
 import homesRouter from "./routes/homes";
+import roomsRouter from "./routes/rooms";
 import type { AppEnv } from "./types";
 
 const app = new OpenAPIHono<AppEnv>();
@@ -31,6 +32,7 @@ app.on(["GET", "POST"], "/auth/*", async (c) => {
 });
 
 app.route("/", homesRouter);
+app.route("/", roomsRouter);
 
 // OpenAPI spec + Scalar docs UI
 app.doc("/openapi.json", {
