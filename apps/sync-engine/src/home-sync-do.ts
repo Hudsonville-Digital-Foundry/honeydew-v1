@@ -1,5 +1,28 @@
 import { DurableObject } from "cloudflare:workers";
 import type { SyncMutation, SyncPullResponse, SyncPushRequest } from "@honeydew/core";
+import * as schema from "@honeydew/db";
+import { eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/d1";
+
+interface Env {
+  DB: D1Database;
+}
+
+// biome-ignore lint/suspicious/noExplicitAny: dynamic table dispatch
+const TABLE_MAP: Record<string, any> = {
+  rooms: schema.rooms,
+  inventory_items: schema.inventoryItems,
+  maintenance_items: schema.maintenanceItems,
+  maintenance_completions: schema.maintenanceCompletions,
+  contractors: schema.contractors,
+  contractor_links: schema.contractorLinks,
+  tasks: schema.tasks,
+  plants: schema.plants,
+  plant_tasks: schema.plantTasks,
+  harvests: schema.harvests,
+  warranties: schema.warranties,
+  document_links: schema.documentLinks,
+};
 
 /**
  * HomeSyncDO — Durable Object that owns the authoritative state for a single "home".
@@ -10,8 +33,9 @@ import type { SyncMutation, SyncPullResponse, SyncPushRequest } from "@honeydew/
  * 3. Resolves conflicts using field-level last-write-wins (LWW)
  * 4. Serves pulls to clients requesting changes since a timestamp
  * 5. Broadcasts changes to connected WebSocket clients in real-time
+ * 6. Writes accepted mutations to D1 for cross-device persistence
  */
-export class HomeSyncDO extends DurableObject {
+export class HomeSyncDO extends DurableObject<Env> {
   /**
    * Handle incoming HTTP requests routed from the Hono worker.
    * Paths are relative (the /sync/:homeId prefix is stripped by the router).
@@ -20,22 +44,18 @@ export class HomeSyncDO extends DurableObject {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    // WebSocket upgrade for real-time sync
     if (path === "/ws") {
       return this.handleWebSocket(request);
     }
 
-    // Push mutations from a client
     if (path === "/push" && request.method === "POST") {
       return this.handlePush(request);
     }
 
-    // Pull mutations since a given timestamp
     if (path === "/pull" && request.method === "GET") {
       return this.handlePull(url);
     }
 
-    // Get current state snapshot (for debugging / initial load)
     if (path === "/state" && request.method === "GET") {
       return this.handleGetState();
     }
@@ -45,7 +65,8 @@ export class HomeSyncDO extends DurableObject {
 
   /**
    * Accept a push of mutations from a client.
-   * Applies field-level LWW conflict resolution and stores the winning writes.
+   * Applies field-level LWW conflict resolution, stores the winning writes
+   * in DO storage, writes them to D1, then broadcasts to connected clients.
    */
   private async handlePush(request: Request): Promise<Response> {
     const body: SyncPushRequest = await request.json();
@@ -58,11 +79,15 @@ export class HomeSyncDO extends DurableObject {
       if (resolved) {
         accepted.push(resolved);
         await this.storeMutation(resolved);
+        await this.writeToD1(resolved).catch((err) => {
+          console.error(
+            `[HomeSyncDO] D1 write failed for ${resolved.table}:${resolved.rowId}`,
+            err,
+          );
+        });
       }
     }
 
-    // Broadcast accepted mutations to all connected WebSocket clients
-    // (except the one that sent them)
     if (accepted.length > 0) {
       this.broadcast(
         JSON.stringify({
@@ -80,9 +105,6 @@ export class HomeSyncDO extends DurableObject {
     });
   }
 
-  /**
-   * Serve mutations since a given timestamp.
-   */
   private async handlePull(url: URL): Promise<Response> {
     const since = Number(url.searchParams.get("since") ?? "0");
     const mutations = await this.getMutationsSince(since);
@@ -95,10 +117,6 @@ export class HomeSyncDO extends DurableObject {
     return Response.json(response);
   }
 
-  /**
-   * Return the current materialized state of all entities.
-   * Useful for initial load and debugging.
-   */
   private async handleGetState(): Promise<Response> {
     const state: Record<string, Record<string, unknown>> = {};
     const entries = await this.ctx.storage.list<Record<string, unknown>>({ prefix: "entity:" });
@@ -112,11 +130,6 @@ export class HomeSyncDO extends DurableObject {
     return Response.json(state);
   }
 
-  /**
-   * Upgrade to WebSocket for real-time push notifications.
-   * Uses the Hibernation API — clientId is stored on the socket itself
-   * so it survives DO hibernation between requests.
-   */
   private handleWebSocket(_request: Request): Response {
     const url = new URL(_request.url);
     const clientId = url.searchParams.get("clientId") ?? "unknown";
@@ -152,10 +165,8 @@ export class HomeSyncDO extends DurableObject {
     if (mutation.type === "insert") {
       const existing = await this.ctx.storage.get(entityKey);
       if (existing) {
-        // Entity already exists — treat as update instead
         mutation = { ...mutation, type: "update" };
       } else {
-        // Store the new entity and its field timestamps
         await this.ctx.storage.put(entityKey, mutation.data);
         const fieldTimestamps: Record<string, number> = {};
         if (mutation.data) {
@@ -170,11 +181,10 @@ export class HomeSyncDO extends DurableObject {
 
     if (mutation.type === "update") {
       const existing = await this.ctx.storage.get<Record<string, unknown>>(entityKey);
-      if (!existing) return null; // Can't update what doesn't exist
+      if (!existing) return null;
 
       const fieldTimestamps = (await this.ctx.storage.get<Record<string, number>>(metaKey)) ?? {};
 
-      // Field-level LWW: only accept fields whose timestamp is newer
       const merged = { ...existing };
       const updatedTimestamps = { ...fieldTimestamps };
       let hasChanges = false;
@@ -202,7 +212,6 @@ export class HomeSyncDO extends DurableObject {
       const metaTimestamps = await this.ctx.storage.get<Record<string, number>>(metaKey);
       const latestFieldTime = metaTimestamps ? Math.max(...Object.values(metaTimestamps)) : 0;
 
-      // Only delete if the delete timestamp is newer than all field updates
       if (mutation.timestamp > latestFieldTime) {
         await this.ctx.storage.delete(entityKey);
         await this.ctx.storage.delete(metaKey);
@@ -214,17 +223,11 @@ export class HomeSyncDO extends DurableObject {
     return null;
   }
 
-  /**
-   * Store a mutation in the log for pull replay.
-   */
   private async storeMutation(mutation: SyncMutation): Promise<void> {
     const key = `log:${mutation.timestamp}:${mutation.id}`;
     await this.ctx.storage.put(key, mutation);
   }
 
-  /**
-   * Retrieve all mutations since a given timestamp.
-   */
   private async getMutationsSince(since: number): Promise<SyncMutation[]> {
     const entries = await this.ctx.storage.list<SyncMutation>({
       prefix: "log:",
@@ -235,10 +238,48 @@ export class HomeSyncDO extends DurableObject {
   }
 
   /**
-   * Broadcast a message to all connected WebSocket clients,
-   * optionally excluding a specific client.
-   * Uses ctx.getWebSockets() so it works after DO hibernation.
+   * Write an accepted, LWW-resolved mutation to D1.
+   * Mutation data uses camelCase keys with dates as Unix ms numbers.
+   * Drizzle expects Date objects for timestamp columns, so fields ending
+   * in "At" or "Date" are converted before the write.
    */
+  private async writeToD1(mutation: SyncMutation): Promise<void> {
+    // biome-ignore lint/suspicious/noExplicitAny: dynamic table dispatch
+    const table: any = TABLE_MAP[mutation.table];
+    if (!table) return;
+
+    const db = drizzle(this.env.DB, { schema });
+
+    if (mutation.type === "delete") {
+      await db.delete(table).where(eq(table.id, mutation.rowId));
+      return;
+    }
+
+    if (!mutation.data) return;
+
+    // Convert numeric Unix-ms timestamps to Date objects for Drizzle
+    const prepared: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(mutation.data)) {
+      prepared[key] =
+        typeof value === "number" && (key.endsWith("At") || key.endsWith("Date"))
+          ? new Date(value)
+          : value;
+    }
+
+    if (mutation.type === "insert") {
+      const { id: _insertId, ...insertSet } = prepared;
+      await db
+        .insert(table)
+        .values(prepared)
+        .onConflictDoUpdate({ target: table.id, set: insertSet });
+      return;
+    }
+
+    // update — set all merged fields except id
+    const { id: _updateId, ...updateSet } = prepared;
+    await db.update(table).set(updateSet).where(eq(table.id, mutation.rowId));
+  }
+
   private broadcast(message: string, excludeClientId?: string): void {
     for (const ws of this.ctx.getWebSockets()) {
       const { clientId } = ws.deserializeAttachment() ?? {};
