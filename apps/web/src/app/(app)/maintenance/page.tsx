@@ -1,6 +1,7 @@
 "use client";
 
 import type { MaintenanceItem } from "@honeydew/core";
+import { Skeleton } from "@honeydew/ui";
 import Link from "next/link";
 import { useState } from "react";
 import { useMaintenanceItems } from "@/lib/hooks";
@@ -10,10 +11,11 @@ import { MaintenanceDetailSheet } from "./_components/maintenance-detail-sheet";
 import { MaintenanceItemRow } from "./_components/maintenance-item-row";
 
 const SOON_DAYS = 30;
+const SKELETON_KEYS = ["s1", "s2", "s3", "s4", "s5"];
 
 export default function MaintenancePage() {
   const { homeId } = useDb();
-  const { data: items = [] } = useMaintenanceItems(homeId);
+  const { data: items = [], isLoading } = useMaintenanceItems(homeId);
   const [selectedItem, setSelectedItem] = useState<MaintenanceItem | null>(null);
 
   const now = new Date();
@@ -55,7 +57,15 @@ export default function MaintenancePage() {
         <AddItemSheet />
       </div>
 
-      {items.length === 0 && (
+      {isLoading && (
+        <div className="mb-8 rounded-2xl bg-card px-5 py-3 shadow-sm space-y-3">
+          {SKELETON_KEYS.map((k) => (
+            <Skeleton key={k} className="h-14 w-full" />
+          ))}
+        </div>
+      )}
+
+      {!isLoading && items.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-24 text-center">
           <p className="text-2xl font-light text-foreground tracking-[-0.02em]">
             Nothing scheduled yet.

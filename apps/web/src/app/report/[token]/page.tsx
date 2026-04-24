@@ -88,6 +88,13 @@ type DocumentRow = {
   createdAt: string;
 };
 
+type DocumentLinkRow = {
+  id: string;
+  documentId: string;
+  entityType: "task" | "maintenance_item" | "contractor" | "plant" | "inventory_item";
+  entityId: string;
+};
+
 type PlantRow = {
   id: string;
   roomId: string | null;
@@ -105,6 +112,7 @@ type ReportResponse = {
   completions: CompletionRow[];
   contractors: ContractorRow[];
   documents: DocumentRow[];
+  documentLinks: DocumentLinkRow[];
   plants: PlantRow[];
   reportLink: { createdAt: string; expiresAt: string };
 };
@@ -203,6 +211,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
     completions: completionRows,
     contractors: contractorRows,
     documents: documentRows,
+    documentLinks: documentLinkRows = [],
     plants: plantRows,
     reportLink,
   } = data;
@@ -244,6 +253,81 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
   for (const r of roomRows) {
     roomById.set(r.id, r);
   }
+
+  // Build documentId -> links map
+  const linksByDocId = new Map<string, DocumentLinkRow[]>();
+  for (const l of documentLinkRows) {
+    const arr = linksByDocId.get(l.documentId) ?? [];
+    arr.push(l);
+    linksByDocId.set(l.documentId, arr);
+  }
+
+  // Build entity name resolvers
+  const inventoryById = new Map(inventoryRows.map((i) => [i.id, i]));
+  const maintenanceById = new Map(maintenanceRows.map((m) => [m.id, m]));
+  const contractorByIdForDocs = new Map(contractorRows.map((c) => [c.id, c]));
+  const plantById = new Map(plantRows.map((p) => [p.id, p]));
+
+  function entityLabel(
+    type: DocumentLinkRow["entityType"],
+    id: string,
+  ): { name: string; sort: number } | null {
+    switch (type) {
+      case "inventory_item": {
+        const row = inventoryById.get(id);
+        return row ? { name: row.name, sort: 0 } : null;
+      }
+      case "maintenance_item": {
+        const row = maintenanceById.get(id);
+        return row ? { name: row.title, sort: 1 } : null;
+      }
+      case "contractor": {
+        const row = contractorByIdForDocs.get(id);
+        return row ? { name: row.name, sort: 2 } : null;
+      }
+      case "plant": {
+        const row = plantById.get(id);
+        return row ? { name: row.name, sort: 3 } : null;
+      }
+      case "task":
+        return null; // tasks not included in report
+      default:
+        return null;
+    }
+  }
+
+  // Build groups: key = `${entityType}:${entityId}`, value = { label, sort, docs }
+  type DocGroup = { key: string; label: string; sort: number; docs: DocumentRow[] };
+  const groupMap = new Map<string, DocGroup>();
+  const unlinked: DocumentRow[] = [];
+
+  for (const doc of documentRows) {
+    const links = linksByDocId.get(doc.id) ?? [];
+    if (links.length === 0) {
+      unlinked.push(doc);
+      continue;
+    }
+    let placed = false;
+    for (const link of links) {
+      const resolved = entityLabel(link.entityType, link.entityId);
+      if (!resolved) continue;
+      const key = `${link.entityType}:${link.entityId}`;
+      const group = groupMap.get(key) ?? {
+        key,
+        label: resolved.name,
+        sort: resolved.sort,
+        docs: [],
+      };
+      group.docs.push(doc);
+      groupMap.set(key, group);
+      placed = true;
+    }
+    if (!placed) unlinked.push(doc);
+  }
+
+  const docGroups = [...groupMap.values()].sort(
+    (a, b) => a.sort - b.sort || a.label.localeCompare(b.label),
+  );
 
   const hasRoomsOrInventory = roomRows.length > 0 || inventoryRows.length > 0;
   const hasMaintenance = maintenanceRows.length > 0;
@@ -470,27 +554,38 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
             <h2 className="report-section-header font-serif text-2xl font-light text-foreground tracking-[-0.02em] mb-6">
               Documents
             </h2>
-            <div className="rounded-2xl bg-card px-6 py-5 shadow-sm">
-              <div className="divide-y divide-border/10">
-                {documentRows.map((doc) => (
-                  <div
-                    key={doc.id}
-                    className="py-3 first:pt-4 last:pb-4 flex items-center justify-between gap-4"
-                  >
-                    <div>
-                      <p className="text-sm font-normal text-foreground">{doc.name}</p>
-                      <p className="text-xs font-light text-muted-foreground mt-0.5">
-                        Uploaded {formatDate(doc.createdAt)}
-                      </p>
-                    </div>
-                    {doc.category && (
-                      <span className="text-[10px] font-light text-muted-foreground bg-secondary/40 px-2 py-0.5 rounded-full whitespace-nowrap">
-                        {formatEnumLabel(doc.category)}
-                      </span>
-                    )}
+            <div className="space-y-4">
+              {docGroups.map((group) => (
+                <div key={group.key} className="rounded-2xl bg-card px-6 py-5 shadow-sm">
+                  <h3 className="text-base font-medium text-foreground mb-3">
+                    {group.label}{" "}
+                    <span className="text-xs font-light text-muted-foreground">
+                      ({group.docs.length})
+                    </span>
+                  </h3>
+                  <div className="divide-y divide-border/10">
+                    {group.docs.map((doc) => (
+                      <DocumentLine key={`${group.key}-${doc.id}`} doc={doc} />
+                    ))}
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
+
+              {unlinked.length > 0 && (
+                <div className="rounded-2xl bg-card px-6 py-5 shadow-sm">
+                  <h3 className="text-base font-medium text-foreground mb-3">
+                    Unlinked{" "}
+                    <span className="text-xs font-light text-muted-foreground">
+                      ({unlinked.length})
+                    </span>
+                  </h3>
+                  <div className="divide-y divide-border/10">
+                    {unlinked.map((doc) => (
+                      <DocumentLine key={`unlinked-${doc.id}`} doc={doc} />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </section>
         )}
@@ -547,6 +642,24 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
 // ---------------------------------------------------------------------------
 // Sub-components
 // ---------------------------------------------------------------------------
+
+function DocumentLine({ doc }: { doc: DocumentRow }) {
+  return (
+    <div className="py-3 first:pt-4 last:pb-4 flex items-center justify-between gap-4">
+      <div>
+        <p className="text-sm font-normal text-foreground">{doc.name}</p>
+        <p className="text-xs font-light text-muted-foreground mt-0.5">
+          Uploaded {formatDate(doc.createdAt)}
+        </p>
+      </div>
+      {doc.category && (
+        <span className="text-[10px] font-light text-muted-foreground bg-secondary/40 px-2 py-0.5 rounded-full whitespace-nowrap">
+          {formatEnumLabel(doc.category)}
+        </span>
+      )}
+    </div>
+  );
+}
 
 function InventoryItemRow({
   item,

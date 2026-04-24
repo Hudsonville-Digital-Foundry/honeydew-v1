@@ -1,13 +1,16 @@
 "use client";
 
+import { Skeleton } from "@honeydew/ui";
 import { useInventoryItems, useRooms } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 import { AddItemSheet } from "./_components/add-item-sheet";
 import { InventoryRow } from "./_components/inventory-row";
 
+const SKELETON_KEYS = ["s1", "s2", "s3", "s4", "s5"];
+
 export default function InventoryPage() {
   const { homeId } = useDb();
-  const { data: items = [] } = useInventoryItems(homeId);
+  const { data: items = [], isLoading } = useInventoryItems(homeId);
   const { data: rooms = [] } = useRooms(homeId);
   const roomNameMap = new Map(rooms.map((r) => [r.id, r.name]));
   const roomSortMap = new Map(rooms.map((r) => [r.id, r.sortOrder]));
@@ -47,7 +50,15 @@ export default function InventoryPage() {
         <AddItemSheet />
       </div>
 
-      {items.length === 0 && (
+      {isLoading && (
+        <div className="rounded-2xl bg-card px-5 py-3 shadow-sm space-y-3">
+          {SKELETON_KEYS.map((k) => (
+            <Skeleton key={k} className="h-12 w-full" />
+          ))}
+        </div>
+      )}
+
+      {!isLoading && items.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-24 text-center">
           <p className="text-2xl font-light text-foreground tracking-[-0.02em]">
             Nothing tracked yet.
@@ -58,7 +69,7 @@ export default function InventoryPage() {
         </div>
       )}
 
-      {sortedGroups.map(([location, { items: groupItems }]) => (
+      {!isLoading && sortedGroups.map(([location, { items: groupItems }]) => (
         <section key={location} className="mb-8">
           <h2 className="mb-3 text-sm font-normal text-foreground">{location}</h2>
           <div className="rounded-2xl bg-card px-5 shadow-sm">

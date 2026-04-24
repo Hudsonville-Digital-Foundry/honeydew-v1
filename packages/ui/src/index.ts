@@ -29,6 +29,7 @@ export {
 export { HomePulse } from "./components/home-pulse";
 export { ScrollArea, ScrollBar } from "./components/scroll-area";
 export { Separator } from "./components/separator";
+export { Skeleton } from "./components/skeleton";
 export {
   Sheet,
   SheetClose,

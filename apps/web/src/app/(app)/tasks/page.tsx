@@ -1,6 +1,7 @@
 "use client";
 
 import type { Task } from "@honeydew/core";
+import { Skeleton } from "@honeydew/ui";
 import { useState } from "react";
 import { useTasks } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
@@ -8,9 +9,11 @@ import { AddTaskSheet } from "./_components/add-task-sheet";
 import { TaskDetailSheet } from "./_components/task-detail-sheet";
 import { TaskRow } from "./_components/task-row";
 
+const SKELETON_KEYS = ["s1", "s2", "s3", "s4", "s5"];
+
 export default function TasksPage() {
   const { homeId } = useDb();
-  const { data: tasks = [] } = useTasks(homeId);
+  const { data: tasks = [], isLoading } = useTasks(homeId);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
   const open = tasks
@@ -42,7 +45,15 @@ export default function TasksPage() {
         <AddTaskSheet />
       </div>
 
-      {tasks.length === 0 && (
+      {isLoading && (
+        <div className="mb-8 rounded-2xl bg-card px-5 py-3 shadow-sm space-y-3">
+          {SKELETON_KEYS.map((k) => (
+            <Skeleton key={k} className="h-12 w-full" />
+          ))}
+        </div>
+      )}
+
+      {!isLoading && tasks.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-24 text-center">
           <p className="text-2xl font-light text-foreground tracking-[-0.02em]">
             The list is empty.

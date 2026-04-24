@@ -1,6 +1,6 @@
 "use client";
 
-import { Separator } from "@honeydew/ui";
+import { Separator, Skeleton } from "@honeydew/ui";
 import { Users } from "lucide-react";
 import { useState } from "react";
 import { useContractors } from "@/lib/hooks";
@@ -9,9 +9,11 @@ import { AddContractorSheet } from "./_components/add-contractor-sheet";
 import { ContractorDetailSheet } from "./_components/contractor-detail-sheet";
 import { ContractorRow } from "./_components/contractor-row";
 
+const SKELETON_KEYS = ["s1", "s2", "s3", "s4"];
+
 export default function ContractorsPage() {
   const { homeId } = useDb();
-  const { data: contractors = [] } = useContractors(homeId);
+  const { data: contractors = [], isLoading } = useContractors(homeId);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = contractors.find((c) => c.id === selectedId) ?? null;
 
@@ -27,7 +29,13 @@ export default function ContractorsPage() {
         <AddContractorSheet />
       </div>
 
-      {contractors.length === 0 ? (
+      {isLoading ? (
+        <div className="bg-card border rounded-lg px-4 py-3 space-y-3">
+          {SKELETON_KEYS.map((k) => (
+            <Skeleton key={k} className="h-12 w-full" />
+          ))}
+        </div>
+      ) : contractors.length === 0 ? (
         <div className="border rounded-lg px-6 py-12 text-center">
           <Users className="text-muted-foreground mx-auto mb-3 h-8 w-8" />
           <p className="text-sm font-medium">No contractors yet</p>

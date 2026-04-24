@@ -2,7 +2,7 @@
 
 import type { Document } from "@honeydew/core";
 import { DOCUMENT_CATEGORIES } from "@honeydew/core";
-import { cn } from "@honeydew/ui";
+import { cn, Skeleton } from "@honeydew/ui";
 import { useState } from "react";
 import { useDocuments } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
@@ -21,12 +21,14 @@ const CATEGORY_LABELS: Record<string, string> = {
   other: "Other",
 };
 
+const SKELETON_KEYS = ["s1", "s2", "s3", "s4", "s5"];
+
 export default function DocumentsPage() {
   const { homeId } = useDb();
   const [selectedDoc, setSelectedDoc] = useState<Document | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
 
-  const { data: docs = [], isFetching } = useDocuments(homeId);
+  const { data: docs = [], isLoading } = useDocuments(homeId);
 
   const filteredDocs = categoryFilter ? docs.filter((d) => d.category === categoryFilter) : docs;
 
@@ -72,16 +74,10 @@ export default function DocumentsPage() {
 
       <UploadZone homeId={homeId} />
 
-      {isFetching && docs.length === 0 ? (
-        <div className="rounded-2xl bg-card px-5 shadow-sm">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="flex items-center gap-3 py-3">
-              <div className="bg-muted h-5 w-5 rounded animate-pulse shrink-0" />
-              <div className="flex-1 space-y-1.5">
-                <div className="bg-muted h-3.5 w-1/2 rounded animate-pulse" />
-                <div className="bg-muted h-3 w-1/3 rounded animate-pulse" />
-              </div>
-            </div>
+      {isLoading ? (
+        <div className="rounded-2xl bg-card px-5 py-3 shadow-sm space-y-3">
+          {SKELETON_KEYS.map((k) => (
+            <Skeleton key={k} className="h-12 w-full" />
           ))}
         </div>
       ) : docs.length === 0 ? (

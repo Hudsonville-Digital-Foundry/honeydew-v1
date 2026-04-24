@@ -2,7 +2,7 @@
 
 import type { MaintenanceItem, Task } from "@honeydew/core";
 import { getCurrentSeason, getSeasonalTasks } from "@honeydew/core";
-import { Card, CardContent, CardHeader, CardTitle, cn } from "@honeydew/ui";
+import { Card, CardContent, CardHeader, CardTitle, cn, Skeleton } from "@honeydew/ui";
 import {
   CheckCircle2,
   Circle,
@@ -26,6 +26,9 @@ import {
 } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 
+const DASHBOARD_SKELETON_SECTIONS = ["a", "b", "c"];
+const DASHBOARD_SKELETON_ROWS = ["r1", "r2", "r3"];
+
 const PRIORITY_DOT_SIZE: Record<Task["priority"], string> = {
   low: "h-1.5 w-1.5 bg-muted-foreground",
   medium: "h-2 w-2 bg-warning",
@@ -37,8 +40,8 @@ export default function DashboardPage() {
   const { homeId, climateZone } = useDb();
   const currentSeason = getCurrentSeason();
   const seasonalTasks = getSeasonalTasks(currentSeason, climateZone);
-  const { data: tasks = [] } = useTasks(homeId);
-  const { data: maintenance = [] } = useMaintenanceItems(homeId);
+  const { data: tasks = [], isLoading: tasksLoading } = useTasks(homeId);
+  const { data: maintenance = [], isLoading: maintenanceLoading } = useMaintenanceItems(homeId);
   const { data: completions = [] } = useAllMaintenanceCompletions(homeId);
   const { data: warranties = [] } = useWarranties(homeId);
   const { data: inventoryItems = [] } = useInventoryItems(homeId);
@@ -136,7 +139,26 @@ export default function DashboardPage() {
         <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Dashboard</h1>
       </div>
 
-      {!hasAnything && activityFeed.length === 0 && <EmptyState nextItem={nextUp} />}
+      {(tasksLoading || maintenanceLoading) && (
+        <div className="space-y-6 mb-8">
+          {DASHBOARD_SKELETON_SECTIONS.map((sec) => (
+            <Card key={sec}>
+              <CardHeader className="pb-3">
+                <Skeleton className="h-4 w-40" />
+              </CardHeader>
+              <CardContent className="px-5 pt-0 space-y-3 pb-5">
+                {DASHBOARD_SKELETON_ROWS.map((row) => (
+                  <Skeleton key={`${sec}-${row}`} className="h-10 w-full" />
+                ))}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {!tasksLoading && !maintenanceLoading && !hasAnything && activityFeed.length === 0 && (
+        <EmptyState nextItem={nextUp} />
+      )}
 
       {/* Overdue maintenance */}
       {overdueItems.length > 0 && (

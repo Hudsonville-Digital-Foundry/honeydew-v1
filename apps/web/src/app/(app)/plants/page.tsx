@@ -1,6 +1,7 @@
 "use client";
 
 import type { Plant } from "@honeydew/core";
+import { Skeleton } from "@honeydew/ui";
 import { useState } from "react";
 import { usePlants, usePlantsOverdueSummary } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
@@ -8,9 +9,11 @@ import { AddPlantSheet } from "./_components/add-plant-sheet";
 import { PlantDetailSheet } from "./_components/plant-detail-sheet";
 import { PlantRow } from "./_components/plant-row";
 
+const SKELETON_KEYS = ["s1", "s2", "s3", "s4", "s5"];
+
 export default function PlantsPage() {
   const { homeId } = useDb();
-  const { data: plants = [] } = usePlants(homeId);
+  const { data: plants = [], isLoading } = usePlants(homeId);
   const { data: overdueSummary = [] } = usePlantsOverdueSummary(homeId);
   const [selectedPlant, setSelectedPlant] = useState<Plant | null>(null);
 
@@ -36,7 +39,15 @@ export default function PlantsPage() {
         <AddPlantSheet />
       </div>
 
-      {plants.length === 0 && (
+      {isLoading && (
+        <div className="rounded-2xl bg-card px-5 py-3 shadow-sm space-y-3">
+          {SKELETON_KEYS.map((k) => (
+            <Skeleton key={k} className="h-12 w-full" />
+          ))}
+        </div>
+      )}
+
+      {!isLoading && plants.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-24 text-center">
           <p className="text-2xl font-light text-foreground tracking-[-0.02em]">No plants yet.</p>
           <p className="max-w-sm text-sm font-light text-muted-foreground">
@@ -46,7 +57,7 @@ export default function PlantsPage() {
         </div>
       )}
 
-      {sorted.length > 0 && (
+      {!isLoading && sorted.length > 0 && (
         <div className="rounded-2xl bg-card px-5 shadow-sm">
           {sorted.map((plant) => (
             <PlantRow key={plant.id} plant={plant} onClick={() => setSelectedPlant(plant)} />

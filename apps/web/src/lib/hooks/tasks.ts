@@ -37,8 +37,23 @@ export function useUpdateTask(homeId: string) {
   return useMutation({
     mutationFn: ({ id, ...patch }: UpdateTaskInput) =>
       apiClient.patch<Task>(`/v1/homes/${homeId}/tasks/${id}`, patch),
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: tasksKey(homeId) });
+      const prev = qc.getQueryData<Task[]>(tasksKey(homeId));
+      qc.setQueryData<Task[]>(tasksKey(homeId), (old) =>
+        old?.map((t) =>
+          t.id === vars.id ? ({ ...t, ...vars, updatedAt: new Date() } as Task) : t,
+        ) ?? [],
+      );
+      return { prev };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev) qc.setQueryData(tasksKey(homeId), ctx.prev);
+    },
     onSuccess: (task) => {
       qc.setQueryData(taskKey(homeId, task.id), task);
+    },
+    onSettled: () => {
       qc.invalidateQueries({ queryKey: tasksKey(homeId) });
     },
   });
@@ -48,6 +63,17 @@ export function useDeleteTask(homeId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => apiClient.delete(`/v1/homes/${homeId}/tasks/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: tasksKey(homeId) }),
+    onMutate: async (id) => {
+      await qc.cancelQueries({ queryKey: tasksKey(homeId) });
+      const prev = qc.getQueryData<Task[]>(tasksKey(homeId));
+      qc.setQueryData<Task[]>(tasksKey(homeId), (old) => old?.filter((t) => t.id !== id) ?? []);
+      return { prev };
+    },
+    onError: (_err, _id, ctx) => {
+      if (ctx?.prev) qc.setQueryData(tasksKey(homeId), ctx.prev);
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: tasksKey(homeId) });
+    },
   });
 }

@@ -1,13 +1,16 @@
 "use client";
 
+import { Skeleton } from "@honeydew/ui";
 import Link from "next/link";
 import { useAllMaintenanceCompletions, useMaintenanceItems } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 import { CompletionRow } from "../_components/completion-row";
 
+const SKELETON_KEYS = ["s1", "s2", "s3", "s4", "s5"];
+
 export default function MaintenanceHistoryPage() {
   const { homeId } = useDb();
-  const { data: completions = [] } = useAllMaintenanceCompletions(homeId);
+  const { data: completions = [], isLoading } = useAllMaintenanceCompletions(homeId);
   const { data: items = [] } = useMaintenanceItems(homeId);
 
   const sorted = [...completions].sort(
@@ -48,7 +51,15 @@ export default function MaintenanceHistoryPage() {
         </p>
       </div>
 
-      {completions.length === 0 && (
+      {isLoading && (
+        <div className="rounded-2xl bg-card px-5 py-3 shadow-sm space-y-3">
+          {SKELETON_KEYS.map((k) => (
+            <Skeleton key={k} className="h-10 w-full" />
+          ))}
+        </div>
+      )}
+
+      {!isLoading && completions.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-24 text-center">
           <p className="text-2xl font-light text-foreground tracking-[-0.02em]">
             No maintenance has been logged yet.

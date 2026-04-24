@@ -44,8 +44,23 @@ export function useUpdateMaintenanceItem(homeId: string) {
   return useMutation({
     mutationFn: ({ id, ...patch }: UpdateMaintenanceInput) =>
       apiClient.patch<MaintenanceItem>(`/v1/homes/${homeId}/maintenance/${id}`, patch),
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: maintenanceKey(homeId) });
+      const prev = qc.getQueryData<MaintenanceItem[]>(maintenanceKey(homeId));
+      qc.setQueryData<MaintenanceItem[]>(maintenanceKey(homeId), (old) =>
+        old?.map((m) =>
+          m.id === vars.id ? ({ ...m, ...vars, updatedAt: new Date() } as MaintenanceItem) : m,
+        ) ?? [],
+      );
+      return { prev };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev) qc.setQueryData(maintenanceKey(homeId), ctx.prev);
+    },
     onSuccess: (item) => {
       qc.setQueryData(maintenanceItemKey(homeId, item.id), item);
+    },
+    onSettled: () => {
       qc.invalidateQueries({ queryKey: maintenanceKey(homeId) });
     },
   });
