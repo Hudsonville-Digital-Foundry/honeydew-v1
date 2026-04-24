@@ -3,6 +3,7 @@ import { apiReference } from "@scalar/hono-api-reference";
 import { cors } from "hono/cors";
 import { createAuth } from "./auth";
 import { ApiError } from "./lib/errors";
+import { rateLimitMiddleware } from "./lib/rate-limit";
 import { authMiddleware } from "./middleware/auth";
 import contractorsRouter from "./routes/contractors";
 import documentsRouter from "./routes/documents";
@@ -33,6 +34,7 @@ app.get("/", (c) => c.json({ service: "honeydew-api", status: "ok" }));
 
 // All /v1/* routes require authentication (the middleware itself skips /v1/report/*).
 app.use("/v1/*", authMiddleware);
+app.use("/v1/*", rateLimitMiddleware);
 
 // Better Auth handler — mounted at /auth/* for all auth flows
 app.on(["GET", "POST"], "/auth/*", async (c) => {
