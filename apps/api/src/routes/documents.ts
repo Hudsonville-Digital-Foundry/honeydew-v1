@@ -343,4 +343,100 @@ router.openapi(
   },
 );
 
+// ─── Reverse lookup: all links for a document ──────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/documents/{id}/links",
+    tags: ["Documents"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdWithIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(DocumentLinkSchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+    const [doc] = await db
+      .select()
+      .from(schema.documents)
+      .where(and(eq(schema.documents.id, id), eq(schema.documents.homeId, homeId)))
+      .limit(1);
+    if (!doc) throw notFound("Document");
+    const rows = await db
+      .select()
+      .from(schema.documentLinks)
+      .where(and(eq(schema.documentLinks.documentId, id), eq(schema.documentLinks.homeId, homeId)));
+    return c.json(serMany(rows));
+  },
+);
+
+// ─── Entity → documents joins ──────────────────────────────────────────────
+
+function makeEntityDocsRoute(path: string) {
+  return createRoute({
+    method: "get" as const,
+    path,
+    tags: ["Documents"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdWithIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(DocumentSchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+    },
+  });
+}
+
+async function entityDocsHandler(
+  c: {
+    req: { valid: (k: "param") => { homeId: string; id: string } };
+    env: { DB: D1Database };
+    json: (v: unknown) => Response;
+  },
+  entityType: z.infer<typeof LinkEntityEnum>,
+) {
+  const { homeId, id } = c.req.valid("param");
+  const db = getDb(c.env.DB);
+  const rows = await db
+    .select(getTableColumns(schema.documents))
+    .from(schema.documents)
+    .innerJoin(schema.documentLinks, eq(schema.documentLinks.documentId, schema.documents.id))
+    .where(
+      and(
+        eq(schema.documents.homeId, homeId),
+        eq(schema.documentLinks.entityType, entityType),
+        eq(schema.documentLinks.entityId, id),
+      ),
+    );
+  return c.json(serMany(rows));
+}
+
+router.openapi(makeEntityDocsRoute("/v1/homes/{homeId}/tasks/{id}/documents"), (c) =>
+  entityDocsHandler(c, "task"),
+);
+router.openapi(makeEntityDocsRoute("/v1/homes/{homeId}/inventory/{id}/documents"), (c) =>
+  entityDocsHandler(c, "inventory_item"),
+);
+router.openapi(makeEntityDocsRoute("/v1/homes/{homeId}/maintenance/{id}/documents"), (c) =>
+  entityDocsHandler(c, "maintenance_item"),
+);
+router.openapi(makeEntityDocsRoute("/v1/homes/{homeId}/contractors/{id}/documents"), (c) =>
+  entityDocsHandler(c, "contractor"),
+);
+router.openapi(makeEntityDocsRoute("/v1/homes/{homeId}/plants/{id}/documents"), (c) =>
+  entityDocsHandler(c, "plant"),
+);
+
 export default router;
