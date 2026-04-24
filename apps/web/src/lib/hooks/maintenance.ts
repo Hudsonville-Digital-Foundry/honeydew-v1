@@ -60,10 +60,15 @@ export function useDeleteMaintenanceItem(homeId: string) {
 }
 
 // ─── Completions ───────────────────────────────────────────────────────────
-// There's no top-level list endpoint for completions in the API — all pages
-// that need "recent completions across items" should query per-item or we
-// add a batched endpoint later. For now, expose the create/delete mutations
-// which the UI uses when logging/unlogging a completion on a specific item.
+
+export function useAllMaintenanceCompletions(homeId: string) {
+  return useQuery({
+    queryKey: maintenanceCompletionsKey(homeId),
+    queryFn: () =>
+      apiClient.get<MaintenanceCompletion[]>(`/v1/homes/${homeId}/maintenance/completions`),
+    enabled: Boolean(homeId),
+  });
+}
 
 export type LogCompletionInput = {
   itemId: string;
