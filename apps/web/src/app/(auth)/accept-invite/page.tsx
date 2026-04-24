@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { ApiError } from "@/lib/api/errors";
 import { authClient } from "@/lib/auth-client";
+import { useAcceptInvite } from "@/lib/hooks";
 
 export default function AcceptInvitePageWrapper() {
   return (
@@ -27,52 +29,49 @@ function AcceptInvitePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? "";
+  const homeId = searchParams.get("homeId") ?? "";
 
   const [state, setState] = useState<State>("loading");
   const [errorMessage, setErrorMessage] = useState("");
+  const accept = useAcceptInvite();
+  const attempted = useRef(false);
 
   useEffect(() => {
-    if (!token) {
-      setErrorMessage("No invite token found. This link may be invalid or expired.");
+    if (attempted.current) return;
+
+    if (!token || !homeId) {
+      attempted.current = true;
+      setErrorMessage("This invite link is missing required information.");
       setState("error");
       return;
     }
 
     async function tryAccept() {
       const sessionResult = await authClient.getSession();
-
       if (!sessionResult?.data?.session) {
         setState("unauthenticated");
         return;
       }
 
-      try {
-        const res = await fetch("/api/invites/accept", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token }),
-        });
-
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}));
-          setErrorMessage(
-            (body as { error?: string }).error ?? "Something went wrong accepting the invite.",
-          );
-          setState("error");
-          return;
-        }
-
-        router.push("/dashboard");
-      } catch {
-        setErrorMessage("Something went wrong. Please try again.");
-        setState("error");
-      }
+      attempted.current = true;
+      accept.mutate(
+        { homeId, token },
+        {
+          onSuccess: () => router.push("/dashboard"),
+          onError: (err) => {
+            const msg =
+              err instanceof ApiError ? err.message : "Something went wrong accepting the invite.";
+            setErrorMessage(msg);
+            setState("error");
+          },
+        },
+      );
     }
 
     tryAccept();
-  }, [token, router]);
+  }, [token, homeId, router, accept]);
 
-  const redirectBase = `/accept-invite?token=${encodeURIComponent(token)}`;
+  const redirectBase = `/accept-invite?token=${encodeURIComponent(token)}&homeId=${encodeURIComponent(homeId)}`;
 
   if (state === "loading") {
     return (

@@ -22,6 +22,15 @@ export function useHome(homeId: string) {
   });
 }
 
+export function useCreateHome() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { name: string; address?: string | null }) =>
+      apiClient.post<Home>("/v1/homes", input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: homesKey }),
+  });
+}
+
 export function useUpdateHome(homeId: string) {
   const qc = useQueryClient();
   return useMutation({

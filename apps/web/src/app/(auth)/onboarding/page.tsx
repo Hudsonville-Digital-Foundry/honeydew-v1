@@ -1,27 +1,22 @@
-import { homeMembers } from "@honeydew/db";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/d1";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createAuth } from "@/lib/auth";
+import { ApiError } from "@/lib/api/errors";
+import { serverApi } from "@/lib/api/server";
 import { OnboardingForm } from "./_components/onboarding-form";
 
+export const dynamic = "force-dynamic";
+
 export default async function OnboardingPage() {
-  const { env } = await getCloudflareContext({ async: true });
-  const auth = createAuth(env.DB);
-  const session = await auth.api.getSession({ headers: await headers() });
+  let homes: Array<{ id: string }> = [];
+  try {
+    homes = await serverApi.get<Array<{ id: string }>>("/v1/homes");
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      redirect("/login");
+    }
+    throw err;
+  }
 
-  if (!session) redirect("/login");
-
-  const db = drizzle(env.DB);
-  const [existing = null] = await db
-    .select()
-    .from(homeMembers)
-    .where(eq(homeMembers.userId, session.user.id))
-    .limit(1);
-
-  if (existing) redirect("/dashboard");
+  if (homes.length > 0) redirect("/dashboard");
 
   return (
     <div className="w-full max-w-md rounded-2xl bg-card p-10 shadow-sm">
@@ -43,8 +38,8 @@ export default async function OnboardingPage() {
       <OnboardingForm />
 
       <p className="mt-6 text-xs font-light text-muted-foreground">
-        We'll add 16 starter items — filter changes, gutter cleaning, and more. You can edit or
-        remove any of them later.
+        We'll add starter items — filter changes, gutter cleaning, and more. You can edit or remove
+        any of them later.
       </p>
     </div>
   );

@@ -1,21 +1,113 @@
-import {
-  contractors,
-  documents,
-  homeReportLinks,
-  homes,
-  inventoryItems,
-  maintenanceCompletions,
-  maintenanceItems,
-  plants,
-  rooms,
-  warranties,
-} from "@honeydew/db";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { and, eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/d1";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ApiError } from "@/lib/api/errors";
+import { serverApi } from "@/lib/api/server";
 import "./report.css";
+
+export const dynamic = "force-dynamic";
+
+// ---------------------------------------------------------------------------
+// API response types (dates arrive as ISO strings)
+// ---------------------------------------------------------------------------
+
+type HomeRow = {
+  id: string;
+  name: string;
+  address: string | null;
+  homeType: string | null;
+  yearBuilt: number | null;
+  squareFootage: number | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  lotSize: number | null;
+  heatingType: string | null;
+  coolingType: string | null;
+  roofType: string | null;
+  climateZone: string | null;
+};
+
+type RoomRow = {
+  id: string;
+  name: string;
+  floor: string | null;
+  sortOrder: number;
+};
+
+type InventoryRow = {
+  id: string;
+  roomId: string | null;
+  name: string;
+  manufacturer: string | null;
+  modelNumber: string | null;
+  serialNumber: string | null;
+  condition: string | null;
+  installDate: string | null;
+  color: string | null;
+  dimensions: string | null;
+};
+
+type WarrantyRow = {
+  id: string;
+  inventoryItemId: string;
+  name: string;
+  provider: string | null;
+  expiresAt: string;
+};
+
+type MaintenanceRow = {
+  id: string;
+  title: string;
+  description: string | null;
+  intervalType: string;
+  intervalValue: number;
+  season: string | null;
+  nextDueAt: string | null;
+};
+
+type CompletionRow = {
+  id: string;
+  itemId: string;
+  completedAt: string | null;
+  notes: string | null;
+  contractorId: string | null;
+};
+
+type ContractorRow = {
+  id: string;
+  name: string;
+  company: string | null;
+  specialty: string | null;
+  phone: string | null;
+  email: string | null;
+};
+
+type DocumentRow = {
+  id: string;
+  name: string;
+  category: string | null;
+  createdAt: string;
+};
+
+type PlantRow = {
+  id: string;
+  roomId: string | null;
+  name: string;
+  species: string | null;
+  type: string;
+};
+
+type ReportResponse = {
+  home: HomeRow | null;
+  rooms: RoomRow[];
+  inventory: InventoryRow[];
+  warranties: WarrantyRow[];
+  maintenance: MaintenanceRow[];
+  completions: CompletionRow[];
+  contractors: ContractorRow[];
+  documents: DocumentRow[];
+  plants: PlantRow[];
+  reportLink: { createdAt: string; expiresAt: string };
+};
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -25,8 +117,10 @@ function formatEnumLabel(value: string): string {
   return value.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function formatDate(date: Date | null): string {
-  if (!date) return "";
+function formatDate(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
@@ -34,7 +128,8 @@ function formatDate(date: Date | null): string {
   });
 }
 
-function daysUntil(date: Date): string {
+function daysUntilISO(iso: string): string {
+  const date = new Date(iso);
   const now = new Date();
   const diff = Math.round((date.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
   if (diff > 0) return `Expires in ${diff}d`;
@@ -62,9 +157,7 @@ function ProfileField({
 // Metadata
 // ---------------------------------------------------------------------------
 
-export async function generateMetadata({
-  params,
-}: {
+export async function generateMetadata(_: {
   params: Promise<{ token: string }>;
 }): Promise<Metadata> {
   return { title: "Home Report — honeydew" };
@@ -77,86 +170,50 @@ export async function generateMetadata({
 export default async function ReportPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
 
-  const { env } = await getCloudflareContext({ async: true });
-  const db = drizzle(env.DB);
-
-  // 1. Look up the token
-  const [link] = await db
-    .select()
-    .from(homeReportLinks)
-    .where(eq(homeReportLinks.token, token))
-    .limit(1);
-
-  if (!link) {
-    notFound();
-  }
-
-  // 2. Revoked or expired — show a simple message
-  if (link.revokedAt || link.expiresAt < new Date()) {
-    return (
-      <div className="bg-background min-h-screen flex items-center justify-center">
-        <div className="text-center max-w-sm">
-          <div className="flex items-center justify-center gap-2 mb-6">
-            <span className="text-base font-normal text-foreground">honeydew</span>
+  let data: ReportResponse;
+  try {
+    data = await serverApi.get<ReportResponse>(`/v1/report/${token}`);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) notFound();
+    if (err instanceof ApiError && err.status === 410) {
+      return (
+        <div className="bg-background min-h-screen flex items-center justify-center">
+          <div className="text-center max-w-sm">
+            <div className="flex items-center justify-center gap-2 mb-6">
+              <span className="text-base font-normal text-foreground">honeydew</span>
+            </div>
+            <h1 className="font-serif text-2xl font-light text-foreground mb-3">Report Expired</h1>
+            <p className="text-sm font-light text-muted-foreground">
+              This home report link is no longer active. Please ask the homeowner to generate a new
+              one.
+            </p>
           </div>
-          <h1 className="font-serif text-2xl font-light text-foreground mb-3">Report Expired</h1>
-          <p className="text-sm font-light text-muted-foreground">
-            This home report link is no longer active. Please ask the homeowner to generate a new
-            one.
-          </p>
         </div>
-      </div>
-    );
+      );
+    }
+    throw err;
   }
 
-  const homeId = link.homeId;
+  const {
+    home,
+    rooms: roomRows,
+    inventory: inventoryRows,
+    warranties: warrantyRows,
+    maintenance: maintenanceRows,
+    completions: completionRows,
+    contractors: contractorRows,
+    documents: documentRows,
+    plants: plantRows,
+    reportLink,
+  } = data;
 
-  // 3. Fetch all home data in parallel
-  const [
-    homeRows,
-    roomRows,
-    inventoryRows,
-    warrantyRows,
-    maintenanceRows,
-    completionRows,
-    contractorRows,
-    documentRows,
-    plantRows,
-  ] = await Promise.all([
-    db.select().from(homes).where(eq(homes.id, homeId)).limit(1),
-    db.select().from(rooms).where(eq(rooms.homeId, homeId)).orderBy(rooms.sortOrder),
-    db.select().from(inventoryItems).where(eq(inventoryItems.homeId, homeId)),
-    db.select().from(warranties).where(eq(warranties.homeId, homeId)),
-    db.select().from(maintenanceItems).where(eq(maintenanceItems.homeId, homeId)),
-    db
-      .select({
-        id: maintenanceCompletions.id,
-        itemId: maintenanceCompletions.itemId,
-        completedAt: maintenanceCompletions.completedAt,
-        notes: maintenanceCompletions.notes,
-        contractorId: maintenanceCompletions.contractorId,
-      })
-      .from(maintenanceCompletions)
-      .where(eq(maintenanceCompletions.homeId, homeId)),
-    db.select().from(contractors).where(eq(contractors.homeId, homeId)),
-    db.select().from(documents).where(eq(documents.homeId, homeId)),
-    db
-      .select()
-      .from(plants)
-      .where(and(eq(plants.homeId, homeId), eq(plants.isFixture, true))),
-  ]);
-
-  const home = homeRows[0];
-  if (!home) {
-    notFound();
-  }
+  if (!home) notFound();
 
   // ---------------------------------------------------------------------------
   // Pre-process data
   // ---------------------------------------------------------------------------
 
-  // Group inventory items by roomId
-  const inventoryByRoom = new Map<string | null, typeof inventoryRows>();
+  const inventoryByRoom = new Map<string | null, InventoryRow[]>();
   for (const item of inventoryRows) {
     const key = item.roomId ?? null;
     const group = inventoryByRoom.get(key) ?? [];
@@ -164,37 +221,29 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
     inventoryByRoom.set(key, group);
   }
 
-  // Map warranties by inventoryItemId
-  const warrantiesByItem = new Map<string, typeof warrantyRows>();
+  const warrantiesByItem = new Map<string, WarrantyRow[]>();
   for (const w of warrantyRows) {
     const group = warrantiesByItem.get(w.inventoryItemId) ?? [];
     group.push(w);
     warrantiesByItem.set(w.inventoryItemId, group);
   }
 
-  // Group completions by itemId
-  const completionsByItem = new Map<string, typeof completionRows>();
+  const completionsByItem = new Map<string, CompletionRow[]>();
   for (const c of completionRows) {
     const group = completionsByItem.get(c.itemId) ?? [];
     group.push(c);
     completionsByItem.set(c.itemId, group);
   }
 
-  // Map contractors by id
-  const contractorById = new Map<string, (typeof contractorRows)[0]>();
+  const contractorById = new Map<string, ContractorRow>();
   for (const c of contractorRows) {
     contractorById.set(c.id, c);
   }
 
-  // Map rooms by id
-  const roomById = new Map<string, (typeof roomRows)[0]>();
+  const roomById = new Map<string, RoomRow>();
   for (const r of roomRows) {
     roomById.set(r.id, r);
   }
-
-  // ---------------------------------------------------------------------------
-  // Determine which sections to show
-  // ---------------------------------------------------------------------------
 
   const hasRoomsOrInventory = roomRows.length > 0 || inventoryRows.length > 0;
   const hasMaintenance = maintenanceRows.length > 0;
@@ -202,14 +251,9 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
   const hasDocuments = documentRows.length > 0;
   const hasPlants = plantRows.length > 0;
 
-  // ---------------------------------------------------------------------------
-  // Render
-  // ---------------------------------------------------------------------------
-
   return (
     <div className="bg-background min-h-screen">
       <div className="report-container max-w-3xl mx-auto px-6 py-12">
-        {/* Header */}
         <header className="mb-12">
           <div className="flex items-center gap-2 mb-6">
             <span className="text-base font-normal text-foreground">honeydew</span>
@@ -222,7 +266,6 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
           )}
         </header>
 
-        {/* Home Profile */}
         <section className="report-section mb-12">
           <h2 className="report-section-header font-serif text-2xl font-light text-foreground tracking-[-0.02em] mb-6">
             Home Profile
@@ -261,7 +304,6 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
           </div>
         </section>
 
-        {/* Rooms & Inventory */}
         {hasRoomsOrInventory && (
           <section className="report-section mb-12">
             <h2 className="report-section-header font-serif text-2xl font-light text-foreground tracking-[-0.02em] mb-6">
@@ -291,7 +333,6 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                 );
               })}
 
-              {/* Items without a room */}
               {(() => {
                 const unassigned = inventoryByRoom.get(null) ?? [];
                 if (unassigned.length === 0) return null;
@@ -314,7 +355,6 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
           </section>
         )}
 
-        {/* Maintenance */}
         {hasMaintenance && (
           <section className="report-section mb-12">
             <h2 className="report-section-header font-serif text-2xl font-light text-foreground tracking-[-0.02em] mb-6">
@@ -322,16 +362,20 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
             </h2>
             <div className="space-y-4">
               {maintenanceRows.map((item) => {
-                const itemCompletions = (completionsByItem.get(item.id) ?? []).sort(
-                  (a, b) => (b.completedAt?.getTime() ?? 0) - (a.completedAt?.getTime() ?? 0),
-                );
+                const itemCompletions = (completionsByItem.get(item.id) ?? [])
+                  .slice()
+                  .sort((a, b) => {
+                    const at = a.completedAt ? new Date(a.completedAt).getTime() : 0;
+                    const bt = b.completedAt ? new Date(b.completedAt).getTime() : 0;
+                    return bt - at;
+                  });
                 return (
                   <div key={item.id} className="rounded-2xl bg-card px-6 py-5 shadow-sm">
                     <div className="flex items-start justify-between gap-4 mb-1">
                       <h3 className="text-base font-medium text-foreground">{item.title}</h3>
                       {item.nextDueAt && (
                         <span className="text-xs font-light text-muted-foreground whitespace-nowrap">
-                          {daysUntil(item.nextDueAt)}
+                          {daysUntilISO(item.nextDueAt)}
                         </span>
                       )}
                     </div>
@@ -350,7 +394,6 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
                       {item.nextDueAt && <> &middot; Next due {formatDate(item.nextDueAt)}</>}
                     </p>
 
-                    {/* Completion history */}
                     {itemCompletions.length > 0 && (
                       <div className="mt-4 pt-3 border-t border-border/10">
                         <p className="text-xs font-light text-muted-foreground mb-2">History</p>
@@ -387,7 +430,6 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
           </section>
         )}
 
-        {/* Contractors */}
         {hasContractors && (
           <section className="report-section mb-12">
             <h2 className="report-section-header font-serif text-2xl font-light text-foreground tracking-[-0.02em] mb-6">
@@ -423,7 +465,6 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
           </section>
         )}
 
-        {/* Documents */}
         {hasDocuments && (
           <section className="report-section mb-12">
             <h2 className="report-section-header font-serif text-2xl font-light text-foreground tracking-[-0.02em] mb-6">
@@ -454,7 +495,6 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
           </section>
         )}
 
-        {/* Fixture Plants */}
         {hasPlants && (
           <section className="report-section mb-12">
             <h2 className="report-section-header font-serif text-2xl font-light text-foreground tracking-[-0.02em] mb-6">
@@ -490,24 +530,13 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
           </section>
         )}
 
-        {/* Footer */}
         <footer className="mt-16 pt-8 border-t border-border/20 text-center">
           <p className="text-xs font-light text-muted-foreground">
             This report was generated by Honeydew — the quiet operating system for your home.
           </p>
           <p className="text-[10px] font-light text-muted-foreground mt-2">
-            Generated{" "}
-            {link.createdAt.toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })}{" "}
-            &middot; Expires{" "}
-            {link.expiresAt.toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })}
+            Generated {formatDate(reportLink.createdAt)} &middot; Expires{" "}
+            {formatDate(reportLink.expiresAt)}
           </p>
         </footer>
       </div>
@@ -523,23 +552,8 @@ function InventoryItemRow({
   item,
   warranties: itemWarranties,
 }: {
-  item: {
-    id: string;
-    name: string;
-    manufacturer: string | null;
-    modelNumber: string | null;
-    serialNumber: string | null;
-    condition: string | null;
-    installDate: Date | null;
-    color: string | null;
-    dimensions: string | null;
-  };
-  warranties: {
-    id: string;
-    name: string;
-    provider: string | null;
-    expiresAt: Date;
-  }[];
+  item: InventoryRow;
+  warranties: WarrantyRow[];
 }) {
   const details = [
     item.manufacturer && item.modelNumber
@@ -557,8 +571,11 @@ function InventoryItemRow({
       <p className="text-sm font-normal text-foreground">{item.name}</p>
       {details.length > 0 && (
         <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1">
-          {details.map((d, i) => (
-            <span key={`${item.id}-${i}`} className="text-xs font-light text-muted-foreground">
+          {details.map((d) => (
+            <span
+              key={`${item.id}-${d}`}
+              className="text-xs font-light text-muted-foreground"
+            >
               {d}
             </span>
           ))}
@@ -569,7 +586,7 @@ function InventoryItemRow({
           {itemWarranties.map((w) => (
             <div key={w.id} className="text-xs font-light text-muted-foreground">
               Warranty: {w.name}
-              {w.provider && <> &middot; {w.provider}</>} &middot; {daysUntil(w.expiresAt)}
+              {w.provider && <> &middot; {w.provider}</>} &middot; {daysUntilISO(w.expiresAt)}
             </div>
           ))}
         </div>

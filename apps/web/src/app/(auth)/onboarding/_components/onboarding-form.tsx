@@ -1,26 +1,43 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef } from "react";
-import { createHome } from "../actions";
+import { useState } from "react";
+import { ApiError } from "@/lib/api/errors";
+import { useCreateHome } from "@/lib/hooks";
 
 const ghostInputClass =
   "w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors";
 
 export function OnboardingForm() {
   const router = useRouter();
-  const [error, action, pending] = useActionState(createHome, null);
-  const wasPending = useRef(false);
+  const createHome = useCreateHome();
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (wasPending.current && !pending && error === null) {
-      router.push("/dashboard");
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+
+    const formData = new FormData(e.currentTarget);
+    const name = (formData.get("name") as string | null)?.trim() ?? "";
+    const address = (formData.get("address") as string | null)?.trim() || null;
+
+    if (!name) {
+      setError("Home name is required.");
+      return;
     }
-    wasPending.current = pending;
-  }, [pending, error, router]);
+
+    try {
+      await createHome.mutateAsync({ name, address });
+      router.push("/dashboard");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+    }
+  }
+
+  const pending = createHome.isPending;
 
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <label
           htmlFor="name"
