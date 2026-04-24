@@ -102,6 +102,84 @@
   }
 }
 
+/* Paper grain texture */
+.grain {
+  background-image: radial-gradient(oklch(0.42 0.03 59 / 0.035) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+/* Topographic grid — hero + section backgrounds */
+.topo {
+  background-image:
+    linear-gradient(oklch(0.6657 0.105 118.9078 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.6657 0.105 118.9078 / 0.04) 1px, transparent 1px);
+  background-size:
+    48px 48px,
+    48px 48px;
+}
+
+/* Honeydew slice mark — the dot inside the 'o' */
+.honey-mark {
+  background: radial-gradient(
+    circle at 30% 30%,
+    oklch(0.9225 0.0169 88.0027),
+    oklch(0.8361 0.0713 90.3269) 60%,
+    oklch(0.735 0.0564 130.8494 / 0.3)
+  );
+}
+
+/* Dashed relationship line (entity-linking section) */
+.link-line {
+  stroke: oklch(0.6657 0.105 118.9078);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 4;
+  fill: none;
+  opacity: 0.55;
+}
+.link-line-solid {
+  stroke: oklch(0.6657 0.105 118.9078);
+  stroke-width: 1.25;
+  fill: none;
+  opacity: 0.55;
+}
+
+/* Sparkline stroke */
+.spark {
+  stroke: oklch(0.6657 0.105 118.9078);
+  stroke-width: 1.5;
+  fill: none;
+}
+
+/* Check animation */
+@keyframes tickDraw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.tick-draw {
+  stroke-dasharray: 24;
+  animation: tickDraw 0.4s ease-out forwards;
+}
+
+/* Material Symbols Outlined base */
+.msym {
+  font-family: "Material Symbols Outlined", sans-serif;
+  font-weight: normal;
+  font-style: normal;
+  display: inline-block;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  direction: ltr;
+  font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+  vertical-align: middle;
+}
+
 @layer base {
   body {
     @apply bg-background text-foreground font-sans;
