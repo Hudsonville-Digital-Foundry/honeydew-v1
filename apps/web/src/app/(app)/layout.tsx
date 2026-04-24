@@ -1,7 +1,7 @@
-import { homes } from "@honeydew/db";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/d1";
+import type { Home } from "@honeydew/core";
+import { ApiError } from "@/lib/api/errors";
+import { serverApi } from "@/lib/api/server";
+import { HomeProvider } from "@/lib/providers/home-provider";
 import { requireAuth } from "@/lib/require-auth";
 import { AppShell } from "./_components/app-shell";
 
@@ -9,18 +9,26 @@ export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, homeId } = await requireAuth();
-  const { env } = await getCloudflareContext({ async: true });
-  const db = drizzle(env.DB);
-  const [home] = await db.select().from(homes).where(eq(homes.id, homeId)).limit(1);
+
+  let home: Home | null = null;
+  try {
+    home = await serverApi.get<Home>(`/v1/homes/${homeId}`);
+  } catch (err) {
+    // If the API rejects (403/404/etc), fall through to a blank shell rather
+    // than crashing the app layout.
+    if (!(err instanceof ApiError)) throw err;
+  }
 
   return (
-    <AppShell
-      homeName={home?.name ?? "Home"}
-      homeId={homeId}
-      userId={user.id}
-      climateZone={home?.climateZone ?? null}
-    >
-      {children}
-    </AppShell>
+    <HomeProvider homeId={homeId} userId={user.id} climateZone={home?.climateZone ?? null}>
+      <AppShell
+        homeName={home?.name ?? "Home"}
+        homeId={homeId}
+        userId={user.id}
+        climateZone={home?.climateZone ?? null}
+      >
+        {children}
+      </AppShell>
+    </HomeProvider>
   );
 }

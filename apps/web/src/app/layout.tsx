@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Merriweather, Source_Serif_4 } from "next/font/google";
-import { QueryProvider } from "@/lib/query-provider";
+import { QueryProvider } from "@/lib/providers/query-provider";
 import "./globals.css";
 
 const merriweather = Merriweather({
