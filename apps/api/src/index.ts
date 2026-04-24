@@ -5,6 +5,7 @@ import { createAuth } from "./auth";
 import { ApiError } from "./lib/errors";
 import { authMiddleware } from "./middleware/auth";
 import homesRouter from "./routes/homes";
+import inventoryRouter from "./routes/inventory";
 import roomsRouter from "./routes/rooms";
 import type { AppEnv } from "./types";
 
@@ -33,6 +34,7 @@ app.on(["GET", "POST"], "/auth/*", async (c) => {
 
 app.route("/", homesRouter);
 app.route("/", roomsRouter);
+app.route("/", inventoryRouter);
 
 // OpenAPI spec + Scalar docs UI
 app.doc("/openapi.json", {
