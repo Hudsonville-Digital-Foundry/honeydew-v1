@@ -160,3 +160,50 @@ export type UsdaZoneCode = (typeof USDA_ZONE_CODES)[number];
 // Climate buckets (internal, for seasonal guide filtering)
 export const CLIMATE_BUCKETS = ["cold", "temperate", "warm", "hot"] as const;
 export type ClimateBucket = (typeof CLIMATE_BUCKETS)[number];
+
+// ─── Electrical ──────────────────────────────────────────────────────────
+
+export const PANEL_TYPES = ["main", "subpanel", "transfer_switch", "other"] as const;
+export type PanelType = (typeof PANEL_TYPES)[number];
+
+export const BREAKER_TYPES = ["standard", "gfci", "afci", "dual_function", "other"] as const;
+export type BreakerType = (typeof BREAKER_TYPES)[number];
+
+export const BREAKER_POLES = ["single", "double", "triple"] as const;
+export type BreakerPoles = (typeof BREAKER_POLES)[number];
+
+export const CABLE_TYPES = [
+  "cat5e",
+  "cat6",
+  "cat6a",
+  "cat7",
+  "rg6",
+  "rg11",
+  "fiber_multimode",
+  "fiber_singlemode",
+  "speaker_wire",
+  "other",
+] as const;
+export type CableType = (typeof CABLE_TYPES)[number];
+
+export const SPEAKER_MOUNT_TYPES = [
+  "ceiling",
+  "wall",
+  "in_wall",
+  "outdoor",
+  "free_standing",
+  "other",
+] as const;
+export type SpeakerMountType = (typeof SPEAKER_MOUNT_TYPES)[number];
+
+export const CONTROL_PLATFORMS = [
+  "control4",
+  "loxone",
+  "crestron",
+  "savant",
+  "elan",
+  "home_assistant",
+  "homey",
+  "other",
+] as const;
+export type ControlPlatform = (typeof CONTROL_PLATFORMS)[number];

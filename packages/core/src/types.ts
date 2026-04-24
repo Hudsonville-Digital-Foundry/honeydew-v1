@@ -1,5 +1,9 @@
 import type {
+  BreakerPoles,
+  BreakerType,
+  CableType,
   CareType,
+  ControlPlatform,
   CoolingType,
   DocumentCategory,
   HarvestUnit,
@@ -10,10 +14,12 @@ import type {
   InventoryCategory,
   InventoryCondition,
   InviteStatus,
+  PanelType,
   PlantType,
   Priority,
   RoofType,
   Season,
+  SpeakerMountType,
   TaskStatus,
 } from "./enums";
 
@@ -234,7 +240,19 @@ export interface Contractor {
 export interface DocumentLink {
   id: string;
   documentId: string;
-  entityType: "task" | "maintenance_item" | "contractor" | "plant" | "inventory_item";
+  entityType:
+    | "task"
+    | "maintenance_item"
+    | "contractor"
+    | "plant"
+    | "inventory_item"
+    | "electrical_panel"
+    | "electrical_circuit"
+    | "lv_cabinet"
+    | "lv_run"
+    | "av_zone"
+    | "av_speaker"
+    | "control_system";
   entityId: string;
   homeId: string;
   createdAt: Date;
@@ -243,7 +261,14 @@ export interface DocumentLink {
 export interface ContractorLink {
   id: string;
   contractorId: string;
-  entityType: "task" | "maintenance_item" | "inventory_item";
+  entityType:
+    | "task"
+    | "maintenance_item"
+    | "inventory_item"
+    | "electrical_panel"
+    | "lv_cabinet"
+    | "av_zone"
+    | "control_system";
   entityId: string;
   homeId: string;
   createdAt: Date;
@@ -259,6 +284,95 @@ export interface HomeReportLink {
   expiresAt: Date;
   revokedAt: Date | null;
   createdAt: Date;
+}
+
+// ─── Electrical ──────────────────────────────────────────────────────────
+
+export interface ElectricalPanel {
+  id: string;
+  homeId: string;
+  name: string;
+  location: string | null;
+  panelType: PanelType | null;
+  serviceSize: number | null;
+  manufacturer: string | null;
+  modelNumber: string | null;
+  installDate: Date | null;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ElectricalCircuit {
+  id: string;
+  panelId: string;
+  homeId: string;
+  slotNumber: string | null;
+  label: string;
+  breakerSize: number | null;
+  breakerType: BreakerType | null;
+  poles: BreakerPoles | null;
+  notes: string | null;
+  sortOrder: number;
+  createdAt: Date;
+}
+
+export interface LvCabinet {
+  id: string;
+  homeId: string;
+  name: string;
+  location: string | null;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface LvRun {
+  id: string;
+  cabinetId: string;
+  homeId: string;
+  cableType: CableType;
+  label: string;
+  destination: string | null;
+  roomId: string | null;
+  notes: string | null;
+  sortOrder: number;
+  createdAt: Date;
+}
+
+export interface AvZone {
+  id: string;
+  homeId: string;
+  name: string;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface AvSpeaker {
+  id: string;
+  zoneId: string;
+  homeId: string;
+  label: string;
+  mountType: SpeakerMountType | null;
+  roomId: string | null;
+  manufacturer: string | null;
+  modelNumber: string | null;
+  notes: string | null;
+  sortOrder: number;
+  createdAt: Date;
+}
+
+export interface ControlSystem {
+  id: string;
+  homeId: string;
+  platform: ControlPlatform;
+  hubLocation: string | null;
+  hubModel: string | null;
+  contractorId: string | null;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 // ─── Sync ────────────────────────────────────────────────────────────────────
