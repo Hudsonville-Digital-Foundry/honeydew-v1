@@ -1,6 +1,6 @@
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, getTableColumns } from "drizzle-orm";
 import { getDb, ser, serMany } from "../lib/db";
 import { ApiError, notFound } from "../lib/errors";
 import { buildStorageKey, deleteFromR2, streamFromR2, uploadToR2 } from "../lib/r2";
@@ -10,6 +10,11 @@ import type { AppEnv } from "../types";
 const router = new OpenAPIHono<AppEnv>();
 router.use("/v1/homes/:homeId/documents", homeMiddleware);
 router.use("/v1/homes/:homeId/documents/*", homeMiddleware);
+router.use("/v1/homes/:homeId/tasks/:id/documents", homeMiddleware);
+router.use("/v1/homes/:homeId/inventory/:id/documents", homeMiddleware);
+router.use("/v1/homes/:homeId/maintenance/:id/documents", homeMiddleware);
+router.use("/v1/homes/:homeId/contractors/:id/documents", homeMiddleware);
+router.use("/v1/homes/:homeId/plants/:id/documents", homeMiddleware);
 
 const CategoryEnum = z.enum([
   "warranty",

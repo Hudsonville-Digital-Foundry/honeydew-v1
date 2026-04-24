@@ -1,3 +1,4 @@
+import { DEFAULT_MAINTENANCE_ITEMS } from "@honeydew/core";
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { eq } from "drizzle-orm";
@@ -10,6 +11,7 @@ const router = new OpenAPIHono<AppEnv>();
 
 // Home membership check runs for any /v1/homes/:homeId/* path in this router.
 router.use("/v1/homes/:homeId", homeMiddleware);
+router.use("/v1/homes/:homeId/members", homeMiddleware);
 
 const HomeTypeEnum = z.enum(["house", "condo", "apartment", "townhouse", "mobile", "other"]);
 const HeatingEnum = z.enum([
@@ -180,7 +182,53 @@ router.openapi(createRouteDef, async (c) => {
     role: "owner",
   });
 
+  // Best-effort: seed default maintenance items for new homes. If this fails,
+  // the home is still considered created.
+  try {
+    await db
+      .insert(schema.maintenanceItems)
+      .values(DEFAULT_MAINTENANCE_ITEMS.map((item) => ({ ...item, homeId: home.id })));
+  } catch (err) {
+    console.error(`[api] seed default maintenance failed for home ${home.id}:`, err);
+  }
+
   return c.json(ser(home), 201);
+});
+
+const HomeMemberSchema = z
+  .object({
+    homeId: z.string(),
+    userId: z.string(),
+    role: z.enum(["owner", "member", "guest"]),
+    createdAt: z.string(),
+  })
+  .openapi("HomeMember");
+
+const membersRoute = createRoute({
+  method: "get",
+  path: "/v1/homes/{homeId}/members",
+  tags: ["Homes"],
+  summary: "List members of a home",
+  security: [{ bearerAuth: [] }],
+  request: { params: z.object({ homeId: z.string() }) },
+  responses: {
+    200: {
+      content: { "application/json": { schema: z.array(HomeMemberSchema) } },
+      description: "OK",
+    },
+    401: { description: "Unauthorized" },
+    403: { description: "Forbidden" },
+  },
+});
+
+router.openapi(membersRoute, async (c) => {
+  const { homeId } = c.req.valid("param");
+  const db = getDb(c.env.DB);
+  const rows = await db
+    .select()
+    .from(schema.homeMembers)
+    .where(eq(schema.homeMembers.homeId, homeId));
+  return c.json(serMany(rows));
 });
 
 const getRoute = createRoute({

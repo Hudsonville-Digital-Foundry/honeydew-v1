@@ -313,6 +313,44 @@ router.openapi(
 
 router.openapi(
   createRoute({
+    method: "patch",
+    path: "/v1/homes/{homeId}/maintenance/{id}/completions/{cid}",
+    tags: ["Maintenance"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: CompletionParams,
+      body: { content: { "application/json": { schema: CreateCompletionSchema } } },
+    },
+    responses: {
+      200: { content: { "application/json": { schema: CompletionSchema } }, description: "OK" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+      422: { description: "Validation error" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id, cid } = c.req.valid("param");
+    const data = c.req.valid("json");
+    const db = getDb(c.env.DB);
+    const [row] = await db
+      .update(schema.maintenanceCompletions)
+      .set(data)
+      .where(
+        and(
+          eq(schema.maintenanceCompletions.id, cid),
+          eq(schema.maintenanceCompletions.itemId, id),
+          eq(schema.maintenanceCompletions.homeId, homeId),
+        ),
+      )
+      .returning();
+    if (!row) throw notFound("Completion");
+    return c.json(ser(row));
+  },
+);
+
+router.openapi(
+  createRoute({
     method: "delete",
     path: "/v1/homes/{homeId}/maintenance/{id}/completions/{cid}",
     tags: ["Maintenance"],

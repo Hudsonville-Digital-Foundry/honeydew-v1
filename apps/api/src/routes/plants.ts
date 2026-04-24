@@ -1,6 +1,6 @@
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, getTableColumns } from "drizzle-orm";
 import { getDb, ser, serMany } from "../lib/db";
 import { notFound } from "../lib/errors";
 import { homeMiddleware } from "../middleware/home";
@@ -173,10 +173,43 @@ const CreateHarvestSchema = z.object({
     .transform((v) => v ?? undefined),
 });
 
+const TaskStatusEnum = z.enum(["todo", "in_progress", "done", "cancelled"]);
+const TaskPriorityEnum = z.enum(["low", "medium", "high", "urgent"]);
+const TaskSchema = z
+  .object({
+    id: z.string(),
+    homeId: z.string(),
+    title: z.string(),
+    description: z.string().nullable(),
+    status: TaskStatusEnum,
+    priority: TaskPriorityEnum,
+    dueDate: z.string().nullable(),
+    assignedTo: z.string().nullable(),
+    completedAt: z.string().nullable(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .openapi("PlantTaskTask");
+
+const PlantTaskLinkSchema = z
+  .object({
+    id: z.string(),
+    plantId: z.string(),
+    taskId: z.string(),
+    homeId: z.string(),
+    createdAt: z.string(),
+  })
+  .openapi("PlantTaskLink");
+
+const CreatePlantTaskSchema = z.object({
+  taskId: z.string(),
+});
+
 const HomeIdParams = z.object({ homeId: z.string() });
 const HomeIdWithIdParams = z.object({ homeId: z.string(), id: z.string() });
 const ScheduleParams = z.object({ homeId: z.string(), id: z.string(), sid: z.string() });
 const HarvestParams = z.object({ homeId: z.string(), id: z.string(), hid: z.string() });
+const PlantTaskParams = z.object({ homeId: z.string(), id: z.string(), linkId: z.string() });
 
 // ─── Plants CRUD ───────────────────────────────────────────────────────────
 
@@ -596,6 +629,108 @@ router.openapi(
       .where(and(eq(schema.harvests.id, hid), eq(schema.harvests.plantId, id)))
       .returning();
     if (!row) throw notFound("Harvest");
+    return c.body(null, 204);
+  },
+);
+
+// ─── Plant tasks ───────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/plants/{id}/tasks",
+    tags: ["Plants"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdWithIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(TaskSchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Plant not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    await ensurePlant(c, homeId, id);
+    const db = getDb(c.env.DB);
+    const rows = await db
+      .select(getTableColumns(schema.tasks))
+      .from(schema.tasks)
+      .innerJoin(schema.plantTasks, eq(schema.plantTasks.taskId, schema.tasks.id))
+      .where(eq(schema.plantTasks.plantId, id));
+    return c.json(serMany(rows));
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/homes/{homeId}/plants/{id}/tasks",
+    tags: ["Plants"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: HomeIdWithIdParams,
+      body: { content: { "application/json": { schema: CreatePlantTaskSchema } } },
+    },
+    responses: {
+      201: {
+        content: { "application/json": { schema: PlantTaskLinkSchema } },
+        description: "Created",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+      422: { description: "Validation error" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    await ensurePlant(c, homeId, id);
+    const { taskId } = c.req.valid("json");
+    const db = getDb(c.env.DB);
+
+    const [task] = await db
+      .select()
+      .from(schema.tasks)
+      .where(and(eq(schema.tasks.id, taskId), eq(schema.tasks.homeId, homeId)))
+      .limit(1);
+    if (!task) throw notFound("Task");
+
+    const [row] = await db
+      .insert(schema.plantTasks)
+      .values({ plantId: id, taskId, homeId })
+      .returning();
+    if (!row) throw new Error("insert failed");
+    return c.json(ser(row), 201);
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "delete",
+    path: "/v1/homes/{homeId}/plants/{id}/tasks/{linkId}",
+    tags: ["Plants"],
+    security: [{ bearerAuth: [] }],
+    request: { params: PlantTaskParams },
+    responses: {
+      204: { description: "Deleted" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id, linkId } = c.req.valid("param");
+    await ensurePlant(c, homeId, id);
+    const db = getDb(c.env.DB);
+    const [row] = await db
+      .delete(schema.plantTasks)
+      .where(and(eq(schema.plantTasks.id, linkId), eq(schema.plantTasks.plantId, id)))
+      .returning();
+    if (!row) throw notFound("Plant task");
     return c.body(null, 204);
   },
 );

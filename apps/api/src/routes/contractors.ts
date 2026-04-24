@@ -1,6 +1,6 @@
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, getTableColumns } from "drizzle-orm";
 import { getDb, ser, serMany } from "../lib/db";
 import { notFound } from "../lib/errors";
 import { homeMiddleware } from "../middleware/home";
@@ -9,6 +9,9 @@ import type { AppEnv } from "../types";
 const router = new OpenAPIHono<AppEnv>();
 router.use("/v1/homes/:homeId/contractors", homeMiddleware);
 router.use("/v1/homes/:homeId/contractors/*", homeMiddleware);
+router.use("/v1/homes/:homeId/tasks/:id/contractors", homeMiddleware);
+router.use("/v1/homes/:homeId/inventory/:id/contractors", homeMiddleware);
+router.use("/v1/homes/:homeId/maintenance/:id/contractors", homeMiddleware);
 
 const EntityTypeEnum = z.enum(["task", "maintenance_item", "inventory_item"]);
 
@@ -142,6 +145,42 @@ router.openapi(
       .returning();
     if (!row) throw new Error("insert failed");
     return c.json(ser(row), 201);
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/contractors/{id}/links",
+    tags: ["Contractors"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdWithIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(LinkSchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Contractor not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+    const [contractor] = await db
+      .select()
+      .from(schema.contractors)
+      .where(and(eq(schema.contractors.id, id), eq(schema.contractors.homeId, homeId)))
+      .limit(1);
+    if (!contractor) throw notFound("Contractor");
+    const rows = await db
+      .select()
+      .from(schema.contractorLinks)
+      .where(
+        and(eq(schema.contractorLinks.contractorId, id), eq(schema.contractorLinks.homeId, homeId)),
+      );
+    return c.json(serMany(rows));
   },
 );
 
@@ -282,6 +321,119 @@ router.openapi(
       .returning();
     if (!row) throw notFound("Link");
     return c.body(null, 204);
+  },
+);
+
+// ─── Entity → Contractors lookup ───────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/tasks/{id}/contractors",
+    tags: ["Contractors"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdWithIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(ContractorSchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+    const rows = await db
+      .select(getTableColumns(schema.contractors))
+      .from(schema.contractors)
+      .innerJoin(
+        schema.contractorLinks,
+        eq(schema.contractorLinks.contractorId, schema.contractors.id),
+      )
+      .where(
+        and(
+          eq(schema.contractors.homeId, homeId),
+          eq(schema.contractorLinks.entityType, "task"),
+          eq(schema.contractorLinks.entityId, id),
+        ),
+      );
+    return c.json(serMany(rows));
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/inventory/{id}/contractors",
+    tags: ["Contractors"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdWithIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(ContractorSchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+    const rows = await db
+      .select(getTableColumns(schema.contractors))
+      .from(schema.contractors)
+      .innerJoin(
+        schema.contractorLinks,
+        eq(schema.contractorLinks.contractorId, schema.contractors.id),
+      )
+      .where(
+        and(
+          eq(schema.contractors.homeId, homeId),
+          eq(schema.contractorLinks.entityType, "inventory_item"),
+          eq(schema.contractorLinks.entityId, id),
+        ),
+      );
+    return c.json(serMany(rows));
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/maintenance/{id}/contractors",
+    tags: ["Contractors"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdWithIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(ContractorSchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+    const rows = await db
+      .select(getTableColumns(schema.contractors))
+      .from(schema.contractors)
+      .innerJoin(
+        schema.contractorLinks,
+        eq(schema.contractorLinks.contractorId, schema.contractors.id),
+      )
+      .where(
+        and(
+          eq(schema.contractors.homeId, homeId),
+          eq(schema.contractorLinks.entityType, "maintenance_item"),
+          eq(schema.contractorLinks.entityId, id),
+        ),
+      );
+    return c.json(serMany(rows));
   },
 );
 
