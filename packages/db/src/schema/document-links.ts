@@ -12,9 +12,22 @@ export const documentLinks = sqliteTable(
     documentId: text("document_id")
       .notNull()
       .references(() => documents.id, { onDelete: "cascade" }),
-    /** 'task' | 'maintenance_item' | 'contractor' | 'plant' | 'inventory_item' */
+    /** 'task' | 'maintenance_item' | 'contractor' | 'plant' | 'inventory_item' | 'electrical_panel' | 'electrical_circuit' | 'lv_cabinet' | 'lv_run' | 'av_zone' | 'av_speaker' | 'control_system' */
     entityType: text("entity_type", {
-      enum: ["task", "maintenance_item", "contractor", "plant", "inventory_item"],
+      enum: [
+        "task",
+        "maintenance_item",
+        "contractor",
+        "plant",
+        "inventory_item",
+        "electrical_panel",
+        "electrical_circuit",
+        "lv_cabinet",
+        "lv_run",
+        "av_zone",
+        "av_speaker",
+        "control_system",
+      ],
     }).notNull(),
     entityId: text("entity_id").notNull(),
     homeId: text("home_id")

@@ -2,6 +2,7 @@ export * from "./auth";
 export * from "./contractors";
 export * from "./document-links";
 export * from "./documents";
+export * from "./electrical";
 export * from "./home-invites";
 export * from "./home-report-links";
 export * from "./homes";

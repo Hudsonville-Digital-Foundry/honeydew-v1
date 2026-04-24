@@ -57,6 +57,13 @@
       "when": 1776392057292,
       "tag": "0007_lethal_jetstream",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1777065514799,
+      "tag": "0008_graceful_yellow_claw",
+      "breakpoints": true
     }
   ]
 }
