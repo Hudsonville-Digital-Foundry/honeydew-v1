@@ -10,6 +10,7 @@ import inventoryRouter from "./routes/inventory";
 import maintenanceRouter from "./routes/maintenance";
 import roomsRouter from "./routes/rooms";
 import tasksRouter from "./routes/tasks";
+import warrantiesRouter from "./routes/warranties";
 import type { AppEnv } from "./types";
 
 const app = new OpenAPIHono<AppEnv>();
@@ -41,6 +42,7 @@ app.route("/", inventoryRouter);
 app.route("/", tasksRouter);
 app.route("/", maintenanceRouter);
 app.route("/", contractorsRouter);
+app.route("/", warrantiesRouter);
 
 // OpenAPI spec + Scalar docs UI
 app.doc("/openapi.json", {
