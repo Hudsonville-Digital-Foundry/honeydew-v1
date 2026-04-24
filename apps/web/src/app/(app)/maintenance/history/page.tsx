@@ -1,19 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useMaintenanceCompletions, useMaintenanceItems } from "@/lib/db";
+import { useAllMaintenanceCompletions, useMaintenanceItems } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 import { CompletionRow } from "../_components/completion-row";
 
 export default function MaintenanceHistoryPage() {
-  const { data: completions } = useMaintenanceCompletions();
-  const { data: items } = useMaintenanceItems();
+  const { homeId } = useDb();
+  const { data: completions = [] } = useAllMaintenanceCompletions(homeId);
+  const { data: items = [] } = useMaintenanceItems(homeId);
 
-  const sorted = [...completions].sort((a, b) => b.completedAt.getTime() - a.completedAt.getTime());
+  const sorted = [...completions].sort(
+    (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime(),
+  );
 
   // Group by month
   const groups = new Map<string, typeof sorted>();
   for (const completion of sorted) {
-    const key = completion.completedAt.toLocaleDateString("en-US", {
+    const key = new Date(completion.completedAt).toLocaleDateString("en-US", {
       month: "long",
       year: "numeric",
     });

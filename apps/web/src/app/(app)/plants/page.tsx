@@ -1,40 +1,23 @@
 "use client";
 
-import type { Plant, PlantTask, Task } from "@honeydew/core";
+import type { Plant } from "@honeydew/core";
 import { useState } from "react";
-import { usePlants, usePlantTasks, useTasks } from "@/lib/db";
+import { usePlants } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 import { AddPlantSheet } from "./_components/add-plant-sheet";
 import { PlantDetailSheet } from "./_components/plant-detail-sheet";
 import { PlantRow } from "./_components/plant-row";
 
-function isOverdue(plantId: string, plantTaskLinks: PlantTask[], tasks: Task[]): boolean {
-  const now = new Date();
-  const linkedIds = new Set(
-    plantTaskLinks.filter((pt) => pt.plantId === plantId).map((pt) => pt.taskId),
-  );
-  return tasks.some(
-    (t) =>
-      linkedIds.has(t.id) &&
-      t.status !== "done" &&
-      t.status !== "cancelled" &&
-      t.dueDate !== null &&
-      t.dueDate < now,
-  );
-}
+// TODO: needs API endpoint — plant <-> task links (the old UI sorted plants
+// by whether any linked task was overdue). The new API doesn't expose
+// plant_tasks. Re-add when GET /v1/homes/:homeId/plants/:id/tasks exists.
 
 export default function PlantsPage() {
-  const { data: plants } = usePlants();
-  const { data: plantTaskLinks } = usePlantTasks();
-  const { data: tasks } = useTasks();
+  const { homeId } = useDb();
+  const { data: plants = [] } = usePlants(homeId);
   const [selectedPlant, setSelectedPlant] = useState<Plant | null>(null);
 
-  const sorted = [...plants].sort((a, b) => {
-    const aOverdue = isOverdue(a.id, plantTaskLinks, tasks);
-    const bOverdue = isOverdue(b.id, plantTaskLinks, tasks);
-    if (aOverdue && !bOverdue) return -1;
-    if (!aOverdue && bOverdue) return 1;
-    return a.name.localeCompare(b.name);
-  });
+  const sorted = [...plants].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <div className="mx-auto max-w-2xl p-6 md:p-8">
@@ -63,13 +46,7 @@ export default function PlantsPage() {
       {sorted.length > 0 && (
         <div className="rounded-2xl bg-card px-5 shadow-sm">
           {sorted.map((plant) => (
-            <PlantRow
-              key={plant.id}
-              plant={plant}
-              plantTasks={plantTaskLinks.filter((pt) => pt.plantId === plant.id)}
-              tasks={tasks}
-              onClick={() => setSelectedPlant(plant)}
-            />
+            <PlantRow key={plant.id} plant={plant} onClick={() => setSelectedPlant(plant)} />
           ))}
         </div>
       )}

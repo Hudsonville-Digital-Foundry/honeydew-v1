@@ -3,7 +3,8 @@
 import type { MaintenanceItem } from "@honeydew/core";
 import Link from "next/link";
 import { useState } from "react";
-import { useMaintenanceItems } from "@/lib/db";
+import { useMaintenanceItems } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 import { AddItemSheet } from "./_components/add-item-sheet";
 import { MaintenanceDetailSheet } from "./_components/maintenance-detail-sheet";
 import { MaintenanceItemRow } from "./_components/maintenance-item-row";
@@ -11,7 +12,8 @@ import { MaintenanceItemRow } from "./_components/maintenance-item-row";
 const SOON_DAYS = 30;
 
 export default function MaintenancePage() {
-  const { data: items } = useMaintenanceItems();
+  const { homeId } = useDb();
+  const { data: items = [] } = useMaintenanceItems(homeId);
   const [selectedItem, setSelectedItem] = useState<MaintenanceItem | null>(null);
 
   const now = new Date();

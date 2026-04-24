@@ -1,18 +1,12 @@
 "use client";
 
+import type { Document } from "@honeydew/core";
 import { cn } from "@honeydew/ui";
 import { ExternalLink, File, FileImage, FileText, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { buildDocumentFileUrl, useDeleteDocument } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 import { fileTypeLabel, formatFileSize, isImage, isPdf } from "./file-utils";
-
-type DocumentRecord = {
-  id: string;
-  name: string;
-  size: number;
-  mimeType: string;
-  createdAt: string | Date;
-  category?: string | null;
-};
 
 const CATEGORY_LABELS: Record<string, string> = {
   warranty: "Warranty",
@@ -26,13 +20,14 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 type Props = {
-  doc: DocumentRecord;
-  onDeleted: () => void;
+  doc: Document;
   onClick: () => void;
 };
 
-export function DocumentRow({ doc, onDeleted, onClick }: Props) {
+export function DocumentRow({ doc, onClick }: Props) {
+  const { homeId } = useDb();
   const [deleting, setDeleting] = useState(false);
+  const deleteDoc = useDeleteDocument(homeId);
 
   async function handleDelete(e: React.MouseEvent) {
     e.stopPropagation();
@@ -40,8 +35,7 @@ export function DocumentRow({ doc, onDeleted, onClick }: Props) {
     if (!confirm(`Delete "${doc.name}"?`)) return;
     setDeleting(true);
     try {
-      await fetch(`/api/documents/${doc.id}`, { method: "DELETE" });
-      onDeleted();
+      await deleteDoc.mutateAsync(doc.id);
     } finally {
       setDeleting(false);
     }
@@ -49,6 +43,7 @@ export function DocumentRow({ doc, onDeleted, onClick }: Props) {
 
   const createdAt = new Date(doc.createdAt);
   const Icon = isPdf(doc.mimeType) ? FileText : isImage(doc.mimeType) ? FileImage : File;
+  const fileUrl = buildDocumentFileUrl(homeId, doc.id);
 
   return (
     <div
@@ -83,7 +78,7 @@ export function DocumentRow({ doc, onDeleted, onClick }: Props) {
 
       <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
         <a
-          href={`/api/documents/${doc.id}`}
+          href={fileUrl}
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}

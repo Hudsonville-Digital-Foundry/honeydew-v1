@@ -4,41 +4,26 @@ import { DOCUMENT_CATEGORIES } from "@honeydew/core";
 import { cn } from "@honeydew/ui";
 import { Upload } from "lucide-react";
 import { useRef, useState } from "react";
+import { ApiError } from "@/lib/api";
+import { useUploadDocument } from "@/lib/hooks";
 import { ACCEPTED_TYPES } from "./file-utils";
 
 type Props = {
   homeId: string;
-  onUploadComplete: () => void;
 };
 
-export function UploadZone({ homeId, onUploadComplete }: Props) {
+export function UploadZone({ homeId }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [category, setCategory] = useState<string>("");
+  const uploadDoc = useUploadDocument(homeId);
 
   async function uploadFile(file: File) {
-    setError(null);
-    setUploading(true);
     try {
-      const form = new FormData();
-      form.append("file", file);
-      form.append("homeId", homeId);
-      if (category) {
-        form.append("category", category);
-      }
-      const res = await fetch("/api/documents", { method: "POST", body: form });
-      if (!res.ok) {
-        const body = await res.json<{ error?: string }>();
-        throw new Error(body.error ?? `Upload failed (${res.status})`);
-      }
-      onUploadComplete();
+      await uploadDoc.mutateAsync({ file, category: category || undefined });
       setCategory("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
-    } finally {
-      setUploading(false);
+    } catch {
+      // error surfaced via uploadDoc.error below
     }
   }
 
@@ -46,6 +31,14 @@ export function UploadZone({ homeId, onUploadComplete }: Props) {
     if (!files?.length) return;
     uploadFile(files[0]);
   }
+
+  const uploading = uploadDoc.isPending;
+  const error =
+    uploadDoc.error instanceof ApiError
+      ? uploadDoc.error.message
+      : uploadDoc.error
+        ? "Upload failed"
+        : null;
 
   return (
     <div className="mb-6">

@@ -5,7 +5,8 @@ import { calculateNextDueAt } from "@honeydew/core";
 import { cn } from "@honeydew/ui";
 import { CheckCircle2, Circle } from "lucide-react";
 import { useState } from "react";
-import { useDb, useMaintenanceCompletions, useMaintenanceItems } from "@/lib/db";
+import { useLogMaintenanceCompletion, useUpdateMaintenanceItem } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 import { formatDueDate, formatIntervalLabel } from "./relative-date";
 
 type Props = {
@@ -15,9 +16,9 @@ type Props = {
 };
 
 export function MaintenanceItemRow({ item, isOverdue, onClick }: Props) {
-  const { collection } = useMaintenanceItems();
-  const { homeId, userId } = useDb();
-  const { collection: completionsCollection } = useMaintenanceCompletions();
+  const { homeId } = useDb();
+  const updateItem = useUpdateMaintenanceItem(homeId);
+  const logCompletion = useLogMaintenanceCompletion(homeId);
   const [completing, setCompleting] = useState(false);
 
   async function handleComplete(e: React.MouseEvent) {
@@ -26,27 +27,12 @@ export function MaintenanceItemRow({ item, isOverdue, onClick }: Props) {
     setCompleting(true);
     try {
       const now = new Date();
-      const tx = collection.update(item.id, (draft) => {
-        draft.lastCompletedAt = now;
-        draft.updatedAt = now;
-        draft.nextDueAt = calculateNextDueAt(
-          draft.intervalType,
-          draft.intervalValue,
-          now,
-          draft.season,
-        );
+      await logCompletion.mutateAsync({ itemId: item.id, completedAt: now });
+      await updateItem.mutateAsync({
+        id: item.id,
+        lastCompletedAt: now,
+        nextDueAt: calculateNextDueAt(item.intervalType, item.intervalValue, now, item.season),
       });
-      completionsCollection.insert({
-        id: crypto.randomUUID(),
-        itemId: item.id,
-        homeId,
-        completedById: userId,
-        completedAt: now,
-        cost: null,
-        contractorId: null,
-        notes: null,
-      });
-      await tx.isPersisted.promise;
     } finally {
       setCompleting(false);
     }

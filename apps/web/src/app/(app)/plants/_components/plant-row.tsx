@@ -1,30 +1,16 @@
 "use client";
 
-import type { Plant, PlantTask, Task } from "@honeydew/core";
+import type { Plant } from "@honeydew/core";
 
 type Props = {
   plant: Plant;
-  plantTasks: PlantTask[];
-  tasks: Task[];
   onClick: () => void;
 };
 
-function getTaskIndicator(plantTasks: PlantTask[], tasks: Task[]): "overdue" | "soon" | null {
-  const now = new Date();
-  const sevenDays = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-  const linkedTaskIds = new Set(plantTasks.map((pt) => pt.taskId));
-  const linked = tasks.filter(
-    (t) => linkedTaskIds.has(t.id) && t.status !== "done" && t.status !== "cancelled",
-  );
-
-  const hasOverdue = linked.some((t) => t.dueDate && t.dueDate < now);
-  if (hasOverdue) return "overdue";
-
-  const hasSoon = linked.some((t) => t.dueDate && t.dueDate <= sevenDays);
-  if (hasSoon) return "soon";
-
-  return null;
-}
+// TODO: needs API endpoint — care-task overdue indicator dot. The old row
+// received linked plant_tasks + tasks and showed an overdue/due-soon dot.
+// Re-add once GET /v1/homes/:homeId/plants/:id/tasks (or a derived indicator)
+// is exposed.
 
 const TYPE_LABEL: Record<string, string> = {
   houseplant: "Houseplant",
@@ -37,9 +23,7 @@ const TYPE_LABEL: Record<string, string> = {
   other: "Other",
 };
 
-export function PlantRow({ plant, plantTasks, tasks, onClick }: Props) {
-  const indicator = getTaskIndicator(plantTasks, tasks);
-
+export function PlantRow({ plant, onClick }: Props) {
   return (
     <div
       role="button"
@@ -48,15 +32,8 @@ export function PlantRow({ plant, plantTasks, tasks, onClick }: Props) {
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onClick()}
       className="group flex cursor-pointer items-center gap-3 py-4 first:pt-5 last:pb-5"
     >
-      {/* Care status indicator */}
-      <div className="flex h-5 w-5 shrink-0 items-center justify-center">
-        {indicator === "overdue" && (
-          <span className="h-2.5 w-2.5 rounded-full bg-destructive" title="Care task is overdue" />
-        )}
-        {indicator === "soon" && (
-          <span className="h-2 w-2 rounded-full bg-warning" title="Care task due soon" />
-        )}
-      </div>
+      {/* Placeholder space where the care-status indicator used to live */}
+      <div className="flex h-5 w-5 shrink-0 items-center justify-center" />
 
       {/* Plant info */}
       <div className="min-w-0 flex-1">

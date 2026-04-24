@@ -1,22 +1,14 @@
 "use client";
 
+import type { Document } from "@honeydew/core";
 import { DOCUMENT_CATEGORIES } from "@honeydew/core";
 import { cn } from "@honeydew/ui";
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useDb } from "@/lib/db/provider";
+import { useDocuments } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 import { DocumentDetailSheet } from "./_components/document-detail-sheet";
 import { DocumentRow } from "./_components/document-row";
 import { UploadZone } from "./_components/upload-zone";
-
-type DocumentRecord = {
-  id: string;
-  name: string;
-  size: number;
-  mimeType: string;
-  category?: string | null;
-  createdAt: string | Date;
-};
 
 const CATEGORY_LABELS: Record<string, string> = {
   warranty: "Warranty",
@@ -31,21 +23,10 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 export default function DocumentsPage() {
   const { homeId } = useDb();
-  const [selectedDoc, setSelectedDoc] = useState<DocumentRecord | null>(null);
+  const [selectedDoc, setSelectedDoc] = useState<Document | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
 
-  const {
-    data: docs = [],
-    isFetching,
-    refetch,
-  } = useQuery<DocumentRecord[]>({
-    queryKey: ["documents", homeId],
-    queryFn: async () => {
-      const res = await fetch(`/api/documents?homeId=${homeId}`);
-      if (!res.ok) throw new Error("Failed to load documents");
-      return res.json();
-    },
-  });
+  const { data: docs = [], isFetching } = useDocuments(homeId);
 
   const filteredDocs = categoryFilter ? docs.filter((d) => d.category === categoryFilter) : docs;
 
@@ -89,7 +70,7 @@ export default function DocumentsPage() {
         ))}
       </div>
 
-      <UploadZone homeId={homeId} onUploadComplete={() => refetch()} />
+      <UploadZone homeId={homeId} />
 
       {isFetching && docs.length === 0 ? (
         <div className="rounded-2xl bg-card px-5 shadow-sm">
@@ -117,12 +98,7 @@ export default function DocumentsPage() {
         <>
           <div className="rounded-2xl bg-card px-5 shadow-sm">
             {filteredDocs.map((doc) => (
-              <DocumentRow
-                key={doc.id}
-                doc={doc}
-                onClick={() => setSelectedDoc(doc)}
-                onDeleted={() => refetch()}
-              />
+              <DocumentRow key={doc.id} doc={doc} onClick={() => setSelectedDoc(doc)} />
             ))}
           </div>
 
@@ -143,8 +119,7 @@ export default function DocumentsPage() {
           onOpenChange={(open) => {
             if (!open) setSelectedDoc(null);
           }}
-          onDeleted={() => refetch()}
-          onUpdated={() => refetch()}
+          onDeleted={() => setSelectedDoc(null)}
         />
       )}
     </div>

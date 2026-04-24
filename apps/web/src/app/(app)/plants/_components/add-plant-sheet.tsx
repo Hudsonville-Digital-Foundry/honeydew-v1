@@ -4,7 +4,8 @@ import { PLANT_SPECIES, PLANT_TYPES } from "@honeydew/core";
 import { Button, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@honeydew/ui";
 import { Check, ChevronDown, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useDb, usePlants, useRooms } from "@/lib/db";
+import { useCreatePlant, useRooms } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 
 // ─── FreeformCombobox ────────────────────────────────────────────────────────
 // Text input with suggestion dropdown. If the typed value is not in suggestions,
@@ -242,8 +243,8 @@ function saveCustomType(t: string) {
 
 export function AddPlantSheet() {
   const { homeId } = useDb();
-  const { collection } = usePlants();
-  const { data: rooms } = useRooms();
+  const createPlant = useCreatePlant(homeId);
+  const { data: rooms = [] } = useRooms(homeId);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [species, setSpecies] = useState("");
@@ -274,22 +275,16 @@ export function AddPlantSheet() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim() || !type.trim()) return;
-    const now = new Date();
-    collection.insert({
-      id: crypto.randomUUID(),
-      homeId,
+    createPlant.mutate({
       name: name.trim(),
       species: species.trim() || null,
       type: type.trim(),
-      location: null,
-      roomId,
+      roomId: roomId ?? null,
       zone: zone.trim() || null,
       isEdible,
       isFixture,
       notes: notes.trim() || null,
       plantedAt: plantedDate ? new Date(plantedDate) : null,
-      createdAt: now,
-      updatedAt: now,
     });
     setName("");
     setSpecies("");

@@ -1,13 +1,20 @@
 "use client";
 
-import type { Harvest, Plant, PlantTask, Task } from "@honeydew/core";
+import type { Harvest, Plant } from "@honeydew/core";
 import { HARVEST_UNITS } from "@honeydew/core";
 import { Badge, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
-import { Plus, Trash2, X } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { EditableField } from "@/components/editable-field";
-import { useSession } from "@/lib/auth-client";
-import { useDb, useHarvests, usePlants, usePlantTasks, useRooms, useTasks } from "@/lib/db";
+import {
+  useCreateHarvest,
+  useDeleteHarvest,
+  useDeletePlant,
+  usePlantHarvests,
+  useRooms,
+  useUpdatePlant,
+} from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 
 type Props = {
   plant: Plant;
@@ -15,91 +22,31 @@ type Props = {
   onOpenChange: (open: boolean) => void;
 };
 
-function formatDate(d: Date): string {
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+function formatDate(d: Date | string): string {
+  return new Date(d).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
-function isOverdue(task: Task): boolean {
-  return task.dueDate !== null && task.dueDate < new Date();
-}
-
-function isDueSoon(task: Task): boolean {
-  if (!task.dueDate) return false;
-  const sevenDays = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-  return task.dueDate <= sevenDays && task.dueDate >= new Date();
-}
+// TODO: needs API endpoint — plant <-> task linking. The old UI surfaced
+// care tasks linked via plant_tasks, and allowed creating a new task +
+// linking it in one step. The new API doesn't expose plant_tasks. Re-add
+// once GET/POST /v1/homes/:homeId/plants/:id/tasks (or similar) exists.
 
 export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
   const { homeId } = useDb();
-  const { data: session } = useSession();
-  const { data: rooms } = useRooms();
-  const { data: allPlantTaskLinks, collection: plantTasksCollection } = usePlantTasks();
-  const { data: allTasks, collection: tasksCollection } = useTasks();
-  const { data: allHarvests, collection: harvestsCollection } = useHarvests();
-  const { collection: plantsCollection } = usePlants();
+  const { data: rooms = [] } = useRooms(homeId);
+  const updatePlant = useUpdatePlant(homeId);
+  const deletePlant = useDeletePlant(homeId);
+  const { data: harvests = [] } = usePlantHarvests(homeId, plant.id);
+  const createHarvest = useCreateHarvest(homeId);
+  const deleteHarvest = useDeleteHarvest(homeId);
 
-  // Care tasks
-  const myLinks = allPlantTaskLinks.filter((pt) => pt.plantId === plant.id);
-  const linkedTaskIds = new Set(myLinks.map((pt) => pt.taskId));
-  const linkedTasks = allTasks
-    .filter((t) => linkedTaskIds.has(t.id))
-    .sort((a, b) => {
-      if (isOverdue(a) && !isOverdue(b)) return -1;
-      if (!isOverdue(a) && isOverdue(b)) return 1;
-      if (a.dueDate && b.dueDate) return a.dueDate.getTime() - b.dueDate.getTime();
-      if (a.dueDate) return -1;
-      if (b.dueDate) return 1;
-      return 0;
-    });
-
-  const attachableTasks = allTasks.filter(
-    (t) => !linkedTaskIds.has(t.id) && t.status !== "done" && t.status !== "cancelled",
+  const myHarvests = [...harvests].sort(
+    (a, b) => new Date(b.harvestedAt).getTime() - new Date(a.harvestedAt).getTime(),
   );
-
-  // Harvests
-  const myHarvests = allHarvests
-    .filter((h) => h.plantId === plant.id)
-    .sort((a, b) => b.harvestedAt.getTime() - a.harvestedAt.getTime());
-
-  function handleLinkTask(taskId: string) {
-    plantTasksCollection.insert({
-      id: crypto.randomUUID(),
-      plantId: plant.id,
-      taskId,
-      homeId,
-      createdAt: new Date(),
-    } satisfies PlantTask);
-  }
-
-  function handleUnlinkTask(linkId: string) {
-    plantTasksCollection.delete(linkId);
-  }
-
-  function handleAddCareTask(title: string, priority: Task["priority"], dueDate: string) {
-    if (!title.trim()) return;
-    const now = new Date();
-    const taskId = crypto.randomUUID();
-    tasksCollection.insert({
-      id: taskId,
-      homeId,
-      title: title.trim(),
-      description: null,
-      status: "todo",
-      priority,
-      dueDate: dueDate ? new Date(dueDate) : null,
-      assignedTo: null,
-      completedAt: null,
-      createdAt: now,
-      updatedAt: now,
-    });
-    plantTasksCollection.insert({
-      id: crypto.randomUUID(),
-      plantId: plant.id,
-      taskId,
-      homeId,
-      createdAt: now,
-    });
-  }
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -110,10 +57,7 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
               value={plant.name}
               onSave={(v) => {
                 if (v.trim()) {
-                  plantsCollection.update(plant.id, (draft) => {
-                    draft.name = v.trim();
-                    draft.updatedAt = new Date();
-                  });
+                  updatePlant.mutate({ id: plant.id, name: v.trim() });
                 }
               }}
               placeholder="Plant name"
@@ -140,12 +84,7 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                 type="button"
                 role="switch"
                 aria-checked={plant.isFixture}
-                onClick={() =>
-                  plantsCollection.update(plant.id, (draft) => {
-                    draft.isFixture = !plant.isFixture;
-                    draft.updatedAt = new Date();
-                  })
-                }
+                onClick={() => updatePlant.mutate({ id: plant.id, isFixture: !plant.isFixture })}
                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${
                   plant.isFixture ? "bg-primary" : "bg-input"
                 }`}
@@ -160,23 +99,13 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
             </div>
             <EditableField
               value={plant.species}
-              onSave={(v) =>
-                plantsCollection.update(plant.id, (draft) => {
-                  draft.species = v.trim() || null;
-                  draft.updatedAt = new Date();
-                })
-              }
+              onSave={(v) => updatePlant.mutate({ id: plant.id, species: v.trim() || null })}
               placeholder="Add species…"
               className="text-sm italic"
             />
             <select
               value={plant.roomId ?? ""}
-              onChange={(e) =>
-                plantsCollection.update(plant.id, (draft) => {
-                  draft.roomId = e.target.value || null;
-                  draft.updatedAt = new Date();
-                })
-              }
+              onChange={(e) => updatePlant.mutate({ id: plant.id, roomId: e.target.value || null })}
               className="w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors"
             >
               <option value="">No room</option>
@@ -191,22 +120,14 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
             </select>
             <EditableField
               value={plant.zone}
-              onSave={(v) =>
-                plantsCollection.update(plant.id, (draft) => {
-                  draft.zone = v.trim() || null;
-                  draft.updatedAt = new Date();
-                })
-              }
+              onSave={(v) => updatePlant.mutate({ id: plant.id, zone: v.trim() || null })}
               placeholder="Add zone…"
               className="text-sm"
             />
             <EditableField
-              value={plant.plantedAt ? plant.plantedAt.toISOString().slice(0, 10) : null}
+              value={plant.plantedAt ? new Date(plant.plantedAt).toISOString().slice(0, 10) : null}
               onSave={(v) =>
-                plantsCollection.update(plant.id, (draft) => {
-                  draft.plantedAt = v ? new Date(v) : null;
-                  draft.updatedAt = new Date();
-                })
+                updatePlant.mutate({ id: plant.id, plantedAt: v ? new Date(v) : null })
               }
               placeholder="Set planted date"
               type="date"
@@ -214,12 +135,7 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
             />
             <EditableField
               value={plant.notes}
-              onSave={(v) =>
-                plantsCollection.update(plant.id, (draft) => {
-                  draft.notes = v.trim() || null;
-                  draft.updatedAt = new Date();
-                })
-              }
+              onSave={(v) => updatePlant.mutate({ id: plant.id, notes: v.trim() || null })}
               placeholder="Add notes…"
               type="textarea"
             />
@@ -228,8 +144,8 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
           <div className="flex justify-end">
             <button
               type="button"
-              onClick={() => {
-                plantsCollection.delete(plant.id);
+              onClick={async () => {
+                await deletePlant.mutateAsync(plant.id);
                 onOpenChange(false);
               }}
               className="text-muted-foreground hover:text-destructive flex items-center gap-1.5 text-sm transition-colors"
@@ -237,66 +153,6 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
               <Trash2 className="h-3.5 w-3.5" />
               Delete plant
             </button>
-          </div>
-
-          <Separator />
-
-          {/* Care tasks */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-medium">Care tasks</h3>
-
-            {linkedTasks.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No care tasks linked.</p>
-            ) : (
-              <ul className="space-y-1.5">
-                {linkedTasks.map((task) => {
-                  const link = myLinks.find((l) => l.taskId === task.id);
-                  return (
-                    <li key={task.id} className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <span
-                          className={`text-sm leading-snug ${
-                            task.status === "done" || task.status === "cancelled"
-                              ? "text-muted-foreground line-through"
-                              : ""
-                          }`}
-                        >
-                          {task.title}
-                        </span>
-                        {task.dueDate && (
-                          <span
-                            className={`ml-2 text-xs ${
-                              isOverdue(task)
-                                ? "font-medium text-destructive"
-                                : isDueSoon(task)
-                                  ? "font-medium text-warning"
-                                  : "text-muted-foreground"
-                            }`}
-                          >
-                            {isOverdue(task) ? "Overdue · " : ""}
-                            {formatDate(task.dueDate)}
-                          </span>
-                        )}
-                      </div>
-                      {link && (
-                        <button
-                          type="button"
-                          onClick={() => handleUnlinkTask(link.id)}
-                          className="text-muted-foreground hover:text-destructive shrink-0 transition-colors"
-                          aria-label="Unlink task"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-
-            <AddCareTaskInline onAdd={handleAddCareTask} />
-
-            <LinkTaskInline tasks={attachableTasks} onLink={handleLinkTask} />
           </div>
 
           {/* Harvests — only for edible plants */}
@@ -307,16 +163,13 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                 <h3 className="text-sm font-medium">Harvests</h3>
                 <LogHarvestForm
                   onLog={(quantity, unit, date, notes) => {
-                    const userId = session?.user?.id ?? "unknown";
-                    harvestsCollection.insert({
-                      id: crypto.randomUUID(),
+                    createHarvest.mutate({
                       plantId: plant.id,
-                      harvestedById: userId,
                       harvestedAt: date,
-                      quantity,
-                      unit,
-                      notes,
-                    } satisfies Harvest);
+                      quantity: quantity ?? undefined,
+                      unit: unit ?? undefined,
+                      notes: notes ?? undefined,
+                    });
                   }}
                 />
                 {myHarvests.length === 0 ? (
@@ -340,7 +193,9 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                         </div>
                         <button
                           type="button"
-                          onClick={() => harvestsCollection.delete(h.id)}
+                          onClick={() =>
+                            deleteHarvest.mutate({ plantId: plant.id, harvestId: h.id })
+                          }
                           className="text-muted-foreground hover:text-destructive shrink-0 transition-colors"
                           aria-label="Delete harvest"
                         >
@@ -356,159 +211,6 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
         </div>
       </SheetContent>
     </Sheet>
-  );
-}
-
-// ─── AddCareTaskInline ────────────────────────────────────────────────────────
-
-type AddCareTaskInlineProps = {
-  onAdd: (title: string, priority: Task["priority"], dueDate: string) => void;
-};
-
-function AddCareTaskInline({ onAdd }: AddCareTaskInlineProps) {
-  const [open, setOpen] = useState(false);
-  const [title, setTitle] = useState("");
-  const [priority, setPriority] = useState<Task["priority"]>("medium");
-  const [dueDate, setDueDate] = useState("");
-
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-sm transition-colors"
-      >
-        <Plus className="h-3.5 w-3.5" />
-        Add care task
-      </button>
-    );
-  }
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!title.trim()) return;
-    onAdd(title, priority, dueDate);
-    setTitle("");
-    setPriority("medium");
-    setDueDate("");
-    setOpen(false);
-  }
-
-  return (
-    <form onSubmit={handleSubmit} className="border-border space-y-2 rounded-md border p-3">
-      <input
-        type="text"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="Task title"
-        autoFocus
-        className="border-input bg-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded border px-2 py-1.5 text-sm focus-visible:ring-2 focus-visible:outline-none"
-      />
-      <div className="flex flex-wrap gap-1.5">
-        {(["low", "medium", "high", "urgent"] as Task["priority"][]).map((p) => (
-          <button
-            key={p}
-            type="button"
-            onClick={() => setPriority(p)}
-            className={`border rounded px-2 py-0.5 text-xs capitalize transition-colors ${
-              priority === p
-                ? "border-foreground bg-foreground text-background"
-                : "border-input hover:bg-accent"
-            }`}
-          >
-            {p}
-          </button>
-        ))}
-      </div>
-      <input
-        type="date"
-        value={dueDate}
-        onChange={(e) => setDueDate(e.target.value)}
-        className="border-input bg-background focus-visible:ring-ring w-full rounded border px-2 py-1.5 text-sm focus-visible:ring-2 focus-visible:outline-none"
-      />
-      <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={!title.trim()}
-          className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-white transition-transform hover:scale-[1.02] disabled:opacity-50"
-        >
-          Add
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          className="text-muted-foreground hover:text-foreground text-sm"
-        >
-          Cancel
-        </button>
-      </div>
-    </form>
-  );
-}
-
-// ─── LinkTaskInline ────────────────────────────────────────────────────────────
-
-type LinkTaskInlineProps = {
-  tasks: Task[];
-  onLink: (taskId: string) => void;
-};
-
-function LinkTaskInline({ tasks, onLink }: LinkTaskInlineProps) {
-  const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState("");
-
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-sm transition-colors"
-      >
-        <Plus className="h-3.5 w-3.5" />
-        Link existing task
-      </button>
-    );
-  }
-
-  const filtered = tasks
-    .filter((t) => t.title.toLowerCase().includes(search.toLowerCase()))
-    .slice(0, 8);
-
-  return (
-    <div className="border-border space-y-1.5 rounded-md border p-3">
-      <input
-        type="text"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search tasks…"
-        autoFocus
-        className="border-input bg-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded border px-2 py-1.5 text-sm focus-visible:ring-2 focus-visible:outline-none"
-      />
-      {filtered.length === 0 && (
-        <p className="text-muted-foreground py-1 text-xs">No tasks found.</p>
-      )}
-      {filtered.map((t) => (
-        <button
-          key={t.id}
-          type="button"
-          onClick={() => {
-            onLink(t.id);
-            setSearch("");
-            setOpen(false);
-          }}
-          className="hover:bg-accent flex w-full items-start rounded px-2 py-1 text-left text-sm transition-colors"
-        >
-          {t.title}
-        </button>
-      ))}
-      <button
-        type="button"
-        onClick={() => setOpen(false)}
-        className="text-muted-foreground hover:text-foreground text-xs"
-      >
-        Cancel
-      </button>
-    </div>
   );
 }
 

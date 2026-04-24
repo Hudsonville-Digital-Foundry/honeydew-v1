@@ -13,7 +13,8 @@ import {
 } from "@honeydew/ui";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { useDb, useInventoryItems, useMaintenanceItems } from "@/lib/db";
+import { useCreateMaintenanceItem, useInventoryItems } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 
 const INTERVAL_OPTIONS: { label: string; type: IntervalType; value: number }[] = [
   { label: "Monthly", type: "months", value: 1 },
@@ -39,8 +40,8 @@ const ghostInputClass =
 
 export function AddItemSheet() {
   const { homeId } = useDb();
-  const { collection } = useMaintenanceItems();
-  const { data: inventoryItems } = useInventoryItems();
+  const createItem = useCreateMaintenanceItem(homeId);
+  const { data: inventoryItems = [] } = useInventoryItems(homeId);
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -53,21 +54,21 @@ export function AddItemSheet() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
-    const now = new Date();
-    const season = SEASON_FOR_LABEL[intervalKey] ?? null;
-    collection.insert({
-      id: crypto.randomUUID(),
-      homeId,
+    const season = SEASON_FOR_LABEL[intervalKey];
+    const nextDue = calculateNextDueAt(
+      selectedInterval.type,
+      selectedInterval.value,
+      null,
+      season ?? null,
+    );
+    createItem.mutate({
       title: title.trim(),
-      description: description.trim() || null,
+      description: description.trim() || undefined,
       intervalType: selectedInterval.type,
       intervalValue: selectedInterval.value,
       season,
-      lastCompletedAt: null,
-      nextDueAt: calculateNextDueAt(selectedInterval.type, selectedInterval.value, null, season),
-      inventoryItemId,
-      createdAt: now,
-      updatedAt: now,
+      nextDueAt: nextDue ?? undefined,
+      inventoryItemId: inventoryItemId ?? undefined,
     });
     setTitle("");
     setDescription("");
