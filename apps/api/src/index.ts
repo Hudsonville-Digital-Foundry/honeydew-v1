@@ -1,103 +1,66 @@
-import * as schema from "@honeydew/db";
-import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { bearer } from "better-auth/plugins";
-import { and, eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/d1";
-import { Hono } from "hono";
+import { OpenAPIHono } from "@hono/zod-openapi";
+import { apiReference } from "@scalar/hono-api-reference";
 import { cors } from "hono/cors";
+import { createAuth } from "./auth";
+import { ApiError } from "./lib/errors";
+import type { AppEnv } from "./types";
 
-export { HomeSyncDO } from "./home-sync-do";
+const app = new OpenAPIHono<AppEnv>();
 
-interface Env {
-  HOME_SYNC: DurableObjectNamespace;
-  DB: D1Database;
-}
+app.use(
+  "*",
+  cors({
+    origin: ["https://honeydewdone.app", "http://localhost:3000"],
+    credentials: true,
+    allowHeaders: ["Content-Type", "Authorization"],
+    allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+  }),
+);
 
-/**
- * Minimal Better Auth instance for session validation only.
- * The bearer plugin is required so getSession() can read sessions
- * from Authorization: Bearer <token> headers (not just cookies).
- */
-function createSyncAuth(d1: D1Database) {
-  return betterAuth({
-    baseURL: "https://honeydewdone.app",
-    database: drizzleAdapter(drizzle(d1, { schema }), { provider: "sqlite" }),
-    emailAndPassword: { enabled: true },
-    plugins: [bearer()],
-    session: {
-      expiresIn: 60 * 60 * 24 * 30,
-      updateAge: 60 * 60 * 24,
-    },
-    trustedOrigins: [],
-  });
-}
+app.get("/", (c) => c.json({ service: "honeydew-api", status: "ok" }));
 
-const app = new Hono<{ Bindings: Env }>();
-
-app.use("*", cors());
-
-// Health check — no auth required
-app.get("/", (c) => c.json({ service: "honeydew-sync", status: "ok" }));
-
-// Auth middleware — runs before all /sync/:homeId/* routes
-app.use("/sync/:homeId/*", async (c, next) => {
-  const homeId = c.req.param("homeId");
-
-  // Extract token from Authorization header (HTTP) or ?token= query param (WS upgrade)
-  const authHeader = c.req.header("Authorization");
-  const tokenFromHeader = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
-  const tokenFromQuery = new URL(c.req.url).searchParams.get("token");
-  const token = tokenFromHeader ?? tokenFromQuery;
-
-  if (!token) {
-    return c.json({ error: "Unauthorized" }, 401);
-  }
-
-  // Validate session via Better Auth
-  const auth = createSyncAuth(c.env.DB);
-  const sessionResult = await auth.api.getSession({
-    headers: new Headers({ Authorization: `Bearer ${token}` }),
-  });
-
-  if (!sessionResult?.session) {
-    return c.json({ error: "Unauthorized" }, 401);
-  }
-
-  // Verify the user is a member of the requested home
-  const db = drizzle(c.env.DB, { schema });
-  const [membership] = await db
-    .select()
-    .from(schema.homeMembers)
-    .where(
-      and(
-        eq(schema.homeMembers.userId, sessionResult.session.userId),
-        eq(schema.homeMembers.homeId, homeId),
-      ),
-    )
-    .limit(1);
-
-  if (!membership) {
-    return c.json({ error: "Forbidden" }, 403);
-  }
-
-  await next();
+// Better Auth handler — mounted at /auth/* for all auth flows
+app.on(["GET", "POST"], "/auth/*", async (c) => {
+  const auth = createAuth(c.env.DB);
+  return auth.handler(c.req.raw);
 });
 
-// Route sync requests to the appropriate Durable Object instance.
-// Each home gets its own DO keyed by homeId.
-// NOTE: The DO itself has no auth — it trusts that all requests were validated
-// by the middleware above. DOs are not directly reachable from external clients
-// (they require the DurableObjectNamespace binding), so this is acceptable.
-app.all("/sync/:homeId/*", async (c) => {
-  const homeId = c.req.param("homeId");
-  const id = c.env.HOME_SYNC.idFromName(homeId);
-  const stub = c.env.HOME_SYNC.get(id);
-
-  const url = new URL(c.req.url);
-  url.pathname = url.pathname.replace(`/sync/${homeId}`, "");
-
-  return stub.fetch(new Request(url.toString(), c.req.raw));
+// OpenAPI spec + Scalar docs UI
+app.doc("/openapi.json", {
+  openapi: "3.1.0",
+  info: {
+    title: "Honeydew API",
+    version: "1.0.0",
+    description: "REST API for the Honeydew home-management service.",
+  },
 });
+
+app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
+  type: "http",
+  scheme: "bearer",
+});
+
+app.get(
+  "/docs",
+  apiReference({
+    url: "/openapi.json",
+    pageTitle: "Honeydew API Docs",
+  }),
+);
+
+// Global error handler
+app.onError((err, c) => {
+  if (err instanceof ApiError) {
+    return c.json(
+      { error: { code: err.code, message: err.message } },
+      err.status as 400 | 401 | 403 | 404 | 409 | 410 | 422 | 429,
+    );
+  }
+  console.error("[api] Unhandled error:", err);
+  return c.json({ error: { code: "INTERNAL_ERROR", message: "Internal server error" } }, 500);
+});
+
+// 404 fallback
+app.notFound((c) => c.json({ error: { code: "NOT_FOUND", message: "Route not found" } }, 404));
 
 export default app;
