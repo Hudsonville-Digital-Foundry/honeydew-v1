@@ -6,6 +6,7 @@ import { ApiError } from "./lib/errors";
 import { authMiddleware } from "./middleware/auth";
 import homesRouter from "./routes/homes";
 import inventoryRouter from "./routes/inventory";
+import maintenanceRouter from "./routes/maintenance";
 import roomsRouter from "./routes/rooms";
 import tasksRouter from "./routes/tasks";
 import type { AppEnv } from "./types";
@@ -37,6 +38,7 @@ app.route("/", homesRouter);
 app.route("/", roomsRouter);
 app.route("/", inventoryRouter);
 app.route("/", tasksRouter);
+app.route("/", maintenanceRouter);
 
 // OpenAPI spec + Scalar docs UI
 app.doc("/openapi.json", {
