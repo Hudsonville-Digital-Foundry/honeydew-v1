@@ -15,6 +15,10 @@ router.use("/v1/homes/:homeId/inventory/:id/documents", homeMiddleware);
 router.use("/v1/homes/:homeId/maintenance/:id/documents", homeMiddleware);
 router.use("/v1/homes/:homeId/contractors/:id/documents", homeMiddleware);
 router.use("/v1/homes/:homeId/plants/:id/documents", homeMiddleware);
+router.use("/v1/homes/:homeId/panels/:id/documents", homeMiddleware);
+router.use("/v1/homes/:homeId/cabinets/:id/documents", homeMiddleware);
+router.use("/v1/homes/:homeId/av/zones/:id/documents", homeMiddleware);
+router.use("/v1/homes/:homeId/control-systems/:id/documents", homeMiddleware);
 
 const CategoryEnum = z.enum([
   "warranty",
@@ -32,6 +36,13 @@ const LinkEntityEnum = z.enum([
   "contractor",
   "plant",
   "inventory_item",
+  "electrical_panel",
+  "electrical_circuit",
+  "lv_cabinet",
+  "lv_run",
+  "av_zone",
+  "av_speaker",
+  "control_system",
 ]);
 
 const DocumentSchema = z
@@ -441,6 +452,18 @@ router.openapi(makeEntityDocsRoute("/v1/homes/{homeId}/contractors/{id}/document
 );
 router.openapi(makeEntityDocsRoute("/v1/homes/{homeId}/plants/{id}/documents"), (c) =>
   entityDocsHandler(c, "plant"),
+);
+router.openapi(makeEntityDocsRoute("/v1/homes/{homeId}/panels/{id}/documents"), (c) =>
+  entityDocsHandler(c, "electrical_panel"),
+);
+router.openapi(makeEntityDocsRoute("/v1/homes/{homeId}/cabinets/{id}/documents"), (c) =>
+  entityDocsHandler(c, "lv_cabinet"),
+);
+router.openapi(makeEntityDocsRoute("/v1/homes/{homeId}/av/zones/{id}/documents"), (c) =>
+  entityDocsHandler(c, "av_zone"),
+);
+router.openapi(makeEntityDocsRoute("/v1/homes/{homeId}/control-systems/{id}/documents"), (c) =>
+  entityDocsHandler(c, "control_system"),
 );
 
 export default router;

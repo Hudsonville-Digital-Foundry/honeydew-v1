@@ -12,8 +12,20 @@ router.use("/v1/homes/:homeId/contractors/*", homeMiddleware);
 router.use("/v1/homes/:homeId/tasks/:id/contractors", homeMiddleware);
 router.use("/v1/homes/:homeId/inventory/:id/contractors", homeMiddleware);
 router.use("/v1/homes/:homeId/maintenance/:id/contractors", homeMiddleware);
+router.use("/v1/homes/:homeId/panels/:id/contractors", homeMiddleware);
+router.use("/v1/homes/:homeId/cabinets/:id/contractors", homeMiddleware);
+router.use("/v1/homes/:homeId/av/zones/:id/contractors", homeMiddleware);
+router.use("/v1/homes/:homeId/control-systems/:id/contractors", homeMiddleware);
 
-const EntityTypeEnum = z.enum(["task", "maintenance_item", "inventory_item"]);
+const EntityTypeEnum = z.enum([
+  "task",
+  "maintenance_item",
+  "inventory_item",
+  "electrical_panel",
+  "lv_cabinet",
+  "av_zone",
+  "control_system",
+]);
 
 const ContractorSchema = z
   .object({
@@ -439,6 +451,65 @@ router.openapi(
       );
     return c.json(serMany(rows));
   },
+);
+
+function makeEntityContractorsRoute(path: string) {
+  return createRoute({
+    method: "get" as const,
+    path,
+    tags: ["Contractors"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdWithIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(LinkedContractorSchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+    },
+  });
+}
+
+async function entityContractorsHandler(
+  c: {
+    req: { valid: (k: "param") => { homeId: string; id: string } };
+    env: { DB: D1Database };
+    json: (v: unknown) => Response;
+  },
+  entityType: z.infer<typeof EntityTypeEnum>,
+) {
+  const { homeId, id } = c.req.valid("param");
+  const db = getDb(c.env.DB);
+  const rows = await db
+    .select({ ...getTableColumns(schema.contractors), linkId: schema.contractorLinks.id })
+    .from(schema.contractors)
+    .innerJoin(
+      schema.contractorLinks,
+      eq(schema.contractorLinks.contractorId, schema.contractors.id),
+    )
+    .where(
+      and(
+        eq(schema.contractors.homeId, homeId),
+        eq(schema.contractorLinks.entityType, entityType),
+        eq(schema.contractorLinks.entityId, id),
+      ),
+    );
+  return c.json(serMany(rows));
+}
+
+router.openapi(makeEntityContractorsRoute("/v1/homes/{homeId}/panels/{id}/contractors"), (c) =>
+  entityContractorsHandler(c, "electrical_panel"),
+);
+router.openapi(makeEntityContractorsRoute("/v1/homes/{homeId}/cabinets/{id}/contractors"), (c) =>
+  entityContractorsHandler(c, "lv_cabinet"),
+);
+router.openapi(makeEntityContractorsRoute("/v1/homes/{homeId}/av/zones/{id}/contractors"), (c) =>
+  entityContractorsHandler(c, "av_zone"),
+);
+router.openapi(
+  makeEntityContractorsRoute("/v1/homes/{homeId}/control-systems/{id}/contractors"),
+  (c) => entityContractorsHandler(c, "control_system"),
 );
 
 export default router;
