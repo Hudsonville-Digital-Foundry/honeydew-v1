@@ -685,10 +685,7 @@ function InventoryItemRow({
       {details.length > 0 && (
         <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1">
           {details.map((d) => (
-            <span
-              key={`${item.id}-${d}`}
-              className="text-xs font-light text-muted-foreground"
-            >
+            <span key={`${item.id}-${d}`} className="text-xs font-light text-muted-foreground">
               {d}
             </span>
           ))}

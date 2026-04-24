@@ -40,10 +40,12 @@ export function useUpdateTask(homeId: string) {
     onMutate: async (vars) => {
       await qc.cancelQueries({ queryKey: tasksKey(homeId) });
       const prev = qc.getQueryData<Task[]>(tasksKey(homeId));
-      qc.setQueryData<Task[]>(tasksKey(homeId), (old) =>
-        old?.map((t) =>
-          t.id === vars.id ? ({ ...t, ...vars, updatedAt: new Date() } as Task) : t,
-        ) ?? [],
+      qc.setQueryData<Task[]>(
+        tasksKey(homeId),
+        (old) =>
+          old?.map((t) =>
+            t.id === vars.id ? ({ ...t, ...vars, updatedAt: new Date() } as Task) : t,
+          ) ?? [],
       );
       return { prev };
     },

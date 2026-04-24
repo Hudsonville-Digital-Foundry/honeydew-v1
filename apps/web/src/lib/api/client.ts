@@ -32,7 +32,8 @@ async function request<T>(path: string, init: JsonInit = {}): Promise<T> {
 }
 
 export const apiClient = {
-  get: <T>(path: string, init?: Omit<JsonInit, "json">) => request<T>(path, { ...init, method: "GET" }),
+  get: <T>(path: string, init?: Omit<JsonInit, "json">) =>
+    request<T>(path, { ...init, method: "GET" }),
   post: <T>(path: string, json?: unknown, init?: Omit<JsonInit, "json">) =>
     request<T>(path, { ...init, method: "POST", json }),
   patch: <T>(path: string, json?: unknown, init?: Omit<JsonInit, "json">) =>

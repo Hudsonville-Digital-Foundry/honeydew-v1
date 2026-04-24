@@ -26,8 +26,6 @@ export function HomeProvider({
   children,
 }: HomeContextValue & { children: React.ReactNode }) {
   return (
-    <HomeContext.Provider value={{ homeId, userId, climateZone }}>
-      {children}
-    </HomeContext.Provider>
+    <HomeContext.Provider value={{ homeId, userId, climateZone }}>{children}</HomeContext.Provider>
   );
 }

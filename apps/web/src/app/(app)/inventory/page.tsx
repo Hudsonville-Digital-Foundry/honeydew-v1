@@ -69,16 +69,17 @@ export default function InventoryPage() {
         </div>
       )}
 
-      {!isLoading && sortedGroups.map(([location, { items: groupItems }]) => (
-        <section key={location} className="mb-8">
-          <h2 className="mb-3 text-sm font-normal text-foreground">{location}</h2>
-          <div className="rounded-2xl bg-card px-5 shadow-sm">
-            {groupItems.map((item) => (
-              <InventoryRow key={item.id} item={item} />
-            ))}
-          </div>
-        </section>
-      ))}
+      {!isLoading &&
+        sortedGroups.map(([location, { items: groupItems }]) => (
+          <section key={location} className="mb-8">
+            <h2 className="mb-3 text-sm font-normal text-foreground">{location}</h2>
+            <div className="rounded-2xl bg-card px-5 shadow-sm">
+              {groupItems.map((item) => (
+                <InventoryRow key={item.id} item={item} />
+              ))}
+            </div>
+          </section>
+        ))}
     </div>
   );
 }

@@ -47,10 +47,12 @@ export function useUpdateMaintenanceItem(homeId: string) {
     onMutate: async (vars) => {
       await qc.cancelQueries({ queryKey: maintenanceKey(homeId) });
       const prev = qc.getQueryData<MaintenanceItem[]>(maintenanceKey(homeId));
-      qc.setQueryData<MaintenanceItem[]>(maintenanceKey(homeId), (old) =>
-        old?.map((m) =>
-          m.id === vars.id ? ({ ...m, ...vars, updatedAt: new Date() } as MaintenanceItem) : m,
-        ) ?? [],
+      qc.setQueryData<MaintenanceItem[]>(
+        maintenanceKey(homeId),
+        (old) =>
+          old?.map((m) =>
+            m.id === vars.id ? ({ ...m, ...vars, updatedAt: new Date() } as MaintenanceItem) : m,
+          ) ?? [],
       );
       return { prev };
     },
