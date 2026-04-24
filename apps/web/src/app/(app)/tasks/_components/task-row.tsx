@@ -4,7 +4,8 @@ import type { Task } from "@honeydew/core";
 import { cn } from "@honeydew/ui";
 import { CheckCircle2, Circle, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useTasks } from "@/lib/db";
+import { useDeleteTask, useUpdateTask } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 import { formatTaskDueDate } from "./relative-date";
 
 const PRIORITY_DOT_SIZE: Record<Task["priority"], string> = {
@@ -20,7 +21,9 @@ type Props = {
 };
 
 export function TaskRow({ task, onClick }: Props) {
-  const { collection } = useTasks();
+  const { homeId } = useDb();
+  const updateTask = useUpdateTask(homeId);
+  const deleteTask = useDeleteTask(homeId);
   const [completing, setCompleting] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -32,13 +35,11 @@ export function TaskRow({ task, onClick }: Props) {
     if (completing) return;
     setCompleting(true);
     try {
-      const now = new Date();
-      const tx = collection.update(task.id, (draft) => {
-        draft.status = isDone ? "todo" : "done";
-        draft.completedAt = isDone ? null : now;
-        draft.updatedAt = now;
+      await updateTask.mutateAsync({
+        id: task.id,
+        status: isDone ? "todo" : "done",
+        completedAt: isDone ? null : new Date(),
       });
-      await tx.isPersisted.promise;
     } finally {
       setCompleting(false);
     }
@@ -49,8 +50,7 @@ export function TaskRow({ task, onClick }: Props) {
     if (deleting) return;
     setDeleting(true);
     try {
-      const tx = collection.delete(task.id);
-      await tx.isPersisted.promise;
+      await deleteTask.mutateAsync(task.id);
     } finally {
       setDeleting(false);
     }

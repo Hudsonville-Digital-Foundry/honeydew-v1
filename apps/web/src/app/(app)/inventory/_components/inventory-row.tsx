@@ -2,7 +2,8 @@ import type { InventoryItem } from "@honeydew/core";
 import { cn } from "@honeydew/ui";
 import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { useWarranties } from "@/lib/db";
+import { useWarranties } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 import { CategoryIcon } from "./category-icon";
 import { ConditionBadge } from "./condition-badge";
 
@@ -11,8 +12,9 @@ interface InventoryRowProps {
 }
 
 export function InventoryRow({ item }: InventoryRowProps) {
+  const { homeId } = useDb();
   const subtitle = [item.manufacturer, item.modelNumber].filter(Boolean).join(" · ");
-  const { data: warranties } = useWarranties();
+  const { data: warranties = [] } = useWarranties(homeId);
   const itemWarranties = warranties.filter((w) => w.inventoryItemId === item.id);
   const now = new Date();
   const ninetyDays = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);

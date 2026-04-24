@@ -1,12 +1,14 @@
 "use client";
 
-import { useInventoryItems, useRooms } from "@/lib/db";
+import { useInventoryItems, useRooms } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 import { AddItemSheet } from "./_components/add-item-sheet";
 import { InventoryRow } from "./_components/inventory-row";
 
 export default function InventoryPage() {
-  const { data: items } = useInventoryItems();
-  const { data: rooms } = useRooms();
+  const { homeId } = useDb();
+  const { data: items = [] } = useInventoryItems(homeId);
+  const { data: rooms = [] } = useRooms(homeId);
   const roomNameMap = new Map(rooms.map((r) => [r.id, r.name]));
   const roomSortMap = new Map(rooms.map((r) => [r.id, r.sortOrder]));
 

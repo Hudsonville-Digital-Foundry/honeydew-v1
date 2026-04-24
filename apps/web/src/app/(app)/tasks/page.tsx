@@ -2,13 +2,15 @@
 
 import type { Task } from "@honeydew/core";
 import { useState } from "react";
-import { useTasks } from "@/lib/db";
+import { useTasks } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 import { AddTaskSheet } from "./_components/add-task-sheet";
 import { TaskDetailSheet } from "./_components/task-detail-sheet";
 import { TaskRow } from "./_components/task-row";
 
 export default function TasksPage() {
-  const { data: tasks } = useTasks();
+  const { homeId } = useDb();
+  const { data: tasks = [] } = useTasks(homeId);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
   const open = tasks

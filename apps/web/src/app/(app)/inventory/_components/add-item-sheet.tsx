@@ -14,7 +14,8 @@ import {
 import { ChevronDown, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useDb, useInventoryItems, useRooms } from "@/lib/db";
+import { useCreateInventoryItem, useRooms } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 
 const CATEGORY_LABELS: Record<string, string> = {
   hvac: "HVAC",
@@ -67,8 +68,8 @@ function resetForm() {
 export function AddItemSheet() {
   const router = useRouter();
   const { homeId } = useDb();
-  const { collection } = useInventoryItems();
-  const { data: rooms } = useRooms();
+  const createItem = useCreateInventoryItem(homeId);
+  const { data: rooms = [] } = useRooms(homeId);
   const [open, setOpen] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [fields, setFields] = useState(resetForm);
@@ -90,16 +91,11 @@ export function AddItemSheet() {
     }
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!fields.name.trim()) return;
 
-    const id = crypto.randomUUID();
-    const now = new Date();
-
-    collection.insert({
-      id,
-      homeId,
+    const created = await createItem.mutateAsync({
       name: fields.name.trim(),
       category: fields.category,
       location: null,
@@ -111,17 +107,14 @@ export function AddItemSheet() {
       purchasePrice: fields.purchasePrice
         ? Math.round(parseFloat(fields.purchasePrice) * 100)
         : null,
-
       condition: fields.condition,
       color: fields.color.trim() || null,
       dimensions: fields.dimensions.trim() || null,
       notes: fields.notes.trim() || null,
-      createdAt: now,
-      updatedAt: now,
     });
 
     handleClose(false);
-    router.push(`/inventory/${id}`);
+    router.push(`/inventory/${created.id}`);
   }
 
   return (
@@ -388,7 +381,7 @@ export function AddItemSheet() {
               type="submit"
               variant="anchor"
               size="pill"
-              disabled={!fields.name.trim()}
+              disabled={!fields.name.trim() || createItem.isPending}
               className="flex-1"
             >
               Add it

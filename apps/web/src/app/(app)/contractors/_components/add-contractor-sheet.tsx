@@ -3,24 +3,23 @@
 import { Button, Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@honeydew/ui";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { useContractors, useDb } from "@/lib/db";
+import { useCreateContractor } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 
 export function AddContractorSheet() {
   const { homeId } = useDb();
-  const { collection } = useContractors();
+  const createContractor = useCreateContractor(homeId);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [specialty, setSpecialty] = useState("");
-  function handleSubmit(e: React.FormEvent) {
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
-    const now = new Date();
-    collection.insert({
-      id: crypto.randomUUID(),
-      homeId,
+    await createContractor.mutateAsync({
       name: name.trim(),
       company: company.trim() || null,
       phone: phone.trim() || null,
@@ -28,8 +27,6 @@ export function AddContractorSheet() {
       specialty: specialty.trim() || null,
       notes: null,
       lastServiceDate: null,
-      createdAt: now,
-      updatedAt: now,
     });
     setName("");
     setCompany("");
@@ -145,7 +142,7 @@ export function AddContractorSheet() {
               type="submit"
               variant="anchor"
               size="pill"
-              disabled={!name.trim()}
+              disabled={!name.trim() || createContractor.isPending}
               className="flex-1"
             >
               Add it

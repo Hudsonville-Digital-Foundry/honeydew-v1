@@ -12,7 +12,8 @@ import {
 } from "@honeydew/ui";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { useDb, useTasks } from "@/lib/db";
+import { useCreateTask } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 
 const PRIORITIES: { value: Priority; label: string; dot: string }[] = [
   { value: "low", label: "Low", dot: "h-1.5 w-1.5 bg-muted" },
@@ -26,29 +27,22 @@ const ghostInputClass =
 
 export function AddTaskSheet() {
   const { homeId } = useDb();
-  const { collection } = useTasks();
+  const createTask = useCreateTask(homeId);
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Priority>("medium");
   const [dueDate, setDueDate] = useState("");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
-    const now = new Date();
-    collection.insert({
-      id: crypto.randomUUID(),
-      homeId,
+    await createTask.mutateAsync({
       title: title.trim(),
       description: description.trim() || null,
       status: "todo",
       priority,
       dueDate: dueDate ? new Date(dueDate) : null,
-      assignedTo: null,
-      completedAt: null,
-      createdAt: now,
-      updatedAt: now,
     });
     setTitle("");
     setDescription("");
@@ -155,7 +149,7 @@ export function AddTaskSheet() {
               type="submit"
               variant="anchor"
               size="pill"
-              disabled={!title.trim()}
+              disabled={!title.trim() || createTask.isPending}
               className="flex-1"
             >
               Add it

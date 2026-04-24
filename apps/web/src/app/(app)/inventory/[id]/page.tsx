@@ -1,33 +1,22 @@
 "use client";
 
-import type { ContractorLink, DocumentLink } from "@honeydew/core";
 import { INVENTORY_CATEGORIES, INVENTORY_CONDITIONS } from "@honeydew/core";
-import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, Trash2, X } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use } from "react";
-import { AttachCombobox } from "@/components/attach-combobox";
 import { EditableField } from "@/components/editable-field";
 import {
-  useContractorLinks,
-  useContractors,
-  useDb,
-  useDocumentLinks,
+  useDeleteInventoryItem,
   useInventoryItems,
   useMaintenanceItems,
   useRooms,
-} from "@/lib/db";
+  useUpdateInventoryItem,
+} from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 import { CategoryIcon } from "../_components/category-icon";
 import { ConditionBadge } from "../_components/condition-badge";
 import { WarrantySection } from "../_components/warranty-section";
-
-type DocumentRecord = {
-  id: string;
-  name: string;
-  mimeType: string;
-  createdAt: string | Date;
-};
 
 const CATEGORY_LABELS: Record<string, string> = {
   hvac: "HVAC",
@@ -70,21 +59,11 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
   const { id } = use(params);
   const router = useRouter();
   const { homeId } = useDb();
-  const { data: items, collection } = useInventoryItems();
-  const { data: rooms } = useRooms();
-  const { data: maintenanceItems } = useMaintenanceItems();
-  const { data: allDocLinks, collection: documentLinksCollection } = useDocumentLinks();
-  const { data: allContractorLinks, collection: contractorLinksCollection } = useContractorLinks();
-  const { data: contractors } = useContractors();
-
-  const { data: allDocs = [] } = useQuery<DocumentRecord[]>({
-    queryKey: ["documents", homeId],
-    queryFn: async () => {
-      const res = await fetch(`/api/documents?homeId=${homeId}`);
-      if (!res.ok) throw new Error("Failed");
-      return res.json();
-    },
-  });
+  const { data: items = [] } = useInventoryItems(homeId);
+  const { data: rooms = [] } = useRooms(homeId);
+  const { data: maintenanceItems = [] } = useMaintenanceItems(homeId);
+  const updateItem = useUpdateInventoryItem(homeId);
+  const deleteItem = useDeleteInventoryItem(homeId);
 
   const item = items.find((i) => i.id === id);
 
@@ -106,61 +85,17 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
   const foundItem = item;
 
   function update(changes: Partial<typeof foundItem>) {
-    collection.update(id, (draft) => {
-      Object.assign(draft, changes, { updatedAt: new Date() });
-    });
+    updateItem.mutate({ id, ...changes });
   }
 
   // Maintenance schedules linked to this item
   const linkedMaintenance = maintenanceItems.filter((m) => m.inventoryItemId === item.id);
 
-  // Document links
-  const docLinks = allDocLinks.filter(
-    (l) => l.entityType === "inventory_item" && l.entityId === item.id,
-  );
-  const linkedDocIds = new Set(docLinks.map((l) => l.documentId));
-  const docComboboxItems = allDocs
-    .filter((d) => !linkedDocIds.has(d.id))
-    .map((d) => ({ id: d.id, label: d.name }));
-
-  // Contractor links
-  const contractorLinks = allContractorLinks.filter(
-    (l) => l.entityType === "inventory_item" && l.entityId === item.id,
-  );
-  const linkedContractorIds = new Set(contractorLinks.map((l) => l.contractorId));
-  const contractorComboboxItems = contractors
-    .filter((c) => !linkedContractorIds.has(c.id))
-    .map((c) => ({ id: c.id, label: c.name }));
-
-  function handleAttachDoc(documentId: string) {
-    documentLinksCollection.insert({
-      id: crypto.randomUUID(),
-      documentId,
-      entityType: "inventory_item",
-      entityId: foundItem.id,
-      homeId,
-      createdAt: new Date(),
-    } satisfies DocumentLink);
-  }
-
-  function handleUnlinkDoc(linkId: string) {
-    documentLinksCollection.delete(linkId);
-  }
-
-  function handleAttachContractor(contractorId: string) {
-    contractorLinksCollection.insert({
-      id: crypto.randomUUID(),
-      contractorId,
-      entityType: "inventory_item",
-      entityId: foundItem.id,
-      homeId,
-      createdAt: new Date(),
-    } satisfies ContractorLink);
-  }
-
-  function handleUnlinkContractor(linkId: string) {
-    contractorLinksCollection.delete(linkId);
-  }
+  // TODO: needs API endpoint — documents and contractors linked to this inventory item.
+  // Previously this page showed attached documents and linked contractors via the
+  // document_links and contractor_links tables. The new API does not expose a list
+  // of links for an arbitrary entity. Re-add when
+  // GET /v1/homes/:homeId/inventory/:id/documents and .../contractors endpoints exist.
 
   return (
     <div className="mx-auto max-w-3xl p-6 md:p-8">
@@ -360,86 +295,8 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
           )}
         </div>
 
-        {/* Documents */}
-        <div className="space-y-3">
-          <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Documents</h2>
-          {docLinks.length === 0 ? (
-            <p className="text-sm font-light text-muted-foreground">Nothing attached yet.</p>
-          ) : (
-            <ul className="space-y-1.5">
-              {docLinks.map((link) => {
-                const doc = allDocs.find((d) => d.id === link.documentId);
-                if (!doc) return null;
-                return (
-                  <li key={link.id} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm">{doc.name}</span>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <a
-                        href={`/api/documents/${doc.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-muted-foreground hover:text-foreground"
-                        aria-label="Open document"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => handleUnlinkDoc(link.id)}
-                        className="text-muted-foreground hover:text-destructive transition-colors"
-                        aria-label="Remove document"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          <AttachCombobox
-            items={docComboboxItems}
-            onSelect={handleAttachDoc}
-            placeholder="Search documents…"
-            triggerLabel="Attach document"
-          />
-        </div>
-
-        {/* Contractors */}
-        <div className="space-y-3">
-          <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
-            Contractors
-          </h2>
-          {contractorLinks.length === 0 ? (
-            <p className="text-sm font-light text-muted-foreground">Nobody linked yet.</p>
-          ) : (
-            <ul className="space-y-1.5">
-              {contractorLinks.map((link) => {
-                const contractor = contractors.find((c) => c.id === link.contractorId);
-                if (!contractor) return null;
-                return (
-                  <li key={link.id} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm">{contractor.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleUnlinkContractor(link.id)}
-                      className="text-muted-foreground hover:text-destructive shrink-0 transition-colors"
-                      aria-label="Remove contractor"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          <AttachCombobox
-            items={contractorComboboxItems}
-            onSelect={handleAttachContractor}
-            placeholder="Search contractors…"
-            triggerLabel="Link contractor"
-          />
-        </div>
+        {/* TODO: needs API endpoint — documents attached to this item */}
+        {/* TODO: needs API endpoint — contractors linked to this item */}
 
         {/* Notes */}
         <div className="space-y-3">
@@ -457,7 +314,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
           <button
             type="button"
             onClick={() => {
-              collection.delete(item.id);
+              deleteItem.mutate(item.id);
               router.push("/inventory");
             }}
             className="text-muted-foreground hover:text-destructive flex items-center gap-1.5 text-sm transition-colors"

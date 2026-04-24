@@ -4,7 +4,8 @@ import type { Contractor } from "@honeydew/core";
 import { cn } from "@honeydew/ui";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useContractors } from "@/lib/db";
+import { useDeleteContractor } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 
 type Props = {
   contractor: Contractor;
@@ -13,7 +14,8 @@ type Props = {
 };
 
 export function ContractorRow({ contractor, onClick, onDeleted }: Props) {
-  const { collection } = useContractors();
+  const { homeId } = useDb();
+  const deleteContractor = useDeleteContractor(homeId);
   const [deleting, setDeleting] = useState(false);
 
   async function handleDelete(e: React.MouseEvent) {
@@ -22,8 +24,7 @@ export function ContractorRow({ contractor, onClick, onDeleted }: Props) {
     if (!confirm(`Remove "${contractor.name}"?`)) return;
     setDeleting(true);
     try {
-      const tx = collection.delete(contractor.id);
-      await tx.isPersisted.promise;
+      await deleteContractor.mutateAsync(contractor.id);
       onDeleted();
     } finally {
       setDeleting(false);

@@ -3,13 +3,15 @@
 import { Separator } from "@honeydew/ui";
 import { Users } from "lucide-react";
 import { useState } from "react";
-import { useContractors } from "@/lib/db";
+import { useContractors } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 import { AddContractorSheet } from "./_components/add-contractor-sheet";
 import { ContractorDetailSheet } from "./_components/contractor-detail-sheet";
 import { ContractorRow } from "./_components/contractor-row";
 
 export default function ContractorsPage() {
-  const { data: contractors } = useContractors();
+  const { homeId } = useDb();
+  const { data: contractors = [] } = useContractors(homeId);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = contractors.find((c) => c.id === selectedId) ?? null;
 

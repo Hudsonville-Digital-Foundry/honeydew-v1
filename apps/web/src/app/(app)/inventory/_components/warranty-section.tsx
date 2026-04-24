@@ -1,19 +1,10 @@
 "use client";
 
-import type { Warranty } from "@honeydew/core";
 import { cn } from "@honeydew/ui";
-import { useQuery } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useDb, useWarranties } from "@/lib/db";
-
-type DocumentRecord = {
-  id: string;
-  name: string;
-  mimeType: string;
-  category?: string | null;
-  createdAt: string | Date;
-};
+import { useCreateWarranty, useDeleteWarranty, useDocuments, useWarranties } from "@/lib/hooks";
+import { useDb } from "@/lib/providers/home-provider";
 
 const ghostInputClass =
   "w-full border-0 border-b border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:border-b-2 focus:outline-none transition-colors";
@@ -39,11 +30,6 @@ function expiryLabel(date: Date): { text: string; overdue: boolean } {
   };
 }
 
-function dateToInputValue(date: Date | null | undefined): string {
-  if (!date) return "";
-  return date.toISOString().split("T")[0];
-}
-
 type FormState = {
   name: string;
   provider: string;
@@ -57,44 +43,33 @@ function emptyForm(): FormState {
 }
 
 export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }) {
-  const { homeId, warranties: warrantiesCollection } = useDb();
-  const { data: allWarranties, collection } = useWarranties();
+  const { homeId } = useDb();
+  const { data: allWarranties = [] } = useWarranties(homeId);
+  const createWarranty = useCreateWarranty(homeId);
+  const deleteWarranty = useDeleteWarranty(homeId);
+  const { data: allDocs = [] } = useDocuments(homeId);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm());
 
   const warranties = allWarranties.filter((w) => w.inventoryItemId === inventoryItemId);
-
-  const { data: allDocs = [] } = useQuery<DocumentRecord[]>({
-    queryKey: ["documents", homeId],
-    queryFn: async () => {
-      const res = await fetch(`/api/documents?homeId=${homeId}`);
-      if (!res.ok) throw new Error("Failed");
-      return res.json();
-    },
-  });
-
   const warrantyDocs = allDocs.filter((d) => d.category === "warranty");
 
-  function handleAdd() {
+  async function handleAdd() {
     if (!form.name.trim() || !form.expiresAt) return;
-    collection.insert({
-      id: crypto.randomUUID(),
+    await createWarranty.mutateAsync({
       inventoryItemId,
-      homeId,
       name: form.name.trim(),
       provider: form.provider.trim() || null,
       expiresAt: new Date(form.expiresAt),
       documentId: form.documentId || null,
       notes: form.notes.trim() || null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    } satisfies Warranty);
+    });
     setForm(emptyForm());
     setShowForm(false);
   }
 
   function handleDelete(id: string) {
-    collection.delete(id);
+    deleteWarranty.mutate(id);
   }
 
   return (
@@ -207,7 +182,7 @@ export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }
             <button
               type="button"
               onClick={handleAdd}
-              disabled={!form.name.trim() || !form.expiresAt}
+              disabled={!form.name.trim() || !form.expiresAt || createWarranty.isPending}
               className="rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background transition-colors hover:opacity-80 disabled:opacity-40"
             >
               Add
