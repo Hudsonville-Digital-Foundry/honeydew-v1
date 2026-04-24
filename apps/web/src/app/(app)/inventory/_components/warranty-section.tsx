@@ -2,7 +2,7 @@
 
 import { cn } from "@honeydew/ui";
 import { Paperclip, Plus, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   useCreateWarranty,
   useDeleteWarranty,
@@ -58,8 +58,13 @@ export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }
   const uploadDoc = useUploadDocument(homeId);
   const linkDoc = useLinkDocument(homeId);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm());
+
+  useEffect(() => {
+    if (showForm) nameInputRef.current?.focus();
+  }, [showForm]);
 
   const warranties = allWarranties.filter((w) => w.inventoryItemId === inventoryItemId);
   // Prefer warranty-categorized documents at the top, then the rest. Gives users
@@ -166,12 +171,12 @@ export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }
       {showForm ? (
         <div className="space-y-3 rounded-2xl bg-card px-5 py-4 shadow-sm">
           <input
+            ref={nameInputRef}
             type="text"
             placeholder="Warranty name"
             value={form.name}
             onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
             className={ghostInputClass}
-            autoFocus
           />
           <input
             type="text"

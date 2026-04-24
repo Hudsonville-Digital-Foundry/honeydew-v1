@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api/errors";
 import { useCreateHome } from "@/lib/hooks";
 
@@ -12,6 +12,11 @@ export function OnboardingForm() {
   const router = useRouter();
   const createHome = useCreateHome();
   const [error, setError] = useState<string | null>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    nameInputRef.current?.focus();
+  }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -46,12 +51,12 @@ export function OnboardingForm() {
           What do you call this home?
         </label>
         <input
+          ref={nameInputRef}
           id="name"
           name="name"
           type="text"
           required
           placeholder="The Johnson House"
-          autoFocus
           className={ghostInputClass}
         />
         <p className="text-xs font-light text-muted-foreground">

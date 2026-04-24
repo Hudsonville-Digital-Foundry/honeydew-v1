@@ -325,7 +325,7 @@ type ActivityItem = {
 
 function EmptyState({ nextItem }: { nextItem: MaintenanceItem | undefined }) {
   const tagline = (() => {
-    if (!nextItem || !nextItem.nextDueAt) {
+    if (!nextItem?.nextDueAt) {
       return "Nothing on the calendar. Add a chore or a maintenance item to get started.";
     }
     const date = new Date(nextItem.nextDueAt).toLocaleDateString("en-US", {

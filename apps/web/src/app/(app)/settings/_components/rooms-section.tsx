@@ -2,7 +2,7 @@
 
 import { Button } from "@honeydew/ui";
 import { Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCreateRoom, useDeleteRoom, useInventoryItems, usePlants, useRooms } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 
@@ -17,6 +17,11 @@ export function RoomsSection() {
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState("");
   const [floor, setFloor] = useState("");
+  const nameInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (showForm) nameInputRef.current?.focus();
+  }, [showForm]);
 
   const sorted = [...rooms].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 
@@ -95,12 +100,12 @@ export function RoomsSection() {
       {showForm && (
         <div className="mt-4 rounded-2xl bg-card px-5 py-5 shadow-sm">
           <input
+            ref={nameInputRef}
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Kitchen"
-            autoFocus
             className="w-full border-0 border-b-2 border-border bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
             onKeyDown={(e) => {
               if (e.key === "Enter") handleAdd();

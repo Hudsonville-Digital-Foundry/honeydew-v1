@@ -32,12 +32,10 @@ export function PlantRow({ plant, onClick }: Props) {
   );
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
+    <button
+      type="button"
       onClick={onClick}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onClick()}
-      className="group flex cursor-pointer items-center gap-3 py-4 first:pt-5 last:pb-5"
+      className="group flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent py-4 text-left first:pt-5 last:pb-5"
     >
       <div className="flex h-5 w-5 shrink-0 items-center justify-center">
         {hasOverdue && <span className="h-2 w-2 rounded-full bg-destructive" />}
@@ -60,6 +58,6 @@ export function PlantRow({ plant, onClick }: Props) {
           </p>
         )}
       </div>
-    </div>
+    </button>
   );
 }

@@ -1,13 +1,18 @@
 @media print {
   body {
+    /* biome-ignore lint/complexity/noImportantStyles: needed to override global styles on print */
     background: white !important;
   }
   .no-print {
+    /* biome-ignore lint/complexity/noImportantStyles: needed to override global styles on print */
     display: none !important;
   }
   .report-container {
+    /* biome-ignore lint/complexity/noImportantStyles: needed to override global styles on print */
     max-width: 100% !important;
+    /* biome-ignore lint/complexity/noImportantStyles: needed to override global styles on print */
     padding: 0 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: needed to override global styles on print */
     box-shadow: none !important;
   }
   .report-section {

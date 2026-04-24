@@ -46,6 +46,7 @@ export function DocumentRow({ doc, onClick }: Props) {
   const fileUrl = buildDocumentFileUrl(homeId, doc.id);
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: row contains nested <a> and <button> descendants; a <button> wrapper would be invalid HTML
     <div
       role="button"
       tabIndex={0}

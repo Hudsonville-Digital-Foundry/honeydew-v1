@@ -57,6 +57,7 @@ export function TaskRow({ task, onClick }: Props) {
   }
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: row contains nested <button> children (complete toggle, delete); a <button> wrapper would be invalid HTML
     <div
       role="button"
       tabIndex={0}

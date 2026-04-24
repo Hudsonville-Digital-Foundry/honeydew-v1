@@ -42,6 +42,7 @@ export function MaintenanceItemRow({ item, isOverdue, onClick }: Props) {
   const dueDateLabel = formatDueDate(item.nextDueAt);
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: row contains a nested <button> (complete toggle); a <button> wrapper would be invalid HTML
     <div
       role="button"
       tabIndex={0}

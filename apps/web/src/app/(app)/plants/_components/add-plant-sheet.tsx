@@ -402,7 +402,7 @@ export function AddPlantSheet() {
                 }`}
               />
             </button>
-            <label className="text-sm font-medium">Edible plant</label>
+            <span className="text-sm font-medium">Edible plant</span>
           </div>
 
           <div className="flex items-center gap-3">
@@ -421,7 +421,7 @@ export function AddPlantSheet() {
                 }`}
               />
             </button>
-            <label className="text-sm font-medium">Permanent fixture</label>
+            <span className="text-sm font-medium">Permanent fixture</span>
           </div>
           <p className="text-muted-foreground text-xs ml-12">
             Built-in planters, raised beds, mature trees — things that stay with the home.

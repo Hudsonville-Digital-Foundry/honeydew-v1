@@ -19,8 +19,9 @@ export default function InventoryPage() {
   for (const item of items) {
     let key: string;
     let sortKey: number;
-    if (item.roomId && roomNameMap.has(item.roomId)) {
-      key = roomNameMap.get(item.roomId)!;
+    const roomName = item.roomId ? roomNameMap.get(item.roomId) : undefined;
+    if (item.roomId && roomName !== undefined) {
+      key = roomName;
       sortKey = roomSortMap.get(item.roomId) ?? 0;
     } else if (item.location?.trim()) {
       key = item.location.trim();
