@@ -1,5 +1,5 @@
 {
-  "name": "@honeydew/sync-engine",
+  "name": "@honeydew/api",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -12,9 +12,12 @@
   "dependencies": {
     "@honeydew/core": "workspace:*",
     "@honeydew/db": "workspace:*",
+    "@hono/zod-openapi": "^0.19.0",
+    "@scalar/hono-api-reference": "^0.9.0",
     "better-auth": "^1.6.2",
     "drizzle-orm": "^0.45.2",
-    "hono": "^4.7.0"
+    "hono": "^4.7.0",
+    "zod": "^3.24.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.0.0",

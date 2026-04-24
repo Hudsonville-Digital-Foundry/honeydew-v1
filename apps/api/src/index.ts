@@ -46,9 +46,7 @@ app.use("/sync/:homeId/*", async (c, next) => {
 
   // Extract token from Authorization header (HTTP) or ?token= query param (WS upgrade)
   const authHeader = c.req.header("Authorization");
-  const tokenFromHeader = authHeader?.startsWith("Bearer ")
-    ? authHeader.slice(7)
-    : null;
+  const tokenFromHeader = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
   const tokenFromQuery = new URL(c.req.url).searchParams.get("token");
   const token = tokenFromHeader ?? tokenFromQuery;
 
