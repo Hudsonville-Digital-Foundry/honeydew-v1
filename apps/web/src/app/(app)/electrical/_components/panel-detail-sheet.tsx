@@ -22,6 +22,7 @@ import {
   useUpdateCircuit,
   useUpdatePanel,
 } from "@/lib/hooks";
+import { PanelLayout } from "./panel-layout";
 
 const PANEL_TYPE_LABELS: Record<PanelType, string> = {
   main: "Main",
@@ -73,6 +74,7 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
   const deleteCircuit = useDeleteCircuit(homeId);
 
   const [editingCircuitId, setEditingCircuitId] = useState<string | null>(null);
+  const [circuitView, setCircuitView] = useState<"list" | "layout">("list");
 
   // Add-circuit form state
   const [addLabel, setAddLabel] = useState("");
@@ -251,10 +253,44 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
               <h3 className="font-serif text-base text-foreground">
                 Circuits <span className="text-muted-foreground">· {sortedCircuits.length}</span>
               </h3>
+              <div className="ml-auto flex items-center rounded-md border border-border/40 p-0.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setCircuitView("list")}
+                  className={cn(
+                    "rounded px-2 py-0.5 transition-colors",
+                    circuitView === "list"
+                      ? "bg-accent text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  List
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCircuitView("layout")}
+                  className={cn(
+                    "rounded px-2 py-0.5 transition-colors",
+                    circuitView === "layout"
+                      ? "bg-accent text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  Layout
+                </button>
+              </div>
             </div>
 
             {sortedCircuits.length === 0 ? (
               <p className="text-sm text-muted-foreground">No circuits yet. Add one below.</p>
+            ) : circuitView === "layout" ? (
+              <PanelLayout
+                circuits={sortedCircuits}
+                onCircuitClick={(c) => {
+                  setCircuitView("list");
+                  setEditingCircuitId(c.id);
+                }}
+              />
             ) : (
               <div className="divide-y divide-border/30 rounded-md border border-border/30">
                 {sortedCircuits.map((c) => (
