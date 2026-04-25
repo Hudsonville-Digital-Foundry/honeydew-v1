@@ -79,7 +79,7 @@ export function TopStrip({ homeId }: { homeId: string }) {
           <DesignTag>Coming soon</DesignTag>
         </div>
         <div className="mt-4 flex items-center gap-6">
-          <div className="flex h-[132px] w-[132px] flex-col items-center justify-center rounded-full border-2 border-dashed border-border/40 text-center">
+          <div className="hidden h-[132px] w-[132px] flex-col items-center justify-center rounded-full border-2 border-dashed border-border/40 text-center sm:flex">
             <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
               Home pulse
             </div>

@@ -6,10 +6,18 @@ import { useState } from "react";
 import { useCreateContractor } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 
-export function AddContractorSheet() {
+type Props = {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+};
+
+export function AddContractorSheet({ open: openProp, onOpenChange, hideTrigger }: Props = {}) {
   const { homeId } = useDb();
   const createContractor = useCreateContractor(homeId);
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = openProp ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
   const [phone, setPhone] = useState("");
@@ -53,12 +61,14 @@ export function AddContractorSheet() {
         }
       }}
     >
-      <SheetTrigger asChild>
-        <Button variant="anchor" size="pill-sm">
-          <Plus className="h-4 w-4" />
-          Add a contractor
-        </Button>
-      </SheetTrigger>
+      {!hideTrigger && (
+        <SheetTrigger asChild>
+          <Button variant="anchor" size="pill-sm">
+            <Plus className="h-4 w-4" />
+            Add a contractor
+          </Button>
+        </SheetTrigger>
+      )}
 
       <SheetContent>
         <SheetHeader>

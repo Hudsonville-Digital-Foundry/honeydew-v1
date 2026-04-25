@@ -178,7 +178,7 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
                           linkId: t.linkId,
                         })
                       }
-                      className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition"
+                      className="shrink-0 text-muted-foreground opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-destructive transition"
                       aria-label={`Unlink ${t.title}`}
                     >
                       <X className="h-3.5 w-3.5" />
@@ -209,7 +209,7 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
                           linkId: m.linkId,
                         })
                       }
-                      className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition"
+                      className="shrink-0 text-muted-foreground opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-destructive transition"
                       aria-label={`Unlink ${m.title}`}
                     >
                       <X className="h-3.5 w-3.5" />
@@ -240,7 +240,7 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
                           linkId: i.linkId,
                         })
                       }
-                      className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition"
+                      className="shrink-0 text-muted-foreground opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-destructive transition"
                       aria-label={`Unlink ${i.name}`}
                     >
                       <X className="h-3.5 w-3.5" />
@@ -270,7 +270,7 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
                     <button
                       type="button"
                       onClick={() => unlinkDoc.mutate({ documentId: doc.id, linkId: doc.linkId })}
-                      className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition"
+                      className="shrink-0 text-muted-foreground opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-destructive transition"
                       aria-label={`Unlink ${doc.name}`}
                     >
                       <X className="h-3.5 w-3.5" />

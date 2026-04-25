@@ -74,7 +74,7 @@ export function TaskRow({ task, onClick }: Props) {
         onClick={handleToggleDone}
         disabled={completing}
         className={cn(
-          "mt-0.5 shrink-0 transition-colors",
+          "-m-2 shrink-0 p-2 transition-colors",
           isDone
             ? "text-primary hover:text-muted-foreground"
             : "text-muted-foreground hover:text-primary",
@@ -123,7 +123,7 @@ export function TaskRow({ task, onClick }: Props) {
         type="button"
         onClick={handleDelete}
         disabled={deleting}
-        className="mt-0.5 shrink-0 text-muted-foreground opacity-0 transition-all hover:text-destructive group-hover:opacity-100"
+        className="mt-0.5 shrink-0 text-muted-foreground opacity-100 transition-all hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
         aria-label={`Delete "${task.title}"`}
       >
         <Trash2 className="h-4 w-4" />

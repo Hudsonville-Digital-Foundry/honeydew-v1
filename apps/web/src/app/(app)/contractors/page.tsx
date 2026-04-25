@@ -18,7 +18,7 @@ export default function ContractorsPage() {
   const selected = contractors.find((c) => c.id === selectedId) ?? null;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
+    <div className="mx-auto max-w-4xl">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Contractors</h1>

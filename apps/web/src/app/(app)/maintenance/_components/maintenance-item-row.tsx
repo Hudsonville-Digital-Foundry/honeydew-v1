@@ -55,7 +55,7 @@ export function MaintenanceItemRow({ item, isOverdue, onClick }: Props) {
         onClick={handleComplete}
         disabled={completing}
         className={cn(
-          "mt-0.5 shrink-0 transition-colors",
+          "-m-2 shrink-0 p-2 transition-colors",
           isOverdue
             ? "text-destructive hover:text-primary"
             : "text-muted-foreground hover:text-primary",

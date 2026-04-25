@@ -193,7 +193,7 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
                       <button
                         type="button"
                         onClick={() => unlinkDoc.mutate({ documentId: doc.id, linkId: n.id })}
-                        className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition"
+                        className="shrink-0 text-muted-foreground opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-destructive transition"
                         aria-label={`Unlink ${n.name}`}
                       >
                         <X className="h-3.5 w-3.5" />

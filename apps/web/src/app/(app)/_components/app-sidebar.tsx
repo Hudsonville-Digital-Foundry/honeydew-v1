@@ -6,29 +6,31 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Sheet,
-  SheetContent,
-  SheetTrigger,
 } from "@honeydew/ui";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MSym } from "@/components/msym";
 import { Wordmark } from "@/components/wordmark";
 import { useHome, useHomes } from "@/lib/hooks";
 import { useHomeContext } from "@/lib/providers/home-provider";
 import { AddHomeSheet } from "./add-home-sheet";
 
-const ITEMS = [
+const PRIMARY_ITEMS = [
   { href: "/dashboard", icon: "dashboard", label: "Dashboard" },
   { href: "/tasks", icon: "checklist", label: "Tasks" },
   { href: "/maintenance", icon: "build_circle", label: "Maintenance" },
-  { href: "/electrical", icon: "electric_bolt", label: "Electrical" },
   { href: "/inventory", icon: "inventory_2", label: "Inventory" },
+];
+
+const SECONDARY_ITEMS = [
+  { href: "/electrical", icon: "electric_bolt", label: "Electrical" },
   { href: "/documents", icon: "folder", label: "Documents" },
   { href: "/contractors", icon: "handyman", label: "Contractors" },
   { href: "/plants", icon: "local_florist", label: "Plants" },
 ];
+
+const ALL_ITEMS = [...PRIMARY_ITEMS, ...SECONDARY_ITEMS];
 
 function HomeSwitcher({ activeHomeId }: { activeHomeId: string }) {
   const router = useRouter();
@@ -102,6 +104,57 @@ function HomeSwitcher({ activeHomeId }: { activeHomeId: string }) {
   );
 }
 
+function NavLink({
+  href,
+  icon,
+  label,
+  active,
+  onNavigate,
+}: {
+  href: string;
+  icon: string;
+  label: string;
+  active: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      className={
+        active
+          ? "flex min-h-[44px] items-center gap-3 rounded-md bg-sidebar-accent px-3 py-2 text-sm text-foreground shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] transition-colors"
+          : "flex min-h-[44px] items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground"
+      }
+    >
+      <MSym name={icon} size={16} />
+      <span className="flex-1">{label}</span>
+    </Link>
+  );
+}
+
+function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <div className="mt-6 space-y-2">
+      <Link
+        href="/settings"
+        onClick={onNavigate}
+        className="flex min-h-[44px] items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
+      >
+        <MSym name="settings" size={16} /> Settings
+      </Link>
+      <div className="rounded-md border border-primary/20 bg-primary/10 p-3">
+        <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-primary">
+          <MSym name="bolt" size={12} fill={1} /> Premium preview
+        </div>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          Transfer, tenant mode, mobile app — on the roadmap.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { homeId } = useHomeContext();
   const pathname = usePathname();
@@ -115,43 +168,53 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <HomeSwitcher activeHomeId={homeId} />
 
       <nav className="flex-1 space-y-0.5">
-        {ITEMS.map((it) => {
-          const active = pathname.startsWith(it.href);
-          return (
-            <Link
-              key={it.href}
-              href={it.href}
-              onClick={onNavigate}
-              className={
-                active
-                  ? "flex items-center gap-3 rounded-md bg-sidebar-accent px-3 py-2 text-sm text-foreground shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] transition-colors"
-                  : "flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground"
-              }
-            >
-              <MSym name={it.icon} size={16} />
-              <span className="flex-1">{it.label}</span>
-            </Link>
-          );
-        })}
+        {ALL_ITEMS.map((it) => (
+          <NavLink
+            key={it.href}
+            href={it.href}
+            icon={it.icon}
+            label={it.label}
+            active={pathname.startsWith(it.href)}
+            onNavigate={onNavigate}
+          />
+        ))}
       </nav>
 
-      <div className="mt-6 space-y-2">
-        <Link
-          href="/settings"
-          onClick={onNavigate}
-          className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
-        >
-          <MSym name="settings" size={16} /> Settings
-        </Link>
-        <div className="rounded-md border border-primary/20 bg-primary/10 p-3">
-          <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-primary">
-            <MSym name="bolt" size={12} fill={1} /> Premium preview
-          </div>
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            Transfer, tenant mode, mobile app — on the roadmap.
-          </p>
-        </div>
-      </div>
+      <SidebarFooter onNavigate={onNavigate} />
+    </>
+  );
+}
+
+/**
+ * Mobile "More" sheet. Surfaces the routes not in the bottom-tab nav, the
+ * HomeSwitcher, settings, and the premium-preview card.
+ */
+export function MoreSheetContent({ onNavigate }: { onNavigate?: () => void }) {
+  const { homeId } = useHomeContext();
+  const pathname = usePathname();
+
+  return (
+    <>
+      <Link href="/dashboard" className="mb-6 flex items-center gap-2 px-2" onClick={onNavigate}>
+        <Wordmark size="md" />
+      </Link>
+
+      <HomeSwitcher activeHomeId={homeId} />
+
+      <nav className="flex-1 space-y-0.5">
+        {SECONDARY_ITEMS.map((it) => (
+          <NavLink
+            key={it.href}
+            href={it.href}
+            icon={it.icon}
+            label={it.label}
+            active={pathname.startsWith(it.href)}
+            onNavigate={onNavigate}
+          />
+        ))}
+      </nav>
+
+      <SidebarFooter onNavigate={onNavigate} />
     </>
   );
 }
@@ -161,37 +224,5 @@ export function AppSidebar() {
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border/30 bg-sidebar px-3 py-5 md:flex">
       <SidebarContent />
     </aside>
-  );
-}
-
-export function MobileSidebarTrigger() {
-  const [open, setOpen] = useState(false);
-  const pathname = usePathname();
-
-  // Close the sheet whenever the route changes. `pathname` is intentionally
-  // listed as a dependency even though the body doesn't read it — we want the
-  // effect to re-fire on every navigation.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname triggers re-run
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
-  return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <button
-          type="button"
-          className="inline-flex items-center justify-center rounded-md border border-border/40 bg-card p-2 shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] hover:bg-accent md:hidden"
-          aria-label="Open menu"
-        >
-          <MSym name="menu" size={20} />
-        </button>
-      </SheetTrigger>
-      <SheetContent side="left" className="w-60 border-r border-border/30 bg-sidebar p-0">
-        <div className="flex h-full flex-col px-3 py-5">
-          <SidebarContent onNavigate={() => setOpen(false)} />
-        </div>
-      </SheetContent>
-    </Sheet>
   );
 }

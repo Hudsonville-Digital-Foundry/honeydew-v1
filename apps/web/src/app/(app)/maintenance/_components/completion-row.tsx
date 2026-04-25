@@ -157,7 +157,7 @@ export function CompletionRow({ completion, showItemTitle }: CompletionRowProps)
           aria-label="Edit completion"
           className={cn(
             "text-muted-foreground transition-colors hover:text-foreground",
-            "opacity-0 group-hover:opacity-100",
+            "opacity-100 md:opacity-0 md:group-hover:opacity-100",
           )}
         >
           <Pencil className="h-3.5 w-3.5" />
@@ -168,7 +168,7 @@ export function CompletionRow({ completion, showItemTitle }: CompletionRowProps)
           aria-label="Delete completion"
           className={cn(
             "text-muted-foreground transition-colors hover:text-destructive",
-            "opacity-0 group-hover:opacity-100",
+            "opacity-100 md:opacity-0 md:group-hover:opacity-100",
           )}
         >
           <Trash2 className="h-3.5 w-3.5" />

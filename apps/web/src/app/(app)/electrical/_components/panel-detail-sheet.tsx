@@ -153,7 +153,7 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
 
         <div className="mt-6 space-y-6">
           {/* Metadata */}
-          <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
             <MetaField label="Location">
               <EditableField
                 value={panel.location}
@@ -232,7 +232,7 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
               />
             </MetaField>
 
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <MetaField label="Notes">
                 <EditableField
                   value={panel.notes}
@@ -253,12 +253,12 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
               <h3 className="font-serif text-base text-foreground">
                 Circuits <span className="text-muted-foreground">· {sortedCircuits.length}</span>
               </h3>
-              <div className="ml-auto flex items-center rounded-md border border-border/40 p-0.5 text-[11px]">
+              <div className="ml-auto hidden items-center rounded-md border border-border/40 p-0.5 text-xs sm:flex">
                 <button
                   type="button"
                   onClick={() => setCircuitView("list")}
                   className={cn(
-                    "rounded px-2 py-0.5 transition-colors",
+                    "rounded px-3 py-1 transition-colors",
                     circuitView === "list"
                       ? "bg-accent text-foreground"
                       : "text-muted-foreground hover:text-foreground",
@@ -270,7 +270,7 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
                   type="button"
                   onClick={() => setCircuitView("layout")}
                   className={cn(
-                    "rounded px-2 py-0.5 transition-colors",
+                    "rounded px-3 py-1 transition-colors",
                     circuitView === "layout"
                       ? "bg-accent text-foreground"
                       : "text-muted-foreground hover:text-foreground",
@@ -325,13 +325,20 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
               <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Add a circuit
               </p>
-              <div className="grid grid-cols-6 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-6">
                 <input
                   type="text"
                   value={addSlot}
                   onChange={(e) => setAddSlot(e.target.value)}
                   placeholder="Slot"
-                  className={cn(ghostInputClass, "col-span-1")}
+                  className={cn(ghostInputClass, "sm:col-span-1")}
+                />
+                <input
+                  type="number"
+                  value={addBreakerSize}
+                  onChange={(e) => setAddBreakerSize(e.target.value)}
+                  placeholder="Amps"
+                  className={cn(ghostInputClass, "sm:col-span-1")}
                 />
                 <input
                   type="text"
@@ -339,19 +346,12 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
                   onChange={(e) => setAddLabel(e.target.value)}
                   placeholder="Label *"
                   required
-                  className={cn(ghostInputClass, "col-span-2")}
-                />
-                <input
-                  type="number"
-                  value={addBreakerSize}
-                  onChange={(e) => setAddBreakerSize(e.target.value)}
-                  placeholder="A"
-                  className={cn(ghostInputClass, "col-span-1")}
+                  className={cn(ghostInputClass, "col-span-2 sm:col-span-2")}
                 />
                 <select
                   value={addBreakerType}
                   onChange={(e) => setAddBreakerType(e.target.value as BreakerType | "")}
-                  className={cn(ghostInputClass, "col-span-1")}
+                  className={cn(ghostInputClass, "sm:col-span-1")}
                 >
                   <option value="">Type</option>
                   {BREAKER_TYPES.map((t) => (
@@ -363,7 +363,7 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
                 <select
                   value={addPoles}
                   onChange={(e) => setAddPoles(e.target.value as BreakerPoles | "")}
-                  className={cn(ghostInputClass, "col-span-1")}
+                  className={cn(ghostInputClass, "sm:col-span-1")}
                 >
                   <option value="">Poles</option>
                   {BREAKER_POLES.map((p) => (
@@ -476,13 +476,20 @@ function CircuitRow({
         }}
         className="space-y-2 bg-muted/20 p-3"
       >
-        <div className="grid grid-cols-6 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-6">
           <input
             type="text"
             value={slot}
             onChange={(e) => setSlot(e.target.value)}
             placeholder="Slot"
-            className={cn(ghostInputClass, "col-span-1")}
+            className={cn(ghostInputClass, "sm:col-span-1")}
+          />
+          <input
+            type="number"
+            value={breakerSize}
+            onChange={(e) => setBreakerSize(e.target.value)}
+            placeholder="Amps"
+            className={cn(ghostInputClass, "sm:col-span-1")}
           />
           <input
             type="text"
@@ -490,19 +497,12 @@ function CircuitRow({
             onChange={(e) => setLabel(e.target.value)}
             placeholder="Label *"
             required
-            className={cn(ghostInputClass, "col-span-2")}
-          />
-          <input
-            type="number"
-            value={breakerSize}
-            onChange={(e) => setBreakerSize(e.target.value)}
-            placeholder="A"
-            className={cn(ghostInputClass, "col-span-1")}
+            className={cn(ghostInputClass, "col-span-2 sm:col-span-2")}
           />
           <select
             value={breakerType}
             onChange={(e) => setBreakerType(e.target.value as BreakerType | "")}
-            className={cn(ghostInputClass, "col-span-1")}
+            className={cn(ghostInputClass, "sm:col-span-1")}
           >
             <option value="">Type</option>
             {BREAKER_TYPES.map((t) => (
@@ -514,7 +514,7 @@ function CircuitRow({
           <select
             value={poles}
             onChange={(e) => setPoles(e.target.value as BreakerPoles | "")}
-            className={cn(ghostInputClass, "col-span-1")}
+            className={cn(ghostInputClass, "sm:col-span-1")}
           >
             <option value="">Poles</option>
             {BREAKER_POLES.map((p) => (
@@ -569,7 +569,7 @@ function CircuitRow({
       <div className="hidden min-w-0 flex-1 truncate text-[11px] text-muted-foreground sm:block">
         {circuit.notes ?? ""}
       </div>
-      <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+      <div className="flex shrink-0 items-center gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
         <button
           type="button"
           onClick={onEdit}

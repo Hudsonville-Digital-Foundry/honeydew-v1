@@ -22,13 +22,15 @@ export default function DashboardPage() {
       </div>
       <WarrantyRunway homeId={homeId} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
-        <ActivityStream homeId={homeId} />
-        <div className="space-y-4">
+        <div className="order-2 lg:order-1">
+          <ActivityStream homeId={homeId} />
+        </div>
+        <div className="order-1 space-y-4 lg:order-2">
           <QuickCapture />
           <TransferTeaser />
         </div>
       </div>
-      <div className="flex items-center justify-between pt-2 pb-8 text-[11px] text-muted-foreground">
+      <div className="flex flex-col gap-2 pt-2 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <span aria-hidden className="home-pulse" /> All in sync
         </div>

@@ -345,7 +345,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
                     <button
                       type="button"
                       onClick={() => unlinkDoc.mutate({ documentId: doc.id, linkId: doc.linkId })}
-                      className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition"
+                      className="shrink-0 text-muted-foreground opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-destructive transition"
                       aria-label={`Unlink ${doc.name}`}
                     >
                       <X className="h-3.5 w-3.5" />
@@ -372,7 +372,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
                       onClick={() =>
                         unlinkContractor.mutate({ contractorId: c.id, linkId: c.linkId })
                       }
-                      className="shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive transition"
+                      className="shrink-0 text-muted-foreground opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-destructive transition"
                       aria-label={`Unlink ${c.name}`}
                     >
                       <X className="h-3.5 w-3.5" />

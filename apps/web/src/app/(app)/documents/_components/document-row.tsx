@@ -77,7 +77,7 @@ export function DocumentRow({ doc, onClick }: Props) {
         </span>
       )}
 
-      <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+      <div className="flex shrink-0 items-center gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
         <a
           href={fileUrl}
           target="_blank"

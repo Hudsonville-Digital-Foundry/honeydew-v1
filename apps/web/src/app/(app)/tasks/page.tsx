@@ -34,7 +34,7 @@ export default function TasksPage() {
     .slice(0, 20);
 
   return (
-    <div className="mx-auto max-w-4xl p-6 md:p-8">
+    <div className="mx-auto max-w-4xl">
       <div className="mb-8 flex items-end justify-between">
         <div>
           <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Tasks</h1>

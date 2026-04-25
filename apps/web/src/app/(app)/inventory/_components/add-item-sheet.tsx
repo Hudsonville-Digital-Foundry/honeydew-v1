@@ -58,12 +58,20 @@ function resetForm() {
   };
 }
 
-export function AddItemSheet() {
+type Props = {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+};
+
+export function AddItemSheet({ open: openProp, onOpenChange, hideTrigger }: Props = {}) {
   const router = useRouter();
   const { homeId } = useDb();
   const createItem = useCreateInventoryItem(homeId);
   const { data: rooms = [] } = useRooms(homeId);
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = openProp ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const [showMore, setShowMore] = useState(false);
   const [fields, setFields] = useState(resetForm);
   const [roomId, setRoomId] = useState<string | null>(null);
@@ -112,12 +120,14 @@ export function AddItemSheet() {
 
   return (
     <Sheet open={open} onOpenChange={handleClose}>
-      <SheetTrigger asChild>
-        <Button variant="anchor" size="pill-sm">
-          <Plus className="h-4 w-4" />
-          Add an item
-        </Button>
-      </SheetTrigger>
+      {!hideTrigger && (
+        <SheetTrigger asChild>
+          <Button variant="anchor" size="pill-sm">
+            <Plus className="h-4 w-4" />
+            Add an item
+          </Button>
+        </SheetTrigger>
+      )}
 
       <SheetContent>
         <SheetHeader>

@@ -100,7 +100,7 @@ export function MembersSection() {
               <button
                 type="button"
                 onClick={() => revokeInvite.mutate(invite.id)}
-                className="shrink-0 text-muted opacity-0 group-hover:opacity-100 hover:text-destructive transition-opacity"
+                className="shrink-0 text-muted opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-destructive transition-opacity"
                 aria-label={`Revoke invite for ${invite.email}`}
               >
                 <Trash2 className="h-4 w-4" />

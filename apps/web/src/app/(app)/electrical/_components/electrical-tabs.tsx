@@ -33,14 +33,14 @@ export function ElectricalTabs() {
 
   return (
     <div>
-      <div className="flex gap-1 border-b border-border/30">
+      <div className="-mx-4 flex flex-nowrap gap-1 overflow-x-auto border-b border-border/30 px-4 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => selectTab(t.id)}
             className={cn(
-              "border-b-2 px-4 py-2 text-sm transition-colors",
+              "shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm transition-colors",
               t.id === currentId
                 ? "border-primary text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground",

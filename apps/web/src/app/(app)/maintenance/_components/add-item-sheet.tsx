@@ -38,11 +38,19 @@ const SEASON_FOR_LABEL: Record<string, Season> = {
 const ghostInputClass =
   "w-full border-0 border-b-2 border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors";
 
-export function AddItemSheet() {
+type Props = {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+};
+
+export function AddItemSheet({ open: openProp, onOpenChange, hideTrigger }: Props = {}) {
   const { homeId } = useDb();
   const createItem = useCreateMaintenanceItem(homeId);
   const { data: inventoryItems = [] } = useInventoryItems(homeId);
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = openProp ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [intervalKey, setIntervalKey] = useState("Monthly");
@@ -79,12 +87,14 @@ export function AddItemSheet() {
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button variant="anchor" size="pill-sm">
-          <Plus className="h-4 w-4" />
-          Add an item
-        </Button>
-      </SheetTrigger>
+      {!hideTrigger && (
+        <SheetTrigger asChild>
+          <Button variant="anchor" size="pill-sm">
+            <Plus className="h-4 w-4" />
+            Add an item
+          </Button>
+        </SheetTrigger>
+      )}
 
       <SheetContent>
         <SheetHeader>

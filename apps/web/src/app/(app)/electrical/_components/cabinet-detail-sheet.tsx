@@ -412,7 +412,7 @@ function RunRow({
       <div className="hidden min-w-0 flex-1 truncate text-[11px] text-muted-foreground md:block">
         {run.notes ?? ""}
       </div>
-      <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+      <div className="flex shrink-0 items-center gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
         <button
           type="button"
           onClick={onEdit}
