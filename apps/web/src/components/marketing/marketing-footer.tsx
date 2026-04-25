@@ -13,12 +13,12 @@ export function MarketingFooter() {
         <div className="col-span-2">
           <Wordmark size="md" />
           <p className="mt-3 max-w-xs text-xs text-muted-foreground">
-            Your home&apos;s growing encyclopedia and work tracker. Built in Vermont by people with
-            too many binders.
+            A quiet operating system for intentional living. Built in Vermont by people with too
+            many binders.
           </p>
           <div className="mt-4 inline-flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
             <span aria-hidden className="home-pulse" />
-            All systems nominal
+            All quiet
           </div>
         </div>
         {COLUMNS.map((c) => (

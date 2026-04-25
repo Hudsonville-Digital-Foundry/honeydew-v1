@@ -50,7 +50,7 @@ const FEATURES = [
   {
     i: "swap_horiz",
     t: "Transfer at closing",
-    d: "One link, one signature. The new owners inherit a fully-organized home record on day one.",
+    d: "One link, one signature. The next owners get the manuals, the warranty dates, the contractor list — already sorted.",
   },
   {
     i: "file_download",
@@ -70,9 +70,9 @@ export function HomeAccountSection() {
             Every home has a life before you. Give it one after.
           </h2>
           <p className="mt-4 max-w-[55ch] text-[15px] text-muted-foreground">
-            Honeydew attaches everything to the <em>house</em>, not your account. Keep multiple
-            homes. Share one with your partner. Hand the whole record — manuals, history,
-            contractors — to the next owners when you sell.
+            Honeydew attaches everything to the house, not your account. Keep multiple homes. Share
+            one with your partner. Hand the whole record — manuals, history, contractors — to the
+            next owners when you sell.
           </p>
 
           <div className="mt-8 space-y-3">

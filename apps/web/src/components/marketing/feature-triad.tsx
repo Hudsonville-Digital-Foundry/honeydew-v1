@@ -29,9 +29,8 @@ export function FeatureTriad() {
           </h2>
         </div>
         <p className="hidden max-w-sm text-sm text-muted-foreground md:block">
-          Everything in Honeydew sits on three shared surfaces: a task list you&apos;d actually use,
-          a maintenance log that knows the seasons, and an inventory that remembers what&apos;s
-          under the sink.
+          Everything in Honeydew sits on three surfaces: a task list, a maintenance log that knows
+          the seasons, an inventory that remembers what&apos;s under the sink.
         </p>
       </div>
 
@@ -48,8 +47,8 @@ export function FeatureTriad() {
             A to-do list that knows your house.
           </h3>
           <p className="mt-3 text-sm text-muted-foreground">
-            Tag by room, link to a contractor or a manual, attach a photo. Priorities, stages, and
-            recurring chores — just like issue tracking, but for your home.
+            Tag by room. Link a contractor or a manual. Attach a photo. Priorities, stages,
+            recurring chores — the dishwasher leak in the same place as the next filter change.
           </p>
           <div className="mt-5 divide-y divide-border/20 border-t border-border/20">
             <ItemRow
@@ -85,7 +84,7 @@ export function FeatureTriad() {
             </span>
           </div>
           <h3 className="font-serif text-2xl leading-tight text-foreground">
-            Recurring care, on a seasonal drumbeat.
+            Recurring care, by season.
           </h3>
           <p className="mt-3 text-sm text-muted-foreground">
             A curated starter schedule — filters, gutters, smoke detectors — adjusted to your
@@ -118,8 +117,8 @@ export function FeatureTriad() {
             A living record of what&apos;s in your walls.
           </h3>
           <p className="mt-3 text-sm text-muted-foreground">
-            Every appliance, filter size, paint color, and lightbulb SKU. Warranties and receipts
-            attach themselves. Future-you will thank present-you.
+            Every appliance, filter size, paint color, lightbulb SKU. Warranties and receipts attach
+            themselves.
           </p>
 
           <div className="mt-5 grid grid-cols-2 gap-2 border-t border-border/20 pt-4 text-xs">

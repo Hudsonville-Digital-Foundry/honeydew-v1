@@ -5,8 +5,8 @@ import { HeroProductStack } from "./hero-product-stack";
 
 const TRUST = [
   { k: "Free", v: "for your first home" },
-  { k: "Offline", v: "first & syncs" },
-  { k: "Export", v: "everything, anytime" },
+  { k: "Offline", v: "stays with you, syncs later" },
+  { k: "Export", v: "your data, any time" },
   { k: "Transfer", v: "when you sell" },
 ];
 
@@ -21,7 +21,7 @@ export function Hero() {
         <div className="pt-6">
           <div className="mb-8 inline-flex items-center gap-2 rounded-md border border-border/40 bg-card/70 px-3 py-1.5 text-xs font-mono uppercase tracking-[0.12em] text-muted-foreground shadow-xs">
             <span aria-hidden className="home-pulse" />
-            Home, in the primary sense
+            Private beta · By invitation
           </div>
 
           <h1 className="font-serif text-5xl font-normal leading-[1.04] tracking-tight text-foreground sm:text-6xl lg:text-[68px]">
@@ -29,13 +29,12 @@ export function Hero() {
             <br />
             your house
             <br />
-            <span className="italic text-primary">deserves.</span>
+            <span className="text-primary">has been missing.</span>
           </h1>
 
           <p className="mt-8 max-w-[46ch] text-[17px] leading-relaxed text-muted-foreground">
-            Honeydew is a growing encyclopedia and work tracker for your home — every task, receipt,
-            manual, warranty, and maintenance log in one place. Built to outlast your time in the
-            house, and transferable when you sell it.
+            Honeydew is the place your house remembers itself — the manuals, the receipts, the
+            maintenance log, the warranties. Yours while you live there. Theirs when you sell.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -50,7 +49,7 @@ export function Hero() {
               className="group inline-flex items-center gap-2 px-2 py-3 text-sm text-foreground hover:text-primary"
             >
               <MSym name="play_circle" size={20} />
-              Watch the 90-second tour
+              Watch the 90-second walkthrough
             </a>
           </div>
 

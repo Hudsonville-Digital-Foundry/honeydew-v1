@@ -24,9 +24,9 @@ export function KnowledgeTease() {
               A thousand tiny things a homeowner has to know, already written down.
             </h3>
             <p className="mt-3 text-sm text-muted-foreground">
-              Nine curated guides ship with every home — HVAC, plumbing, appliances, seasonal,
-              exterior, lawn, electrical, interior, and the index — so the first week isn&apos;t you
-              googling &quot;how often should you flush a water heater.&quot;
+              Nine guides ship with every home — HVAC, plumbing, appliances, seasonal, and five more
+              — so the first week isn&apos;t you googling &quot;how often should you flush a water
+              heater.&quot;
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               {TAGS.map((t) => (

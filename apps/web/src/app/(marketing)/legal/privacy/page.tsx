@@ -3,7 +3,7 @@ import { LegalPage } from "../_components/legal-page";
 
 export const metadata: Metadata = {
   title: "Privacy — honeydew",
-  description: "How Honeydew handles your household data.",
+  description: "How Honeydew handles your manuals, receipts, and home records.",
 };
 
 export default function PrivacyPage() {

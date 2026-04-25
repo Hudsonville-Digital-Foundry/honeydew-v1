@@ -16,9 +16,12 @@ const FREE_FEATURES = [
 
 const PREMIUM_FEATURES = [
   { t: "Home transfer at closing", sub: "Hand the full record to the next owner" },
-  { t: "Multiple homes + tenant mode", sub: "Landlords get master; tenants get scoped" },
-  { t: "Mobile companion app", sub: "Quick-capture receipts and log on-the-go" },
-  { t: "Priority reminders", sub: "Push + email nudges, smarter scheduling" },
+  {
+    t: "Multiple homes + tenant mode",
+    sub: "Landlords see everything. Tenants see what's useful.",
+  },
+  { t: "Mobile companion app", sub: "Snap a receipt from the driveway." },
+  { t: "Priority reminders", sub: "Push and email nudges, scheduled around your week." },
   { t: "Unlimited document storage", sub: "Keep 20 years of permits if you want" },
 ];
 
@@ -97,8 +100,8 @@ export function Pricing() {
                 </div>
               </div>
               <p className="mt-4 text-sm text-muted-foreground">
-                Unlocks the collaborative + transfer features — the reason Honeydew keeps mattering
-                after you sell.
+                Adds collaboration and home transfer — the parts that matter when you sell, or buy
+                the next one.
               </p>
               <ul className="mt-6 space-y-3 text-sm">
                 {PREMIUM_FEATURES.map((f) => (
@@ -121,7 +124,7 @@ export function Pricing() {
                 </Button>
               </div>
               <div className="mt-3 text-center text-[11px] text-muted-foreground">
-                We&apos;ll only write when it&apos;s ready. First year 40% off for waitlist.
+                We&apos;ll only write when it&apos;s ready. Waitlist gets the first year at 40% off.
               </div>
             </div>
           </KodamaCard>
