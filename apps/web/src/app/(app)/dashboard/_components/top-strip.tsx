@@ -63,7 +63,6 @@ export function TopStrip({ homeId }: { homeId: string }) {
       t: "Warranties healthy",
       d: expiringSoon > 0 ? `${expiringSoon} expire in 90d` : "All clear",
     },
-    { i: "receipt_long", t: "Receipts current", d: "On the roadmap" },
     { i: "sync", t: "All in sync", d: "Just now" },
   ];
 

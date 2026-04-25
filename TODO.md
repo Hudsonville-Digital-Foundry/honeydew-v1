@@ -15,3 +15,4 @@
 - [ ] **Activity timeline** — cross-entity audit log derived from existing timestamps
 - [ ] **Plumbing page** — same concept as Electrical, different entities (water shutoffs, fixtures, water softener, water heater service log, etc)
 - [ ] **Electrical follow-ups** — panel slot visualizer, circuit→room multi-select FK, control-system keypads table, AV runs (speaker wire from amp to speakers), real Control4/Loxone integration
+- [ ] **Panel circuit layout** — render circuits to mimic real breaker boxes (2-column US layout, double-pole breakers spanning 2 rows, slot numbering matching physical panel)

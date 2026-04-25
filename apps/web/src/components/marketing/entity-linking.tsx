@@ -48,28 +48,13 @@ export function EntityLinking() {
           at it.
         </h2>
         <p className="mt-4 text-[15px] text-muted-foreground">
-          Everything links to everything. A maintenance task references its appliance; an appliance
-          references its warranty, manual, and the plumber who installed it. Search finds it from
-          any angle.
+          Everything links to everything else. The October flush points to the Rheem. The Rheem
+          points to Marshall&apos;s Plumbing, the install receipt, the manual. Search the manual;
+          find the receipt.
         </p>
       </div>
 
       <div className="relative">
-        {/* Relationship graph */}
-        <svg
-          viewBox="0 0 1200 360"
-          className="absolute inset-0 h-full w-full"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          role="presentation"
-        >
-          <path d="M 260 120 C 380 120, 440 80, 560 80" className="link-line" />
-          <path d="M 260 150 C 420 150, 520 180, 640 200" className="link-line" />
-          <path d="M 260 190 C 380 220, 480 280, 600 300" className="link-line" />
-          <path d="M 720 110 C 820 110, 880 180, 960 180" className="link-line" />
-          <path d="M 720 230 C 820 230, 880 260, 960 280" className="link-line" />
-        </svg>
-
         <div className="grid grid-cols-1 gap-5 md:grid-cols-[0.95fr_1.1fr_0.95fr]">
           {/* LEFT: the appliance */}
           <div className="relative md:mt-8">
@@ -83,16 +68,18 @@ export function EntityLinking() {
               <div className="mt-2 font-serif text-xl text-foreground">Rheem Performance Plus</div>
               <div className="text-xs text-muted-foreground">Water heater · basement mech room</div>
 
-              {/* Placeholder appliance card — striped */}
-              <div
-                className="mt-4 aspect-[4/2.2] w-full overflow-hidden rounded-md border border-border/30 bg-background"
-                style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(135deg, oklch(0.88 0.05 91 / 1) 0 10px, oklch(0.84 0.07 90 / 1) 10px 11px)",
-                }}
-              >
-                <div className="flex h-full items-center justify-center font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  appliance photo
+              <div className="relative mt-4 aspect-[4/2.2] w-full overflow-hidden rounded-md border border-border/30 bg-gradient-to-br from-primary/8 via-background to-muted/40">
+                <div
+                  aria-hidden
+                  className="absolute inset-0 opacity-[0.07]"
+                  style={{
+                    backgroundImage:
+                      "radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)",
+                    backgroundSize: "16px 16px",
+                  }}
+                />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <MSym name="hot_tub" size={72} className="text-primary/55" weight={200} />
                 </div>
               </div>
 

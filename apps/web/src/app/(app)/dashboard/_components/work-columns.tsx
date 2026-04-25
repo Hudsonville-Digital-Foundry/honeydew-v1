@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { type FormEvent, useState } from "react";
 import { HollowCheck } from "@/components/hollow-check";
 import { KodamaCard } from "@/components/kodama-card";
 import { MSym } from "@/components/msym";
 import { PriorityDot } from "@/components/priority-dot";
-import { useMaintenanceItems, useTasks, useUpdateTask } from "@/lib/hooks";
+import { useCreateTask, useMaintenanceItems, useTasks, useUpdateTask } from "@/lib/hooks";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -28,6 +29,18 @@ export function WorkColumns({ homeId }: { homeId: string }) {
   const { data: tasks = [] } = useTasks(homeId);
   const { data: maintenance = [] } = useMaintenanceItems(homeId);
   const updateTask = useUpdateTask(homeId);
+  const createTask = useCreateTask(homeId);
+  const [draft, setDraft] = useState("");
+
+  const handleQuickAdd = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const title = draft.trim();
+    if (!title || createTask.isPending) return;
+    createTask.mutate(
+      { title, priority: "medium", status: "todo" },
+      { onSuccess: () => setDraft("") },
+    );
+  };
 
   const now = new Date();
 
@@ -72,15 +85,21 @@ export function WorkColumns({ homeId }: { homeId: string }) {
         </div>
 
         <div className="border-b border-border/20 px-5 pb-3">
-          <div className="flex items-center gap-3 rounded-md border border-dashed border-border/50 px-3 py-2 text-sm text-muted-foreground opacity-70">
+          <form
+            onSubmit={handleQuickAdd}
+            className="flex items-center gap-3 rounded-md border border-dashed border-border/50 px-3 py-2 text-sm text-muted-foreground focus-within:border-border focus-within:text-foreground"
+          >
             <MSym name="add" size={16} />
             <input
-              className="w-full bg-transparent outline-none placeholder:text-muted-foreground/70"
-              placeholder="Quick-add is on the roadmap — open Tasks to add"
-              disabled
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              className="w-full bg-transparent text-foreground outline-none placeholder:text-muted-foreground/70 disabled:opacity-50"
+              placeholder="Add a chore — press enter"
+              disabled={createTask.isPending}
+              aria-label="Quick-add a task"
             />
-            <kbd className="font-mono text-[10px] text-muted-foreground">⌘ K</kbd>
-          </div>
+            <kbd className="font-mono text-[10px] text-muted-foreground">↵</kbd>
+          </form>
         </div>
 
         {firstOverdue && (
