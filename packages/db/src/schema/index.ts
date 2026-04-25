@@ -10,4 +10,5 @@ export * from "./maintenance";
 export * from "./plants";
 export * from "./rooms";
 export * from "./tasks";
+export * from "./user-settings";
 export * from "./warranties";

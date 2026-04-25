@@ -1,10 +1,15 @@
-import { relations } from "drizzle-orm";
 import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const homes = sqliteTable("homes", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
+  /**
+   * The Better Auth organization that owns this home. The `organization` table
+   * is managed by Better Auth's org plugin (not Drizzle), so this is a logical
+   * FK only — application code is responsible for setting a valid org ID.
+   */
+  organizationId: text("organization_id").notNull(),
   name: text("name").notNull(),
   address: text("address"),
   homeType: text("home_type", {
@@ -33,24 +38,3 @@ export const homes = sqliteTable("homes", {
     .$defaultFn(() => new Date())
     .$onUpdate(() => new Date()),
 });
-
-export const homeMembers = sqliteTable("home_members", {
-  homeId: text("home_id")
-    .notNull()
-    .references(() => homes.id, { onDelete: "cascade" }),
-  userId: text("user_id").notNull(),
-  role: text("role", { enum: ["owner", "member", "guest"] })
-    .notNull()
-    .default("member"),
-  createdAt: integer("created_at", { mode: "timestamp" })
-    .notNull()
-    .$defaultFn(() => new Date()),
-});
-
-export const homesRelations = relations(homes, ({ many }) => ({
-  members: many(homeMembers),
-}));
-
-export const homeMembersRelations = relations(homeMembers, ({ one }) => ({
-  home: one(homes, { fields: [homeMembers.homeId], references: [homes.id] }),
-}));
