@@ -42,4 +42,11 @@ export const serverApi = {
       body: body !== undefined ? JSON.stringify(body) : undefined,
       headers: { "Content-Type": "application/json", ...init?.headers },
     }),
+  patch: <T>(path: string, body?: unknown, init?: RequestInit) =>
+    request<T>(path, {
+      ...init,
+      method: "PATCH",
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      headers: { "Content-Type": "application/json", ...init?.headers },
+    }),
 };
