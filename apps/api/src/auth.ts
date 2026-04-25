@@ -2,7 +2,7 @@ import { apiKey } from "@better-auth/api-key";
 import * as schema from "@honeydew/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { bearer, magicLink } from "better-auth/plugins";
+import { bearer, magicLink, organization } from "better-auth/plugins";
 import { drizzle } from "drizzle-orm/d1";
 
 /**
@@ -31,6 +31,13 @@ export function createAuth(d1: D1Database) {
           // Notifications worker owns actual email delivery.
           // This is a no-op stub; the magic-link URL is logged for dev.
           console.log(`[auth] magic link for ${email}: ${url}`);
+        },
+      }),
+      organization({
+        allowUserToCreateOrganization: true,
+        sendInvitationEmail: async (data) => {
+          // TODO: route through the notifications worker / SendGrid.
+          console.log(`[auth] org invitation for ${data.email}: ${data.id}`);
         },
       }),
       apiKey(),
