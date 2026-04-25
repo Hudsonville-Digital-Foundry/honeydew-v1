@@ -17,6 +17,7 @@ import { MSym } from "@/components/msym";
 import { Wordmark } from "@/components/wordmark";
 import { useHome, useHomes } from "@/lib/hooks";
 import { useHomeContext } from "@/lib/providers/home-provider";
+import { AddHomeSheet } from "./add-home-sheet";
 
 const ITEMS = [
   { href: "/dashboard", icon: "dashboard", label: "Dashboard" },
@@ -33,6 +34,7 @@ function HomeSwitcher({ activeHomeId }: { activeHomeId: string }) {
   const router = useRouter();
   const { data: homes = [] } = useHomes();
   const { data: home } = useHome(activeHomeId);
+  const [addOpen, setAddOpen] = useState(false);
 
   async function selectHome(homeId: string) {
     if (homeId === activeHomeId) return;
@@ -45,50 +47,58 @@ function HomeSwitcher({ activeHomeId }: { activeHomeId: string }) {
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className="mb-5 flex w-full items-center gap-3 rounded-md border border-border/30 bg-card px-3 py-2 text-left shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] hover:bg-accent"
-        >
-          <div
-            className="h-8 w-8 shrink-0 rounded-md border border-border/30"
-            style={{
-              backgroundImage:
-                "repeating-linear-gradient(135deg, oklch(0.88 0.05 91) 0 6px, oklch(0.84 0.07 90) 6px 7px)",
-            }}
-          />
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-sm text-foreground">{home?.name ?? "Home"}</div>
-            <div className="truncate text-[11px] text-muted-foreground">{home?.address ?? "—"}</div>
-          </div>
-          <MSym name="unfold_more" size={14} className="text-muted-foreground" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-60">
-        {homes.map((h) => (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            className="mb-5 flex w-full items-center gap-3 rounded-md border border-border/30 bg-card px-3 py-2 text-left shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] hover:bg-accent"
+          >
+            <div
+              className="h-8 w-8 shrink-0 rounded-md border border-border/30"
+              style={{
+                backgroundImage:
+                  "repeating-linear-gradient(135deg, oklch(0.88 0.05 91) 0 6px, oklch(0.84 0.07 90) 6px 7px)",
+              }}
+            />
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm text-foreground">{home?.name ?? "Home"}</div>
+              <div className="truncate text-[11px] text-muted-foreground">
+                {home?.address ?? "—"}
+              </div>
+            </div>
+            <MSym name="unfold_more" size={14} className="text-muted-foreground" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-60">
+          {homes.map((h) => (
+            <DropdownMenuItem
+              key={h.id}
+              onSelect={(e) => {
+                e.preventDefault();
+                void selectHome(h.id);
+              }}
+              className="flex items-center gap-2"
+            >
+              <span className="flex-1 truncate">{h.name}</span>
+              {h.id === activeHomeId && <MSym name="check" size={14} className="text-primary" />}
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuSeparator />
           <DropdownMenuItem
-            key={h.id}
             onSelect={(e) => {
               e.preventDefault();
-              void selectHome(h.id);
+              setAddOpen(true);
             }}
             className="flex items-center gap-2"
           >
-            <span className="flex-1 truncate">{h.name}</span>
-            {h.id === activeHomeId && <MSym name="check" size={14} className="text-primary" />}
+            <MSym name="add" size={14} />
+            <span>Add another home</span>
           </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onSelect={() => router.push("/onboarding")}
-          className="flex items-center gap-2"
-        >
-          <MSym name="add" size={14} />
-          <span>Add home</span>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <AddHomeSheet open={addOpen} onOpenChange={setAddOpen} />
+    </>
   );
 }
 
