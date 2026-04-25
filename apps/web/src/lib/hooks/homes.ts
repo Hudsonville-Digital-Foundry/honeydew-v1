@@ -1,17 +1,27 @@
 "use client";
 
-import type { Home, HomeMember } from "@honeydew/core";
+import type { Home } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 
-export type HomeMemberWithUser = HomeMember & {
-  email: string | null;
+/**
+ * A member of an organization, surfaced in the settings members section.
+ * The shape mirrors what Better Auth's `getFullOrganization` returns, with the
+ * name/email picked off the joined user record.
+ */
+export type OrgMember = {
+  id: string;
+  userId: string;
+  role: string;
   name: string | null;
+  email: string | null;
+  createdAt: string;
 };
 
 export const homesKey = ["homes"] as const;
 export const homeKey = (homeId: string) => ["homes", homeId] as const;
-export const homeMembersKey = (homeId: string) => ["home-members", homeId] as const;
+export const orgMembersKey = (organizationId: string) =>
+  ["org-members", organizationId] as const;
 
 export function useHomes() {
   return useQuery({
@@ -24,14 +34,6 @@ export function useHome(homeId: string) {
   return useQuery({
     queryKey: homeKey(homeId),
     queryFn: () => apiClient.get<Home>(`/v1/homes/${homeId}`),
-    enabled: Boolean(homeId),
-  });
-}
-
-export function useHomeMembers(homeId: string) {
-  return useQuery({
-    queryKey: homeMembersKey(homeId),
-    queryFn: () => apiClient.get<HomeMemberWithUser[]>(`/v1/homes/${homeId}/members`),
     enabled: Boolean(homeId),
   });
 }

@@ -1,33 +1,82 @@
 "use client";
 
 import { Button } from "@honeydew/ui";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Send, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useCreateInvite, useHomeMembers, useInvites, useRevokeInvite } from "@/lib/hooks";
-import { useDb } from "@/lib/providers/home-provider";
+import { organization } from "@/lib/auth-client";
+import { useHomeContext } from "@/lib/providers/home-provider";
+
+type Member = {
+  id: string;
+  userId: string;
+  role: string;
+  user?: { id: string; email?: string | null; name?: string | null } | null;
+  createdAt: string | Date;
+};
+
+type Invitation = {
+  id: string;
+  email: string;
+  role: string;
+  status: string;
+  organizationId: string;
+};
+
+const fullOrgKey = (organizationId: string) => ["org", "full", organizationId] as const;
 
 export function MembersSection() {
-  const { homeId } = useDb();
-  const { data: invites = [] } = useInvites(homeId);
-  const { data: members = [] } = useHomeMembers(homeId);
-  const createInvite = useCreateInvite(homeId);
-  const revokeInvite = useRevokeInvite(homeId);
+  const { organizationId } = useHomeContext();
+  const qc = useQueryClient();
+
+  const { data } = useQuery({
+    queryKey: fullOrgKey(organizationId),
+    enabled: Boolean(organizationId),
+    queryFn: async () => {
+      const res = await organization.getFullOrganization({
+        query: { organizationId },
+      });
+      if (res.error) throw new Error(res.error.message ?? "Could not load household");
+      return res.data;
+    },
+  });
+
+  const members: Member[] = (data?.members as Member[] | undefined) ?? [];
+  const invitations: Invitation[] = (data?.invitations as Invitation[] | undefined) ?? [];
+  const pendingInvites = invitations.filter((i) => i.status === "pending");
 
   const [showForm, setShowForm] = useState(false);
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
-
-  const pendingInvites = invites.filter((i) => i.status === "pending");
+  const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setSubmitting(true);
     try {
-      await createInvite.mutateAsync({ email });
+      const res = await organization.inviteMember({
+        email: email.trim(),
+        role: "member",
+        organizationId,
+      });
+      if (res.error) throw new Error(res.error.message ?? "Could not send invite.");
       setEmail("");
       setShowForm(false);
+      qc.invalidateQueries({ queryKey: fullOrgKey(organizationId) });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleRevoke(invitationId: string) {
+    try {
+      await organization.cancelInvitation({ invitationId });
+      qc.invalidateQueries({ queryKey: fullOrgKey(organizationId) });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not revoke invite.");
     }
   }
 
@@ -52,14 +101,13 @@ export function MembersSection() {
       {members.length > 0 && (
         <div className="mb-4 rounded-2xl bg-card px-5 shadow-sm">
           {members.map((m) => {
-            const primary = m.name?.trim() || m.email || `User ${m.userId.slice(0, 8)}`;
-            const secondary = m.name?.trim() && m.email ? m.email : "Active member";
-            const initials = (m.name?.trim() || m.email || m.userId).slice(0, 2).toUpperCase();
+            const name = m.user?.name?.trim() ?? "";
+            const email = m.user?.email ?? "";
+            const primary = name || email || `User ${m.userId.slice(0, 8)}`;
+            const secondary = name && email ? email : "Active member";
+            const initials = (name || email || m.userId).slice(0, 2).toUpperCase();
             return (
-              <div
-                key={`${m.homeId}-${m.userId}`}
-                className="flex items-center gap-3 py-4 first:pt-5 last:pb-5"
-              >
+              <div key={m.id} className="flex items-center gap-3 py-4 first:pt-5 last:pb-5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-primary">
                   {initials}
                 </div>
@@ -99,7 +147,7 @@ export function MembersSection() {
               </span>
               <button
                 type="button"
-                onClick={() => revokeInvite.mutate(invite.id)}
+                onClick={() => handleRevoke(invite.id)}
                 className="shrink-0 text-muted opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-destructive transition-opacity"
                 aria-label={`Revoke invite for ${invite.email}`}
               >
@@ -128,7 +176,7 @@ export function MembersSection() {
               placeholder="partner@example.com"
               className="flex-1 border-0 border-b-2 border-border bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
             />
-            <Button variant="anchor" size="pill-sm" type="submit" disabled={createInvite.isPending}>
+            <Button variant="anchor" size="pill-sm" type="submit" disabled={submitting}>
               <Send className="mr-1 h-3 w-3" />
               Send
             </Button>
