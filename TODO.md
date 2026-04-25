@@ -3,7 +3,6 @@
 ## Active
 
 - [ ] Implement support for the Trefle API for plant species autocomplete: https://docs.trefle.io/
-- [ ] Mobile UX polish — sidebar drawer works but mobile experience deserves a review pass (bottom-tab nav? collapsed sidebar with icons?)
 
 ## Roadmap / future sessions
 
