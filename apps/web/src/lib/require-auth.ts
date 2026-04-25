@@ -52,9 +52,7 @@ export async function requireAuth(): Promise<AuthContext> {
   if (home && !orgIds.has(home.organizationId)) home = undefined;
 
   if (!home && ctx.defaultHomeId) {
-    home = ctx.homes.find(
-      (h) => h.id === ctx.defaultHomeId && orgIds.has(h.organizationId),
-    );
+    home = ctx.homes.find((h) => h.id === ctx.defaultHomeId && orgIds.has(h.organizationId));
   }
 
   if (!home) {

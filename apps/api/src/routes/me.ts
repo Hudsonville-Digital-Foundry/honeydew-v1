@@ -150,13 +150,10 @@ router.openapi(
     const { defaultHomeId } = c.req.valid("json");
     const db = getDb(c.env.DB);
 
-    await db
-      .insert(schema.userSettings)
-      .values({ userId, defaultHomeId })
-      .onConflictDoUpdate({
-        target: schema.userSettings.userId,
-        set: { defaultHomeId },
-      });
+    await db.insert(schema.userSettings).values({ userId, defaultHomeId }).onConflictDoUpdate({
+      target: schema.userSettings.userId,
+      set: { defaultHomeId },
+    });
 
     return c.json({ defaultHomeId });
   },

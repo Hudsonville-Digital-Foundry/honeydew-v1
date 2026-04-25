@@ -20,8 +20,7 @@ export type OrgMember = {
 
 export const homesKey = ["homes"] as const;
 export const homeKey = (homeId: string) => ["homes", homeId] as const;
-export const orgMembersKey = (organizationId: string) =>
-  ["org-members", organizationId] as const;
+export const orgMembersKey = (organizationId: string) => ["org-members", organizationId] as const;
 
 export function useHomes() {
   return useQuery({
