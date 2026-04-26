@@ -1,0 +1,417 @@
+import * as schema from "@honeydew/db";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { getDb, ser, serMany } from "../lib/db";
+import { notFound } from "../lib/errors";
+import { homeMiddleware } from "../middleware/home";
+import type { AppEnv } from "../types";
+
+const router = new OpenAPIHono<AppEnv>();
+router.use("/v1/homes/:homeId/projects", homeMiddleware);
+router.use("/v1/homes/:homeId/projects/*", homeMiddleware);
+
+const ProjectStatusEnum = z.enum(["planning", "in_progress", "on_hold", "done", "cancelled"]);
+
+const ProjectSchema = z
+  .object({
+    id: z.string(),
+    homeId: z.string(),
+    name: z.string(),
+    description: z.string().nullable(),
+    status: ProjectStatusEnum,
+    startDate: z.string().nullable(),
+    targetDate: z.string().nullable(),
+    completedAt: z.string().nullable(),
+    notes: z.string().nullable(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .openapi("Project");
+
+const PhaseSchema = z
+  .object({
+    id: z.string(),
+    projectId: z.string(),
+    name: z.string(),
+    position: z.number().int(),
+    status: z.enum(["pending", "in_progress", "done"]),
+    budgetCents: z.number().int().nullable(),
+    spentOverrideCents: z.number().int().nullable(),
+    startedAt: z.string().nullable(),
+    completedAt: z.string().nullable(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .openapi("ProjectPhase");
+
+const ExpenseSchema = z
+  .object({
+    id: z.string(),
+    projectId: z.string(),
+    phaseId: z.string().nullable(),
+    amountCents: z.number().int(),
+    occurredAt: z.string(),
+    description: z.string(),
+    contractorId: z.string().nullable(),
+    documentId: z.string().nullable(),
+    createdAt: z.string(),
+  })
+  .openapi("ProjectExpense");
+
+const LinkSchema = z
+  .object({
+    id: z.string(),
+    projectId: z.string(),
+    phaseId: z.string().nullable(),
+    entityType: z.enum(["task", "contractor", "document"]),
+    entityId: z.string(),
+    createdAt: z.string(),
+  })
+  .openapi("ProjectLink");
+
+const ProjectSummarySchema = z
+  .object({
+    project: ProjectSchema,
+    phaseCount: z.number().int(),
+    currentPhase: z
+      .object({
+        id: z.string(),
+        name: z.string(),
+      })
+      .nullable(),
+    budgetCents: z.number().int(),
+    spentCents: z.number().int(),
+    linkCounts: z.object({
+      task: z.number().int(),
+      contractor: z.number().int(),
+      document: z.number().int(),
+    }),
+  })
+  .openapi("ProjectSummary");
+
+const ProjectFullSchema = z
+  .object({
+    project: ProjectSchema,
+    phases: z.array(PhaseSchema.extend({ spentCents: z.number().int() })),
+    expenses: z.array(ExpenseSchema),
+    links: z.array(LinkSchema),
+  })
+  .openapi("ProjectFull");
+
+const CreateSchema = z.object({
+  name: z.string().min(1).max(200),
+  description: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  initialPhases: z.array(z.string().min(1).max(200)).optional(),
+});
+
+const UpdateSchema = z.object({
+  name: z.string().min(1).max(200).optional(),
+  description: z
+    .string()
+    .max(5000)
+    .nullable()
+    .optional(),
+  status: ProjectStatusEnum.optional(),
+  startDate: z.string().nullable().optional(),
+  targetDate: z.string().nullable().optional(),
+  notes: z.string().max(10000).nullable().optional(),
+});
+
+const HomeIdParams = z.object({ homeId: z.string() });
+const HomeIdWithIdParams = z.object({ homeId: z.string(), id: z.string() });
+
+// ─── List ───────────────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/projects",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(ProjectSummarySchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+    },
+  }),
+  async (c) => {
+    const { homeId } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+
+    const rows = await db
+      .select()
+      .from(schema.projects)
+      .where(eq(schema.projects.homeId, homeId))
+      .orderBy(desc(schema.projects.updatedAt));
+
+    if (rows.length === 0) return c.json([]);
+
+    const ids = rows.map((r) => r.id);
+
+    const allPhases = await db
+      .select()
+      .from(schema.projectPhases)
+      .where(sql`${schema.projectPhases.projectId} in ${ids}`)
+      .orderBy(asc(schema.projectPhases.position));
+
+    const allExpenses = await db
+      .select()
+      .from(schema.projectExpenses)
+      .where(sql`${schema.projectExpenses.projectId} in ${ids}`);
+
+    const allLinks = await db
+      .select()
+      .from(schema.projectLinks)
+      .where(sql`${schema.projectLinks.projectId} in ${ids}`);
+
+    const summaries = rows.map((p) => {
+      const phases = allPhases.filter((ph) => ph.projectId === p.id);
+      const expenses = allExpenses.filter((e) => e.projectId === p.id);
+      const links = allLinks.filter((l) => l.projectId === p.id);
+
+      const budgetCents = phases.reduce((s, ph) => s + (ph.budgetCents ?? 0), 0);
+      const spentCents = phases.reduce((s, ph) => {
+        const phExp = expenses.filter((e) => e.phaseId === ph.id);
+        return (
+          s +
+          (phExp.length > 0
+            ? phExp.reduce((a, e) => a + e.amountCents, 0)
+            : (ph.spentOverrideCents ?? 0))
+        );
+      }, 0);
+
+      const currentPhase =
+        phases.find((ph) => ph.status === "in_progress") ??
+        phases.find((ph) => ph.status === "pending") ??
+        null;
+
+      return {
+        project: ser(p),
+        phaseCount: phases.length,
+        currentPhase: currentPhase ? { id: currentPhase.id, name: currentPhase.name } : null,
+        budgetCents,
+        spentCents,
+        linkCounts: {
+          task: links.filter((l) => l.entityType === "task").length,
+          contractor: links.filter((l) => l.entityType === "contractor").length,
+          document: links.filter((l) => l.entityType === "document").length,
+        },
+      };
+    });
+
+    return c.json(summaries);
+  },
+);
+
+// ─── Create ─────────────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/homes/{homeId}/projects",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: HomeIdParams,
+      body: { content: { "application/json": { schema: CreateSchema } } },
+    },
+    responses: {
+      201: {
+        content: { "application/json": { schema: ProjectSchema } },
+        description: "Created",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      422: { description: "Validation error" },
+    },
+  }),
+  async (c) => {
+    const { homeId } = c.req.valid("param");
+    const body = c.req.valid("json");
+    const db = getDb(c.env.DB);
+
+    const [project] = await db
+      .insert(schema.projects)
+      .values({
+        homeId,
+        name: body.name,
+        description: body.description ?? null,
+      })
+      .returning();
+
+    if (!project) throw new Error("insert failed");
+
+    if (body.initialPhases && body.initialPhases.length > 0) {
+      await db.insert(schema.projectPhases).values(
+        body.initialPhases.map((name, i) => ({
+          projectId: project.id,
+          name,
+          position: i,
+        })),
+      );
+    }
+
+    return c.json(ser(project), 201);
+  },
+);
+
+// ─── Get full ────────────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/projects/{id}",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdWithIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: ProjectFullSchema } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+
+    const [project] = await db
+      .select()
+      .from(schema.projects)
+      .where(and(eq(schema.projects.id, id), eq(schema.projects.homeId, homeId)))
+      .limit(1);
+
+    if (!project) throw notFound("Project");
+
+    const phases = await db
+      .select()
+      .from(schema.projectPhases)
+      .where(eq(schema.projectPhases.projectId, id))
+      .orderBy(asc(schema.projectPhases.position));
+
+    const expenses = await db
+      .select()
+      .from(schema.projectExpenses)
+      .where(eq(schema.projectExpenses.projectId, id))
+      .orderBy(desc(schema.projectExpenses.occurredAt));
+
+    const links = await db
+      .select()
+      .from(schema.projectLinks)
+      .where(eq(schema.projectLinks.projectId, id));
+
+    const phasesWithSpent = phases.map((ph) => {
+      const phaseExpenses = expenses.filter((e) => e.phaseId === ph.id);
+      const spentCents =
+        phaseExpenses.length > 0
+          ? phaseExpenses.reduce((s, e) => s + e.amountCents, 0)
+          : (ph.spentOverrideCents ?? 0);
+      return { ...ser(ph), spentCents };
+    });
+
+    return c.json({
+      project: ser(project),
+      phases: phasesWithSpent,
+      expenses: serMany(expenses),
+      links: serMany(links),
+    });
+  },
+);
+
+// ─── Patch ───────────────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "patch",
+    path: "/v1/homes/{homeId}/projects/{id}",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: HomeIdWithIdParams,
+      body: { content: { "application/json": { schema: UpdateSchema } } },
+    },
+    responses: {
+      200: {
+        content: { "application/json": { schema: ProjectSchema } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+      422: { description: "Validation error" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    const body = c.req.valid("json");
+    const db = getDb(c.env.DB);
+
+    const updates: Record<string, unknown> = { ...body };
+
+    if (body.startDate !== undefined) {
+      updates.startDate = body.startDate ? new Date(body.startDate) : null;
+    }
+    if (body.targetDate !== undefined) {
+      updates.targetDate = body.targetDate ? new Date(body.targetDate) : null;
+    }
+    if (body.status === "done") {
+      updates.completedAt = new Date();
+    } else if (body.status !== undefined) {
+      updates.completedAt = null;
+    }
+
+    const [updated] = await db
+      .update(schema.projects)
+      .set(updates)
+      .where(and(eq(schema.projects.id, id), eq(schema.projects.homeId, homeId)))
+      .returning();
+
+    if (!updated) throw notFound("Project");
+
+    return c.json(ser(updated));
+  },
+);
+
+// ─── Delete ──────────────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "delete",
+    path: "/v1/homes/{homeId}/projects/{id}",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdWithIdParams },
+    responses: {
+      204: { description: "Deleted" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+
+    const [deleted] = await db
+      .delete(schema.projects)
+      .where(and(eq(schema.projects.id, id), eq(schema.projects.homeId, homeId)))
+      .returning();
+
+    if (!deleted) throw notFound("Project");
+
+    return c.body(null, 204);
+  },
+);
+
+export default router;
