@@ -14,7 +14,8 @@
       "cwd": "apps/api",
       "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "dev"],
-      "port": 8787
+      "port": 8787,
+      "path": "/docs"
     },
     {
       "name": "notifications-dev",
@@ -22,13 +23,6 @@
       "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "dev"],
       "port": 8788
-    },
-    {
-      "name": "drizzle-studio",
-      "cwd": "packages/db",
-      "runtimeExecutable": "bun",
-      "runtimeArgs": ["run", "db:studio"],
-      "port": 4983
     }
   ]
 }
