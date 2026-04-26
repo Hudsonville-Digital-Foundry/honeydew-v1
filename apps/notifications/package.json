@@ -12,6 +12,7 @@
   "dependencies": {
     "@honeydew/core": "workspace:*",
     "@honeydew/db": "workspace:*",
+    "@honeydew/email": "workspace:*",
     "drizzle-orm": "^0.45.2",
     "hono": "^4.7.0"
   },

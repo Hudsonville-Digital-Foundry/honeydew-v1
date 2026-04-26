@@ -5,6 +5,8 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { bearer, magicLink, organization } from "better-auth/plugins";
 import { drizzle } from "drizzle-orm/d1";
 
+import type { EmailService } from "./types";
+
 const PROD_BASE_URL = "https://api.honeydewdone.app";
 const PROD_WEB_ORIGIN = "https://honeydewdone.app";
 const PROD_COOKIE_DOMAIN = ".honeydewdone.app";
@@ -22,6 +24,12 @@ export type AuthEnv = {
    * is always trusted for local dev.
    */
   WEB_ORIGIN?: string;
+  /**
+   * Service binding to the notifications worker. Optional so the back-compat
+   * `createAuth(D1Database)` callers still work — when missing, magic-link and
+   * invitation emails fall back to console logging.
+   */
+  EMAIL_SERVICE?: Fetcher & EmailService;
 };
 
 /**
@@ -38,6 +46,7 @@ export function createAuth(env: AuthEnv | D1Database) {
   const baseURL = resolved.BETTER_AUTH_URL ?? PROD_BASE_URL;
   const webOrigin = resolved.WEB_ORIGIN ?? PROD_WEB_ORIGIN;
   const isProd = baseURL === PROD_BASE_URL;
+  const emailService = resolved.EMAIL_SERVICE;
 
   const db = drizzle(resolved.DB, { schema });
 
@@ -54,16 +63,34 @@ export function createAuth(env: AuthEnv | D1Database) {
       bearer(),
       magicLink({
         sendMagicLink: async ({ email, url }) => {
-          // Notifications worker owns actual email delivery.
-          // This is a no-op stub; the magic-link URL is logged for dev.
-          console.log(`[auth] magic link for ${email}: ${url}`);
+          if (!emailService) {
+            console.log(`[auth] magic link for ${email}: ${url}`);
+            return;
+          }
+          await emailService.sendMagicLink({ email, url });
         },
       }),
       organization({
         allowUserToCreateOrganization: true,
         sendInvitationEmail: async (data) => {
-          // TODO: route through the notifications worker / SendGrid.
-          console.log(`[auth] org invitation for ${data.email}: ${data.id}`);
+          const inviteUrl = `${webOrigin}/accept-invitation/${data.id}`;
+          if (!emailService) {
+            console.log(`[auth] org invitation for ${data.email}: ${inviteUrl}`);
+            return;
+          }
+          const inviter = data.inviter.user;
+          await emailService.sendOrgInvitation({
+            to: data.email,
+            inviterName: inviter.name ?? inviter.email,
+            inviterEmail: inviter.email,
+            organizationName: data.organization.name,
+            inviteUrl,
+            expiresAt:
+              data.invitation.expiresAt instanceof Date
+                ? data.invitation.expiresAt.toISOString()
+                : (data.invitation.expiresAt as string | undefined),
+            role: data.role,
+          });
         },
       }),
       apiKey(),

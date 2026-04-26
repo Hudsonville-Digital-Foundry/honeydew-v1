@@ -1,6 +1,7 @@
 export type Env = {
   DB: D1Database;
-  SENDGRID_API_KEY: string;
+  EMAIL: SendEmail;
+  LOCAL_INBOX?: string;
 };
 
 export type HomeDigest = {
@@ -17,4 +18,37 @@ export type HomeDigest = {
     documentCount: number;
   };
   seasonalTasks: { title: string; description: string }[];
+};
+
+export type SendEmailInput = {
+  to: string | { email: string; name?: string };
+  subject: string;
+  html: string;
+  text: string;
+  from?: string | { email: string; name?: string };
+  replyTo?: string;
+};
+
+export type SendMagicLinkInput = {
+  email: string;
+  url: string;
+  expiresIn?: string;
+};
+
+export type SendOrgInvitationInput = {
+  to: string;
+  inviterName: string;
+  inviterEmail: string;
+  organizationName: string;
+  inviteUrl: string;
+  expiresAt?: string;
+  role?: string;
+};
+
+export type SendDigestRunResult = {
+  homesProcessed: number;
+  homesSkipped: number;
+  emailsSent: number;
+  errors: string[];
+  timestamp: string;
 };

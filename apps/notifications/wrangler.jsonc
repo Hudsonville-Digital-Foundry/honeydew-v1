@@ -17,6 +17,13 @@
     }
   ],
 
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["noreply@honeydewdone.app"]
+    }
+  ],
+
   "triggers": {
     "crons": ["0 8 * * 1"]
   },

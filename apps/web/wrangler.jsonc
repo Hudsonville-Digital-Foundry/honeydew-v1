@@ -16,6 +16,11 @@
     {
       "binding": "API",
       "service": "honeydew-api"
+    },
+    {
+      "binding": "EMAIL_SERVICE",
+      "service": "honeydew-notifications",
+      "entrypoint": "NotificationsService"
     }
   ],
   "routes": [

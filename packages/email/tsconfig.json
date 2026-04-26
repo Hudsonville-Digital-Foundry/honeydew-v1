@@ -1,0 +1,12 @@
+{
+  "extends": "@honeydew/tsconfig/library.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM"],
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "rootDir": "./src"
+  },
+  "include": ["src"]
+}
