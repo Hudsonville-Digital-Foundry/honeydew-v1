@@ -214,3 +214,34 @@ export type ProjectPhaseStatus = (typeof PROJECT_PHASE_STATUSES)[number];
 
 export const PROJECT_LINK_ENTITY_TYPES = ["task", "contractor", "document"] as const;
 export type ProjectLinkEntityType = (typeof PROJECT_LINK_ENTITY_TYPES)[number];
+
+// ─── Notifications ───────────────────────────────────────────────────────
+
+export const NOTIFICATION_CATEGORIES = [
+  "task_due",
+  "maintenance_due",
+  "invitation",
+  "weekly_digest",
+  "member_activity",
+] as const;
+export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
+
+// SMS lands here when ready — adding it requires a sender + UI label, no
+// schema migration.
+export const NOTIFICATION_CHANNELS = ["in_app", "push", "email"] as const;
+export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
+
+/**
+ * Default channel state for a fresh user, per category. Read by the
+ * notifications worker when no row exists in notification_preferences.
+ */
+export const NOTIFICATION_DEFAULTS: Record<
+  NotificationCategory,
+  Record<NotificationChannel, boolean>
+> = {
+  task_due: { in_app: true, push: true, email: false },
+  maintenance_due: { in_app: true, push: true, email: false },
+  invitation: { in_app: true, push: false, email: true },
+  weekly_digest: { in_app: true, push: false, email: true },
+  member_activity: { in_app: true, push: false, email: false },
+};
