@@ -1,4 +1,5 @@
 import type { Home } from "@honeydew/core";
+import { Toaster } from "@honeydew/ui";
 import { ApiError } from "@/lib/api/errors";
 import { serverApi } from "@/lib/api/server";
 import { HomeProvider } from "@/lib/providers/home-provider";
@@ -32,6 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         precedence="default"
       />
       <AppShell>{children}</AppShell>
+      <Toaster richColors position="bottom-right" />
     </HomeProvider>
   );
 }
