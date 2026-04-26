@@ -22,7 +22,8 @@
       "cwd": "apps/notifications",
       "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "dev"],
-      "port": 8788
+      "port": 8788,
+      "path": "/__inbox"
     },
     {
       "name": "drizzle-studio",

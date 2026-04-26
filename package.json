@@ -14,7 +14,8 @@
     "dev": "turbo run dev",
     "format": "biome format --fix .",
     "lint": "turbo run lint",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "email:dev": "bun --cwd packages/email run email:dev"
   },
   "workspaces": [
     "apps/*",

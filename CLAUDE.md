@@ -55,13 +55,15 @@ bun dev                           # → http://localhost:3000
 
 `apps/web/.env.local` and `apps/api/.dev.vars` are gitignored. Both default to production URLs if unset, so deploys keep working without any env config — local overrides only matter on your machine.
 
-The notifications worker is only needed when testing the digest:
+The notifications worker hosts the email service. Run it locally if you're testing magic-link / invitation emails or the weekly digest cron:
 
 ```bash
 cd apps/notifications
 bun dev                                                  # → http://localhost:8788
 bunx wrangler dev --test-scheduled                       # to trigger the cron
 ```
+
+Locally-sent emails are written to `apps/notifications/.wrangler/state/v3/local-mail/` as `.eml` files (see the Email section below).
 
 ## Architecture
 
@@ -73,11 +75,12 @@ bunx wrangler dev --test-scheduled                       # to trigger the cron
 apps/
   web/               # Next.js (App Router) — marketing site + authenticated dashboard
   api/               # Hono on Cloudflare Workers — REST API + Better Auth handler
-  notifications/    # Cloudflare Worker — weekly digest email cron
+  notifications/    # Cloudflare Worker — email service (magic links, invites, digest cron)
 
 packages/
   core/              # Shared types, enums, domain logic, scheduling utils
   db/                # Drizzle ORM (SQLite/D1) schema + migrations
+  email/             # React Email templates + renderer (HTML + plaintext)
   ui/                # Shared React components, shadcn/ui, Tailwind theme
   tsconfig/          # Shared TypeScript configurations
 ```
@@ -168,8 +171,45 @@ bunx wrangler d1 migrations apply honeydew-db --remote
 |---|---|
 | **Workers (api)** | Hono REST API + Better Auth handler at `api.honeydewdone.app` |
 | **Workers (web)** | Next.js via OpenNext at `honeydewdone.app` |
-| **Workers (notifications)** | Weekly digest cron, reads D1 directly |
-| **Service binding** | web → api (`env.API.fetch(...)`) — no public api calls from server components |
+| **Workers (notifications)** | Email service (RPC entrypoint `NotificationsService`) + weekly digest cron |
+| **Service binding** | web → api (`env.API.fetch(...)`); api & web → notifications (`env.EMAIL_SERVICE.sendMagicLink(...)` etc.) |
+| **Email** | Cloudflare Email Service (`send_email` binding `EMAIL` on notifications) — see Email section |
 | **D1** | Authoritative SQLite database (single `honeydew-db` shared across workers) |
 | **R2** | File storage for documents (bound to api as `FILES`) |
 | **Cron Triggers** | Weekly digest in notifications worker (Mon 8am UTC) |
+
+### Email
+
+All email goes through the **notifications worker** via Cloudflare's Email Service (`send_email` binding `EMAIL`). Other workers reach it through a service binding to the `NotificationsService` `WorkerEntrypoint` class:
+
+```ts
+await env.EMAIL_SERVICE.sendMagicLink({ email, url });
+await env.EMAIL_SERVICE.sendOrgInvitation({ to, inviterName, inviterEmail, organizationName, inviteUrl, expiresAt, role });
+await env.EMAIL_SERVICE.sendWeeklyDigest();
+await env.EMAIL_SERVICE.sendEmail({ to, subject, html, text });
+```
+
+Templates live in `packages/email/src/templates/` (React Email). The `renderEmail(name, props)` helper returns `{ subject, html, text }` — HTML via `@react-email/render`, plaintext via the same helper with `{ plainText: true }`.
+
+Sender for all transactional mail is `noreply@honeydewdone.app` (enforced by `allowed_sender_addresses` in `apps/notifications/wrangler.jsonc`).
+
+#### Local dev
+
+`wrangler dev` simulates the `send_email` binding — emails are **not** delivered. They're logged to the worker's stdout and saved as `.eml` files under `apps/notifications/.wrangler/state/v3/local-mail/`. Open the files in any mail client (or `cat` them) to inspect rendered HTML, plaintext, and headers.
+
+To preview templates in a browser while developing:
+
+```bash
+cd packages/email
+bun email:dev      # → http://localhost:3001
+```
+
+#### Manual production setup
+
+Before production sends work you must, in the Cloudflare dashboard:
+
+1. Verify the `honeydewdone.app` domain under Email → Email Routing → Email Workers (or "Send Email").
+2. Add the DKIM/SPF DNS records Cloudflare generates.
+3. Confirm Email Sending is enabled for the account (currently a beta feature on the Workers Paid plan).
+
+No worker secrets are required — the binding handles auth.
