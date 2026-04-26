@@ -17,7 +17,7 @@ Wire up a complete notifications system: an in-app inbox attached to the topbar 
 
 ## Categories
 
-Five event categories ship in v1. Each has three independent channel toggles (in-app / push / email).
+Five event categories ship in v1. Each has independent channel toggles. SMS is planned for a later release and the data model treats channels as an open enum, so adding it later is additive.
 
 | Category | Trigger source | Default channels |
 |---|---|---|
@@ -27,7 +27,7 @@ Five event categories ship in v1. Each has three independent channel toggles (in
 | `weekly_digest` | Existing Mon 8am cron in notifications worker | in-app + email |
 | `member_activity` | Another household member adds/completes a task, maintenance item, project, etc. | in-app |
 
-Push and email are always opt-in per category (defaults above are what a fresh user gets). In-app is on by default for all categories.
+Channels in v1: `in_app`, `push`, `email`. Reserved for the future: `sms`. In-app is on by default for all categories; other channels are opt-in.
 
 ## Architecture
 
@@ -79,14 +79,17 @@ notifications {
 
 // indexes: (userId, createdAt desc), (userId, readAt) for unread count
 
-// One row per (user, category) — written lazily on first preference change
+// One row per (user, category, channel) — written lazily on first explicit toggle.
+// Channel is a string enum: in_app | push | email | (future: sms).
+// This long-form keeps the schema additive when new channels arrive — no ALTER
+// TABLE, no backfill, just a new enum value and a new sender.
 notification_preferences {
   userId: text FK user.id cascade
   category: text enum
-  inApp: integer boolean default 1
-  push: integer boolean default 0   // category defaults are applied in code, not in schema
-  email: integer boolean default 0
-  PRIMARY KEY (userId, category)
+  channel: text enum                          // in_app | push | email | sms
+  enabled: integer boolean
+  updatedAt: integer timestamp
+  PRIMARY KEY (userId, category, channel)
 }
 
 // One row per browser/device subscription
@@ -102,7 +105,9 @@ push_subscriptions {
 }
 ```
 
-When reading preferences we fall back to category defaults if no row exists. This keeps the table small and lets us tune defaults without backfills.
+When reading preferences we fall back to category × channel defaults defined in code if no row exists. This keeps the table small, lets us tune defaults without backfills, and means adding `sms` later is a code change with zero schema migration.
+
+A second future-facing piece: a user's contact endpoints for push-style channels live in their own tables, never as columns on `user`. We have `push_subscriptions` now; an analogous `sms_contacts { userId, phoneE164, verifiedAt, ... }` will land alongside SMS. The `user` table stays clean.
 
 ## API (apps/api)
 
@@ -113,8 +118,8 @@ New router at `apps/api/src/routes/notifications.ts`:
 - `POST /v1/notifications/:id/read` — mark single read
 - `POST /v1/notifications/read-all` — mark all current user's notifications read
 - `DELETE /v1/notifications/:id` — dismiss single
-- `GET /v1/notifications/preferences` — returns full matrix (category × channel) with defaults applied
-- `PUT /v1/notifications/preferences` — body: `{ category, channel, enabled }` — upserts a single cell
+- `GET /v1/notifications/preferences` — returns the full matrix (category × channel) with defaults applied. Response shape is `{ categories: [{ category, channels: { in_app, push, email } }] }` keyed by channel name so adding a channel just adds a key — no client breaking change.
+- `PUT /v1/notifications/preferences` — body: `{ category, channel, enabled }` — upserts a single cell. `channel` validated against the channel enum.
 - `GET /v1/notifications/push/vapid-public-key` — returns the VAPID public key (the web app needs it to subscribe)
 - `POST /v1/notifications/push/subscribe` — body: `{ endpoint, p256dh, auth, userAgent? }` — upserts by endpoint
 - `DELETE /v1/notifications/push/subscriptions/:id` — remove a device
@@ -138,15 +143,33 @@ async enqueue(input: {
   // the api passes pre-rendered email content; otherwise the worker generates a
   // generic email from title/body.
   email?: { subject: string; html: string; text: string };
-}): Promise<{ inApp: boolean; push: { sent: number; failed: number }; email: boolean }>
+  // Optional channel-specific payload overrides. Forward-compatible — adding a
+  // new channel doesn't change this shape, just adds a permitted key.
+  channelOverrides?: Partial<Record<Channel, unknown>>;
+}): Promise<{ channel: Channel; ok: boolean; attempted: number; succeeded: number; failed: number }[]>
 ```
 
-The worker:
+The worker resolves preferences once, then dispatches to a registry of channel senders:
 
-1. Loads the user's preferences for `category` (with defaults applied).
-2. If `inApp` enabled → insert into `notifications` table.
-3. If `push` enabled → load all `push_subscriptions` for the user, send Web Push to each via `web-push` npm package. On 404/410 from push endpoint, delete the subscription.
-4. If `email` enabled → either send the provided `input.email` payload, or render a generic notification template from title/body, then send via the existing `EMAIL` send_email binding.
+```ts
+type ChannelSender = (ctx: SenderCtx) => Promise<SenderResult>;
+const senders: Record<Channel, ChannelSender> = {
+  in_app: sendInApp,
+  push: sendPush,
+  email: sendEmail,
+  // sms: sendSms,  ← lands here later, no other call sites change
+};
+```
+
+Each sender is fully self-contained (its own file under `apps/notifications/src/channels/`), receives the resolved input + recipient + env, and returns `{ ok, attempted, succeeded, failed, errors }`. The dispatcher iterates the user's enabled channels and aggregates results.
+
+Per-channel behavior in v1:
+
+1. `in_app` → insert into `notifications` table.
+2. `push` → load all `push_subscriptions` for the user, send Web Push to each via `web-push`. On 404/410 → delete the subscription.
+3. `email` → either send the provided `input.email` payload, or render a generic notification template from title/body, then send via the existing `EMAIL` send_email binding.
+
+The `enqueue` input also accepts a forward-compatible `channelOverrides?: Partial<Record<Channel, ChannelPayload>>` so callers who have a richer payload for a specific channel (e.g., a custom SMS body — texts have a 160-char tax) can supply it without polluting the base payload.
 
 Web Push send uses VAPID with keys stored as worker secrets:
 - `VAPID_PUBLIC_KEY` (also exposed via api endpoint to web)
@@ -205,9 +228,10 @@ Replace the inert button with `<NotificationsBell />`:
 ### Settings page
 
 New route `apps/web/src/app/(app)/settings/notifications/page.tsx`:
-- Section per category, three switches per row (in-app / push / email)
+- Section per category, one switch per channel per row. The row renders by mapping over the channels enum, so when SMS lands the column appears automatically once we ship the sender + the schema enum value.
 - A "This device" section listing the current device's push subscription with an enable / disable toggle. Enabling triggers the SW registration + permission prompt + subscribe flow; disabling unsubscribes and deletes the row.
 - A "Other devices" list shows the user's other registered subscriptions (truncated user-agent + created date) with a remove button each.
+- Layout reserves a "Phone" section placeholder that is hidden in v1 but slots into the same page when SMS arrives — no redesign needed.
 
 A "Notifications" link is added to the existing settings page.
 
@@ -287,3 +311,19 @@ No automated tests in this repo. Manual checklist:
 ## Open question
 
 The binding rename (`EMAIL_SERVICE` → `NOTIFICATIONS`) touches every callsite and is not strictly necessary — we could leave the binding name and just add new methods. Tradeoff: rename now and pay the small refactor cost, or live with a misleading name forever. **Decision: rename now**, since the worker is no longer email-only.
+
+## Forward compatibility for SMS
+
+A short audit of "would adding SMS later break anything we're shipping now?":
+
+- **Schema:** `notification_preferences` is keyed by `(userId, category, channel)`. Adding `sms` is a new enum value — no migration. A new `sms_contacts` table lands alongside SMS; `user` stays clean.
+- **Channel enum:** defined in `packages/core` as `type Channel = "in_app" | "push" | "email"`. Adding `"sms"` is a one-line change.
+- **API:** `/v1/notifications/preferences` returns channels keyed by name in a record, not as fixed columns. New channel = new key, no client breakage. A `POST /v1/notifications/sms/verify` and `POST /v1/notifications/sms/contacts` will land alongside SMS.
+- **Worker dispatch:** sender registry is `Record<Channel, ChannelSender>`. New channel = new file in `apps/notifications/src/channels/`, register it, done. The dispatcher is channel-agnostic.
+- **Templates:** the `enqueue` payload accepts `channelOverrides` so SMS-specific 160-char copy doesn't bleed into other channels.
+- **UI:** preferences UI maps over the channel enum — SMS column shows up automatically. Settings page already reserves a hidden "Phone" section.
+- **Compliance:** SMS will need explicit double opt-in (TCPA), STOP keyword handling, and per-region carrier registration (10DLC in the US). None of that affects the v1 design but is a real cost when SMS lands. Calling it out here so future-us doesn't forget.
+
+What we are *not* doing (and the consequences):
+- We are not abstracting the send mechanism behind a queue (e.g., Cloudflare Queues). For SMS, where carrier rate limits matter, we may want to. The dispatch boundary is the right place to add a queue later — the api keeps calling `enqueue`; the worker decides whether to send inline or enqueue.
+- We are not modeling per-channel delivery state (sent/failed/bounced/clicked) in v1. Adding it later is additive (`notification_deliveries` table), not destructive.
