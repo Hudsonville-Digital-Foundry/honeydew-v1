@@ -14,6 +14,7 @@ import inventoryRouter from "./routes/inventory";
 import maintenanceRouter from "./routes/maintenance";
 import meRouter from "./routes/me";
 import networkRouter from "./routes/network";
+import notificationsRouter from "./routes/notifications";
 import panelsRouter from "./routes/panels";
 import plantsRouter from "./routes/plants";
 import projectsRouter from "./routes/projects";
@@ -63,6 +64,7 @@ app.route("/", networkRouter);
 app.route("/", avRouter);
 app.route("/", controlRouter);
 app.route("/", projectsRouter);
+app.route("/", notificationsRouter);
 
 // OpenAPI spec + Scalar docs UI
 app.doc("/openapi.json", {
