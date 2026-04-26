@@ -3,6 +3,7 @@
 import { EmptyState, PageHeader, RowListSkeleton } from "@honeydew/ui";
 import { useInventoryItems, useRooms } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
+import { ScopedSearch } from "@/components/search/scoped-search";
 import { AddItemSheet } from "./_components/add-item-sheet";
 import { InventoryRow } from "./_components/inventory-row";
 
@@ -44,7 +45,12 @@ export default function InventoryPage() {
             ? "Nothing tracked yet"
             : `${items.length} ${items.length === 1 ? "item" : "items"} in the home`
         }
-        actions={<AddItemSheet />}
+        actions={
+          <>
+            <ScopedSearch type="inventory" placeholder="Search inventory…" className="w-64" />
+            <AddItemSheet />
+          </>
+        }
       />
 
       {isLoading && <RowListSkeleton />}
