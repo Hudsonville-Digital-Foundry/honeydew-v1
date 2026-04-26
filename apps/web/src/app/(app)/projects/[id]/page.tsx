@@ -1,12 +1,15 @@
 "use client";
 
+import type { ProjectExpense } from "@honeydew/core";
 import { Button, PageHeader } from "@honeydew/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useProject } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
+import { PhasePanel } from "./_components/phase-panel";
 import { PhaseTimeline } from "./_components/phase-timeline";
+import { ProjectNotes } from "./_components/project-notes";
 import { ProjectStatusPill } from "./_components/project-status-pill";
 
 export default function ProjectDetailPage() {
@@ -20,6 +23,17 @@ export default function ProjectDetailPage() {
     phases.find((ph) => ph.status === "in_progress")?.id ?? phases[0]?.id ?? null;
   const [selectedPhaseId, setSelectedPhaseId] = useState<string | null>(null);
   const activePhaseId = selectedPhaseId ?? initialPhaseId;
+
+  const [expenseSheet, setExpenseSheet] = useState<
+    { mode: "create" } | { mode: "edit"; expense: ProjectExpense } | null
+  >(null);
+  const [editPhaseId, setEditPhaseId] = useState<string | null>(null);
+
+  // Suppress unused-variable lints for state plumbed in later tasks
+  void expenseSheet;
+  void setExpenseSheet;
+  void editPhaseId;
+  void setEditPhaseId;
 
   if (isLoading || !data) {
     return (
@@ -37,6 +51,7 @@ export default function ProjectDetailPage() {
   }
 
   const { project } = data;
+  const activePhase = activePhaseId ? phases.find((p) => p.id === activePhaseId) : null;
 
   return (
     <div>
@@ -62,10 +77,20 @@ export default function ProjectDetailPage() {
         />
       </section>
 
-      <section className="mb-8 rounded-2xl bg-card p-6 shadow-sm">
-        <p className="text-sm text-muted-foreground">
-          {activePhaseId ? `Selected phase: ${activePhaseId}` : "Select a phase above."}
-        </p>
+      {activePhase && (
+        <section className="mb-8 rounded-2xl bg-card p-6 shadow-sm">
+          <PhasePanel
+            phase={activePhase}
+            expenses={data.expenses}
+            onAddExpense={() => setExpenseSheet({ mode: "create" })}
+            onEditExpense={(e) => setExpenseSheet({ mode: "edit", expense: e })}
+            onEditPhase={() => setEditPhaseId(activePhase.id)}
+          />
+        </section>
+      )}
+
+      <section className="mb-8">
+        <ProjectNotes projectId={project.id} initialNotes={project.notes} />
       </section>
     </div>
   );
