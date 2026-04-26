@@ -7,14 +7,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@honeydew/ui";
-import { useState } from "react";
 import { MSym } from "@/components/msym";
 import { useHome } from "@/lib/hooks";
 import { useHomeContext } from "@/lib/providers/home-provider";
-import { AddContractorSheet } from "../contractors/_components/add-contractor-sheet";
-import { AddItemSheet as AddInventoryItemSheet } from "../inventory/_components/add-item-sheet";
-import { AddItemSheet as AddMaintenanceItemSheet } from "../maintenance/_components/add-item-sheet";
-import { AddTaskSheet } from "../tasks/_components/add-task-sheet";
+import { type CaptureKind, useSheetTrigger } from "./sheet-trigger-provider";
 
 function computeInitials(name: string | null, email: string): string {
   const source = name ?? email;
@@ -25,8 +21,6 @@ function computeInitials(name: string | null, email: string): string {
   const initials = parts.map((p) => p[0]?.toUpperCase() ?? "").join("");
   return initials || "?";
 }
-
-type CaptureKind = "task" | "maintenance" | "inventory" | "contractor";
 
 const CAPTURE_OPTIONS: { kind: CaptureKind; icon: string; label: string }[] = [
   { kind: "task", icon: "checklist", label: "Add a chore" },
@@ -40,7 +34,7 @@ export function AppTopbar() {
   const { data: home } = useHome(homeId);
   const weekday = new Date().toLocaleDateString("en-US", { weekday: "long" });
   const initials = computeInitials(userName, userEmail);
-  const [capture, setCapture] = useState<CaptureKind | null>(null);
+  const { openSheet } = useSheetTrigger();
 
   return (
     <>
@@ -87,7 +81,7 @@ export function AppTopbar() {
                   key={opt.kind}
                   onSelect={(e) => {
                     e.preventDefault();
-                    setCapture(opt.kind);
+                    openSheet(opt.kind);
                   }}
                   className="flex min-h-[44px] items-center gap-3"
                 >
@@ -103,26 +97,6 @@ export function AppTopbar() {
         </div>
       </div>
 
-      <AddTaskSheet
-        open={capture === "task"}
-        onOpenChange={(open) => !open && setCapture(null)}
-        hideTrigger
-      />
-      <AddMaintenanceItemSheet
-        open={capture === "maintenance"}
-        onOpenChange={(open) => !open && setCapture(null)}
-        hideTrigger
-      />
-      <AddInventoryItemSheet
-        open={capture === "inventory"}
-        onOpenChange={(open) => !open && setCapture(null)}
-        hideTrigger
-      />
-      <AddContractorSheet
-        open={capture === "contractor"}
-        onOpenChange={(open) => !open && setCapture(null)}
-        hideTrigger
-      />
     </>
   );
 }
