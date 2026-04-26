@@ -636,6 +636,9 @@ router.openapi(
       .from(schema.projectPhases)
       .where(eq(schema.projectPhases.projectId, id));
     const existingIds = new Set(existing.map((p) => p.id));
+    if (phaseIds.length !== existingIds.size) {
+      return c.json({ error: "phaseIds must include every phase" }, 400);
+    }
     for (const pid of phaseIds) {
       if (!existingIds.has(pid)) {
         return c.json({ error: "Invalid phase id" }, 400);

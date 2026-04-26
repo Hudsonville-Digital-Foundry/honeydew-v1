@@ -70,7 +70,7 @@ export function ExpenseSheet({
     e.preventDefault();
     const amountCents = Math.round(Number.parseFloat(amount || "0") * 100);
     const payload = {
-      phaseId,
+      phaseId: expense ? expense.phaseId : phaseId,
       amountCents,
       occurredAt: new Date(occurredAt).toISOString(),
       description: description.trim(),
