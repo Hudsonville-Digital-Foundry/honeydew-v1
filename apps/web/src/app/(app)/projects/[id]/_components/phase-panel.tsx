@@ -1,22 +1,27 @@
 "use client";
 
-import type { ProjectExpense, ProjectPhase } from "@honeydew/core";
+import type { ProjectExpense, ProjectLink, ProjectPhase } from "@honeydew/core";
 import { Button } from "@honeydew/ui";
 import { MSym } from "@/components/msym";
 import { BudgetBar } from "./budget-bar";
 import { ExpenseRow } from "./expense-row";
+import { LinksSection } from "./links-section";
 
 type PhaseWithSpent = ProjectPhase & { spentCents: number };
 
 export function PhasePanel({
+  projectId,
   phase,
   expenses,
+  links,
   onAddExpense,
   onEditExpense,
   onEditPhase,
 }: {
+  projectId: string;
   phase: PhaseWithSpent;
   expenses: ProjectExpense[];
+  links: ProjectLink[];
   onAddExpense: () => void;
   onEditExpense: (e: ProjectExpense) => void;
   onEditPhase: () => void;
@@ -61,6 +66,8 @@ export function PhasePanel({
           </div>
         )}
       </div>
+
+      <LinksSection projectId={projectId} phaseId={phase.id} links={links} />
     </div>
   );
 }

@@ -81,8 +81,10 @@ export default function ProjectDetailPage() {
       {activePhase && (
         <section className="mb-8 rounded-2xl bg-card p-6 shadow-sm">
           <PhasePanel
+            projectId={id}
             phase={activePhase}
             expenses={data.expenses}
+            links={data.links}
             onAddExpense={() => setExpenseSheet({ mode: "create" })}
             onEditExpense={(e) => setExpenseSheet({ mode: "edit", expense: e })}
             onEditPhase={() => setEditPhaseId(activePhase.id)}
