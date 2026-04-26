@@ -2,6 +2,12 @@ export type Env = {
   DB: D1Database;
   EMAIL: SendEmail;
   LOCAL_INBOX?: string;
+  /** Base64url-encoded VAPID public key. Exposed to web clients. */
+  VAPID_PUBLIC_KEY?: string;
+  /** Base64url-encoded VAPID private key. Worker secret. */
+  VAPID_PRIVATE_KEY?: string;
+  /** mailto:... subject for VAPID, identifies the sender to push services. */
+  VAPID_SUBJECT?: string;
 };
 
 export type HomeDigest = {
