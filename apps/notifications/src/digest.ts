@@ -1,11 +1,11 @@
 import { getCurrentSeason, getSeasonalTasks } from "@honeydew/core";
 import {
   documents,
-  homeMembers,
   homes,
   inventoryItems,
   maintenanceCompletions,
   maintenanceItems,
+  member,
   tasks,
   user,
   warranties,
@@ -33,19 +33,25 @@ export async function buildAllDigests(
   const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
 
   const allHomes = await db
-    .select({ id: homes.id, name: homes.name, climateZone: homes.climateZone })
+    .select({
+      id: homes.id,
+      name: homes.name,
+      climateZone: homes.climateZone,
+      organizationId: homes.organizationId,
+    })
     .from(homes);
 
   const digests: HomeDigest[] = [];
   let skipped = 0;
 
   for (const home of allHomes) {
-    // Members: join homeMembers with user
+    // Members: org plugin's `member` table joins to `user` for the recipient
+    // address. Every member of the home's organization receives the digest.
     const memberRows = await db
       .select({ email: user.email, name: user.name })
-      .from(homeMembers)
-      .innerJoin(user, eq(homeMembers.userId, user.id))
-      .where(eq(homeMembers.homeId, home.id));
+      .from(member)
+      .innerJoin(user, eq(member.userId, user.id))
+      .where(eq(member.organizationId, home.organizationId));
 
     // Overdue maintenance: nextDueAt < now and nextDueAt is not null
     const overdueRows = await db

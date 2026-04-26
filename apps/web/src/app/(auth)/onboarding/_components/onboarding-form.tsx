@@ -32,8 +32,15 @@ export function OnboardingForm() {
     }
 
     try {
-      await createHome.mutateAsync({ name, address });
+      const home = await createHome.mutateAsync({ name, address });
+      // Pin the new home as active so requireAuth resolves it on /dashboard.
+      await fetch("/api/active-home", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ homeId: home.id }),
+      });
       router.push("/dashboard");
+      router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
     }

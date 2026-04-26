@@ -1,9 +1,10 @@
 import { DEFAULT_MAINTENANCE_ITEMS } from "@honeydew/core";
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
+import { createAuth } from "../auth";
 import { getDb, ser, serMany } from "../lib/db";
-import { notFound } from "../lib/errors";
+import { internalError, notFound } from "../lib/errors";
 import { homeMiddleware, requireOwner } from "../middleware/home";
 import type { AppEnv } from "../types";
 
@@ -45,6 +46,7 @@ const RoofEnum = z.enum([
 const HomeSchema = z
   .object({
     id: z.string(),
+    organizationId: z.string(),
     name: z.string(),
     address: z.string().nullable(),
     homeType: HomeTypeEnum.nullable(),
@@ -80,18 +82,21 @@ const CreateHomeSchema = z.object({
   squareFootage: z
     .number()
     .int()
-    .positive()
+    .min(0)
+    .max(1_000_000)
     .nullish()
     .transform((v) => v ?? undefined),
   bedrooms: z
     .number()
     .int()
     .min(0)
+    .max(50)
     .nullish()
     .transform((v) => v ?? undefined),
   bathrooms: z
     .number()
     .min(0)
+    .max(50)
     .nullish()
     .transform((v) => v ?? undefined),
   lotSize: z
@@ -115,7 +120,7 @@ const listRoute = createRoute({
   method: "get",
   path: "/v1/homes",
   tags: ["Homes"],
-  summary: "List homes the authenticated user is a member of",
+  summary: "List homes accessible to the authenticated user (across all their orgs)",
   security: [{ bearerAuth: [] }],
   responses: {
     200: { content: { "application/json": { schema: z.array(HomeSchema) } }, description: "OK" },
@@ -124,29 +129,21 @@ const listRoute = createRoute({
 });
 
 router.openapi(listRoute, async (c) => {
-  const userId = c.get("userId");
+  const auth = createAuth(c.env.DB);
+  const headers = c.req.raw.headers;
+  const orgs = (await auth.api.listOrganizations({ headers })) ?? [];
+  if (orgs.length === 0) return c.json([]);
+
   const db = getDb(c.env.DB);
   const rows = await db
-    .select({
-      id: schema.homes.id,
-      name: schema.homes.name,
-      address: schema.homes.address,
-      homeType: schema.homes.homeType,
-      yearBuilt: schema.homes.yearBuilt,
-      squareFootage: schema.homes.squareFootage,
-      bedrooms: schema.homes.bedrooms,
-      bathrooms: schema.homes.bathrooms,
-      lotSize: schema.homes.lotSize,
-      heatingType: schema.homes.heatingType,
-      coolingType: schema.homes.coolingType,
-      roofType: schema.homes.roofType,
-      climateZone: schema.homes.climateZone,
-      createdAt: schema.homes.createdAt,
-      updatedAt: schema.homes.updatedAt,
-    })
+    .select()
     .from(schema.homes)
-    .innerJoin(schema.homeMembers, eq(schema.homeMembers.homeId, schema.homes.id))
-    .where(eq(schema.homeMembers.userId, userId));
+    .where(
+      inArray(
+        schema.homes.organizationId,
+        orgs.map((o) => o.id),
+      ),
+    );
   return c.json(serMany(rows));
 });
 
@@ -154,7 +151,8 @@ const createRouteDef = createRoute({
   method: "post",
   path: "/v1/homes",
   tags: ["Homes"],
-  summary: "Create a home. The creator becomes the owner.",
+  summary:
+    "Create a home. If the user has no organization, one is created automatically (onboarding). Otherwise the home is added to the user's currently active organization.",
   security: [{ bearerAuth: [] }],
   request: {
     body: {
@@ -169,21 +167,57 @@ const createRouteDef = createRoute({
 });
 
 router.openapi(createRouteDef, async (c) => {
-  const userId = c.get("userId");
   const data = c.req.valid("json");
   const db = getDb(c.env.DB);
+  const auth = createAuth(c.env.DB);
+  const headers = c.req.raw.headers;
 
-  const [home] = await db.insert(schema.homes).values(data).returning();
-  if (!home) throw new Error("insert failed");
+  // Resolve (or create) the organization this home belongs to.
+  const session = await auth.api.getSession({ headers });
+  if (!session) throw internalError("Session lost mid-request");
 
-  await db.insert(schema.homeMembers).values({
-    homeId: home.id,
-    userId,
-    role: "owner",
-  });
+  const existingOrgs = (await auth.api.listOrganizations({ headers })) ?? [];
+  const activeOrgId =
+    (session.session as { activeOrganizationId?: string | null }).activeOrganizationId ?? null;
 
-  // Best-effort: seed default maintenance items for new homes. If this fails,
-  // the home is still considered created.
+  let organizationId = activeOrgId;
+
+  // Validate the active org actually belongs to this user (defense in depth).
+  if (organizationId && !existingOrgs.some((o) => o.id === organizationId)) {
+    organizationId = null;
+  }
+
+  // Fall back to the user's first org if the active one isn't usable.
+  if (!organizationId && existingOrgs.length > 0) {
+    organizationId = existingOrgs[0].id;
+    await auth.api.setActiveOrganization({ headers, body: { organizationId } });
+  }
+
+  // Onboarding: no org yet — create one named after the home.
+  if (!organizationId) {
+    const baseSlug =
+      data.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 40) || "home";
+    const slug = `${baseSlug}-${crypto.randomUUID().slice(0, 8)}`;
+    const created = await auth.api.createOrganization({
+      headers,
+      body: { name: data.name, slug },
+    });
+    if (!created) throw internalError("Could not create organization");
+    organizationId = created.id;
+    await auth.api.setActiveOrganization({ headers, body: { organizationId } });
+  }
+
+  const [home] = await db
+    .insert(schema.homes)
+    .values({ ...data, organizationId })
+    .returning();
+  if (!home) throw internalError("Could not create home");
+
+  // Best-effort: seed default maintenance items.
   try {
     await db
       .insert(schema.maintenanceItems)
@@ -193,52 +227,6 @@ router.openapi(createRouteDef, async (c) => {
   }
 
   return c.json(ser(home), 201);
-});
-
-const HomeMemberSchema = z
-  .object({
-    homeId: z.string(),
-    userId: z.string(),
-    role: z.enum(["owner", "member", "guest"]),
-    createdAt: z.string(),
-    email: z.string().nullable(),
-    name: z.string().nullable(),
-  })
-  .openapi("HomeMember");
-
-const membersRoute = createRoute({
-  method: "get",
-  path: "/v1/homes/{homeId}/members",
-  tags: ["Homes"],
-  summary: "List members of a home",
-  security: [{ bearerAuth: [] }],
-  request: { params: z.object({ homeId: z.string() }) },
-  responses: {
-    200: {
-      content: { "application/json": { schema: z.array(HomeMemberSchema) } },
-      description: "OK",
-    },
-    401: { description: "Unauthorized" },
-    403: { description: "Forbidden" },
-  },
-});
-
-router.openapi(membersRoute, async (c) => {
-  const { homeId } = c.req.valid("param");
-  const db = getDb(c.env.DB);
-  const rows = await db
-    .select({
-      homeId: schema.homeMembers.homeId,
-      userId: schema.homeMembers.userId,
-      role: schema.homeMembers.role,
-      createdAt: schema.homeMembers.createdAt,
-      email: schema.user.email,
-      name: schema.user.name,
-    })
-    .from(schema.homeMembers)
-    .leftJoin(schema.user, eq(schema.user.id, schema.homeMembers.userId))
-    .where(eq(schema.homeMembers.homeId, homeId));
-  return c.json(serMany(rows));
 });
 
 const getRoute = createRoute({

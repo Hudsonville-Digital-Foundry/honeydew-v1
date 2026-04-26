@@ -8,12 +8,10 @@ import type {
   DocumentCategory,
   HarvestUnit,
   HeatingType,
-  HomeRole,
   HomeType,
   IntervalType,
   InventoryCategory,
   InventoryCondition,
-  InviteStatus,
   PanelType,
   PlantType,
   Priority,
@@ -27,6 +25,7 @@ import type {
 
 export interface Home {
   id: string;
+  organizationId: string;
   name: string;
   address: string | null;
   homeType: HomeType | null;
@@ -43,25 +42,11 @@ export interface Home {
   updatedAt: Date;
 }
 
-export interface HomeMember {
-  homeId: string;
+// ─── User settings ──────────────────────────────────────────────────────────
+
+export interface UserSettings {
   userId: string;
-  role: HomeRole;
-  createdAt: Date;
-}
-
-// ─── Invites ────────────────────────────────────────────────────────────────
-
-export interface HomeInvite {
-  id: string;
-  homeId: string;
-  invitedByUserId: string;
-  email: string;
-  token: string;
-  role: HomeRole;
-  status: InviteStatus;
-  expiresAt: Date;
-  createdAt: Date;
+  defaultHomeId: string | null;
 }
 
 // ─── Inventory ──────────────────────────────────────────────────────────────

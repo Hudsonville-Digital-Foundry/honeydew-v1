@@ -4,7 +4,6 @@ export * from "./control";
 export * from "./documents";
 export * from "./homes";
 export * from "./inventory";
-export * from "./invites";
 export * from "./maintenance";
 export * from "./network";
 export * from "./panels";

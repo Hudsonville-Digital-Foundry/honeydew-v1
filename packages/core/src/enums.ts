@@ -1,7 +1,3 @@
-// Home member roles
-export const HOME_ROLES = ["owner", "member", "guest"] as const;
-export type HomeRole = (typeof HOME_ROLES)[number];
-
 // Task status
 export const TASK_STATUSES = ["todo", "in_progress", "done", "cancelled"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
@@ -62,10 +58,6 @@ export const DOCUMENT_CATEGORIES = [
   "other",
 ] as const;
 export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number];
-
-// Invite statuses
-export const INVITE_STATUSES = ["pending", "accepted", "expired", "revoked"] as const;
-export type InviteStatus = (typeof INVITE_STATUSES)[number];
 
 // Inventory categories (system/type of thing in the home)
 export const INVENTORY_CATEGORIES = [
