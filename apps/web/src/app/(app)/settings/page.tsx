@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@honeydew/ui";
 import { useHome } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 import { HomeSettings } from "./_components/home-settings";
@@ -12,13 +13,8 @@ export default function SettingsPage() {
   const { data: home } = useHome(homeId);
 
   return (
-    <div className="mx-auto max-w-2xl p-6 md:p-8">
-      <div className="mb-10">
-        <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Home</h1>
-        <p className="mt-1 text-sm font-light text-muted-foreground">
-          How the home remembers itself.
-        </p>
-      </div>
+    <div className="mx-auto max-w-2xl">
+      <PageHeader title="Home" description="How the home remembers itself." />
       {home && <HomeSettings home={home} />}
       <RoomsSection />
       <MembersSection />

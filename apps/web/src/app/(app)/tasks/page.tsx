@@ -1,15 +1,13 @@
 "use client";
 
 import type { Task } from "@honeydew/core";
-import { Skeleton } from "@honeydew/ui";
+import { EmptyState, PageHeader, RowListSkeleton } from "@honeydew/ui";
 import { useState } from "react";
 import { useTasks } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 import { AddTaskSheet } from "./_components/add-task-sheet";
 import { TaskDetailSheet } from "./_components/task-detail-sheet";
 import { TaskRow } from "./_components/task-row";
-
-const SKELETON_KEYS = ["s1", "s2", "s3", "s4", "s5"];
 
 export default function TasksPage() {
   const { homeId } = useDb();
@@ -34,34 +32,20 @@ export default function TasksPage() {
     .slice(0, 20);
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <div className="mb-8 flex items-end justify-between">
-        <div>
-          <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Tasks</h1>
-          <p className="mt-1 text-sm font-light text-muted-foreground">
-            {open.length} open{done.length > 0 ? ` · ${done.length} completed` : ""}
-          </p>
-        </div>
-        <AddTaskSheet />
-      </div>
+    <div>
+      <PageHeader
+        title="Tasks"
+        description={`${open.length} open${done.length > 0 ? ` · ${done.length} completed` : ""}`}
+        actions={<AddTaskSheet />}
+      />
 
-      {isLoading && (
-        <div className="mb-8 rounded-2xl bg-card px-5 py-3 shadow-sm space-y-3">
-          {SKELETON_KEYS.map((k) => (
-            <Skeleton key={k} className="h-12 w-full" />
-          ))}
-        </div>
-      )}
+      {isLoading && <RowListSkeleton className="mb-8" />}
 
       {!isLoading && tasks.length === 0 && (
-        <div className="flex flex-col items-center gap-3 py-24 text-center">
-          <p className="text-2xl font-light text-foreground tracking-[-0.02em]">
-            The list is empty.
-          </p>
-          <p className="max-w-xs text-sm font-light text-muted-foreground">
-            Add the thing you keep meaning to do.
-          </p>
-        </div>
+        <EmptyState
+          title="The list is empty."
+          description="Add the thing you keep meaning to do."
+        />
       )}
 
       {open.length > 0 && (
@@ -74,7 +58,7 @@ export default function TasksPage() {
 
       {done.length > 0 && (
         <section>
-          <h2 className="mb-3 text-xs font-medium text-muted-foreground tracking-[0.02em]">
+          <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
             Completed
           </h2>
           <div className="rounded-2xl bg-card px-5 shadow-sm">

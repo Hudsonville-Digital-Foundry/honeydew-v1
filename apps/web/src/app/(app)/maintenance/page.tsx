@@ -1,7 +1,7 @@
 "use client";
 
 import type { MaintenanceItem } from "@honeydew/core";
-import { Skeleton } from "@honeydew/ui";
+import { Button, EmptyState, PageHeader, RowListSkeleton } from "@honeydew/ui";
 import Link from "next/link";
 import { useState } from "react";
 import { useMaintenanceItems } from "@/lib/hooks";
@@ -11,7 +11,6 @@ import { MaintenanceDetailSheet } from "./_components/maintenance-detail-sheet";
 import { MaintenanceItemRow } from "./_components/maintenance-item-row";
 
 const SOON_DAYS = 30;
-const SKELETON_KEYS = ["s1", "s2", "s3", "s4", "s5"];
 
 export default function MaintenancePage() {
   const { homeId } = useDb();
@@ -39,42 +38,27 @@ export default function MaintenancePage() {
     });
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <div className="mb-8 flex items-end justify-between">
-        <div>
-          <h1 className="text-3xl font-light text-foreground tracking-[-0.02em]">Maintenance</h1>
-          <p className="mt-1 text-sm font-light text-muted-foreground">
-            {items.length} {items.length === 1 ? "thing" : "things"} Honeydew is tracking
-            {overdue.length > 0 ? ` · ${overdue.length} overdue` : ""}
-          </p>
-          <Link
-            href="/maintenance/history"
-            className="mt-1 inline-block text-xs font-light text-muted-foreground transition-colors hover:text-primary"
-          >
-            View history →
-          </Link>
-        </div>
-        <AddItemSheet />
-      </div>
+    <div>
+      <PageHeader
+        title="Maintenance"
+        description={`${items.length} ${items.length === 1 ? "thing" : "things"} Honeydew is tracking${overdue.length > 0 ? ` · ${overdue.length} overdue` : ""}`}
+        actions={
+          <>
+            <Button asChild variant="whisper" size="pill-sm">
+              <Link href="/maintenance/history">View history</Link>
+            </Button>
+            <AddItemSheet />
+          </>
+        }
+      />
 
-      {isLoading && (
-        <div className="mb-8 rounded-2xl bg-card px-5 py-3 shadow-sm space-y-3">
-          {SKELETON_KEYS.map((k) => (
-            <Skeleton key={k} className="h-14 w-full" />
-          ))}
-        </div>
-      )}
+      {isLoading && <RowListSkeleton className="mb-8" rowHeight="h-14" />}
 
       {!isLoading && items.length === 0 && (
-        <div className="flex flex-col items-center gap-3 py-24 text-center">
-          <p className="text-2xl font-light text-foreground tracking-[-0.02em]">
-            Nothing scheduled yet.
-          </p>
-          <p className="max-w-sm text-sm font-light text-muted-foreground">
-            The HVAC filter, the smoke alarm batteries, the gutter clean — Honeydew will remember
-            them for you.
-          </p>
-        </div>
+        <EmptyState
+          title="Nothing scheduled yet."
+          description="The HVAC filter, the smoke alarm batteries, the gutter clean — Honeydew will remember them for you."
+        />
       )}
 
       {overdue.length > 0 && (
@@ -146,8 +130,8 @@ function Section({
         <h2
           className={
             variant === "overdue"
-              ? "text-sm font-normal text-destructive"
-              : "text-sm font-normal text-foreground"
+              ? "text-xs font-medium uppercase tracking-[0.02em] text-destructive"
+              : "text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground"
           }
         >
           {title}

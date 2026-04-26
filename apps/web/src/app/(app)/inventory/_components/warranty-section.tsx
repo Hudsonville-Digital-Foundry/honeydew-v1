@@ -108,7 +108,9 @@ export function WarrantySection({ inventoryItemId }: { inventoryItemId: string }
 
   return (
     <div className="space-y-3">
-      <h2 className="text-xs font-medium text-muted-foreground tracking-[0.02em]">Warranties</h2>
+      <h2 className="text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
+        Warranties
+      </h2>
 
       {warranties.length === 0 && !showForm && (
         <p className="text-sm font-light text-muted-foreground">

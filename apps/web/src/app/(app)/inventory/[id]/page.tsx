@@ -95,7 +95,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
   if (!item) {
     return (
-      <div className="mx-auto max-w-3xl p-6 md:p-8">
+      <div className="mx-auto max-w-3xl">
         <Link
           href="/inventory"
           className="mb-6 inline-flex items-center gap-1.5 text-sm font-light text-muted-foreground transition-colors hover:text-foreground"
@@ -118,7 +118,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
   const linkedMaintenance = maintenanceItems.filter((m) => m.inventoryItemId === item.id);
 
   return (
-    <div className="mx-auto max-w-3xl p-6 md:p-8">
+    <div className="mx-auto max-w-3xl">
       {/* Back link */}
       <Link
         href="/inventory"
@@ -167,7 +167,9 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
       <div className="mt-10 grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
         {/* Left: Details */}
         <div className="space-y-4">
-          <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Details</h2>
+          <h2 className="text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
+            Details
+          </h2>
 
           <div className="space-y-2">
             {/* Room select */}
@@ -215,7 +217,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
         {/* Right: Dates & value */}
         <div className="space-y-4">
-          <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
+          <h2 className="text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
             Dates & Value
           </h2>
 
@@ -276,7 +278,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
         {/* Maintenance schedules */}
         <div className="space-y-3">
-          <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
+          <h2 className="text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
             Maintenance
           </h2>
           {linkedMaintenance.length === 0 ? (
@@ -313,7 +315,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
+            <h2 className="text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
               Documents
             </h2>
             <button
@@ -359,7 +361,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
         {linkedContractors.length > 0 && (
           <div className="space-y-3">
-            <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">
+            <h2 className="text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
               Contractors
             </h2>
             <div className="rounded-2xl bg-card px-5 py-4 shadow-sm">
@@ -386,7 +388,9 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
         {/* Notes */}
         <div className="space-y-3">
-          <h2 className="text-xs font-medium tracking-[0.02em] text-muted-foreground">Notes</h2>
+          <h2 className="text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
+            Notes
+          </h2>
           <EditableField
             value={item.notes}
             onSave={(v) => update({ notes: v.trim() || null })}

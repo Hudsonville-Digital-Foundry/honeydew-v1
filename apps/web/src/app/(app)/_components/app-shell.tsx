@@ -8,7 +8,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <AppSidebar />
       <main className="relative flex-1 overflow-x-hidden">
         <AppTopbar />
-        <div className="mx-auto max-w-7xl p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] sm:p-6 md:p-8 md:pb-8">
+        <div className="p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] sm:p-6 md:p-8 md:pb-8">
           {children}
         </div>
       </main>
