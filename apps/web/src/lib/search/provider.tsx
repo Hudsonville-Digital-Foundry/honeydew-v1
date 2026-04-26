@@ -124,13 +124,20 @@ export function SearchProvider({ homeId, children }: { homeId: string; children:
 
     // Subscribe to future cache updates — only react to list keys ([type, homeId]),
     // not individual-item keys ([type, homeId, id]).
+    //
+    // Defer via queueMicrotask: the cache fires this callback synchronously
+    // during a consumer's render (e.g. a `useQuery` mounting), and our
+    // setIndexedTypes call would otherwise schedule a setState on this
+    // provider while the consumer is still rendering — React 19 yells at us
+    // for that.
     const unsubscribe = queryClient.getQueryCache().subscribe((event: QueryCacheNotifyEvent) => {
       if (event.type !== "updated" && event.type !== "added") return;
       const key = event.query.queryKey;
       if (key.length !== 2 || key[1] !== homeId) return;
       const type = typeFromQueryKey(key);
       if (!type) return;
-      replaceType(type, event.query.state.data);
+      const data = event.query.state.data;
+      queueMicrotask(() => replaceType(type, data));
     });
 
     // Kick off background prefetch and mark complete when settled
