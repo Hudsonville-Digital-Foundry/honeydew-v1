@@ -7,6 +7,7 @@ export * from "./home-report-links";
 export * from "./homes";
 export * from "./inventory";
 export * from "./maintenance";
+export * from "./notifications";
 export * from "./plants";
 export * from "./projects";
 export * from "./rooms";
