@@ -1,9 +1,14 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
+import * as schema from "@honeydew/db";
 import { renderEmail } from "@honeydew/email";
+import { eq } from "drizzle-orm";
 import { Hono } from "hono";
+import type { EnqueueInput, SenderResult } from "./channels";
+import { getDb } from "./db";
 import { isLocalInboxEnabled, mountDevInbox } from "./dev-inbox";
 import { buildAllDigests } from "./digest";
 import { sendDigestEmail, sendRendered } from "./email";
+import { enqueue } from "./enqueue";
 import type {
   Env,
   SendDigestRunResult,
@@ -26,6 +31,10 @@ app.post("/trigger", async (c) => {
   return c.json(result);
 });
 
+// Internal endpoint — the api worker proxies the public VAPID key from here so
+// the secret stays scoped to this worker.
+app.get("/__vapid-public-key", (c) => c.json({ publicKey: c.env.VAPID_PUBLIC_KEY ?? "" }));
+
 async function runDigest(env: Env): Promise<SendDigestRunResult> {
   console.log("[notifications] Starting digest run");
 
@@ -45,6 +54,28 @@ async function runDigest(env: Env): Promise<SendDigestRunResult> {
         errors,
       );
       allErrors.push(...errors);
+    }
+
+    // Best-effort in-app row per recipient (respects each user's prefs).
+    for (const recipient of digest.members) {
+      const db = getDb(env.DB);
+      // members from the digest don't include userId — look it up by email.
+      const [u] = await db
+        .select({ id: schema.user.id })
+        .from(schema.user)
+        .where(eq(schema.user.email, recipient.email))
+        .limit(1);
+      if (!u) continue;
+      await enqueue(env, {
+        userId: u.id,
+        homeId: digest.home.id,
+        category: "weekly_digest",
+        title: `Your week at ${digest.home.name}`,
+        body: `${digest.openTasks.length} open tasks · ${digest.dueThisWeek.length} due this week`,
+        link: "/",
+      }).catch((err) => {
+        console.error("[notifications] digest enqueue failed:", err);
+      });
     }
   }
 
@@ -96,6 +127,28 @@ export class NotificationsService extends WorkerEntrypoint<Env> {
       html: rendered.html,
       text: rendered.text,
     });
+
+    // Best-effort in-app row when the invitee already has an account. New users
+    // won't get one here — they'll see the invite via the acceptance link.
+    const db = getDb(this.env.DB);
+    const [existingUser] = await db
+      .select({ id: schema.user.id })
+      .from(schema.user)
+      .where(eq(schema.user.email, input.to))
+      .limit(1);
+
+    if (existingUser) {
+      await enqueue(this.env, {
+        userId: existingUser.id,
+        category: "invitation",
+        title: `${input.inviterName} invited you to ${input.organizationName}`,
+        body: "Open the invite to accept and join the household.",
+        link: input.inviteUrl,
+      }).catch((err) => {
+        console.error("[notifications] invitation enqueue failed:", err);
+      });
+    }
+
     return { ok: true };
   }
 
@@ -106,6 +159,10 @@ export class NotificationsService extends WorkerEntrypoint<Env> {
   async sendEmail(input: SendEmailInput): Promise<{ ok: true }> {
     await sendRendered(this.env, input);
     return { ok: true };
+  }
+
+  async enqueue(input: EnqueueInput): Promise<SenderResult[]> {
+    return enqueue(this.env, input);
   }
 }
 
