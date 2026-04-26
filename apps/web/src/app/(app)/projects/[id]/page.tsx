@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useProject } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
+import { ExpenseSheet } from "./_components/expense-sheet";
 import { PhasePanel } from "./_components/phase-panel";
 import { PhaseTimeline } from "./_components/phase-timeline";
 import { ProjectNotes } from "./_components/project-notes";
@@ -30,8 +31,6 @@ export default function ProjectDetailPage() {
   const [editPhaseId, setEditPhaseId] = useState<string | null>(null);
 
   // Suppress unused-variable lints for state plumbed in later tasks
-  void expenseSheet;
-  void setExpenseSheet;
   void editPhaseId;
   void setEditPhaseId;
 
@@ -92,6 +91,14 @@ export default function ProjectDetailPage() {
       <section className="mb-8">
         <ProjectNotes projectId={project.id} initialNotes={project.notes} />
       </section>
+
+      <ExpenseSheet
+        projectId={id}
+        phaseId={activePhaseId}
+        expense={expenseSheet?.mode === "edit" ? expenseSheet.expense : null}
+        open={expenseSheet !== null}
+        onOpenChange={(o) => !o && setExpenseSheet(null)}
+      />
     </div>
   );
 }
