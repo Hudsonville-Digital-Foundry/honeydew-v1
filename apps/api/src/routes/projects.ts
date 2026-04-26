@@ -414,4 +414,250 @@ router.openapi(
   },
 );
 
+// ─── Create Phase ────────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/homes/{homeId}/projects/{id}/phases",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: z.object({ homeId: z.string(), id: z.string() }),
+      body: {
+        content: {
+          "application/json": {
+            schema: z.object({
+              name: z.string().min(1),
+              budgetCents: z.number().int().nullable().optional(),
+            }),
+          },
+        },
+      },
+    },
+    responses: {
+      201: {
+        content: { "application/json": { schema: z.unknown() } },
+        description: "Created phase",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    const body = c.req.valid("json");
+    const db = getDb(c.env.DB);
+
+    const [project] = await db
+      .select({ id: schema.projects.id })
+      .from(schema.projects)
+      .where(and(eq(schema.projects.id, id), eq(schema.projects.homeId, homeId)))
+      .limit(1);
+    if (!project) throw notFound("Project");
+
+    const existing = await db
+      .select({ position: schema.projectPhases.position })
+      .from(schema.projectPhases)
+      .where(eq(schema.projectPhases.projectId, id))
+      .orderBy(desc(schema.projectPhases.position))
+      .limit(1);
+    const nextPosition = existing.length > 0 ? existing[0].position + 1 : 0;
+
+    const [phase] = await db
+      .insert(schema.projectPhases)
+      .values({
+        projectId: id,
+        name: body.name,
+        position: nextPosition,
+        budgetCents: body.budgetCents ?? null,
+      })
+      .returning();
+
+    return c.json(ser(phase), 201);
+  },
+);
+
+// ─── Update Phase ────────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "patch",
+    path: "/v1/homes/{homeId}/projects/{id}/phases/{phaseId}",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: z.object({ homeId: z.string(), id: z.string(), phaseId: z.string() }),
+      body: {
+        content: {
+          "application/json": {
+            schema: z.object({
+              name: z.string().min(1).optional(),
+              status: z.enum(["pending", "in_progress", "done"]).optional(),
+              budgetCents: z.number().int().nullable().optional(),
+              spentOverrideCents: z.number().int().nullable().optional(),
+              startedAt: z.string().datetime().nullable().optional(),
+              completedAt: z.string().datetime().nullable().optional(),
+            }),
+          },
+        },
+      },
+    },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.unknown() } },
+        description: "Updated phase",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id, phaseId } = c.req.valid("param");
+    const body = c.req.valid("json");
+    const db = getDb(c.env.DB);
+
+    const [project] = await db
+      .select({ id: schema.projects.id })
+      .from(schema.projects)
+      .where(and(eq(schema.projects.id, id), eq(schema.projects.homeId, homeId)))
+      .limit(1);
+    if (!project) throw notFound("Project");
+
+    const updates: Record<string, unknown> = { ...body };
+    if (body.startedAt !== undefined) {
+      updates.startedAt = body.startedAt ? new Date(body.startedAt) : null;
+    }
+    if (body.completedAt !== undefined) {
+      updates.completedAt = body.completedAt ? new Date(body.completedAt) : null;
+    }
+    if (body.status === "done" && body.completedAt === undefined) {
+      updates.completedAt = new Date();
+    }
+    if (body.status === "in_progress" && body.startedAt === undefined) {
+      updates.startedAt = new Date();
+    }
+
+    const [updated] = await db
+      .update(schema.projectPhases)
+      .set(updates)
+      .where(and(eq(schema.projectPhases.id, phaseId), eq(schema.projectPhases.projectId, id)))
+      .returning();
+
+    if (!updated) throw notFound("Phase");
+    return c.json(ser(updated));
+  },
+);
+
+// ─── Delete Phase ────────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "delete",
+    path: "/v1/homes/{homeId}/projects/{id}/phases/{phaseId}",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: z.object({ homeId: z.string(), id: z.string(), phaseId: z.string() }),
+    },
+    responses: {
+      204: { description: "Deleted" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id, phaseId } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+
+    const [project] = await db
+      .select({ id: schema.projects.id })
+      .from(schema.projects)
+      .where(and(eq(schema.projects.id, id), eq(schema.projects.homeId, homeId)))
+      .limit(1);
+    if (!project) throw notFound("Project");
+
+    const [deleted] = await db
+      .delete(schema.projectPhases)
+      .where(and(eq(schema.projectPhases.id, phaseId), eq(schema.projectPhases.projectId, id)))
+      .returning();
+
+    if (!deleted) throw notFound("Phase");
+    return c.body(null, 204);
+  },
+);
+
+// ─── Reorder Phases ──────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/homes/{homeId}/projects/{id}/phases/reorder",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: z.object({ homeId: z.string(), id: z.string() }),
+      body: {
+        content: {
+          "application/json": {
+            schema: z.object({ phaseIds: z.array(z.string()) }),
+          },
+        },
+      },
+    },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.unknown() } },
+        description: "Updated phases",
+      },
+      400: { description: "Invalid phase id" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    const { phaseIds } = c.req.valid("json");
+    const db = getDb(c.env.DB);
+
+    const [project] = await db
+      .select({ id: schema.projects.id })
+      .from(schema.projects)
+      .where(and(eq(schema.projects.id, id), eq(schema.projects.homeId, homeId)))
+      .limit(1);
+    if (!project) throw notFound("Project");
+
+    const existing = await db
+      .select({ id: schema.projectPhases.id })
+      .from(schema.projectPhases)
+      .where(eq(schema.projectPhases.projectId, id));
+    const existingIds = new Set(existing.map((p) => p.id));
+    for (const pid of phaseIds) {
+      if (!existingIds.has(pid)) {
+        return c.json({ error: "Invalid phase id" }, 400);
+      }
+    }
+
+    for (let i = 0; i < phaseIds.length; i++) {
+      await db
+        .update(schema.projectPhases)
+        .set({ position: i })
+        .where(eq(schema.projectPhases.id, phaseIds[i]));
+    }
+
+    const updated = await db
+      .select()
+      .from(schema.projectPhases)
+      .where(eq(schema.projectPhases.projectId, id))
+      .orderBy(asc(schema.projectPhases.position));
+
+    return c.json(serMany(updated));
+  },
+);
+
 export default router;
+
