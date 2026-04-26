@@ -10,6 +10,10 @@
     "WEB_ORIGIN": "https://honeydewdone.app"
   },
 
+  "dev": {
+    "port": 8787
+  },
+
   "d1_databases": [
     {
       "binding": "DB",

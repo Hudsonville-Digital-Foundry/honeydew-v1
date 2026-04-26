@@ -3,13 +3,29 @@
   "configurations": [
     {
       "name": "next-dev",
+      "cwd": "apps/web",
       "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "dev"],
       "port": 3000,
       "autoPort": true
     },
     {
+      "name": "api-dev",
+      "cwd": "apps/api",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "dev"],
+      "port": 8787
+    },
+    {
+      "name": "notifications-dev",
+      "cwd": "apps/notifications",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "dev"],
+      "port": 8788
+    },
+    {
       "name": "drizzle-studio",
+      "cwd": "packages/db",
       "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "db:studio"],
       "port": 4983
