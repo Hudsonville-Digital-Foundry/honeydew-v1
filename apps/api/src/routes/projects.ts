@@ -659,5 +659,170 @@ router.openapi(
   },
 );
 
+// ─── Create Expense ──────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/homes/{homeId}/projects/{id}/expenses",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: z.object({ homeId: z.string(), id: z.string() }),
+      body: {
+        content: {
+          "application/json": {
+            schema: z.object({
+              phaseId: z.string().nullable().optional(),
+              amountCents: z.number().int(),
+              occurredAt: z.string().datetime(),
+              description: z.string().min(1),
+              contractorId: z.string().nullable().optional(),
+              documentId: z.string().nullable().optional(),
+            }),
+          },
+        },
+      },
+    },
+    responses: {
+      201: {
+        content: { "application/json": { schema: z.unknown() } },
+        description: "Created expense",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    const body = c.req.valid("json");
+    const db = getDb(c.env.DB);
+
+    const [project] = await db
+      .select({ id: schema.projects.id })
+      .from(schema.projects)
+      .where(and(eq(schema.projects.id, id), eq(schema.projects.homeId, homeId)))
+      .limit(1);
+    if (!project) throw notFound("Project");
+
+    const [expense] = await db
+      .insert(schema.projectExpenses)
+      .values({
+        projectId: id,
+        phaseId: body.phaseId ?? null,
+        amountCents: body.amountCents,
+        occurredAt: new Date(body.occurredAt),
+        description: body.description,
+        contractorId: body.contractorId ?? null,
+        documentId: body.documentId ?? null,
+      })
+      .returning();
+
+    return c.json(ser(expense), 201);
+  },
+);
+
+// ─── Update Expense ──────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "patch",
+    path: "/v1/homes/{homeId}/projects/{id}/expenses/{expenseId}",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: z.object({ homeId: z.string(), id: z.string(), expenseId: z.string() }),
+      body: {
+        content: {
+          "application/json": {
+            schema: z.object({
+              phaseId: z.string().nullable().optional(),
+              amountCents: z.number().int().optional(),
+              occurredAt: z.string().datetime().optional(),
+              description: z.string().min(1).optional(),
+              contractorId: z.string().nullable().optional(),
+              documentId: z.string().nullable().optional(),
+            }),
+          },
+        },
+      },
+    },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.unknown() } },
+        description: "Updated expense",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id, expenseId } = c.req.valid("param");
+    const body = c.req.valid("json");
+    const db = getDb(c.env.DB);
+
+    const [project] = await db
+      .select({ id: schema.projects.id })
+      .from(schema.projects)
+      .where(and(eq(schema.projects.id, id), eq(schema.projects.homeId, homeId)))
+      .limit(1);
+    if (!project) throw notFound("Project");
+
+    const updates: Record<string, unknown> = { ...body };
+    if (body.occurredAt) updates.occurredAt = new Date(body.occurredAt);
+
+    const [updated] = await db
+      .update(schema.projectExpenses)
+      .set(updates)
+      .where(and(eq(schema.projectExpenses.id, expenseId), eq(schema.projectExpenses.projectId, id)))
+      .returning();
+
+    if (!updated) throw notFound("Expense");
+    return c.json(ser(updated));
+  },
+);
+
+// ─── Delete Expense ──────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "delete",
+    path: "/v1/homes/{homeId}/projects/{id}/expenses/{expenseId}",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: z.object({ homeId: z.string(), id: z.string(), expenseId: z.string() }),
+    },
+    responses: {
+      204: { description: "Deleted" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id, expenseId } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+
+    const [project] = await db
+      .select({ id: schema.projects.id })
+      .from(schema.projects)
+      .where(and(eq(schema.projects.id, id), eq(schema.projects.homeId, homeId)))
+      .limit(1);
+    if (!project) throw notFound("Project");
+
+    const [deleted] = await db
+      .delete(schema.projectExpenses)
+      .where(and(eq(schema.projectExpenses.id, expenseId), eq(schema.projectExpenses.projectId, id)))
+      .returning();
+
+    if (!deleted) throw notFound("Expense");
+    return c.body(null, 204);
+  },
+);
+
 export default router;
+
 
