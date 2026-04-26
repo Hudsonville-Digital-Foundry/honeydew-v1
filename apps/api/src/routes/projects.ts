@@ -823,6 +823,123 @@ router.openapi(
   },
 );
 
-export default router;
+// ─── Create Link (idempotent) ────────────────────────────────────────────────
 
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/homes/{homeId}/projects/{id}/links",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: z.object({ homeId: z.string(), id: z.string() }),
+      body: {
+        content: {
+          "application/json": {
+            schema: z.object({
+              entityType: z.enum(["task", "contractor", "document"]),
+              entityId: z.string(),
+              phaseId: z.string().nullable().optional(),
+            }),
+          },
+        },
+      },
+    },
+    responses: {
+      201: {
+        content: { "application/json": { schema: z.unknown() } },
+        description: "Created (or existing) link",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    const body = c.req.valid("json");
+    const db = getDb(c.env.DB);
+
+    const [project] = await db
+      .select({ id: schema.projects.id })
+      .from(schema.projects)
+      .where(and(eq(schema.projects.id, id), eq(schema.projects.homeId, homeId)))
+      .limit(1);
+    if (!project) throw notFound("Project");
+
+    const [link] = await db
+      .insert(schema.projectLinks)
+      .values({
+        projectId: id,
+        phaseId: body.phaseId ?? null,
+        entityType: body.entityType,
+        entityId: body.entityId,
+      })
+      .onConflictDoNothing({
+        target: [
+          schema.projectLinks.projectId,
+          schema.projectLinks.entityType,
+          schema.projectLinks.entityId,
+        ],
+      })
+      .returning();
+
+    if (link) return c.json(ser(link), 201);
+
+    // Already exists — return the existing row
+    const [existing] = await db
+      .select()
+      .from(schema.projectLinks)
+      .where(
+        and(
+          eq(schema.projectLinks.projectId, id),
+          eq(schema.projectLinks.entityType, body.entityType),
+          eq(schema.projectLinks.entityId, body.entityId),
+        ),
+      )
+      .limit(1);
+    return c.json(ser(existing), 201);
+  },
+);
+
+// ─── Delete Link ─────────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "delete",
+    path: "/v1/homes/{homeId}/projects/{id}/links/{linkId}",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: z.object({ homeId: z.string(), id: z.string(), linkId: z.string() }),
+    },
+    responses: {
+      204: { description: "Deleted" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id, linkId } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+
+    const [project] = await db
+      .select({ id: schema.projects.id })
+      .from(schema.projects)
+      .where(and(eq(schema.projects.id, id), eq(schema.projects.homeId, homeId)))
+      .limit(1);
+    if (!project) throw notFound("Project");
+
+    const [deleted] = await db
+      .delete(schema.projectLinks)
+      .where(and(eq(schema.projectLinks.id, linkId), eq(schema.projectLinks.projectId, id)))
+      .returning();
+
+    if (!deleted) throw notFound("Link");
+    return c.body(null, 204);
+  },
+);
+
+export default router;
 
