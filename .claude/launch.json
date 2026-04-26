@@ -23,6 +23,13 @@
       "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "dev"],
       "port": 8788
+    },
+    {
+      "name": "drizzle-studio",
+      "cwd": "packages/db",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "db:studio"],
+      "port": 4983
     }
   ]
 }

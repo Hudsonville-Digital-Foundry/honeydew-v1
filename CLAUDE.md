@@ -119,6 +119,17 @@ Components land in `packages/ui/src/components/` via the `components.json` alias
 - All feature tables include `homeId` FK with cascade delete
 - Better Auth's `organization`/`member`/`invitation` tables are mirrored in the schema (read-only access for the notifications worker)
 
+### Drizzle Studio (local)
+
+```bash
+# Make sure apps/api has run at least once so the local D1 file exists.
+cd packages/db && bun db:studio
+```
+
+The launch.json `drizzle-studio` entry does the same. The preview pane will show 404 — Drizzle Studio's UI is hosted at `https://local.drizzle.studio` (open in a real browser) and it auto-connects to the local data plane on port 4983.
+
+For the production database use `bun db:studio:prod` with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_D1_TOKEN` exported.
+
 ### Database migrations
 
 `bun db:migrate` from `packages/db` uses drizzle-kit's `d1-http` driver and **runs against the production database** — it requires `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_D1_TOKEN` in your shell.
