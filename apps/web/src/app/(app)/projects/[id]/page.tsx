@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useProject } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
+import { EditPhaseSheet } from "./_components/edit-phase-sheet";
 import { ExpenseSheet } from "./_components/expense-sheet";
 import { PhasePanel } from "./_components/phase-panel";
 import { PhaseTimeline } from "./_components/phase-timeline";
@@ -29,10 +30,6 @@ export default function ProjectDetailPage() {
     { mode: "create" } | { mode: "edit"; expense: ProjectExpense } | null
   >(null);
   const [editPhaseId, setEditPhaseId] = useState<string | null>(null);
-
-  // Suppress unused-variable lints for state plumbed in later tasks
-  void editPhaseId;
-  void setEditPhaseId;
 
   if (isLoading || !data) {
     return (
@@ -66,9 +63,14 @@ export default function ProjectDetailPage() {
       />
 
       <section className="mb-8 rounded-2xl bg-card p-6 shadow-sm">
-        <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
-          Phases
-        </h2>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
+            Phases
+          </h2>
+          <Button variant="whisper" size="pill-sm" onClick={() => setEditPhaseId("__new__")}>
+            + Add phase
+          </Button>
+        </div>
         <PhaseTimeline
           phases={phases}
           selectedId={activePhaseId}
@@ -98,6 +100,16 @@ export default function ProjectDetailPage() {
         expense={expenseSheet?.mode === "edit" ? expenseSheet.expense : null}
         open={expenseSheet !== null}
         onOpenChange={(o) => !o && setExpenseSheet(null)}
+      />
+      <EditPhaseSheet
+        projectId={id}
+        phase={
+          editPhaseId && editPhaseId !== "__new__"
+            ? (phases.find((p) => p.id === editPhaseId) ?? null)
+            : null
+        }
+        open={editPhaseId !== null}
+        onOpenChange={(o) => !o && setEditPhaseId(null)}
       />
     </div>
   );
