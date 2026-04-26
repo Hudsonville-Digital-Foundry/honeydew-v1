@@ -17,6 +17,7 @@ export const ACTION_COMMANDS: readonly ActionCommand[] = [
   { id: "go-documents", label: "Go to documents", icon: "description", href: "/documents", meta: "navigate" },
   { id: "go-contractors", label: "Go to contractors", icon: "handyman", href: "/contractors", meta: "navigate" },
   { id: "go-plants", label: "Go to plants", icon: "potted_plant", href: "/plants", meta: "navigate" },
+  { id: "go-projects", label: "Go to projects", icon: "architecture", href: "/projects", meta: "navigate" },
   { id: "go-electrical", label: "Go to electrical", icon: "electrical_services", href: "/electrical", meta: "navigate" },
   { id: "go-settings", label: "Settings", icon: "settings", href: "/settings", meta: "navigate" },
 

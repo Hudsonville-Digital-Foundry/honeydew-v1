@@ -8,6 +8,7 @@ export * from "./homes";
 export * from "./inventory";
 export * from "./maintenance";
 export * from "./plants";
+export * from "./projects";
 export * from "./rooms";
 export * from "./tasks";
 export * from "./user-settings";

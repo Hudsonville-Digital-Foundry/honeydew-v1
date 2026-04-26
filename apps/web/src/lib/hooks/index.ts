@@ -8,6 +8,7 @@ export * from "./maintenance";
 export * from "./network";
 export * from "./panels";
 export * from "./plants";
+export * from "./projects";
 export * from "./report-links";
 export * from "./rooms";
 export * from "./tasks";

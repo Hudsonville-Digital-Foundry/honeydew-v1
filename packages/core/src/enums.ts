@@ -199,3 +199,18 @@ export const CONTROL_PLATFORMS = [
   "other",
 ] as const;
 export type ControlPlatform = (typeof CONTROL_PLATFORMS)[number];
+
+export const PROJECT_STATUSES = [
+  "planning",
+  "in_progress",
+  "on_hold",
+  "done",
+  "cancelled",
+] as const;
+export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
+
+export const PROJECT_PHASE_STATUSES = ["pending", "in_progress", "done"] as const;
+export type ProjectPhaseStatus = (typeof PROJECT_PHASE_STATUSES)[number];
+
+export const PROJECT_LINK_ENTITY_TYPES = ["task", "contractor", "document"] as const;
+export type ProjectLinkEntityType = (typeof PROJECT_LINK_ENTITY_TYPES)[number];
