@@ -111,11 +111,7 @@ const CreateSchema = z.object({
 
 const UpdateSchema = z.object({
   name: z.string().min(1).max(200).optional(),
-  description: z
-    .string()
-    .max(5000)
-    .nullable()
-    .optional(),
+  description: z.string().max(5000).nullable().optional(),
   status: ProjectStatusEnum.optional(),
   startDate: z.string().nullable().optional(),
   targetDate: z.string().nullable().optional(),
@@ -790,7 +786,9 @@ router.openapi(
     const [updated] = await db
       .update(schema.projectExpenses)
       .set(updates)
-      .where(and(eq(schema.projectExpenses.id, expenseId), eq(schema.projectExpenses.projectId, id)))
+      .where(
+        and(eq(schema.projectExpenses.id, expenseId), eq(schema.projectExpenses.projectId, id)),
+      )
       .returning();
 
     if (!updated) throw notFound("Expense");
@@ -829,7 +827,9 @@ router.openapi(
 
     const [deleted] = await db
       .delete(schema.projectExpenses)
-      .where(and(eq(schema.projectExpenses.id, expenseId), eq(schema.projectExpenses.projectId, id)))
+      .where(
+        and(eq(schema.projectExpenses.id, expenseId), eq(schema.projectExpenses.projectId, id)),
+      )
       .returning();
 
     if (!deleted) throw notFound("Expense");
@@ -956,4 +956,3 @@ router.openapi(
 );
 
 export default router;
-

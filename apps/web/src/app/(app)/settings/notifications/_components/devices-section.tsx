@@ -2,10 +2,7 @@
 
 import { Button, Card } from "@honeydew/ui";
 import { useEffect, useState } from "react";
-import {
-  useDeletePushSubscription,
-  usePushSubscriptions,
-} from "@/lib/hooks/notifications";
+import { useDeletePushSubscription, usePushSubscriptions } from "@/lib/hooks/notifications";
 import {
   getCurrentSubscriptionEndpoint,
   getPushPermission,
@@ -15,7 +12,8 @@ import {
 } from "@/lib/push";
 import { toastError, toastSuccess } from "@/lib/toasts";
 
-const RTF = typeof Intl !== "undefined" ? new Intl.RelativeTimeFormat("en", { numeric: "auto" }) : null;
+const RTF =
+  typeof Intl !== "undefined" ? new Intl.RelativeTimeFormat("en", { numeric: "auto" }) : null;
 
 function relativeTime(iso: string): string {
   if (!RTF) return new Date(iso).toLocaleString();
@@ -106,8 +104,8 @@ export function DevicesSection() {
           </p>
         ) : permission === "denied" ? (
           <p className="text-sm text-muted-foreground">
-            Push is blocked in your browser settings. Enable notifications for this site to turn
-            it on.
+            Push is blocked in your browser settings. Enable notifications for this site to turn it
+            on.
           </p>
         ) : thisDeviceEndpoint ? (
           <div className="flex items-center justify-between gap-3">

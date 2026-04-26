@@ -3,8 +3,8 @@ import type { IndexDoc } from "../types";
 
 export function contractorsToDocs(items: Contractor[]): IndexDoc[] {
   return items.map((c) => {
-    const keywords = [c.company, c.specialty, c.email, c.phone].filter(
-      (v): v is string => Boolean(v),
+    const keywords = [c.company, c.specialty, c.email, c.phone].filter((v): v is string =>
+      Boolean(v),
     );
     return {
       id: `contractor:${c.id}`,

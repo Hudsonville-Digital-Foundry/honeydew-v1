@@ -1,14 +1,7 @@
 "use client";
 
 import type { ProjectExpense } from "@honeydew/core";
-import {
-  Button,
-  Sheet,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@honeydew/ui";
+import { Button, Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { useEffect, useState } from "react";
 import {
   useContractors,
@@ -103,7 +96,10 @@ export function ExpenseSheet({
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-6">
           <div className="flex gap-4">
             <div className="flex w-32 flex-col gap-2">
-              <label htmlFor="amount" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+              <label
+                htmlFor="amount"
+                className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+              >
                 Amount
               </label>
               <input
@@ -117,7 +113,10 @@ export function ExpenseSheet({
               />
             </div>
             <div className="flex flex-1 flex-col gap-2">
-              <label htmlFor="occurredAt" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+              <label
+                htmlFor="occurredAt"
+                className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+              >
                 Date
               </label>
               <input
@@ -131,7 +130,10 @@ export function ExpenseSheet({
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="description" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="description"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               Description
             </label>
             <input
@@ -143,7 +145,10 @@ export function ExpenseSheet({
             />
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="contractor" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="contractor"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               Contractor (optional)
             </label>
             <select
@@ -161,7 +166,10 @@ export function ExpenseSheet({
             </select>
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="document" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="document"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               Receipt / document (optional)
             </label>
             <select
@@ -193,7 +201,12 @@ export function ExpenseSheet({
               <span />
             )}
             <div className="flex gap-2">
-              <Button type="button" variant="whisper" size="pill" onClick={() => onOpenChange(false)}>
+              <Button
+                type="button"
+                variant="whisper"
+                size="pill"
+                onClick={() => onOpenChange(false)}
+              >
                 Cancel
               </Button>
               <Button type="submit" variant="anchor" size="pill" disabled={isPending}>

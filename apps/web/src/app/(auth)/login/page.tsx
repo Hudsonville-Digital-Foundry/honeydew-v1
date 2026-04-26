@@ -68,10 +68,7 @@ export default function LoginPage() {
           Check your inbox.
         </h1>
         <p className="mt-2 text-sm font-light text-muted-foreground">We sent a sign-in link to:</p>
-        <p
-          className="mt-1 break-all text-sm font-medium text-foreground"
-          title={email}
-        >
+        <p className="mt-1 break-all text-sm font-medium text-foreground" title={email}>
           {email}
         </p>
         <p className="mt-3 text-xs font-light text-muted-foreground">
@@ -184,7 +181,10 @@ export default function LoginPage() {
 function EmailField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor="email" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+      <label
+        htmlFor="email"
+        className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+      >
         Email
       </label>
       <input

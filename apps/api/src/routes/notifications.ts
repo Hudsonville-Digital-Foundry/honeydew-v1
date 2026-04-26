@@ -113,9 +113,7 @@ router.openapi(
     const [row] = await db
       .select({ value: count() })
       .from(schema.notifications)
-      .where(
-        and(eq(schema.notifications.userId, userId), isNull(schema.notifications.readAt)),
-      );
+      .where(and(eq(schema.notifications.userId, userId), isNull(schema.notifications.readAt)));
     return c.json({ count: row?.value ?? 0 });
   },
 );
@@ -288,9 +286,7 @@ router.openapi(
     },
   },
   async (c) => {
-    const res = await c.env.NOTIFICATIONS.fetch(
-      new Request("http://internal/__vapid-public-key"),
-    );
+    const res = await c.env.NOTIFICATIONS.fetch(new Request("http://internal/__vapid-public-key"));
     const data = (await res.json()) as { publicKey: string };
     return c.json(data);
   },
@@ -418,17 +414,10 @@ router.openapi(
     const [existing] = await db
       .select({ id: schema.pushSubscriptions.id })
       .from(schema.pushSubscriptions)
-      .where(
-        and(
-          eq(schema.pushSubscriptions.id, id),
-          eq(schema.pushSubscriptions.userId, userId),
-        ),
-      )
+      .where(and(eq(schema.pushSubscriptions.id, id), eq(schema.pushSubscriptions.userId, userId)))
       .limit(1);
     if (!existing) throw notFound("Subscription not found");
-    await db
-      .delete(schema.pushSubscriptions)
-      .where(eq(schema.pushSubscriptions.id, id));
+    await db.delete(schema.pushSubscriptions).where(eq(schema.pushSubscriptions.id, id));
     return c.body(null, 204);
   },
 );

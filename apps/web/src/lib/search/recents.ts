@@ -38,9 +38,7 @@ export function getRecents(): Recent[] {
 }
 
 export function pushRecent(recent: Recent): void {
-  const current = read().filter(
-    (r) => !(r.type === recent.type && r.entityId === recent.entityId),
-  );
+  const current = read().filter((r) => !(r.type === recent.type && r.entityId === recent.entityId));
   write([recent, ...current]);
 }
 

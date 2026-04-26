@@ -3,9 +3,7 @@ import type { IndexDoc } from "../types";
 
 export function plantsToDocs(items: Plant[]): IndexDoc[] {
   return items.map((p) => {
-    const keywords = [p.species, p.location, p.zone, p.type].filter(
-      (v): v is string => Boolean(v),
-    );
+    const keywords = [p.species, p.location, p.zone, p.type].filter((v): v is string => Boolean(v));
     return {
       id: `plant:${p.id}`,
       type: "plant" as const,

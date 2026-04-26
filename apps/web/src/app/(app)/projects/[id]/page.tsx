@@ -71,11 +71,7 @@ export default function ProjectDetailPage() {
             + Add phase
           </Button>
         </div>
-        <PhaseTimeline
-          phases={phases}
-          selectedId={activePhaseId}
-          onSelect={setSelectedPhaseId}
-        />
+        <PhaseTimeline phases={phases} selectedId={activePhaseId} onSelect={setSelectedPhaseId} />
       </section>
 
       {activePhase && (

@@ -206,7 +206,10 @@ function NameField({ value, onChange }: { value: string; onChange: (v: string) =
 function EmailField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor="email" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+      <label
+        htmlFor="email"
+        className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+      >
         Email
       </label>
       <input

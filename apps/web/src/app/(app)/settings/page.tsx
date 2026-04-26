@@ -21,10 +21,7 @@ export default function SettingsPage() {
       <MembersSection />
       <ReportLinksSection />
       <Card className="mt-8 p-4">
-        <Link
-          href="/settings/notifications"
-          className="flex items-center justify-between text-sm"
-        >
+        <Link href="/settings/notifications" className="flex items-center justify-between text-sm">
           <span>Notifications</span>
           <span className="text-muted-foreground">Configure →</span>
         </Link>

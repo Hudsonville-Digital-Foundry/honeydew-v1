@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   Button,
   DropdownMenu,
@@ -8,6 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@honeydew/ui";
+import { useEffect, useState } from "react";
 import { MSym } from "@/components/msym";
 import { NotificationsBell } from "@/components/notifications/notifications-bell";
 import { CommandPalette } from "@/components/search/command-palette";

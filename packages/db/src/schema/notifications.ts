@@ -14,13 +14,7 @@ export const notifications = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     homeId: text("home_id").references(() => homes.id, { onDelete: "cascade" }),
     category: text("category", {
-      enum: [
-        "task_due",
-        "maintenance_due",
-        "invitation",
-        "weekly_digest",
-        "member_activity",
-      ],
+      enum: ["task_due", "maintenance_due", "invitation", "weekly_digest", "member_activity"],
     }).notNull(),
     title: text("title").notNull(),
     body: text("body"),

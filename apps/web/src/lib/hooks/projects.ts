@@ -91,10 +91,7 @@ export function useCreatePhase(homeId: string, projectId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: CreatePhaseInput) =>
-      apiClient.post<ProjectPhase>(
-        `/v1/homes/${homeId}/projects/${projectId}/phases`,
-        input,
-      ),
+      apiClient.post<ProjectPhase>(`/v1/homes/${homeId}/projects/${projectId}/phases`, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: projectKey(homeId, projectId) }),
   });
 }
@@ -136,10 +133,9 @@ export function useReorderPhases(homeId: string, projectId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (phaseIds: string[]) =>
-      apiClient.post<ProjectPhase[]>(
-        `/v1/homes/${homeId}/projects/${projectId}/phases/reorder`,
-        { phaseIds },
-      ),
+      apiClient.post<ProjectPhase[]>(`/v1/homes/${homeId}/projects/${projectId}/phases/reorder`, {
+        phaseIds,
+      }),
     onSuccess: () => qc.invalidateQueries({ queryKey: projectKey(homeId, projectId) }),
   });
 }
@@ -157,10 +153,7 @@ export function useCreateExpense(homeId: string, projectId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateExpenseInput) =>
-      apiClient.post<ProjectExpense>(
-        `/v1/homes/${homeId}/projects/${projectId}/expenses`,
-        input,
-      ),
+      apiClient.post<ProjectExpense>(`/v1/homes/${homeId}/projects/${projectId}/expenses`, input),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: projectsKey(homeId) });
       qc.invalidateQueries({ queryKey: projectKey(homeId, projectId) });
@@ -207,10 +200,7 @@ export function useCreateLink(homeId: string, projectId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateLinkInput) =>
-      apiClient.post<ProjectLink>(
-        `/v1/homes/${homeId}/projects/${projectId}/links`,
-        input,
-      ),
+      apiClient.post<ProjectLink>(`/v1/homes/${homeId}/projects/${projectId}/links`, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: projectKey(homeId, projectId) }),
   });
 }

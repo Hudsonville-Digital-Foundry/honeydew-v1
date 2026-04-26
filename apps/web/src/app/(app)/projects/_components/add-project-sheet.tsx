@@ -73,7 +73,10 @@ export function AddProjectSheet({
         </SheetHeader>
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <label htmlFor="name" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="name"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               Name
             </label>
             <input
@@ -85,7 +88,10 @@ export function AddProjectSheet({
             />
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="description" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="description"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               Description (optional)
             </label>
             <input
@@ -96,7 +102,10 @@ export function AddProjectSheet({
             />
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="phases" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="phases"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               Initial phases (one per line, optional)
             </label>
             <textarea

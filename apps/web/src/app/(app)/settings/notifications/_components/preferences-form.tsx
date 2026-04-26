@@ -59,17 +59,21 @@ export function PreferencesForm() {
               <span className="text-xs text-muted-foreground">{labels.body}</span>
             </div>
             <div className="flex flex-wrap gap-4">
-              {NOTIFICATION_CHANNELS.map((channel) => (
-                <label key={channel} className="flex items-center gap-2 text-sm">
-                  <Switch
-                    checked={channels[channel]}
-                    onCheckedChange={(enabled) =>
-                      update.mutate({ category, channel, enabled })
-                    }
-                  />
-                  <span>{CHANNEL_LABELS[channel]}</span>
-                </label>
-              ))}
+              {NOTIFICATION_CHANNELS.map((channel) => {
+                const switchId = `pref-${category}-${channel}`;
+                return (
+                  <div key={channel} className="flex items-center gap-2 text-sm">
+                    <Switch
+                      id={switchId}
+                      checked={channels[channel]}
+                      onCheckedChange={(enabled) => update.mutate({ category, channel, enabled })}
+                    />
+                    <label htmlFor={switchId} className="cursor-pointer">
+                      {CHANNEL_LABELS[channel]}
+                    </label>
+                  </div>
+                );
+              })}
             </div>
           </Card>
         );

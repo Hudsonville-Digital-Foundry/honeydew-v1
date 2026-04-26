@@ -1,14 +1,7 @@
 "use client";
 
 import type { ProjectPhase, ProjectPhaseStatus } from "@honeydew/core";
-import {
-  Button,
-  Sheet,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@honeydew/ui";
+import { Button, Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { useEffect, useState } from "react";
 import { useCreatePhase, useDeletePhase, useUpdatePhase } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
@@ -86,7 +79,10 @@ export function EditPhaseSheet({
         </SheetHeader>
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <label htmlFor="phase-name" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="phase-name"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               Name
             </label>
             <input
@@ -99,7 +95,10 @@ export function EditPhaseSheet({
           </div>
           {phase && (
             <div className="flex flex-col gap-2">
-              <label htmlFor="phase-status" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+              <label
+                htmlFor="phase-status"
+                className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+              >
                 Status
               </label>
               <select
@@ -117,7 +116,10 @@ export function EditPhaseSheet({
             </div>
           )}
           <div className="flex flex-col gap-2">
-            <label htmlFor="phase-budget" className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
+            <label
+              htmlFor="phase-budget"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
               Budget (optional)
             </label>
             <input
@@ -144,7 +146,12 @@ export function EditPhaseSheet({
               <span />
             )}
             <div className="flex gap-2">
-              <Button type="button" variant="whisper" size="pill" onClick={() => onOpenChange(false)}>
+              <Button
+                type="button"
+                variant="whisper"
+                size="pill"
+                onClick={() => onOpenChange(false)}
+              >
                 Cancel
               </Button>
               <Button
@@ -153,7 +160,11 @@ export function EditPhaseSheet({
                 size="pill"
                 disabled={createMut.isPending || updateMut.isPending}
               >
-                {createMut.isPending || updateMut.isPending ? "Saving…" : phase ? "Save" : "Add phase"}
+                {createMut.isPending || updateMut.isPending
+                  ? "Saving…"
+                  : phase
+                    ? "Save"
+                    : "Add phase"}
               </Button>
             </div>
           </SheetFooter>

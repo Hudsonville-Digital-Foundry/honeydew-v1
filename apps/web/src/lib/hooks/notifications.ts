@@ -107,8 +107,7 @@ export function usePushSubscriptions() {
 export function useDeletePushSubscription() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) =>
-      apiClient.delete(`/v1/notifications/push/subscriptions/${id}`),
+    mutationFn: (id: string) => apiClient.delete(`/v1/notifications/push/subscriptions/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: pushSubscriptionsKey }),
   });
 }

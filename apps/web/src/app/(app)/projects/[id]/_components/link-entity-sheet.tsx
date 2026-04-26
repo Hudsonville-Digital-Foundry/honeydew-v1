@@ -1,14 +1,7 @@
 "use client";
 
 import type { ProjectLinkEntityType } from "@honeydew/core";
-import {
-  Button,
-  Sheet,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@honeydew/ui";
+import { Button, Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { useState } from "react";
 import { useContractors, useCreateLink, useDocuments, useTasks } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
@@ -42,9 +35,7 @@ export function LinkEntitySheet({
 
   const items =
     tab === "task"
-      ? tasks
-          .filter((t) => !excludeIds.task.has(t.id))
-          .map((t) => ({ id: t.id, label: t.title }))
+      ? tasks.filter((t) => !excludeIds.task.has(t.id)).map((t) => ({ id: t.id, label: t.title }))
       : tab === "contractor"
         ? contractors
             .filter((c) => !excludeIds.contractor.has(c.id))

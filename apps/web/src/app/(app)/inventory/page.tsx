@@ -1,9 +1,9 @@
 "use client";
 
 import { EmptyState, PageHeader, RowListSkeleton } from "@honeydew/ui";
+import { ScopedSearch } from "@/components/search/scoped-search";
 import { useInventoryItems, useRooms } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
-import { ScopedSearch } from "@/components/search/scoped-search";
 import { AddItemSheet } from "./_components/add-item-sheet";
 import { InventoryRow } from "./_components/inventory-row";
 

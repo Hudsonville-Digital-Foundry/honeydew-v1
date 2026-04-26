@@ -4,8 +4,8 @@ import type { QueryCacheNotifyEvent } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import type MiniSearch from "minisearch";
 import {
-  type ReactNode,
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
@@ -26,7 +26,7 @@ import {
 } from "./adapters";
 import { createIndex } from "./minisearch-config";
 import { prefetchAllSearchSources } from "./prefetch";
-import type { IndexDoc, SearchResult, SearchableType } from "./types";
+import type { IndexDoc, SearchableType, SearchResult } from "./types";
 import { SEARCHABLE_TYPES } from "./types";
 
 type Ctx = {
@@ -124,16 +124,14 @@ export function SearchProvider({ homeId, children }: { homeId: string; children:
 
     // Subscribe to future cache updates — only react to list keys ([type, homeId]),
     // not individual-item keys ([type, homeId, id]).
-    const unsubscribe = queryClient
-      .getQueryCache()
-      .subscribe((event: QueryCacheNotifyEvent) => {
-        if (event.type !== "updated" && event.type !== "added") return;
-        const key = event.query.queryKey;
-        if (key.length !== 2 || key[1] !== homeId) return;
-        const type = typeFromQueryKey(key);
-        if (!type) return;
-        replaceType(type, event.query.state.data);
-      });
+    const unsubscribe = queryClient.getQueryCache().subscribe((event: QueryCacheNotifyEvent) => {
+      if (event.type !== "updated" && event.type !== "added") return;
+      const key = event.query.queryKey;
+      if (key.length !== 2 || key[1] !== homeId) return;
+      const type = typeFromQueryKey(key);
+      if (!type) return;
+      replaceType(type, event.query.state.data);
+    });
 
     // Kick off background prefetch and mark complete when settled
     let cancelled = false;

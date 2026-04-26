@@ -6,7 +6,7 @@ import {
 } from "@honeydew/core";
 import * as schema from "@honeydew/db";
 import { and, eq } from "drizzle-orm";
-import { senders, type EnqueueInput, type SenderResult } from "./channels";
+import { type EnqueueInput, type SenderResult, senders } from "./channels";
 import { getDb } from "./db";
 import type { Env } from "./types";
 

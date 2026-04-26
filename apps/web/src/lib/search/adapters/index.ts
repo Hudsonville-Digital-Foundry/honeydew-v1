@@ -1,9 +1,9 @@
-export { tasksToDocs } from "./tasks";
-export { inventoryToDocs } from "./inventory";
 export { contractorsToDocs } from "./contractors";
 export { documentsToDocs } from "./documents";
+export { inventoryToDocs } from "./inventory";
 export { maintenanceToDocs } from "./maintenance";
 export { plantsToDocs } from "./plants";
 export { projectsToDocs } from "./projects";
 export { roomsToDocs } from "./rooms";
+export { tasksToDocs } from "./tasks";
 export { warrantiesToDocs } from "./warranties";

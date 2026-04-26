@@ -12,7 +12,8 @@ import {
   useUnreadCount,
 } from "@/lib/hooks/notifications";
 
-const RTF = typeof Intl !== "undefined" ? new Intl.RelativeTimeFormat("en", { numeric: "auto" }) : null;
+const RTF =
+  typeof Intl !== "undefined" ? new Intl.RelativeTimeFormat("en", { numeric: "auto" }) : null;
 
 function relativeTime(iso: string): string {
   if (!RTF) return new Date(iso).toLocaleString();
@@ -100,13 +101,7 @@ export function NotificationsBell() {
   );
 }
 
-function NotificationRow({
-  item,
-  onActivate,
-}: {
-  item: NotificationItem;
-  onActivate: () => void;
-}) {
+function NotificationRow({ item, onActivate }: { item: NotificationItem; onActivate: () => void }) {
   const inner = (
     <div
       className={`flex flex-col gap-1 border-b border-border/30 px-4 py-3 last:border-b-0 hover:bg-accent/40 ${

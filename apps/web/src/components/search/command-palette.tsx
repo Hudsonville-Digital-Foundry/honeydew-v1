@@ -12,13 +12,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useSheetTrigger } from "@/app/(app)/_components/sheet-trigger-provider";
 import {
-  SEARCHABLE_TYPES,
-  TYPE_LABEL,
   getRecents,
   pushRecent,
-  useSearch,
-  type SearchResult,
+  SEARCHABLE_TYPES,
   type SearchableType,
+  type SearchResult,
+  TYPE_LABEL,
+  useSearch,
 } from "@/lib/search";
 import { ACTION_COMMANDS } from "@/lib/search/actions";
 import { SearchResultRow } from "./search-result-row";
@@ -164,4 +164,3 @@ function groupByType(results: SearchResult[]): Partial<Record<SearchableType, Se
   }
   return out;
 }
-
