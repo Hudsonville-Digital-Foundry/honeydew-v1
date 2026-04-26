@@ -15,36 +15,69 @@ bun typecheck        # TypeScript check all packages
 
 # From packages/db
 bun db:generate      # Generate Drizzle migrations from schema changes
-bun db:migrate       # Apply pending migrations
+bun db:migrate       # ⚠️ Applies pending migrations to PRODUCTION D1 over HTTP.
+                     # See "Database migrations" below for the local recipe.
 
-# From apps/sync-engine
-bun dev              # Start Wrangler dev server (Workers + DO)
-bun deploy           # Deploy to Cloudflare Workers
+# From apps/api
+bun dev              # Start the api worker locally (Wrangler, port 8787)
+bun deploy           # Deploy api to Cloudflare Workers
 
 # From apps/web
-bun dev              # Start Next.js dev server
-bun preview          # Build + preview on Workers locally
+bun dev              # Start Next.js dev server (port 3000) — bindings load via
+                     # initOpenNextCloudflareForDev so the api service binding
+                     # works as long as `apps/api` is also running.
+bun preview          # Build + preview on Workers locally (slower, exact prod parity)
 bun deploy           # Build + deploy to Cloudflare Workers via OpenNext
+
+# From apps/notifications
+bun dev              # Start notifications worker locally (cron triggers via --test-scheduled)
+bun deploy           # Deploy notifications worker
 ```
 
 No test suite is configured yet.
 
+## Local development
+
+Three workers and a Next.js app. The recommended local setup runs them in separate terminals:
+
+```bash
+# Terminal 1: api worker (D1, R2, rate limiter, Better Auth)
+cd apps/api
+cp .dev.vars.example .dev.vars   # one-time
+bun dev                           # → http://localhost:8787
+
+# Terminal 2: web app (Next.js dev server with Cloudflare bindings)
+cd apps/web
+cp .env.local.example .env.local  # one-time
+bun dev                           # → http://localhost:3000
+```
+
+`apps/web/.env.local` and `apps/api/.dev.vars` are gitignored. Both default to production URLs if unset, so deploys keep working without any env config — local overrides only matter on your machine.
+
+The notifications worker is only needed when testing the digest:
+
+```bash
+cd apps/notifications
+bun dev                                                  # → http://localhost:8788
+bunx wrangler dev --test-scheduled                       # to trigger the cron
+```
+
 ## Architecture
 
-**Honeydew** is an offline-first home management platform. The **home** (not the user) is the primary organizing entity — all data is scoped to a home, and users belong to homes via `home_members`.
+**Honeydew** is an offline-first home management platform. Each **organization** ("household") owns one or more **homes** ("properties"); users belong to organizations via Better Auth's organization plugin and access every home in their org.
 
 ### Monorepo structure (Turborepo + Bun workspaces)
 
 ```
 apps/
-  web/               # Next.js — marketing site + authenticated dashboard
-  sync-engine/       # Hono on Cloudflare Workers — sync API + Durable Objects
+  web/               # Next.js (App Router) — marketing site + authenticated dashboard
+  api/               # Hono on Cloudflare Workers — REST API + Better Auth handler
+  notifications/    # Cloudflare Worker — weekly digest email cron
 
 packages/
   core/              # Shared types, enums, domain logic, scheduling utils
   db/                # Drizzle ORM (SQLite/D1) schema + migrations
   ui/                # Shared React components, shadcn/ui, Tailwind theme
-  sync-client/       # Client-side sync protocol (used by web, future native apps)
   tsconfig/          # Shared TypeScript configurations
 ```
 
@@ -54,17 +87,17 @@ packages/
 - **Bun** as package manager
 - **Biome** for linting + formatting (replaces ESLint/Prettier)
 - **TanStack Query** for data fetching/caching in the web app
-- **TanStack Store** for client-side state management
 - **Drizzle ORM** with SQLite dialect (targeting Cloudflare D1)
-- **Hono** on Cloudflare Workers for the sync engine API
-- **Cloudflare Durable Objects** for per-home sync state + conflict resolution
+- **Hono + @hono/zod-openapi** on Cloudflare Workers for the api
+- **Better Auth** with `magicLink`, `apiKey`, `bearer`, and `organization` plugins
 - **OpenNext** for deploying Next.js to Cloudflare Workers
+- **Service binding** from web → api (no public api calls from server components)
 - **shadcn/ui** with `new-york` style, components live in `packages/ui/`
 - **Tailwind CSS v4** — configured via `@import "tailwindcss"` in globals.css
 
 ### Path aliases
 
-- `@/*` maps to `./src/*` in both `apps/web` and `apps/sync-engine`
+- `@/*` maps to `./src/*` in `apps/web`, `apps/api`, and `apps/notifications`
 - `@honeydew/ui/*` maps to `../../packages/ui/src/*` in `apps/web`
 
 ### Adding shadcn components
@@ -78,26 +111,53 @@ Components land in `packages/ui/src/components/` via the `components.json` alias
 
 ### Database
 
-- **Drizzle ORM** with SQLite dialect (for Cloudflare D1)
+- **Drizzle ORM** with SQLite dialect (Cloudflare D1)
 - Schema files: `packages/db/src/schema/` — one file per domain
-- Migrations: `packages/db/migrations/`
+- Migrations: `packages/db/migrations/` (consolidated `0000_*.sql` after the org-plugin cutover)
 - All tables use text UUIDs as primary keys with `crypto.randomUUID()`
 - Timestamps stored as integers (Unix epoch) via `{ mode: "timestamp" }`
 - All feature tables include `homeId` FK with cascade delete
+- Better Auth's `organization`/`member`/`invitation` tables are mirrored in the schema (read-only access for the notifications worker)
 
-### Sync engine (Durable Objects)
+### Database migrations
 
-- Each "home" gets its own `HomeSyncDO` Durable Object instance
-- Sync uses field-level last-write-wins (LWW) conflict resolution
-- Clients push/pull mutations via HTTP or connect via WebSocket for real-time
-- DO storage keys: `entity:{table}:{rowId}` for state, `meta:{table}:{rowId}` for field timestamps, `log:{timestamp}:{id}` for mutation replay
+`bun db:migrate` from `packages/db` uses drizzle-kit's `d1-http` driver and **runs against the production database** — it requires `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_D1_TOKEN` in your shell.
+
+For **local** D1, use Wrangler from `apps/api/`:
+
+```bash
+cd apps/api
+bunx wrangler d1 migrations apply honeydew-db --local
+```
+
+A destructive reset script lives at `packages/db/reset-d1.sql` for cutover migrations:
+
+```bash
+# LOCAL
+cd apps/api
+bunx wrangler d1 execute honeydew-db --local --file=../../packages/db/reset-d1.sql
+bunx wrangler d1 migrations apply honeydew-db --local
+
+# REMOTE (wipes production)
+bunx wrangler d1 execute honeydew-db --remote --file=../../packages/db/reset-d1.sql
+bunx wrangler d1 migrations apply honeydew-db --remote
+```
+
+### Auth + multi-home
+
+- **Organization-as-household, home-as-property.** Every home has an `organizationId`. The user's organizations are surfaced via Better Auth's org plugin endpoints (`/api/auth/organization/*`).
+- **Active home** is tracked in the `honeydew_active_home` cookie (httpOnly, set by `apps/web/src/app/api/active-home/route.ts`). `requireAuth` resolves: cookie → `userSettings.defaultHomeId` → single-home fallback → `/select-home`.
+- **`/v1/me/context`** is the single-call endpoint the web's `requireAuth` uses to fetch user + orgs + accessible homes + default in one round trip.
+- **Members + invites** are managed entirely via the org plugin (no custom tables). The settings members section uses `organization.getFullOrganization`, `inviteMember`, and `cancelInvitation` from `auth-client.ts`.
 
 ### Cloudflare platform
 
 | Service | Purpose |
 |---|---|
-| **Workers** | Hosts both the web app (OpenNext) and sync engine (Hono) |
-| **Durable Objects** | Per-home sync state + conflict resolution |
-| **D1** | Authoritative SQLite database |
-| **R2** | File storage (documents, photos) |
-| **Cron Triggers** | Scheduled reminders, sync garbage collection |
+| **Workers (api)** | Hono REST API + Better Auth handler at `api.honeydewdone.app` |
+| **Workers (web)** | Next.js via OpenNext at `honeydewdone.app` |
+| **Workers (notifications)** | Weekly digest cron, reads D1 directly |
+| **Service binding** | web → api (`env.API.fetch(...)`) — no public api calls from server components |
+| **D1** | Authoritative SQLite database (single `honeydew-db` shared across workers) |
+| **R2** | File storage for documents (bound to api as `FILES`) |
+| **Cron Triggers** | Weekly digest in notifications worker (Mon 8am UTC) |

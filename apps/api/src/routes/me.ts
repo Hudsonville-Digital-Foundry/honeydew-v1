@@ -62,7 +62,7 @@ router.openapi(
     const userId = c.get("userId");
     const userEmail = c.get("userEmail");
 
-    const auth = createAuth(c.env.DB);
+    const auth = createAuth(c.env);
     const headers = c.req.raw.headers;
 
     const session = await auth.api.getSession({ headers });

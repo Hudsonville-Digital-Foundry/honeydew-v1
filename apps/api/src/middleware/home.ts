@@ -29,7 +29,7 @@ export const homeMiddleware = createMiddleware<AppEnv>(async (c, next) => {
     .limit(1);
   if (!home) throw notFound("Home");
 
-  const auth = createAuth(c.env.DB);
+  const auth = createAuth(c.env);
   const headers = c.req.raw.headers;
 
   type Member = { userId: string; role: string };

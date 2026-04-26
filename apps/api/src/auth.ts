@@ -5,18 +5,44 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { bearer, magicLink, organization } from "better-auth/plugins";
 import { drizzle } from "drizzle-orm/d1";
 
+const PROD_BASE_URL = "https://api.honeydewdone.app";
+const PROD_WEB_ORIGIN = "https://honeydewdone.app";
+const PROD_COOKIE_DOMAIN = ".honeydewdone.app";
+
+export type AuthEnv = {
+  DB: D1Database;
+  /**
+   * Public URL of the api worker. Production = https://api.honeydewdone.app.
+   * Local dev = http://localhost:8787 (set via .dev.vars). Falls back to prod
+   * if unset so production deploys keep working without a wrangler `vars` change.
+   */
+  BETTER_AUTH_URL?: string;
+  /**
+   * Public URL of the web app, used for trustedOrigins. Optional — localhost
+   * is always trusted for local dev.
+   */
+  WEB_ORIGIN?: string;
+};
+
 /**
- * Create a Better Auth instance bound to a specific D1 database.
- * Must be called per-request because D1 bindings are request-scoped.
+ * Create a Better Auth instance bound to a specific D1 database. Must be
+ * called per-request because D1 bindings are request-scoped.
  *
  * All three callers (browser session cookie, service-binding forwarded cookie,
  * and API key in Authorization: Bearer) are validated through `auth.api.getSession()`.
  */
-export function createAuth(d1: D1Database) {
-  const db = drizzle(d1, { schema });
+export function createAuth(env: AuthEnv | D1Database) {
+  // Back-compat: callers that still pass a D1 directly get production defaults.
+  const resolved: AuthEnv = "DB" in (env as object) ? (env as AuthEnv) : { DB: env as D1Database };
+
+  const baseURL = resolved.BETTER_AUTH_URL ?? PROD_BASE_URL;
+  const webOrigin = resolved.WEB_ORIGIN ?? PROD_WEB_ORIGIN;
+  const isProd = baseURL === PROD_BASE_URL;
+
+  const db = drizzle(resolved.DB, { schema });
 
   return betterAuth({
-    baseURL: "https://api.honeydewdone.app",
+    baseURL,
     database: drizzleAdapter(db, { provider: "sqlite" }),
 
     emailAndPassword: {
@@ -51,13 +77,20 @@ export function createAuth(d1: D1Database) {
 
     advanced: {
       cookiePrefix: "honeydew",
-      crossSubDomainCookies: {
-        enabled: true,
-        domain: ".honeydewdone.app",
-      },
+      // Cross-subdomain cookies only make sense for the prod *.honeydewdone.app
+      // setup. On localhost the browser refuses Domain= attributes that don't
+      // match the host, so leaving it on breaks every auth flow in dev.
+      ...(isProd
+        ? {
+            crossSubDomainCookies: {
+              enabled: true,
+              domain: PROD_COOKIE_DOMAIN,
+            },
+          }
+        : {}),
     },
 
-    trustedOrigins: ["https://honeydewdone.app", "http://localhost:3000"],
+    trustedOrigins: [webOrigin, "http://localhost:3000"],
   });
 }
 

@@ -17,7 +17,7 @@ export const authMiddleware = createMiddleware<AppEnv>(async (c, next) => {
     return next();
   }
 
-  const auth = createAuth(c.env.DB);
+  const auth = createAuth(c.env);
   const session = await auth.api.getSession({ headers: c.req.raw.headers });
 
   if (!session?.user) {

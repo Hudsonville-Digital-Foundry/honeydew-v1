@@ -42,7 +42,7 @@ app.use("/v1/*", rateLimitMiddleware);
 
 // Better Auth handler — mounted at /api/auth/* (Better Auth's default basePath)
 app.on(["GET", "POST"], "/api/auth/*", async (c) => {
-  const auth = createAuth(c.env.DB);
+  const auth = createAuth(c.env);
   return auth.handler(c.req.raw);
 });
 

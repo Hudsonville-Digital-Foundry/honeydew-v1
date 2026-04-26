@@ -1,0 +1,8 @@
+# Copy to `.dev.vars` and run `bunx wrangler dev` from this directory.
+# .dev.vars is gitignored — these overrides only affect your local worker.
+
+# Point Better Auth at the local api worker (default wrangler dev port).
+BETTER_AUTH_URL=http://localhost:8787
+
+# Tell the auth handler to trust the local web app origin.
+WEB_ORIGIN=http://localhost:3000

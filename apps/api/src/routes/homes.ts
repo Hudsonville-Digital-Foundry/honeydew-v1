@@ -129,7 +129,7 @@ const listRoute = createRoute({
 });
 
 router.openapi(listRoute, async (c) => {
-  const auth = createAuth(c.env.DB);
+  const auth = createAuth(c.env);
   const headers = c.req.raw.headers;
   const orgs = (await auth.api.listOrganizations({ headers })) ?? [];
   if (orgs.length === 0) return c.json([]);
@@ -169,7 +169,7 @@ const createRouteDef = createRoute({
 router.openapi(createRouteDef, async (c) => {
   const data = c.req.valid("json");
   const db = getDb(c.env.DB);
-  const auth = createAuth(c.env.DB);
+  const auth = createAuth(c.env);
   const headers = c.req.raw.headers;
 
   // Resolve (or create) the organization this home belongs to.

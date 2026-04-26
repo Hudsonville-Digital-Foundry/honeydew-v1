@@ -5,6 +5,11 @@
   "compatibility_date": "2025-04-01",
   "compatibility_flags": ["nodejs_compat"],
 
+  "vars": {
+    "BETTER_AUTH_URL": "https://api.honeydewdone.app",
+    "WEB_ORIGIN": "https://honeydewdone.app"
+  },
+
   "d1_databases": [
     {
       "binding": "DB",
