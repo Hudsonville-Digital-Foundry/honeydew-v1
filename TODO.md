@@ -3,8 +3,6 @@
 ## Active
 
 - [ ] Implement support for the Trefle API for plant species autocomplete: https://docs.trefle.io/
-- [ ] Make task list on the landing page interactive with the user's browser localStorage
-- [ ] Build search functionality
 
 ## Roadmap / future sessions
 
