@@ -43,8 +43,9 @@ Three workers and a Next.js app. The recommended local setup runs them in separa
 ```bash
 # Terminal 1: api worker (D1, R2, rate limiter, Better Auth)
 cd apps/api
-cp .dev.vars.example .dev.vars   # one-time
-bun dev                           # → http://localhost:8787
+cp .dev.vars.example .dev.vars                                # one-time
+bunx wrangler d1 migrations apply honeydew-db --local         # one-time: create tables in local D1
+bun dev                                                        # → http://localhost:8787
 
 # Terminal 2: web app (Next.js dev server with Cloudflare bindings)
 cd apps/web
