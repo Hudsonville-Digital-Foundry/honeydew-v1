@@ -4,5 +4,6 @@ export { contractorsToDocs } from "./contractors";
 export { documentsToDocs } from "./documents";
 export { maintenanceToDocs } from "./maintenance";
 export { plantsToDocs } from "./plants";
+export { projectsToDocs } from "./projects";
 export { roomsToDocs } from "./rooms";
 export { warrantiesToDocs } from "./warranties";

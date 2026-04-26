@@ -1,6 +1,7 @@
 "use client";
 
 import { EmptyState, PageHeader, RowListSkeleton } from "@honeydew/ui";
+import { ScopedSearch } from "@/components/search/scoped-search";
 import { useProjects } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 import { AddProjectSheet } from "./_components/add-project-sheet";
@@ -19,7 +20,12 @@ export default function ProjectsPage() {
             ? "Plan, track, and look back on the work."
             : `${summaries.length} ${summaries.length === 1 ? "project" : "projects"}`
         }
-        actions={<AddProjectSheet />}
+        actions={
+          <>
+            <ScopedSearch type="project" placeholder="Search projects…" className="w-64" />
+            <AddProjectSheet />
+          </>
+        }
       />
 
       {isLoading && <RowListSkeleton rowHeight="h-16" />}
