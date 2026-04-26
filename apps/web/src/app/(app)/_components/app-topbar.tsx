@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   Button,
   DropdownMenu,
@@ -8,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@honeydew/ui";
 import { MSym } from "@/components/msym";
+import { CommandPalette } from "@/components/search/command-palette";
 import { useHome } from "@/lib/hooks";
 import { useHomeContext } from "@/lib/providers/home-provider";
 import { type CaptureKind, useSheetTrigger } from "./sheet-trigger-provider";
@@ -35,6 +37,18 @@ export function AppTopbar() {
   const weekday = new Date().toLocaleDateString("en-US", { weekday: "long" });
   const initials = computeInitials(userName, userEmail);
   const { openSheet } = useSheetTrigger();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
     <>
@@ -46,21 +60,15 @@ export function AppTopbar() {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <div className="relative hidden md:block">
-            <MSym
-              name="search"
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-            />
-            <input
-              className="h-9 w-72 rounded-md border border-border/40 bg-card pl-9 pr-16 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 focus:ring-1 focus:ring-ring disabled:cursor-not-allowed"
-              placeholder="Search tasks, inventory, docs…"
-              disabled
-            />
-            <kbd className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-muted-foreground">
-              ⌘ K
-            </kbd>
-          </div>
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            className="hidden md:flex h-9 w-72 items-center gap-2 rounded-md border border-border/40 bg-card px-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <MSym name="search" size={16} />
+            <span className="flex-1 text-left">Search tasks, inventory, docs…</span>
+            <kbd className="font-mono text-[10px]">⌘ K</kbd>
+          </button>
           <button
             type="button"
             className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border/40 bg-card shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] hover:bg-accent"
@@ -96,7 +104,7 @@ export function AppTopbar() {
           </div>
         </div>
       </div>
-
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </>
   );
 }
