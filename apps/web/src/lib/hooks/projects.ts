@@ -12,6 +12,7 @@ import type {
 } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
+import { toastError, toastSuccess } from "@/lib/toasts";
 
 export const projectsKey = (homeId: string) => ["projects", homeId] as const;
 export const projectKey = (homeId: string, id: string) => ["projects", homeId, id] as const;
@@ -43,7 +44,11 @@ export function useCreateProject(homeId: string) {
   return useMutation({
     mutationFn: (input: CreateProjectInput) =>
       apiClient.post<Project>(`/v1/homes/${homeId}/projects`, input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: projectsKey(homeId) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: projectsKey(homeId) });
+      toastSuccess("Project created");
+    },
+    onError: (err) => toastError("Couldn't create project", err),
   });
 }
 
@@ -72,7 +77,11 @@ export function useDeleteProject(homeId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => apiClient.delete(`/v1/homes/${homeId}/projects/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: projectsKey(homeId) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: projectsKey(homeId) });
+      toastSuccess("Project deleted");
+    },
+    onError: (err) => toastError("Couldn't delete project", err),
   });
 }
 

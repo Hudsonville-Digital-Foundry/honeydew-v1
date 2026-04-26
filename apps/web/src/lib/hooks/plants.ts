@@ -3,6 +3,7 @@
 import type { Harvest, Plant, PlantCareSchedule, PlantTask, Task } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
+import { toastError, toastSuccess } from "@/lib/toasts";
 
 export const plantsKey = (homeId: string) => ["plants", homeId] as const;
 export const plantKey = (homeId: string, id: string) => ["plants", homeId, id] as const;
@@ -68,7 +69,11 @@ export function useCreatePlant(homeId: string) {
   return useMutation({
     mutationFn: (input: CreatePlantInput) =>
       apiClient.post<Plant>(`/v1/homes/${homeId}/plants`, input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: plantsKey(homeId) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: plantsKey(homeId) });
+      toastSuccess("Plant added");
+    },
+    onError: (err) => toastError("Couldn't add plant", err),
   });
 }
 
@@ -92,7 +97,11 @@ export function useDeletePlant(homeId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => apiClient.delete(`/v1/homes/${homeId}/plants/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: plantsKey(homeId) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: plantsKey(homeId) });
+      toastSuccess("Plant removed");
+    },
+    onError: (err) => toastError("Couldn't delete plant", err),
   });
 }
 

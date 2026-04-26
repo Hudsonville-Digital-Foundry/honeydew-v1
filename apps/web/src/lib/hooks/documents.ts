@@ -3,6 +3,7 @@
 import type { Document, DocumentLink } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
+import { toastError, toastSuccess } from "@/lib/toasts";
 
 export const documentsKey = (homeId: string) => ["documents", homeId] as const;
 export const documentKey = (homeId: string, id: string) => ["documents", homeId, id] as const;
@@ -49,7 +50,11 @@ export function useUploadDocument(homeId: string) {
       if (category) form.append("category", category);
       return apiClient.upload<Document>(`/v1/homes/${homeId}/documents`, form);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: documentsKey(homeId) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: documentsKey(homeId) });
+      toastSuccess("Document uploaded");
+    },
+    onError: (err) => toastError("Couldn't upload document", err),
   });
 }
 
@@ -69,7 +74,11 @@ export function useDeleteDocument(homeId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => apiClient.delete(`/v1/homes/${homeId}/documents/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: documentsKey(homeId) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: documentsKey(homeId) });
+      toastSuccess("Document removed");
+    },
+    onError: (err) => toastError("Couldn't delete document", err),
   });
 }
 

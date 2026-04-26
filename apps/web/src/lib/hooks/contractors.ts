@@ -3,6 +3,7 @@
 import type { Contractor, ContractorLink } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
+import { toastError, toastSuccess } from "@/lib/toasts";
 
 export const contractorsKey = (homeId: string) => ["contractors", homeId] as const;
 export const contractorKey = (homeId: string, id: string) => ["contractors", homeId, id] as const;
@@ -50,7 +51,11 @@ export function useCreateContractor(homeId: string) {
   return useMutation({
     mutationFn: (input: CreateContractorInput) =>
       apiClient.post<Contractor>(`/v1/homes/${homeId}/contractors`, input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: contractorsKey(homeId) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: contractorsKey(homeId) });
+      toastSuccess("Contractor added");
+    },
+    onError: (err) => toastError("Couldn't add contractor", err),
   });
 }
 
@@ -67,6 +72,7 @@ export function useUpdateContractor(homeId: string) {
       qc.setQueryData(contractorKey(homeId, c.id), c);
       qc.invalidateQueries({ queryKey: contractorsKey(homeId) });
     },
+    onError: (err) => toastError("Couldn't update contractor", err),
   });
 }
 
@@ -74,7 +80,11 @@ export function useDeleteContractor(homeId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => apiClient.delete(`/v1/homes/${homeId}/contractors/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: contractorsKey(homeId) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: contractorsKey(homeId) });
+      toastSuccess("Contractor removed");
+    },
+    onError: (err) => toastError("Couldn't delete contractor", err),
   });
 }
 
