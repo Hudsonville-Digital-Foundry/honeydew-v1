@@ -3,6 +3,7 @@ import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb, ser, serMany } from "../lib/db";
 import { notFound } from "../lib/errors";
+import { notifyMemberActivity } from "../lib/notify";
 import { homeMiddleware } from "../middleware/home";
 import type { AppEnv } from "../types";
 
@@ -129,6 +130,17 @@ router.openapi(
       .values({ ...data, homeId })
       .returning();
     if (!row) throw new Error("insert failed");
+
+    const userId = c.get("userId");
+    c.executionCtx.waitUntil(
+      notifyMemberActivity(c.env, {
+        actorUserId: userId,
+        homeId,
+        title: `New task: ${row.title}`,
+        link: `/tasks?taskId=${row.id}`,
+      }),
+    );
+
     return c.json(ser(row), 201);
   },
 );
@@ -177,12 +189,32 @@ router.openapi(
     const { homeId, id } = c.req.valid("param");
     const data = c.req.valid("json");
     const db = getDb(c.env.DB);
+
+    const [previous] = await db
+      .select({ status: schema.tasks.status, title: schema.tasks.title })
+      .from(schema.tasks)
+      .where(and(eq(schema.tasks.id, id), eq(schema.tasks.homeId, homeId)))
+      .limit(1);
+
     const [row] = await db
       .update(schema.tasks)
       .set(data)
       .where(and(eq(schema.tasks.id, id), eq(schema.tasks.homeId, homeId)))
       .returning();
     if (!row) throw notFound("Task");
+
+    if (data.status === "done" && previous?.status !== "done") {
+      const userId = c.get("userId");
+      c.executionCtx.waitUntil(
+        notifyMemberActivity(c.env, {
+          actorUserId: userId,
+          homeId,
+          title: `Task done: ${row.title}`,
+          link: `/tasks?taskId=${row.id}`,
+        }),
+      );
+    }
+
     return c.json(ser(row));
   },
 );

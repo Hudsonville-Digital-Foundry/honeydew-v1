@@ -3,6 +3,7 @@ import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { getDb, ser, serMany } from "../lib/db";
 import { notFound } from "../lib/errors";
+import { notifyMemberActivity } from "../lib/notify";
 import { homeMiddleware } from "../middleware/home";
 import type { AppEnv } from "../types";
 
@@ -258,6 +259,16 @@ router.openapi(
         })),
       );
     }
+
+    const userId = c.get("userId");
+    c.executionCtx.waitUntil(
+      notifyMemberActivity(c.env, {
+        actorUserId: userId,
+        homeId,
+        title: `New project: ${project.name}`,
+        link: `/projects/${project.id}`,
+      }),
+    );
 
     return c.json(ser(project), 201);
   },
