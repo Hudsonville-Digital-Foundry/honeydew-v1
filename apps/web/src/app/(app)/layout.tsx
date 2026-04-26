@@ -1,5 +1,6 @@
 import type { Home } from "@honeydew/core";
 import { Toaster } from "@honeydew/ui";
+import { PushBootstrap } from "@/components/notifications/push-bootstrap";
 import { ApiError } from "@/lib/api/errors";
 import { serverApi } from "@/lib/api/server";
 import { HomeProvider } from "@/lib/providers/home-provider";
@@ -34,6 +35,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       />
       <AppShell>{children}</AppShell>
       <Toaster richColors position="bottom-right" />
+      <PushBootstrap />
     </HomeProvider>
   );
 }
