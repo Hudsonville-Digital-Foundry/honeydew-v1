@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HollowCheck } from "@/components/hollow-check";
 import { ItemRow } from "@/components/item-row";
 import { KodamaCard } from "@/components/kodama-card";
@@ -10,26 +10,70 @@ import { DesignTag } from "@/components/tag";
 type Priority = "low" | "medium" | "high" | "urgent";
 type Task = { id: number; title: string; due: string; priority: Priority; done: boolean };
 
+const DEFAULT_TASKS: Task[] = [
+  {
+    id: 1,
+    title: "Replace HVAC filter — main floor",
+    due: "Tomorrow",
+    priority: "high",
+    done: false,
+  },
+  {
+    id: 2,
+    title: "Caulk north-facing bathroom window",
+    due: "In 4d",
+    priority: "medium",
+    done: false,
+  },
+  { id: 3, title: "Pick up driveway salt", due: "In 9d", priority: "low", done: false },
+];
+
+const STORAGE_KEY = "honeydew:hero-tasks-v1";
+
+function readDoneIds(): number[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed?.doneIds) ? parsed.doneIds.filter((n: unknown) => typeof n === "number") : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeDoneIds(ids: number[]) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ doneIds: ids }));
+  } catch {}
+}
+
 export function HeroProductStack() {
-  const [tasks, setTasks] = useState<Task[]>([
-    {
-      id: 1,
-      title: "Replace HVAC filter — main floor",
-      due: "Tomorrow",
-      priority: "high",
-      done: false,
-    },
-    {
-      id: 2,
-      title: "Caulk north-facing bathroom window",
-      due: "In 4d",
-      priority: "medium",
-      done: false,
-    },
-    { id: 3, title: "Pick up driveway salt", due: "In 9d", priority: "low", done: false },
-  ]);
+  const [tasks, setTasks] = useState<Task[]>(DEFAULT_TASKS);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    const doneIds = new Set(readDoneIds());
+    if (doneIds.size > 0) {
+      setTasks((xs) => xs.map((t) => ({ ...t, done: doneIds.has(t.id) })));
+    }
+    setHydrated(true);
+  }, []);
+
   const toggle = (id: number) =>
-    setTasks((xs) => xs.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+    setTasks((xs) => {
+      const next = xs.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
+      writeDoneIds(next.filter((t) => t.done).map((t) => t.id));
+      return next;
+    });
+
+  const reset = () => {
+    setTasks(DEFAULT_TASKS);
+    writeDoneIds([]);
+  };
+
+  const anyDone = hydrated && tasks.some((t) => t.done);
 
   return (
     <div className="relative">
@@ -79,6 +123,15 @@ export function HeroProductStack() {
             <MSym name="checklist" size={14} />
             <span>Open tasks</span>
             <span className="font-light">· {tasks.filter((t) => !t.done).length}</span>
+            {anyDone && (
+              <button
+                type="button"
+                onClick={reset}
+                className="ml-auto text-[11px] font-light text-muted-foreground/70 underline-offset-4 hover:text-foreground hover:underline"
+              >
+                reset
+              </button>
+            )}
           </div>
           <div className="divide-y divide-border/15">
             {tasks.map((t) => (
