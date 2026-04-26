@@ -6,6 +6,7 @@ export * from "./homes";
 export * from "./inventory";
 export * from "./maintenance";
 export * from "./network";
+export * from "./notifications";
 export * from "./panels";
 export * from "./plants";
 export * from "./projects";

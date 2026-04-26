@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@honeydew/ui";
 import { MSym } from "@/components/msym";
+import { NotificationsBell } from "@/components/notifications/notifications-bell";
 import { CommandPalette } from "@/components/search/command-palette";
 import { useHome } from "@/lib/hooks";
 import { useHomeContext } from "@/lib/providers/home-provider";
@@ -69,13 +70,7 @@ export function AppTopbar() {
             <span className="flex-1 text-left">Search tasks, inventory, docs…</span>
             <kbd className="font-mono text-[10px]">⌘ K</kbd>
           </button>
-          <button
-            type="button"
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border/40 bg-card shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] hover:bg-accent"
-            aria-label="Notifications"
-          >
-            <MSym name="notifications" size={16} />
-          </button>
+          <NotificationsBell />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="sm" aria-label="Add something" className="h-9 px-3 sm:px-4">
