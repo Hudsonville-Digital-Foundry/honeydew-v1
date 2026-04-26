@@ -30,6 +30,7 @@ import { SEARCHABLE_TYPES } from "./types";
 
 type Ctx = {
   search: (query: string, opts?: { type?: SearchableType; limit?: number }) => SearchResult[];
+  getDoc: (id: string) => IndexDoc | undefined;
   isReady: boolean;
   indexedTypes: Set<SearchableType>;
 };
@@ -68,9 +69,11 @@ export function SearchProvider({ homeId, children }: { homeId: string; children:
   const queryClient = useQueryClient();
   const indexRef = useRef<MiniSearch<IndexDoc> | null>(null);
   const idsByTypeRef = useRef<Map<SearchableType, Set<string>>>(new Map());
+  const docsByIdRef = useRef<Map<string, IndexDoc>>(new Map());
   if (!indexRef.current) indexRef.current = createIndex();
 
   const [indexedTypes, setIndexedTypes] = useState<Set<SearchableType>>(new Set());
+  const [prefetchDone, setPrefetchDone] = useState(false);
 
   const replaceType = useCallback((type: SearchableType, data: unknown) => {
     const index = indexRef.current;
@@ -78,9 +81,15 @@ export function SearchProvider({ homeId, children }: { homeId: string; children:
     const docs = ADAPTERS[type](data);
     const existing = idsByTypeRef.current.get(type);
     if (existing && existing.size > 0) {
-      for (const id of existing) index.discard(id);
+      for (const id of existing) {
+        index.discard(id);
+        docsByIdRef.current.delete(id);
+      }
     }
-    if (docs.length) index.addAll(docs);
+    if (docs.length) {
+      index.addAll(docs);
+      for (const d of docs) docsByIdRef.current.set(d.id, d);
+    }
     idsByTypeRef.current.set(type, new Set(docs.map((d) => d.id)));
     setIndexedTypes((prev) => {
       if (prev.has(type)) return prev;
@@ -94,7 +103,9 @@ export function SearchProvider({ homeId, children }: { homeId: string; children:
   useEffect(() => {
     indexRef.current = createIndex();
     idsByTypeRef.current = new Map();
+    docsByIdRef.current = new Map();
     setIndexedTypes(new Set());
+    setPrefetchDone(false);
 
     const TYPE_TO_KEY: Record<SearchableType, string> = Object.fromEntries(
       Object.entries(KEY_TO_TYPE).map(([k, t]) => [t, k]),
@@ -108,22 +119,29 @@ export function SearchProvider({ homeId, children }: { homeId: string; children:
       }
     }
 
-    // Subscribe to future cache updates
+    // Subscribe to future cache updates — only react to list keys ([type, homeId]),
+    // not individual-item keys ([type, homeId, id]).
     const unsubscribe = queryClient
       .getQueryCache()
       .subscribe((event: QueryCacheNotifyEvent) => {
         if (event.type !== "updated" && event.type !== "added") return;
         const key = event.query.queryKey;
-        if (key.length < 2 || key[1] !== homeId) return;
+        if (key.length !== 2 || key[1] !== homeId) return;
         const type = typeFromQueryKey(key);
         if (!type) return;
         replaceType(type, event.query.state.data);
       });
 
-    // Kick off background prefetch
-    void prefetchAllSearchSources(queryClient, homeId);
+    // Kick off background prefetch and mark complete when settled
+    let cancelled = false;
+    prefetchAllSearchSources(queryClient, homeId).finally(() => {
+      if (!cancelled) setPrefetchDone(true);
+    });
 
-    return unsubscribe;
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
   }, [homeId, queryClient, replaceType]);
 
   const value = useMemo<Ctx>(() => {
@@ -137,10 +155,11 @@ export function SearchProvider({ homeId, children }: { homeId: string; children:
         const limit = opts?.limit ?? 50;
         return results.slice(0, limit) as unknown as SearchResult[];
       },
-      isReady: indexedTypes.size === SEARCHABLE_TYPES.length,
+      getDoc: (id) => docsByIdRef.current.get(id),
+      isReady: prefetchDone,
       indexedTypes,
     };
-  }, [indexedTypes]);
+  }, [indexedTypes, prefetchDone]);
 
   return <SearchContext.Provider value={value}>{children}</SearchContext.Provider>;
 }

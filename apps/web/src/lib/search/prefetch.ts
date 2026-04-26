@@ -90,7 +90,11 @@ async function worker(queue: PrefetchSpec[], queryClient: QueryClient): Promise<
     const spec = queue.shift();
     if (!spec) return;
     try {
-      await queryClient.prefetchQuery({ queryKey: spec.queryKey, queryFn: spec.queryFn });
+      await queryClient.prefetchQuery({
+        queryKey: spec.queryKey,
+        queryFn: spec.queryFn,
+        staleTime: 30_000,
+      });
     } catch {
       /* swallow — partial index is acceptable */
     }

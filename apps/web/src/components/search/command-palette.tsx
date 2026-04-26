@@ -32,7 +32,7 @@ export function CommandPalette({
 }) {
   const router = useRouter();
   const { openSheet } = useSheetTrigger();
-  const { search, isReady, indexedTypes } = useSearch();
+  const { search, getDoc, isReady, indexedTypes } = useSearch();
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -104,7 +104,7 @@ export function CommandPalette({
         {!query && recents.length > 0 && (
           <CommandGroup heading="Recently viewed">
             {recents.map((r) => {
-              const hit = findInResults(results, r.type, r.entityId);
+              const hit = getDoc(`${r.type}:${r.entityId}`);
               if (!hit) return null;
               return (
                 <CommandItem
@@ -165,10 +165,3 @@ function groupByType(results: SearchResult[]): Partial<Record<SearchableType, Se
   return out;
 }
 
-function findInResults(
-  results: SearchResult[],
-  type: SearchableType,
-  entityId: string,
-): SearchResult | undefined {
-  return results.find((r) => r.type === type && r.entityId === entityId);
-}
