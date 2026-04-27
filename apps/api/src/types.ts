@@ -1,3 +1,5 @@
+import type { NotificationCategory } from "@honeydew/core";
+
 export type NotificationsServiceRpc = {
   sendMagicLink: (input: {
     email: string;
@@ -25,7 +27,7 @@ export type NotificationsServiceRpc = {
   enqueue: (input: {
     userId: string;
     homeId?: string | null;
-    category: string;
+    category: NotificationCategory;
     title: string;
     body?: string;
     link?: string;

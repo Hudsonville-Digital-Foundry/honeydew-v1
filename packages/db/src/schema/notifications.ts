@@ -1,3 +1,4 @@
+import { NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS } from "@honeydew/core";
 import { relations } from "drizzle-orm";
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { user } from "./auth";
@@ -13,9 +14,7 @@ export const notifications = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     homeId: text("home_id").references(() => homes.id, { onDelete: "cascade" }),
-    category: text("category", {
-      enum: ["task_due", "maintenance_due", "invitation", "weekly_digest", "member_activity"],
-    }).notNull(),
+    category: text("category", { enum: NOTIFICATION_CATEGORIES }).notNull(),
     title: text("title").notNull(),
     body: text("body"),
     link: text("link"),
@@ -37,8 +36,8 @@ export const notificationPreferences = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    category: text("category").notNull(),
-    channel: text("channel").notNull(),
+    category: text("category", { enum: NOTIFICATION_CATEGORIES }).notNull(),
+    channel: text("channel", { enum: NOTIFICATION_CHANNELS }).notNull(),
     enabled: integer("enabled", { mode: "boolean" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" })
       .notNull()

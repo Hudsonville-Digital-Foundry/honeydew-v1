@@ -20,7 +20,6 @@ self.addEventListener("push", (event) => {
     icon: "/icon.svg",
     badge: "/icon.svg",
     data: { link: payload.link || "/" },
-    tag: payload.notificationId || undefined,
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });

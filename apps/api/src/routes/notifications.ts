@@ -7,13 +7,22 @@ import * as schema from "@honeydew/db";
 import { OpenAPIHono, z } from "@hono/zod-openapi";
 import { and, count, desc, eq, isNull, lt } from "drizzle-orm";
 import { getDb } from "../lib/db";
-import { notFound } from "../lib/errors";
+import { conflict, notFound } from "../lib/errors";
 import type { AppEnv } from "../types";
 
 const router = new OpenAPIHono<AppEnv>();
 
 const CategoryEnum = z.enum(NOTIFICATION_CATEGORIES);
 const ChannelEnum = z.enum(NOTIFICATION_CHANNELS);
+
+function parseMetadata(raw: string | null): unknown {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
 
 const NotificationSchema = z
   .object({
@@ -84,7 +93,7 @@ router.openapi(
       title: r.title,
       body: r.body,
       link: r.link,
-      metadata: r.metadata ? (JSON.parse(r.metadata) as unknown) : null,
+      metadata: parseMetadata(r.metadata),
       readAt: r.readAt ? r.readAt.toISOString() : null,
       createdAt: r.createdAt.toISOString(),
     }));
@@ -130,10 +139,11 @@ router.openapi(
     const userId = c.get("userId");
     const { id } = c.req.valid("param");
     const db = getDb(c.env.DB);
-    await db
+    const result = await db
       .update(schema.notifications)
       .set({ readAt: new Date() })
       .where(and(eq(schema.notifications.id, id), eq(schema.notifications.userId, userId)));
+    if (result.meta.changes === 0) throw notFound("Notification");
     return c.body(null, 204);
   },
 );
@@ -168,9 +178,10 @@ router.openapi(
     const userId = c.get("userId");
     const { id } = c.req.valid("param");
     const db = getDb(c.env.DB);
-    await db
+    const result = await db
       .delete(schema.notifications)
       .where(and(eq(schema.notifications.id, id), eq(schema.notifications.userId, userId)));
+    if (result.meta.changes === 0) throw notFound("Notification");
     return c.body(null, 204);
   },
 );
@@ -286,9 +297,17 @@ router.openapi(
     },
   },
   async (c) => {
-    const res = await c.env.NOTIFICATIONS.fetch(new Request("http://internal/__vapid-public-key"));
-    const data = (await res.json()) as { publicKey: string };
-    return c.json(data);
+    if (!c.env.NOTIFICATIONS) return c.json({ publicKey: "" });
+    try {
+      const res = await c.env.NOTIFICATIONS.fetch(
+        new Request("http://internal/__vapid-public-key"),
+      );
+      if (!res.ok) return c.json({ publicKey: "" });
+      const data = (await res.json()) as { publicKey: string };
+      return c.json({ publicKey: data.publicKey ?? "" });
+    } catch {
+      return c.json({ publicKey: "" });
+    }
   },
 );
 
@@ -330,9 +349,13 @@ router.openapi(
       .limit(1);
 
     if (existing) {
+      // Endpoints are not secrets — never silently re-bind to a different user.
+      // The prior owner unsubscribes; the browser then re-subscribes with a
+      // fresh endpoint.
+      if (existing.userId !== userId) throw conflict("Endpoint already registered");
       await db
         .update(schema.pushSubscriptions)
-        .set({ userId, p256dh, auth, userAgent: userAgent ?? null, lastSeenAt: new Date() })
+        .set({ p256dh, auth, userAgent: userAgent ?? null, lastSeenAt: new Date() })
         .where(eq(schema.pushSubscriptions.id, existing.id));
       return c.json({ id: existing.id });
     }

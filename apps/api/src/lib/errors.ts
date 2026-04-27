@@ -23,4 +23,5 @@ export const notFound = (what: string) => new ApiError(404, "NOT_FOUND", `${what
 export const forbidden = (msg = "Forbidden") => new ApiError(403, "FORBIDDEN", msg);
 export const unauthorized = (msg = "Unauthorized") => new ApiError(401, "UNAUTHORIZED", msg);
 export const ownerOnly = () => new ApiError(403, "FORBIDDEN", "Owner role required");
+export const conflict = (msg = "Conflict") => new ApiError(409, "CONFLICT", msg);
 export const internalError = (msg = "Internal error") => new ApiError(500, "INTERNAL_ERROR", msg);

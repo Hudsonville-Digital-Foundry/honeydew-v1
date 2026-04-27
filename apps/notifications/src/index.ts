@@ -57,17 +57,11 @@ async function runDigest(env: Env): Promise<SendDigestRunResult> {
     }
 
     // Best-effort in-app row per recipient (respects each user's prefs).
+    // userId comes from the org->member->user join in buildAllDigests, so the
+    // notification can never land on a foreign user even if emails collide.
     for (const recipient of digest.members) {
-      const db = getDb(env.DB);
-      // members from the digest don't include userId — look it up by email.
-      const [u] = await db
-        .select({ id: schema.user.id })
-        .from(schema.user)
-        .where(eq(schema.user.email, recipient.email))
-        .limit(1);
-      if (!u) continue;
       await enqueue(env, {
-        userId: u.id,
+        userId: recipient.userId,
         homeId: digest.home.id,
         category: "weekly_digest",
         title: `Your week at ${digest.home.name}`,

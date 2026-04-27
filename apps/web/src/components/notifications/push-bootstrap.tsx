@@ -12,11 +12,15 @@ export function PushBootstrap() {
   useEffect(() => {
     if (!isPushSupported()) return;
     navigator.serviceWorker.getRegistration("/sw.js").then((existing) => {
-      if (!existing) {
-        navigator.serviceWorker.register("/sw.js").catch(() => {
-          // SW registration failures are fine — user just won't get push.
-        });
+      if (existing) {
+        // Long sessions hold the same SW for hours; pull a fresh copy in case
+        // we shipped a new version while the tab was open.
+        existing.update().catch(() => {});
+        return;
       }
+      navigator.serviceWorker.register("/sw.js").catch(() => {
+        // SW registration failures are fine — user just won't get push.
+      });
     });
   }, []);
   return null;

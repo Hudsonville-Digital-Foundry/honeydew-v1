@@ -12,7 +12,7 @@ export type Env = {
 
 export type HomeDigest = {
   home: { id: string; name: string };
-  members: { email: string; name: string }[];
+  members: { userId: string; email: string; name: string }[];
   overdue: { title: string; daysOverdue: number }[];
   dueThisWeek: { title: string; dueDay: string }[];
   openTasks: { title: string; dueLabel: string | null }[];

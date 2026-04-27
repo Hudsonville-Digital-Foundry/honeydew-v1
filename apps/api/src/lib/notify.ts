@@ -24,6 +24,19 @@ export async function getOtherHouseholdMembers(
   return members.map((m) => m.userId).filter((id) => id !== actorUserId);
 }
 
+// User-supplied titles flow to lock screens via push — keep them short and
+// don't surface arbitrary user input verbatim.
+const MAX_TITLE_LEN = 80;
+const MAX_BODY_LEN = 160;
+// Cap fan-out so a 50-person org doesn't trigger 49 push round-trips per write.
+// Recipients beyond the cap still see the activity in the weekly digest.
+const MAX_RECIPIENTS = 25;
+
+function clip(s: string | undefined, max: number): string | undefined {
+  if (!s) return s;
+  return s.length <= max ? s : `${s.slice(0, max - 1).trimEnd()}…`;
+}
+
 export async function notifyMemberActivity(
   env: Env,
   args: {
@@ -35,17 +48,20 @@ export async function notifyMemberActivity(
   },
 ): Promise<void> {
   const recipients = await getOtherHouseholdMembers(env, args.homeId, args.actorUserId);
-  // Cap fan-out — avoid blast in large orgs.
-  if (recipients.length === 0 || recipients.length > 10) return;
+  if (recipients.length === 0) return;
+
+  const fanout = recipients.slice(0, MAX_RECIPIENTS);
+  const title = clip(args.title, MAX_TITLE_LEN) ?? args.title;
+  const body = clip(args.body, MAX_BODY_LEN);
 
   await Promise.all(
-    recipients.map((userId) =>
+    fanout.map((userId) =>
       env.NOTIFICATIONS.enqueue({
         userId,
         homeId: args.homeId,
         category: "member_activity",
-        title: args.title,
-        body: args.body,
+        title,
+        body,
         link: args.link,
       }).catch(() => {
         // Notification failures must not break the user-facing write.

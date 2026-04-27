@@ -1,10 +1,10 @@
-import type { NotificationChannel } from "@honeydew/core";
+import type { NotificationCategory, NotificationChannel } from "@honeydew/core";
 import type { Env } from "../types";
 
 export type EnqueueInput = {
   userId: string;
   homeId?: string | null;
-  category: string;
+  category: NotificationCategory;
   title: string;
   body?: string;
   link?: string;

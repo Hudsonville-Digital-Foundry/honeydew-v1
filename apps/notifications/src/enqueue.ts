@@ -1,7 +1,6 @@
 import {
   NOTIFICATION_CHANNELS,
   NOTIFICATION_DEFAULTS,
-  type NotificationCategory,
   type NotificationChannel,
 } from "@honeydew/core";
 import * as schema from "@honeydew/db";
@@ -31,9 +30,14 @@ export async function enqueue(env: Env, input: EnqueueInput): Promise<SenderResu
       ),
     );
 
-  const defaults =
-    NOTIFICATION_DEFAULTS[input.category as NotificationCategory] ??
-    ({ in_app: true, push: false, email: false } satisfies Record<NotificationChannel, boolean>);
+  // Cast indirectly so a stray category from the DB (outside the TS enum) is
+  // caught at runtime rather than silently forcing channels on.
+  const defaults = (NOTIFICATION_DEFAULTS as Record<string, Record<NotificationChannel, boolean>>)[
+    input.category
+  ];
+  if (!defaults) {
+    throw new Error(`No NOTIFICATION_DEFAULTS entry for category: ${input.category}`);
+  }
 
   const enabled: Record<NotificationChannel, boolean> = { ...defaults };
   for (const row of prefRows) {

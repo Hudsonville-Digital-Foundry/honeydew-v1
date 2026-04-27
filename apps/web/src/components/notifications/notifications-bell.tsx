@@ -1,11 +1,13 @@
 "use client";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@honeydew/ui";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import { MSym } from "@/components/msym";
 import {
   type NotificationItem,
+  notificationsKey,
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
   useNotifications,
@@ -29,6 +31,7 @@ function relativeTime(iso: string): string {
 
 export function NotificationsBell() {
   const [open, setOpen] = useState(false);
+  const qc = useQueryClient();
   const { data: countData } = useUnreadCount();
   const { data: listData, isLoading } = useNotifications();
   const markRead = useMarkNotificationRead();
@@ -37,8 +40,13 @@ export function NotificationsBell() {
   const count = countData?.count ?? 0;
   const items = listData?.items ?? [];
 
+  function handleOpenChange(next: boolean) {
+    if (next) qc.invalidateQueries({ queryKey: notificationsKey });
+    setOpen(next);
+  }
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <button
           type="button"
