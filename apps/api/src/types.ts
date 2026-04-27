@@ -6,6 +6,11 @@ export type NotificationsServiceRpc = {
     url: string;
     expiresIn?: string;
   }) => Promise<{ ok: true }>;
+  sendPasswordReset: (input: {
+    email: string;
+    url: string;
+    expiresIn?: string;
+  }) => Promise<{ ok: true }>;
   sendOrgInvitation: (input: {
     to: string;
     inviterName: string;

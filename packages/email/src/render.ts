@@ -13,6 +13,11 @@ import {
   orgInvitationSubject,
 } from "./templates/org-invitation";
 import {
+  PasswordResetEmail,
+  type PasswordResetEmailProps,
+  passwordResetSubject,
+} from "./templates/password-reset";
+import {
   WeeklyDigestEmail,
   type WeeklyDigestEmailProps,
   weeklyDigestSubject,
@@ -38,6 +43,10 @@ const templates = {
     component: OrgInvitationEmail as ComponentType<OrgInvitationEmailProps>,
     subject: orgInvitationSubject,
   },
+  passwordReset: {
+    component: PasswordResetEmail as ComponentType<PasswordResetEmailProps>,
+    subject: passwordResetSubject,
+  },
   weeklyDigest: {
     component: WeeklyDigestEmail as ComponentType<WeeklyDigestEmailProps>,
     subject: weeklyDigestSubject,
@@ -53,6 +62,7 @@ export type TemplateName = keyof typeof templates;
 export type TemplatePropsMap = {
   magicLink: MagicLinkEmailProps;
   orgInvitation: OrgInvitationEmailProps;
+  passwordReset: PasswordResetEmailProps;
   weeklyDigest: WeeklyDigestEmailProps;
   genericNotification: GenericNotificationEmailProps;
 };

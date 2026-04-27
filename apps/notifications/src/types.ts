@@ -41,6 +41,12 @@ export type SendMagicLinkInput = {
   expiresIn?: string;
 };
 
+export type SendPasswordResetInput = {
+  email: string;
+  url: string;
+  expiresIn?: string;
+};
+
 export type SendOrgInvitationInput = {
   to: string;
   inviterName: string;

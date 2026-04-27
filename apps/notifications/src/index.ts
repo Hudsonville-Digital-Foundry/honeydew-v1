@@ -15,6 +15,7 @@ import type {
   SendEmailInput,
   SendMagicLinkInput,
   SendOrgInvitationInput,
+  SendPasswordResetInput,
 } from "./types";
 
 const app = new Hono<{ Bindings: Env }>();
@@ -93,6 +94,21 @@ export class NotificationsService extends WorkerEntrypoint<Env> {
 
   async sendMagicLink(input: SendMagicLinkInput): Promise<{ ok: true }> {
     const rendered = await renderEmail("magicLink", {
+      email: input.email,
+      url: input.url,
+      expiresIn: input.expiresIn,
+    });
+    await sendRendered(this.env, {
+      to: input.email,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+    return { ok: true };
+  }
+
+  async sendPasswordReset(input: SendPasswordResetInput): Promise<{ ok: true }> {
+    const rendered = await renderEmail("passwordReset", {
       email: input.email,
       url: input.url,
       expiresIn: input.expiresIn,
