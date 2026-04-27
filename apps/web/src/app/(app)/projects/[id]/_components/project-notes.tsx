@@ -26,10 +26,14 @@ export function ProjectNotes({
 
   return (
     <div>
-      <label className="mb-2 block text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
+      <label
+        htmlFor="project-notes"
+        className="mb-2 block text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground"
+      >
         Notes
       </label>
       <textarea
+        id="project-notes"
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
         onBlur={onBlur}

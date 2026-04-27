@@ -53,7 +53,15 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["packages/**", "apps/**", "!apps/web/worker-configuration.d.ts"],
-    "experimentalScannerIgnores": ["node_modules", ".next", ".open-next", "dist", ".turbo"]
+    "includes": [
+      "packages/**",
+      "apps/**",
+      "!apps/web/worker-configuration.d.ts",
+      "!**/node_modules",
+      "!**/.next",
+      "!**/.open-next",
+      "!**/dist",
+      "!**/.turbo"
+    ]
   }
 }

@@ -41,6 +41,7 @@ export function ExpenseSheet({
   const [contractorId, setContractorId] = useState<string>("");
   const [documentId, setDocumentId] = useState<string>("");
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `open` is intentional — re-opening the sheet without an expense change should still reset edits the user abandoned.
   useEffect(() => {
     if (expense) {
       setAmount((expense.amountCents / 100).toFixed(2));

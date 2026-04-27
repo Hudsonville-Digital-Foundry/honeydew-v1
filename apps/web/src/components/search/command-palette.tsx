@@ -39,11 +39,8 @@ export function CommandPalette({
     if (!open) setQuery("");
   }, [open]);
 
-  const results = useMemo(
-    () => search(query, { limit: 50 }),
-    // re-run when index updates (indexedTypes is a Set whose identity changes on update)
-    [search, query, indexedTypes],
-  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: indexedTypes is a Set whose identity changes when the index updates — we depend on that identity to re-run search as adapters finish indexing.
+  const results = useMemo(() => search(query, { limit: 50 }), [search, query, indexedTypes]);
 
   const grouped = useMemo(() => groupByType(results), [results]);
 
@@ -82,7 +79,7 @@ export function CommandPalette({
             {filteredActions.map((a) => (
               <CommandItem
                 key={a.id}
-                value={a.id + " " + a.label}
+                value={`${a.id} ${a.label}`}
                 onSelect={() => {
                   if (a.href) {
                     router.push(a.href);
@@ -109,7 +106,7 @@ export function CommandPalette({
               return (
                 <CommandItem
                   key={`${r.type}:${r.entityId}`}
-                  value={hit.id + " " + hit.title}
+                  value={`${hit.id} ${hit.title}`}
                   onSelect={() => navigate(hit.href, hit.type, hit.entityId)}
                 >
                   <SearchResultRow
@@ -132,7 +129,7 @@ export function CommandPalette({
               {hits.map((hit) => (
                 <CommandItem
                   key={hit.id}
-                  value={hit.id + " " + hit.title}
+                  value={`${hit.id} ${hit.title}`}
                   onSelect={() => navigate(hit.href, hit.type, hit.entityId)}
                 >
                   <SearchResultRow
@@ -160,7 +157,9 @@ export function CommandPalette({
 function groupByType(results: SearchResult[]): Partial<Record<SearchableType, SearchResult[]>> {
   const out: Partial<Record<SearchableType, SearchResult[]>> = {};
   for (const r of results) {
-    (out[r.type] ??= []).push(r);
+    const bucket = out[r.type] ?? [];
+    bucket.push(r);
+    out[r.type] = bucket;
   }
   return out;
 }

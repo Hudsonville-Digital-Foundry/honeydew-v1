@@ -13,7 +13,6 @@ import type {
   InventoryCategory,
   InventoryCondition,
   PanelType,
-  PlantType,
   Priority,
   ProjectLinkEntityType,
   ProjectPhaseStatus,

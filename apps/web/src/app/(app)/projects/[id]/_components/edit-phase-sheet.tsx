@@ -36,6 +36,7 @@ export function EditPhaseSheet({
   const [status, setStatus] = useState<ProjectPhaseStatus>("pending");
   const [budget, setBudget] = useState("");
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `open` is intentional — re-opening the sheet without a phase change should still reset edits the user abandoned.
   useEffect(() => {
     if (phase) {
       setName(phase.name);
