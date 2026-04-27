@@ -4891,3 +4891,11 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     ],
   },
 ];
+
+/** Find a species by exact scientific name (case-sensitive). */
+export function getPlantSpeciesByScientificName(
+  scientificName: string | null | undefined,
+): PlantSpecies | undefined {
+  if (!scientificName) return undefined;
+  return PLANT_SPECIES.find((s) => s.scientificName === scientificName);
+}

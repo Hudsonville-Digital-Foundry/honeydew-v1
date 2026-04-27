@@ -739,6 +739,47 @@ export const USDA_ZONES: UsdaZone[] = [
   },
 ];
 
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+
+/**
+ * Parse a USDA zone code like "6b" into the integer zone number (6).
+ * Returns null if the input is null, empty, or unparseable.
+ */
+export function parseUsdaZoneNumber(code: string | null | undefined): number | null {
+  if (!code) return null;
+  const match = code.match(/^(\d{1,2})/);
+  if (!match) return null;
+  const n = Number(match[1]);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Look up a USDA zone by integer (1–13). */
+export function getUsdaZone(zone: number | null | undefined): UsdaZone | undefined {
+  if (zone == null) return undefined;
+  return USDA_ZONES.find((z) => z.zone === zone);
+}
+
+export type ZoneCompatibility = "hardy" | "marginal" | "tender";
+
+/**
+ * Compare a home's USDA zone to a plant's hardy zone range.
+ * - "hardy"     — home zone is within [min, max]
+ * - "marginal"  — home zone is exactly one zone above max or below min
+ * - "tender"    — home zone is more than one zone outside the range
+ *
+ * Returns null when either input is missing — the caller decides what to render.
+ */
+export function getZoneCompatibility(
+  homeZone: number | null | undefined,
+  hardyZones: readonly [number, number] | null | undefined,
+): ZoneCompatibility | null {
+  if (homeZone == null || !hardyZones) return null;
+  const [min, max] = hardyZones;
+  if (homeZone >= min && homeZone <= max) return "hardy";
+  if (homeZone === min - 1 || homeZone === max + 1) return "marginal";
+  return "tender";
+}
+
 // ─── SUNSET ZONES ─────────────────────────────────────────────────────────────
 
 export interface SunsetZone {

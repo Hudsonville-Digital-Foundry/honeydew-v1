@@ -1,7 +1,12 @@
 "use client";
 
-import type { Harvest, Plant } from "@honeydew/core";
-import { HARVEST_UNITS } from "@honeydew/core";
+import type { Harvest, Plant, ZoneCompatibility } from "@honeydew/core";
+import {
+  getPlantSpeciesByScientificName,
+  getZoneCompatibility,
+  HARVEST_UNITS,
+  parseUsdaZoneNumber,
+} from "@honeydew/core";
 import { Badge, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { Trash2, X } from "lucide-react";
 import { useState } from "react";
@@ -15,7 +20,7 @@ import {
   useRooms,
   useUpdatePlant,
 } from "@/lib/hooks";
-import { useDb } from "@/lib/providers/home-provider";
+import { useHomeContext } from "@/lib/providers/home-provider";
 
 type Props = {
   plant: Plant;
@@ -32,7 +37,7 @@ function formatDate(d: Date | string): string {
 }
 
 export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
-  const { homeId } = useDb();
+  const { homeId, climateZone } = useHomeContext();
   const { data: rooms = [] } = useRooms(homeId);
   const updatePlant = useUpdatePlant(homeId);
   const deletePlant = useDeletePlant(homeId);
@@ -152,6 +157,8 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
             </button>
           </div>
 
+          <ZoneCompatibilityRow species={plant.species} climateZone={climateZone} />
+
           {plantTasks.length > 0 && (
             <>
               <Separator />
@@ -239,6 +246,48 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
         </div>
       </SheetContent>
     </Sheet>
+  );
+}
+
+// ─── ZoneCompatibilityRow ─────────────────────────────────────────────────────
+
+const COMPAT_COPY: Record<ZoneCompatibility, { icon: string; title: string; tone: string }> = {
+  hardy: { icon: "✅", title: "Hardy in your zone", tone: "text-primary" },
+  marginal: { icon: "⚠️", title: "Marginally hardy (±1 zone)", tone: "text-amber-700" },
+  tender: { icon: "❌", title: "Not hardy in your zone", tone: "text-destructive" },
+};
+
+function ZoneCompatibilityRow({
+  species,
+  climateZone,
+}: {
+  species: string | null;
+  climateZone: string | null;
+}) {
+  const homeZone = parseUsdaZoneNumber(climateZone);
+  const speciesData = getPlantSpeciesByScientificName(species);
+  const compat = getZoneCompatibility(homeZone, speciesData?.hardyZones);
+  if (!compat || !speciesData?.hardyZones) return null;
+
+  const copy = COMPAT_COPY[compat];
+  const [min, max] = speciesData.hardyZones;
+  const range = min === max ? `Zone ${min}` : `Zones ${min}–${max}`;
+
+  return (
+    <>
+      <Separator />
+      <div className="flex items-start gap-2.5 text-sm">
+        <span aria-hidden className="leading-5">
+          {copy.icon}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className={`font-medium ${copy.tone}`}>{copy.title}</p>
+          <p className="text-muted-foreground text-xs">
+            Hardy in {range} · Your home is Zone {climateZone}
+          </p>
+        </div>
+      </div>
+    </>
   );
 }
 

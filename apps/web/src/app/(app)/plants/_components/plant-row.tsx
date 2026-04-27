@@ -1,12 +1,23 @@
 "use client";
 
-import type { Plant } from "@honeydew/core";
+import type { Plant, ZoneCompatibility } from "@honeydew/core";
+import {
+  getPlantSpeciesByScientificName,
+  getZoneCompatibility,
+  parseUsdaZoneNumber,
+} from "@honeydew/core";
 import { usePlantTasks } from "@/lib/hooks";
-import { useDb } from "@/lib/providers/home-provider";
+import { useHomeContext } from "@/lib/providers/home-provider";
 
 type Props = {
   plant: Plant;
   onClick: () => void;
+};
+
+const COMPAT_BADGE: Record<ZoneCompatibility, { icon: string; label: string; tone: string }> = {
+  hardy: { icon: "✅", label: "Hardy in your zone", tone: "text-primary" },
+  marginal: { icon: "⚠️", label: "Marginally hardy", tone: "text-amber-700" },
+  tender: { icon: "❌", label: "Not hardy in your zone", tone: "text-destructive" },
 };
 
 const TYPE_LABEL: Record<string, string> = {
@@ -21,7 +32,7 @@ const TYPE_LABEL: Record<string, string> = {
 };
 
 export function PlantRow({ plant, onClick }: Props) {
-  const { homeId } = useDb();
+  const { homeId, climateZone } = useHomeContext();
   const { data: plantTasks = [] } = usePlantTasks(homeId, plant.id);
   const hasOverdue = plantTasks.some(
     (t) =>
@@ -30,6 +41,11 @@ export function PlantRow({ plant, onClick }: Props) {
       t.status !== "cancelled" &&
       new Date(t.dueDate).getTime() < Date.now(),
   );
+
+  const homeZone = parseUsdaZoneNumber(climateZone);
+  const species = getPlantSpeciesByScientificName(plant.species);
+  const compat = getZoneCompatibility(homeZone, species?.hardyZones);
+  const compatBadge = compat ? COMPAT_BADGE[compat] : null;
 
   return (
     <button
@@ -50,6 +66,16 @@ export function PlantRow({ plant, onClick }: Props) {
           </span>
           {plant.location && (
             <span className="text-xs font-light text-muted-foreground">{plant.location}</span>
+          )}
+          {compatBadge && (
+            <span
+              role="img"
+              aria-label={compatBadge.label}
+              title={compatBadge.label}
+              className={`text-xs font-light ${compatBadge.tone}`}
+            >
+              {compatBadge.icon}
+            </span>
           )}
         </div>
         {plant.species && (
