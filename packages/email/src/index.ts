@@ -20,6 +20,11 @@ export {
   orgInvitationSubject,
 } from "./templates/org-invitation";
 export {
+  PasswordResetEmail,
+  type PasswordResetEmailProps,
+  passwordResetSubject,
+} from "./templates/password-reset";
+export {
   WeeklyDigestEmail,
   type WeeklyDigestEmailProps,
   weeklyDigestSubject,

@@ -1,7 +1,13 @@
 "use client";
 
-import type { Harvest, Plant } from "@honeydew/core";
-import { getCurrentSeason, getUsdaZone, HARVEST_UNITS, parseUsdaZoneNumber } from "@honeydew/core";
+import type { Harvest, Plant, PlantCareGuide } from "@honeydew/core";
+import {
+  getCurrentSeason,
+  getUsdaZone,
+  HARVEST_UNITS,
+  PLANT_CARE,
+  parseUsdaZoneNumber,
+} from "@honeydew/core";
 import { Badge, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { Trash2, X } from "lucide-react";
 import { useState } from "react";
@@ -153,6 +159,8 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
             </button>
           </div>
 
+          <PlantCareSection species={plant.species} />
+
           <ZoneCompatibilityRow species={plant.species} climateZone={climateZone} />
 
           <SeasonalCareCalendar climateZone={climateZone} />
@@ -244,6 +252,59 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
         </div>
       </SheetContent>
     </Sheet>
+  );
+}
+
+// ─── PlantCareSection ─────────────────────────────────────────────────────────
+
+const CARE_FIELDS: { key: keyof PlantCareGuide; label: string; icon: string }[] = [
+  { key: "water", label: "Water", icon: "💧" },
+  { key: "light", label: "Light", icon: "☀️" },
+  { key: "temperature", label: "Temperature", icon: "🌡️" },
+  { key: "humidity", label: "Humidity", icon: "💦" },
+  { key: "soil", label: "Soil", icon: "🪴" },
+  { key: "fertilizer", label: "Fertilizer", icon: "🌿" },
+  { key: "pruning", label: "Pruning", icon: "✂️" },
+  { key: "notes", label: "Notes", icon: "📝" },
+];
+
+function PlantCareSection({ species }: { species: string | null }) {
+  if (!species) {
+    return (
+      <>
+        <Separator />
+        <p className="text-muted-foreground text-sm italic">Set a species to see care guidance</p>
+      </>
+    );
+  }
+
+  const guide = PLANT_CARE[species];
+  if (!guide) return null;
+
+  return (
+    <>
+      <Separator />
+      <div className="space-y-3">
+        <h3 className="text-sm font-medium">Care</h3>
+        <dl className="space-y-2.5">
+          {CARE_FIELDS.map(({ key, label, icon }) => {
+            const value = guide[key];
+            if (!value) return null;
+            return (
+              <div key={key} className="flex gap-2.5 text-sm">
+                <span aria-hidden className="shrink-0 leading-5">
+                  {icon}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <dt className="text-muted-foreground text-xs font-medium">{label}</dt>
+                  <dd className="text-foreground">{value}</dd>
+                </div>
+              </div>
+            );
+          })}
+        </dl>
+      </div>
+    </>
   );
 }
 

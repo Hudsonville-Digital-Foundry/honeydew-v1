@@ -128,12 +128,20 @@ export default function LoginPage() {
           <EmailField value={email} onChange={setEmail} />
 
           <div className="flex flex-col gap-2">
-            <label
-              htmlFor="password"
-              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
-            >
-              Password
-            </label>
+            <div className="flex items-baseline justify-between">
+              <label
+                htmlFor="password"
+                className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+              >
+                Password
+              </label>
+              <Link
+                href="/forgot-password"
+                className="text-xs font-light text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <input
               id="password"
               type="password"
