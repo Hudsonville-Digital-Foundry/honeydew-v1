@@ -1,14 +1,7 @@
 "use client";
 
-import type { Harvest, Plant, ZoneCompatibility } from "@honeydew/core";
-import {
-  getCurrentSeason,
-  getPlantSpeciesByScientificName,
-  getUsdaZone,
-  getZoneCompatibility,
-  HARVEST_UNITS,
-  parseUsdaZoneNumber,
-} from "@honeydew/core";
+import type { Harvest, Plant } from "@honeydew/core";
+import { getCurrentSeason, getUsdaZone, HARVEST_UNITS, parseUsdaZoneNumber } from "@honeydew/core";
 import { Badge, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { Trash2, X } from "lucide-react";
 import { useState } from "react";
@@ -23,6 +16,7 @@ import {
   useUpdatePlant,
 } from "@/lib/hooks";
 import { useHomeContext } from "@/lib/providers/home-provider";
+import { ZoneCompatibilityRow } from "./zone-compatibility";
 
 type Props = {
   plant: Plant;
@@ -253,48 +247,6 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
   );
 }
 
-// ─── ZoneCompatibilityRow ─────────────────────────────────────────────────────
-
-const COMPAT_COPY: Record<ZoneCompatibility, { icon: string; title: string; tone: string }> = {
-  hardy: { icon: "✅", title: "Hardy in your zone", tone: "text-primary" },
-  marginal: { icon: "⚠️", title: "Marginally hardy (±1 zone)", tone: "text-amber-700" },
-  tender: { icon: "❌", title: "Not hardy in your zone", tone: "text-destructive" },
-};
-
-function ZoneCompatibilityRow({
-  species,
-  climateZone,
-}: {
-  species: string | null;
-  climateZone: string | null;
-}) {
-  const homeZone = parseUsdaZoneNumber(climateZone);
-  const speciesData = getPlantSpeciesByScientificName(species);
-  const compat = getZoneCompatibility(homeZone, speciesData?.hardyZones);
-  if (!compat || !speciesData?.hardyZones) return null;
-
-  const copy = COMPAT_COPY[compat];
-  const [min, max] = speciesData.hardyZones;
-  const range = min === max ? `Zone ${min}` : `Zones ${min}–${max}`;
-
-  return (
-    <>
-      <Separator />
-      <div className="flex items-start gap-2.5 text-sm">
-        <span aria-hidden className="leading-5">
-          {copy.icon}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className={`font-medium ${copy.tone}`}>{copy.title}</p>
-          <p className="text-muted-foreground text-xs">
-            Hardy in {range} · Your home is Zone {climateZone}
-          </p>
-        </div>
-      </div>
-    </>
-  );
-}
-
 // ─── SeasonalCareCalendar ─────────────────────────────────────────────────────
 
 const SEASONS = [
@@ -307,9 +259,13 @@ const SEASONS = [
 function SeasonalCareCalendar({ climateZone }: { climateZone: string | null }) {
   const homeZone = parseUsdaZoneNumber(climateZone);
   const usdaZone = getUsdaZone(homeZone);
-  if (!usdaZone) return null;
+  // Initialize with the current season expanded; subsequent toggles flow
+  // through state so user clicks aren't snapped back on parent re-renders.
+  const [openKey, setOpenKey] = useState<(typeof SEASONS)[number]["key"] | null>(() =>
+    usdaZone ? getCurrentSeason() : null,
+  );
 
-  const current = getCurrentSeason();
+  if (!usdaZone) return null;
 
   return (
     <>
@@ -320,10 +276,15 @@ function SeasonalCareCalendar({ climateZone }: { climateZone: string | null }) {
           {SEASONS.map(({ key, label, icon }) => {
             const tasks = usdaZone.seasonalCare[key];
             if (!tasks || tasks.length === 0) return null;
+            const isOpen = openKey === key;
             return (
               <details
                 key={key}
-                open={key === current}
+                open={isOpen}
+                onToggle={(e) => {
+                  const willBeOpen = (e.currentTarget as HTMLDetailsElement).open;
+                  setOpenKey((prev) => (willBeOpen ? key : prev === key ? null : prev));
+                }}
                 className="border-border/60 rounded-md border px-3 py-2 text-sm [&[open]>summary>span:last-child]:rotate-90"
               >
                 <summary className="flex cursor-pointer items-center gap-2 font-medium list-none">

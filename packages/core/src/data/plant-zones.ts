@@ -743,14 +743,15 @@ export const USDA_ZONES: UsdaZone[] = [
 
 /**
  * Parse a USDA zone code like "6b" into the integer zone number (6).
- * Returns null if the input is null, empty, or unparseable.
+ * Returns null if the input is null, empty, unparseable, or outside USDA
+ * zones 1–13.
  */
 export function parseUsdaZoneNumber(code: string | null | undefined): number | null {
   if (!code) return null;
   const match = code.match(/^(\d{1,2})/);
   if (!match) return null;
   const n = Number(match[1]);
-  return Number.isFinite(n) ? n : null;
+  return Number.isFinite(n) && n >= 1 && n <= 13 ? n : null;
 }
 
 /** Look up a USDA zone by integer (1–13). */
