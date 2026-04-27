@@ -14,6 +14,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 import { toastError, toastSuccess } from "@/lib/toasts";
 
+const onProjectMutationError = (label: string) => (err: unknown) =>
+  toastError(`Couldn't ${label}`, err);
+
 export const projectsKey = (homeId: string) => ["projects", homeId] as const;
 export const projectKey = (homeId: string, id: string) => ["projects", homeId, id] as const;
 
@@ -67,6 +70,7 @@ export function useUpdateProject(homeId: string, id: string) {
       qc.invalidateQueries({ queryKey: projectsKey(homeId) });
       qc.invalidateQueries({ queryKey: projectKey(homeId, id) });
     },
+    onError: onProjectMutationError("save project"),
   });
 }
 
@@ -90,6 +94,7 @@ export function useCreatePhase(homeId: string, projectId: string) {
     mutationFn: (input: CreatePhaseInput) =>
       apiClient.post<ProjectPhase>(`/v1/homes/${homeId}/projects/${projectId}/phases`, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: projectKey(homeId, projectId) }),
+    onError: onProjectMutationError("add phase"),
   });
 }
 
@@ -114,6 +119,7 @@ export function useUpdatePhase(homeId: string, projectId: string) {
       qc.invalidateQueries({ queryKey: projectsKey(homeId) });
       qc.invalidateQueries({ queryKey: projectKey(homeId, projectId) });
     },
+    onError: onProjectMutationError("save phase"),
   });
 }
 
@@ -123,6 +129,7 @@ export function useDeletePhase(homeId: string, projectId: string) {
     mutationFn: (phaseId: string) =>
       apiClient.delete(`/v1/homes/${homeId}/projects/${projectId}/phases/${phaseId}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: projectKey(homeId, projectId) }),
+    onError: onProjectMutationError("delete phase"),
   });
 }
 
@@ -134,6 +141,7 @@ export function useReorderPhases(homeId: string, projectId: string) {
         phaseIds,
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: projectKey(homeId, projectId) }),
+    onError: onProjectMutationError("reorder phases"),
   });
 }
 
@@ -155,6 +163,7 @@ export function useCreateExpense(homeId: string, projectId: string) {
       qc.invalidateQueries({ queryKey: projectsKey(homeId) });
       qc.invalidateQueries({ queryKey: projectKey(homeId, projectId) });
     },
+    onError: onProjectMutationError("add expense"),
   });
 }
 
@@ -172,6 +181,7 @@ export function useUpdateExpense(homeId: string, projectId: string) {
       qc.invalidateQueries({ queryKey: projectsKey(homeId) });
       qc.invalidateQueries({ queryKey: projectKey(homeId, projectId) });
     },
+    onError: onProjectMutationError("save expense"),
   });
 }
 
@@ -184,6 +194,7 @@ export function useDeleteExpense(homeId: string, projectId: string) {
       qc.invalidateQueries({ queryKey: projectsKey(homeId) });
       qc.invalidateQueries({ queryKey: projectKey(homeId, projectId) });
     },
+    onError: onProjectMutationError("delete expense"),
   });
 }
 
@@ -199,6 +210,7 @@ export function useCreateLink(homeId: string, projectId: string) {
     mutationFn: (input: CreateLinkInput) =>
       apiClient.post<ProjectLink>(`/v1/homes/${homeId}/projects/${projectId}/links`, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: projectKey(homeId, projectId) }),
+    onError: onProjectMutationError("link entity"),
   });
 }
 
@@ -208,5 +220,6 @@ export function useDeleteLink(homeId: string, projectId: string) {
     mutationFn: (linkId: string) =>
       apiClient.delete(`/v1/homes/${homeId}/projects/${projectId}/links/${linkId}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: projectKey(homeId, projectId) }),
+    onError: onProjectMutationError("unlink entity"),
   });
 }

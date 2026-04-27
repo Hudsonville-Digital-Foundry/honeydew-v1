@@ -387,6 +387,7 @@ router.openapi(
               items: z.array(
                 z.object({
                   id: z.string(),
+                  endpoint: z.string(),
                   userAgent: z.string().nullable(),
                   createdAt: z.string(),
                   lastSeenAt: z.string(),
@@ -404,6 +405,7 @@ router.openapi(
     const rows = await db
       .select({
         id: schema.pushSubscriptions.id,
+        endpoint: schema.pushSubscriptions.endpoint,
         userAgent: schema.pushSubscriptions.userAgent,
         createdAt: schema.pushSubscriptions.createdAt,
         lastSeenAt: schema.pushSubscriptions.lastSeenAt,
@@ -414,6 +416,7 @@ router.openapi(
     return c.json({
       items: rows.map((r) => ({
         id: r.id,
+        endpoint: r.endpoint,
         userAgent: r.userAgent,
         createdAt: r.createdAt.toISOString(),
         lastSeenAt: r.lastSeenAt.toISOString(),

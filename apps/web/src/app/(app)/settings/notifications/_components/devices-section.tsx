@@ -52,9 +52,11 @@ export function DevicesSection() {
   }, []);
 
   const items = data?.items ?? [];
-  const thisDeviceRow = items.find(
-    (i) => thisDeviceEndpoint && i.userAgent === navigator.userAgent,
-  );
+  // Endpoint is the only reliable per-browser key — UA matches multiple
+  // devices and changes across updates.
+  const thisDeviceRow = thisDeviceEndpoint
+    ? items.find((i) => i.endpoint === thisDeviceEndpoint)
+    : undefined;
 
   async function handleEnable() {
     setBusy(true);

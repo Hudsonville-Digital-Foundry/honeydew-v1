@@ -33,7 +33,10 @@ export function NotificationsBell() {
   const [open, setOpen] = useState(false);
   const qc = useQueryClient();
   const { data: countData } = useUnreadCount();
-  const { data: listData, isLoading } = useNotifications();
+  // Only fetch the list when the dropdown opens — the unread-count badge is
+  // enough to know there's something to look at; the list itself is wasted
+  // bytes on every page load otherwise.
+  const { data: listData, isLoading } = useNotifications({ enabled: open });
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
 

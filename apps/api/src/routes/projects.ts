@@ -1,6 +1,6 @@
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb, ser, serMany } from "../lib/db";
 import { notFound } from "../lib/errors";
 import { notifyMemberActivity } from "../lib/notify";
@@ -156,34 +156,66 @@ router.openapi(
     const allPhases = await db
       .select()
       .from(schema.projectPhases)
-      .where(sql`${schema.projectPhases.projectId} in ${ids}`)
+      .where(inArray(schema.projectPhases.projectId, ids))
       .orderBy(asc(schema.projectPhases.position));
 
     const allExpenses = await db
       .select()
       .from(schema.projectExpenses)
-      .where(sql`${schema.projectExpenses.projectId} in ${ids}`);
+      .where(inArray(schema.projectExpenses.projectId, ids));
 
     const allLinks = await db
       .select()
       .from(schema.projectLinks)
-      .where(sql`${schema.projectLinks.projectId} in ${ids}`);
+      .where(inArray(schema.projectLinks.projectId, ids));
+
+    type Phase = (typeof allPhases)[number];
+    type Expense = (typeof allExpenses)[number];
+    type Link = (typeof allLinks)[number];
+
+    const phasesByProject = new Map<string, Phase[]>();
+    for (const ph of allPhases) {
+      const arr = phasesByProject.get(ph.projectId) ?? [];
+      arr.push(ph);
+      phasesByProject.set(ph.projectId, arr);
+    }
+
+    const expensesByPhase = new Map<string, Expense[]>();
+    for (const e of allExpenses) {
+      if (!e.phaseId) continue;
+      const phaseArr = expensesByPhase.get(e.phaseId) ?? [];
+      phaseArr.push(e);
+      expensesByPhase.set(e.phaseId, phaseArr);
+    }
+
+    const linksByProject = new Map<string, Link[]>();
+    for (const l of allLinks) {
+      const arr = linksByProject.get(l.projectId) ?? [];
+      arr.push(l);
+      linksByProject.set(l.projectId, arr);
+    }
 
     const summaries = rows.map((p) => {
-      const phases = allPhases.filter((ph) => ph.projectId === p.id);
-      const expenses = allExpenses.filter((e) => e.projectId === p.id);
-      const links = allLinks.filter((l) => l.projectId === p.id);
+      const phases = phasesByProject.get(p.id) ?? [];
+      const links = linksByProject.get(p.id) ?? [];
 
-      const budgetCents = phases.reduce((s, ph) => s + (ph.budgetCents ?? 0), 0);
-      const spentCents = phases.reduce((s, ph) => {
-        const phExp = expenses.filter((e) => e.phaseId === ph.id);
-        return (
-          s +
-          (phExp.length > 0
+      let budgetCents = 0;
+      let spentCents = 0;
+      for (const ph of phases) {
+        budgetCents += ph.budgetCents ?? 0;
+        const phExp = expensesByPhase.get(ph.id);
+        spentCents +=
+          phExp && phExp.length > 0
             ? phExp.reduce((a, e) => a + e.amountCents, 0)
-            : (ph.spentOverrideCents ?? 0))
-        );
-      }, 0);
+            : (ph.spentOverrideCents ?? 0);
+      }
+
+      const linkCounts = { task: 0, contractor: 0, document: 0 };
+      for (const l of links) {
+        if (l.entityType === "task") linkCounts.task++;
+        else if (l.entityType === "contractor") linkCounts.contractor++;
+        else if (l.entityType === "document") linkCounts.document++;
+      }
 
       const currentPhase =
         phases.find((ph) => ph.status === "in_progress") ??
@@ -196,11 +228,7 @@ router.openapi(
         currentPhase: currentPhase ? { id: currentPhase.id, name: currentPhase.name } : null,
         budgetCents,
         spentCents,
-        linkCounts: {
-          task: links.filter((l) => l.entityType === "task").length,
-          contractor: links.filter((l) => l.entityType === "contractor").length,
-          document: links.filter((l) => l.entityType === "document").length,
-        },
+        linkCounts,
       };
     });
 
@@ -540,11 +568,18 @@ router.openapi(
     if (body.completedAt !== undefined) {
       updates.completedAt = body.completedAt ? new Date(body.completedAt) : null;
     }
-    if (body.status === "done" && body.completedAt === undefined) {
-      updates.completedAt = new Date();
+    // Status transitions own their own timestamps unless the caller is
+    // setting them explicitly. Going backward (e.g. done -> pending) must
+    // clear the matching timestamp so we never report stale dates.
+    if (body.status === "done") {
+      if (body.completedAt === undefined) updates.completedAt = new Date();
+    } else if (body.status !== undefined && body.completedAt === undefined) {
+      updates.completedAt = null;
     }
-    if (body.status === "in_progress" && body.startedAt === undefined) {
-      updates.startedAt = new Date();
+    if (body.status === "in_progress") {
+      if (body.startedAt === undefined) updates.startedAt = new Date();
+    } else if (body.status === "pending" && body.startedAt === undefined) {
+      updates.startedAt = null;
     }
 
     const [updated] = await db
@@ -643,8 +678,10 @@ router.openapi(
       .from(schema.projectPhases)
       .where(eq(schema.projectPhases.projectId, id));
     const existingIds = new Set(existing.map((p) => p.id));
-    if (phaseIds.length !== existingIds.size) {
-      return c.json({ error: "phaseIds must include every phase" }, 400);
+    const submittedIds = new Set(phaseIds);
+    // Must be the exact same set — duplicates or omissions corrupt ordering.
+    if (submittedIds.size !== phaseIds.length || submittedIds.size !== existingIds.size) {
+      return c.json({ error: "phaseIds must include every phase exactly once" }, 400);
     }
     for (const pid of phaseIds) {
       if (!existingIds.has(pid)) {
@@ -652,11 +689,23 @@ router.openapi(
       }
     }
 
-    for (let i = 0; i < phaseIds.length; i++) {
-      await db
-        .update(schema.projectPhases)
-        .set({ position: i })
-        .where(eq(schema.projectPhases.id, phaseIds[i]));
+    if (phaseIds.length > 0) {
+      // Single CASE-WHEN UPDATE so positions land atomically; avoids partial
+      // reorder if the request is interrupted mid-loop.
+      await db.run(
+        sql`update ${schema.projectPhases}
+            set position = case ${schema.projectPhases.id}
+              ${sql.join(
+                phaseIds.map((pid, idx) => sql`when ${pid} then ${idx}`),
+                sql` `,
+              )}
+            end
+            where ${schema.projectPhases.projectId} = ${id}
+              and ${schema.projectPhases.id} in (${sql.join(
+                phaseIds.map((pid) => sql`${pid}`),
+                sql`, `,
+              )})`,
+      );
     }
 
     const updated = await db
@@ -715,6 +764,17 @@ router.openapi(
       .where(and(eq(schema.projects.id, id), eq(schema.projects.homeId, homeId)))
       .limit(1);
     if (!project) throw notFound("Project");
+
+    if (body.phaseId) {
+      const [phase] = await db
+        .select({ id: schema.projectPhases.id })
+        .from(schema.projectPhases)
+        .where(
+          and(eq(schema.projectPhases.id, body.phaseId), eq(schema.projectPhases.projectId, id)),
+        )
+        .limit(1);
+      if (!phase) throw notFound("Phase");
+    }
 
     const [expense] = await db
       .insert(schema.projectExpenses)
@@ -779,6 +839,17 @@ router.openapi(
       .where(and(eq(schema.projects.id, id), eq(schema.projects.homeId, homeId)))
       .limit(1);
     if (!project) throw notFound("Project");
+
+    if (body.phaseId) {
+      const [phase] = await db
+        .select({ id: schema.projectPhases.id })
+        .from(schema.projectPhases)
+        .where(
+          and(eq(schema.projectPhases.id, body.phaseId), eq(schema.projectPhases.projectId, id)),
+        )
+        .limit(1);
+      if (!phase) throw notFound("Phase");
+    }
 
     const updates: Record<string, unknown> = { ...body };
     if (body.occurredAt) updates.occurredAt = new Date(body.occurredAt);

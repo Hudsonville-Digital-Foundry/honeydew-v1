@@ -30,13 +30,14 @@ export function useUnreadCount() {
   });
 }
 
-export function useNotifications() {
+export function useNotifications(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: notificationsKey,
     queryFn: () =>
       apiClient.get<{ items: NotificationItem[]; nextCursor: string | null }>(
         "/v1/notifications?limit=20",
       ),
+    enabled: options?.enabled ?? true,
   });
 }
 
@@ -91,6 +92,7 @@ export function useUpdateNotificationPreference() {
 
 export type PushSubscriptionRow = {
   id: string;
+  endpoint: string;
   userAgent: string | null;
   createdAt: string;
   lastSeenAt: string;
