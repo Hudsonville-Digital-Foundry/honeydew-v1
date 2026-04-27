@@ -3,6 +3,7 @@ import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb, ser, serMany } from "../lib/db";
 import { notFound } from "../lib/errors";
+import { notifyMemberActivity } from "../lib/notify";
 import { homeMiddleware } from "../middleware/home";
 import type { AppEnv } from "../types";
 
@@ -306,6 +307,15 @@ router.openapi(
       .update(schema.maintenanceItems)
       .set({ lastCompletedAt: row.completedAt })
       .where(eq(schema.maintenanceItems.id, id));
+
+    c.executionCtx.waitUntil(
+      notifyMemberActivity(c.env, {
+        actorUserId: userId,
+        homeId,
+        title: `Maintenance done: ${item.title}`,
+        link: `/maintenance/${item.id}`,
+      }),
+    );
 
     return c.json(ser(row), 201);
   },

@@ -14,11 +14,13 @@
     "@honeydew/db": "workspace:*",
     "@honeydew/email": "workspace:*",
     "drizzle-orm": "^0.45.2",
-    "hono": "^4.7.0"
+    "hono": "^4.7.0",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.0.0",
     "@honeydew/tsconfig": "workspace:*",
+    "@types/web-push": "^3.6.4",
     "typescript": "^5.8.0",
     "wrangler": "^4.0.0"
   }

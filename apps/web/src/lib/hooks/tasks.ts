@@ -3,6 +3,7 @@
 import type { Task } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
+import { toastError, toastSuccess } from "@/lib/toasts";
 
 export const tasksKey = (homeId: string) => ["tasks", homeId] as const;
 export const taskKey = (homeId: string, id: string) => ["tasks", homeId, id] as const;
@@ -25,6 +26,7 @@ export function useCreateTask(homeId: string) {
     mutationFn: (input: CreateTaskInput) =>
       apiClient.post<Task>(`/v1/homes/${homeId}/tasks`, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: tasksKey(homeId) }),
+    onError: (err) => toastError("Couldn't add task", err),
   });
 }
 
@@ -49,8 +51,9 @@ export function useUpdateTask(homeId: string) {
       );
       return { prev };
     },
-    onError: (_err, _vars, ctx) => {
+    onError: (err, _vars, ctx) => {
       if (ctx?.prev) qc.setQueryData(tasksKey(homeId), ctx.prev);
+      toastError("Couldn't update task", err);
     },
     onSuccess: (task) => {
       qc.setQueryData(taskKey(homeId, task.id), task);
@@ -71,9 +74,11 @@ export function useDeleteTask(homeId: string) {
       qc.setQueryData<Task[]>(tasksKey(homeId), (old) => old?.filter((t) => t.id !== id) ?? []);
       return { prev };
     },
-    onError: (_err, _id, ctx) => {
+    onError: (err, _id, ctx) => {
       if (ctx?.prev) qc.setQueryData(tasksKey(homeId), ctx.prev);
+      toastError("Couldn't delete task", err);
     },
+    onSuccess: () => toastSuccess("Task deleted"),
     onSettled: () => {
       qc.invalidateQueries({ queryKey: tasksKey(homeId) });
     },

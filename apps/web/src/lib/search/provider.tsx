@@ -4,8 +4,8 @@ import type { QueryCacheNotifyEvent } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import type MiniSearch from "minisearch";
 import {
-  type ReactNode,
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
@@ -19,13 +19,14 @@ import {
   inventoryToDocs,
   maintenanceToDocs,
   plantsToDocs,
+  projectsToDocs,
   roomsToDocs,
   tasksToDocs,
   warrantiesToDocs,
 } from "./adapters";
 import { createIndex } from "./minisearch-config";
 import { prefetchAllSearchSources } from "./prefetch";
-import type { IndexDoc, SearchResult, SearchableType } from "./types";
+import type { IndexDoc, SearchableType, SearchResult } from "./types";
 import { SEARCHABLE_TYPES } from "./types";
 
 type Ctx = {
@@ -44,6 +45,7 @@ const ADAPTERS: Record<SearchableType, (data: unknown) => IndexDoc[]> = {
   document: (d) => documentsToDocs((d ?? []) as Parameters<typeof documentsToDocs>[0]),
   maintenance: (d) => maintenanceToDocs((d ?? []) as Parameters<typeof maintenanceToDocs>[0]),
   plant: (d) => plantsToDocs((d ?? []) as Parameters<typeof plantsToDocs>[0]),
+  project: (d) => projectsToDocs((d ?? []) as Parameters<typeof projectsToDocs>[0]),
   room: (d) => roomsToDocs((d ?? []) as Parameters<typeof roomsToDocs>[0]),
   warranty: (d) => warrantiesToDocs((d ?? []) as Parameters<typeof warrantiesToDocs>[0]),
 };
@@ -55,6 +57,7 @@ const KEY_TO_TYPE: Record<string, SearchableType> = {
   documents: "document",
   maintenance: "maintenance",
   plants: "plant",
+  projects: "project",
   rooms: "room",
   warranties: "warranty",
 };
@@ -121,16 +124,21 @@ export function SearchProvider({ homeId, children }: { homeId: string; children:
 
     // Subscribe to future cache updates — only react to list keys ([type, homeId]),
     // not individual-item keys ([type, homeId, id]).
-    const unsubscribe = queryClient
-      .getQueryCache()
-      .subscribe((event: QueryCacheNotifyEvent) => {
-        if (event.type !== "updated" && event.type !== "added") return;
-        const key = event.query.queryKey;
-        if (key.length !== 2 || key[1] !== homeId) return;
-        const type = typeFromQueryKey(key);
-        if (!type) return;
-        replaceType(type, event.query.state.data);
-      });
+    //
+    // Defer via queueMicrotask: the cache fires this callback synchronously
+    // during a consumer's render (e.g. a `useQuery` mounting), and our
+    // setIndexedTypes call would otherwise schedule a setState on this
+    // provider while the consumer is still rendering — React 19 yells at us
+    // for that.
+    const unsubscribe = queryClient.getQueryCache().subscribe((event: QueryCacheNotifyEvent) => {
+      if (event.type !== "updated" && event.type !== "added") return;
+      const key = event.query.queryKey;
+      if (key.length !== 2 || key[1] !== homeId) return;
+      const type = typeFromQueryKey(key);
+      if (!type) return;
+      const data = event.query.state.data;
+      queueMicrotask(() => replaceType(type, data));
+    });
 
     // Kick off background prefetch and mark complete when settled
     let cancelled = false;

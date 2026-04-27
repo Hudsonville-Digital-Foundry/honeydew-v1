@@ -38,6 +38,8 @@ export const apiClient = {
     request<T>(path, { ...init, method: "POST", json }),
   patch: <T>(path: string, json?: unknown, init?: Omit<JsonInit, "json">) =>
     request<T>(path, { ...init, method: "PATCH", json }),
+  put: <T>(path: string, json?: unknown, init?: Omit<JsonInit, "json">) =>
+    request<T>(path, { ...init, method: "PUT", json }),
   delete: <T = void>(path: string, init?: Omit<JsonInit, "json">) =>
     request<T>(path, { ...init, method: "DELETE" }),
   /**

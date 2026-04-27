@@ -48,7 +48,7 @@ export async function buildAllDigests(
     // Members: org plugin's `member` table joins to `user` for the recipient
     // address. Every member of the home's organization receives the digest.
     const memberRows = await db
-      .select({ email: user.email, name: user.name })
+      .select({ userId: user.id, email: user.email, name: user.name })
       .from(member)
       .innerJoin(user, eq(member.userId, user.id))
       .where(eq(member.organizationId, home.organizationId));

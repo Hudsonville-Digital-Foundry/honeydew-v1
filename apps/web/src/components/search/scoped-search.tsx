@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MSym } from "@/components/msym";
-import { pushRecent, useSearch, type SearchableType } from "@/lib/search";
+import { pushRecent, type SearchableType, useSearch } from "@/lib/search";
 import { SearchResultRow } from "./search-result-row";
 
 export function ScopedSearch({

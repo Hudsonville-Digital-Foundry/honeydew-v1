@@ -40,6 +40,12 @@ export {
 export { EmptyState } from "./components/empty-state";
 export { HomePulse } from "./components/home-pulse";
 export { PageHeader } from "./components/page-header";
+export {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+  PopoverTrigger,
+} from "./components/popover";
 export { RowListSkeleton } from "./components/row-list-skeleton";
 export { ScrollArea, ScrollBar } from "./components/scroll-area";
 export { Separator } from "./components/separator";
@@ -54,5 +60,7 @@ export {
   SheetTrigger,
 } from "./components/sheet";
 export { Skeleton } from "./components/skeleton";
+export { Toaster } from "./components/sonner";
+export { Switch } from "./components/switch";
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./components/tooltip";
 export { cn } from "./lib/utils";

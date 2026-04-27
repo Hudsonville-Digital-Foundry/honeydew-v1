@@ -3,6 +3,7 @@
 import type { MaintenanceCompletion, MaintenanceItem } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
+import { toastError, toastSuccess } from "@/lib/toasts";
 
 export const maintenanceKey = (homeId: string) => ["maintenance", homeId] as const;
 export const maintenanceItemKey = (homeId: string, id: string) =>
@@ -32,6 +33,7 @@ export function useCreateMaintenanceItem(homeId: string) {
     mutationFn: (input: CreateMaintenanceInput) =>
       apiClient.post<MaintenanceItem>(`/v1/homes/${homeId}/maintenance`, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: maintenanceKey(homeId) }),
+    onError: (err) => toastError("Couldn't add maintenance", err),
   });
 }
 
@@ -56,8 +58,9 @@ export function useUpdateMaintenanceItem(homeId: string) {
       );
       return { prev };
     },
-    onError: (_err, _vars, ctx) => {
+    onError: (err, _vars, ctx) => {
       if (ctx?.prev) qc.setQueryData(maintenanceKey(homeId), ctx.prev);
+      toastError("Couldn't update maintenance", err);
     },
     onSuccess: (item) => {
       qc.setQueryData(maintenanceItemKey(homeId, item.id), item);
@@ -72,7 +75,11 @@ export function useDeleteMaintenanceItem(homeId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => apiClient.delete(`/v1/homes/${homeId}/maintenance/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: maintenanceKey(homeId) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: maintenanceKey(homeId) });
+      toastSuccess("Maintenance removed");
+    },
+    onError: (err) => toastError("Couldn't delete maintenance", err),
   });
 }
 
@@ -107,7 +114,9 @@ export function useLogMaintenanceCompletion(homeId: string) {
       qc.invalidateQueries({ queryKey: maintenanceKey(homeId) });
       qc.invalidateQueries({ queryKey: maintenanceItemKey(homeId, vars.itemId) });
       qc.invalidateQueries({ queryKey: maintenanceCompletionsKey(homeId) });
+      toastSuccess("Logged as done");
     },
+    onError: (err) => toastError("Couldn't log completion", err),
   });
 }
 

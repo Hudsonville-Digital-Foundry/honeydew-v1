@@ -13,8 +13,10 @@ import type {
   InventoryCategory,
   InventoryCondition,
   PanelType,
-  PlantType,
   Priority,
+  ProjectLinkEntityType,
+  ProjectPhaseStatus,
+  ProjectStatus,
   RoofType,
   Season,
   SpeakerMountType,
@@ -358,6 +360,75 @@ export interface ControlSystem {
   notes: string | null;
   createdAt: Date;
   updatedAt: Date;
+}
+
+// ─── Projects ────────────────────────────────────────────────────────────────
+
+export interface Project {
+  id: string;
+  homeId: string;
+  name: string;
+  description: string | null;
+  status: ProjectStatus;
+  startDate: Date | null;
+  targetDate: Date | null;
+  completedAt: Date | null;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ProjectPhase {
+  id: string;
+  projectId: string;
+  name: string;
+  position: number;
+  status: ProjectPhaseStatus;
+  budgetCents: number | null;
+  spentOverrideCents: number | null;
+  startedAt: Date | null;
+  completedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ProjectExpense {
+  id: string;
+  projectId: string;
+  phaseId: string | null;
+  amountCents: number;
+  occurredAt: Date;
+  description: string;
+  contractorId: string | null;
+  documentId: string | null;
+  createdAt: Date;
+}
+
+export interface ProjectLink {
+  id: string;
+  projectId: string;
+  phaseId: string | null;
+  entityType: ProjectLinkEntityType;
+  entityId: string;
+  createdAt: Date;
+}
+
+/** Lightweight summary for the list page. */
+export interface ProjectSummary {
+  project: Project;
+  phaseCount: number;
+  currentPhase: { id: string; name: string } | null;
+  budgetCents: number;
+  spentCents: number;
+  linkCounts: { task: number; contractor: number; document: number };
+}
+
+/** Full denormalized shape for the detail page. */
+export interface ProjectFull {
+  project: Project;
+  phases: Array<ProjectPhase & { spentCents: number }>;
+  expenses: ProjectExpense[];
+  links: ProjectLink[];
 }
 
 // ─── Sync ────────────────────────────────────────────────────────────────────

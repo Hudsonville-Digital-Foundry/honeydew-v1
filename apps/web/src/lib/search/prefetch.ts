@@ -1,14 +1,15 @@
-import type { QueryClient } from "@tanstack/react-query";
 import type {
   Contractor,
   Document,
   InventoryItem,
   MaintenanceItem,
   Plant,
+  ProjectSummary,
   Room,
   Task,
   Warranty,
 } from "@honeydew/core";
+import type { QueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 import {
   contractorsKey,
@@ -16,6 +17,7 @@ import {
   inventoryKey,
   maintenanceKey,
   plantsKey,
+  projectsKey,
   roomsKey,
   tasksKey,
   warrantiesKey,
@@ -61,6 +63,11 @@ export function buildPrefetchSpecs(homeId: string): PrefetchSpec[] {
       type: "plant",
       queryKey: plantsKey(homeId),
       queryFn: () => apiClient.get<Plant[]>(`/v1/homes/${homeId}/plants`),
+    },
+    {
+      type: "project",
+      queryKey: projectsKey(homeId),
+      queryFn: () => apiClient.get<ProjectSummary[]>(`/v1/homes/${homeId}/projects`),
     },
     {
       type: "room",

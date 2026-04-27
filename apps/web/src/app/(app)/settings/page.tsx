@@ -1,6 +1,7 @@
 "use client";
 
-import { PageHeader } from "@honeydew/ui";
+import { Card, PageHeader } from "@honeydew/ui";
+import Link from "next/link";
 import { useHome } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 import { HomeSettings } from "./_components/home-settings";
@@ -19,6 +20,12 @@ export default function SettingsPage() {
       <RoomsSection />
       <MembersSection />
       <ReportLinksSection />
+      <Card className="mt-8 p-4">
+        <Link href="/settings/notifications" className="flex items-center justify-between text-sm">
+          <span>Notifications</span>
+          <span className="text-muted-foreground">Configure →</span>
+        </Link>
+      </Card>
     </div>
   );
 }

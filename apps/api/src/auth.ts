@@ -5,7 +5,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { bearer, magicLink, organization } from "better-auth/plugins";
 import { drizzle } from "drizzle-orm/d1";
 
-import type { EmailService } from "./types";
+import type { NotificationsServiceRpc } from "./types";
 
 const PROD_BASE_URL = "https://api.honeydewdone.app";
 const PROD_WEB_ORIGIN = "https://honeydewdone.app";
@@ -29,7 +29,7 @@ export type AuthEnv = {
    * `createAuth(D1Database)` callers still work — when missing, magic-link and
    * invitation emails fall back to console logging.
    */
-  EMAIL_SERVICE?: Fetcher & EmailService;
+  NOTIFICATIONS?: Fetcher & NotificationsServiceRpc;
 };
 
 /**
@@ -46,7 +46,7 @@ export function createAuth(env: AuthEnv | D1Database) {
   const baseURL = resolved.BETTER_AUTH_URL ?? PROD_BASE_URL;
   const webOrigin = resolved.WEB_ORIGIN ?? PROD_WEB_ORIGIN;
   const isProd = baseURL === PROD_BASE_URL;
-  const emailService = resolved.EMAIL_SERVICE;
+  const notifications = resolved.NOTIFICATIONS;
 
   const db = drizzle(resolved.DB, { schema });
 
@@ -63,23 +63,23 @@ export function createAuth(env: AuthEnv | D1Database) {
       bearer(),
       magicLink({
         sendMagicLink: async ({ email, url }) => {
-          if (!emailService) {
+          if (!notifications) {
             console.log(`[auth] magic link for ${email}: ${url}`);
             return;
           }
-          await emailService.sendMagicLink({ email, url });
+          await notifications.sendMagicLink({ email, url });
         },
       }),
       organization({
         allowUserToCreateOrganization: true,
         sendInvitationEmail: async (data) => {
           const inviteUrl = `${webOrigin}/accept-invitation/${data.id}`;
-          if (!emailService) {
+          if (!notifications) {
             console.log(`[auth] org invitation for ${data.email}: ${inviteUrl}`);
             return;
           }
           const inviter = data.inviter.user;
-          await emailService.sendOrgInvitation({
+          await notifications.sendOrgInvitation({
             to: data.email,
             inviterName: inviter.name ?? inviter.email,
             inviterEmail: inviter.email,

@@ -1,6 +1,6 @@
 /// <reference types="@cloudflare/workers-types" />
 
-interface EmailServiceRpc {
+interface NotificationsServiceRpc {
   sendMagicLink: (input: {
     email: string;
     url: string;
@@ -24,12 +24,21 @@ interface EmailServiceRpc {
     replyTo?: string;
   }) => Promise<{ ok: true }>;
   sendWeeklyDigest: () => Promise<unknown>;
+  enqueue: (input: {
+    userId: string;
+    homeId?: string | null;
+    category: string;
+    title: string;
+    body?: string;
+    link?: string;
+    metadata?: Record<string, unknown>;
+  }) => Promise<unknown>;
 }
 
 interface CloudflareEnv {
   ASSETS: Fetcher;
   API: Fetcher;
-  EMAIL_SERVICE: Fetcher & EmailServiceRpc;
+  NOTIFICATIONS: Fetcher & NotificationsServiceRpc;
   BETTER_AUTH_URL: string;
   NEXT_PUBLIC_API_URL: string;
 }

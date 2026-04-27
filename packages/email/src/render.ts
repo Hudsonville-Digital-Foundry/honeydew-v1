@@ -1,6 +1,11 @@
 import { render } from "@react-email/render";
 import type { ComponentType, ReactElement } from "react";
 import { createElement } from "react";
+import {
+  GenericNotificationEmail,
+  type GenericNotificationEmailProps,
+  genericNotificationSubject,
+} from "./templates/generic-notification";
 import { MagicLinkEmail, type MagicLinkEmailProps, magicLinkSubject } from "./templates/magic-link";
 import {
   OrgInvitationEmail,
@@ -37,6 +42,10 @@ const templates = {
     component: WeeklyDigestEmail as ComponentType<WeeklyDigestEmailProps>,
     subject: weeklyDigestSubject,
   },
+  genericNotification: {
+    component: GenericNotificationEmail as ComponentType<GenericNotificationEmailProps>,
+    subject: genericNotificationSubject,
+  },
 } as const;
 
 export type TemplateName = keyof typeof templates;
@@ -45,6 +54,7 @@ export type TemplatePropsMap = {
   magicLink: MagicLinkEmailProps;
   orgInvitation: OrgInvitationEmailProps;
   weeklyDigest: WeeklyDigestEmailProps;
+  genericNotification: GenericNotificationEmailProps;
 };
 
 export async function renderEmail<T extends TemplateName>(

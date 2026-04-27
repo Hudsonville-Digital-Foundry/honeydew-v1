@@ -171,8 +171,8 @@ bunx wrangler d1 migrations apply honeydew-db --remote
 |---|---|
 | **Workers (api)** | Hono REST API + Better Auth handler at `api.honeydewdone.app` |
 | **Workers (web)** | Next.js via OpenNext at `honeydewdone.app` |
-| **Workers (notifications)** | Email service (RPC entrypoint `NotificationsService`) + weekly digest cron |
-| **Service binding** | web → api (`env.API.fetch(...)`); api & web → notifications (`env.EMAIL_SERVICE.sendMagicLink(...)` etc.) |
+| **Workers (notifications)** | Email + push + in-app notifications service (RPC entrypoint `NotificationsService`) + weekly digest cron |
+| **Service binding** | web → api (`env.API.fetch(...)`); api & web → notifications (`env.NOTIFICATIONS.sendMagicLink(...)` etc.) |
 | **Email** | Cloudflare Email Service (`send_email` binding `EMAIL` on notifications) — see Email section |
 | **D1** | Authoritative SQLite database (single `honeydew-db` shared across workers) |
 | **R2** | File storage for documents (bound to api as `FILES`) |
@@ -180,13 +180,14 @@ bunx wrangler d1 migrations apply honeydew-db --remote
 
 ### Email
 
-All email goes through the **notifications worker** via Cloudflare's Email Service (`send_email` binding `EMAIL`). Other workers reach it through a service binding to the `NotificationsService` `WorkerEntrypoint` class:
+All email goes through the **notifications worker** via Cloudflare's Email Service (`send_email` binding `EMAIL`). Other workers reach it through a service binding (`NOTIFICATIONS`) to the `NotificationsService` `WorkerEntrypoint` class:
 
 ```ts
-await env.EMAIL_SERVICE.sendMagicLink({ email, url });
-await env.EMAIL_SERVICE.sendOrgInvitation({ to, inviterName, inviterEmail, organizationName, inviteUrl, expiresAt, role });
-await env.EMAIL_SERVICE.sendWeeklyDigest();
-await env.EMAIL_SERVICE.sendEmail({ to, subject, html, text });
+await env.NOTIFICATIONS.sendMagicLink({ email, url });
+await env.NOTIFICATIONS.sendOrgInvitation({ to, inviterName, inviterEmail, organizationName, inviteUrl, expiresAt, role });
+await env.NOTIFICATIONS.sendWeeklyDigest();
+await env.NOTIFICATIONS.sendEmail({ to, subject, html, text });
+await env.NOTIFICATIONS.enqueue({ userId, category, title, body, link });
 ```
 
 Templates live in `packages/email/src/templates/` (React Email). The `renderEmail(name, props)` helper returns `{ subject, html, text }` — HTML via `@react-email/render`, plaintext via the same helper with `{ plainText: true }`.

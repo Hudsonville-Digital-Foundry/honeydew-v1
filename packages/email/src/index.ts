@@ -5,6 +5,11 @@ export {
   type TemplatePropsMap,
 } from "./render";
 export {
+  GenericNotificationEmail,
+  type GenericNotificationEmailProps,
+  genericNotificationSubject,
+} from "./templates/generic-notification";
+export {
   MagicLinkEmail,
   type MagicLinkEmailProps,
   magicLinkSubject,

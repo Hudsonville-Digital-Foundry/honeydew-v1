@@ -1,5 +1,5 @@
 import { MSym } from "@/components/msym";
-import { TYPE_LABEL, type SearchableType } from "@/lib/search";
+import { type SearchableType, TYPE_LABEL } from "@/lib/search";
 
 type Props = {
   icon: string;

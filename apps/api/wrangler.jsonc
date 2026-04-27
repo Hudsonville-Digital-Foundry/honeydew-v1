@@ -32,7 +32,7 @@
 
   "services": [
     {
-      "binding": "EMAIL_SERVICE",
+      "binding": "NOTIFICATIONS",
       "service": "honeydew-notifications",
       "entrypoint": "NotificationsService"
     }

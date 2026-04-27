@@ -5,6 +5,7 @@ export type SearchableType =
   | "document"
   | "maintenance"
   | "plant"
+  | "project"
   | "room"
   | "warranty";
 
@@ -29,6 +30,7 @@ export const SEARCHABLE_TYPES: readonly SearchableType[] = [
   "document",
   "maintenance",
   "plant",
+  "project",
   "room",
   "warranty",
 ] as const;
@@ -40,6 +42,7 @@ export const TYPE_LABEL: Record<SearchableType, string> = {
   document: "Documents",
   maintenance: "Maintenance",
   plant: "Plants",
+  project: "Projects",
   room: "Rooms",
   warranty: "Warranties",
 };
@@ -51,6 +54,7 @@ export const TYPE_ICON: Record<SearchableType, string> = {
   document: "description",
   maintenance: "build_circle",
   plant: "potted_plant",
+  project: "architecture",
   room: "meeting_room",
   warranty: "verified",
 };

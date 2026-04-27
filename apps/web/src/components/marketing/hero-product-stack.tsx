@@ -36,7 +36,9 @@ function readDoneIds(): number[] {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed?.doneIds) ? parsed.doneIds.filter((n: unknown) => typeof n === "number") : [];
+    return Array.isArray(parsed?.doneIds)
+      ? parsed.doneIds.filter((n: unknown) => typeof n === "number")
+      : [];
   } catch {
     return [];
   }
