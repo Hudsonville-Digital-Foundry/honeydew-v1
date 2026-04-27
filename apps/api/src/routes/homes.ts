@@ -223,7 +223,7 @@ router.openapi(createRouteDef, async (c) => {
     const seed = selectDefaultMaintenanceForZone(zone);
     await db
       .insert(schema.maintenanceItems)
-      .values(seed.map((item) => ({ ...item, homeId: home.id })));
+      .values(seed.map(({ zones: _zones, ...item }) => ({ ...item, homeId: home.id })));
   } catch (err) {
     console.error(`[api] seed default maintenance failed for home ${home.id}:`, err);
   }

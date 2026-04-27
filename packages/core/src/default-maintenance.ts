@@ -145,7 +145,7 @@ export const DEFAULT_MAINTENANCE_ITEMS: DefaultMaintenanceItem[] = [
     intervalValue: 12,
   },
 
-  // Cold zones (3–6)
+  // Cold zones (3–7)
   {
     title: "Service snow blower",
     description:
@@ -174,7 +174,7 @@ export const DEFAULT_MAINTENANCE_ITEMS: DefaultMaintenanceItem[] = [
     zones: { min: 3, max: 7 },
   },
 
-  // Hot zones (8–11)
+  // Hot zones (7–11)
   {
     title: "Hurricane / storm prep",
     description:
