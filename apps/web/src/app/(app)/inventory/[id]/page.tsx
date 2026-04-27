@@ -46,9 +46,11 @@ const CONDITION_LABELS: Record<string, string> = {
   needs_replacement: "Needs replacement",
 };
 
-function dateToInputValue(date: Date | null): string {
+function dateToInputValue(date: Date | string | null): string {
   if (!date) return "";
-  return date.toISOString().split("T")[0];
+  const d = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toISOString().split("T")[0];
 }
 
 function priceToDisplay(cents: number | null): string {
