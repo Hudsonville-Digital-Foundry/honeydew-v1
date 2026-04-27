@@ -59,7 +59,7 @@ export function createAuth(env: AuthEnv | D1Database) {
       requireEmailVerification: false,
       sendResetPassword: async ({ user, url }) => {
         // `url` resolves the reset token through the API and redirects to the
-        // `redirectTo` the client passed to forgetPassword (the web's
+        // `redirectTo` the client passed to requestPasswordReset (the web's
         // /reset-password page).
         if (!notifications) {
           console.log(`[auth] password reset for ${user.email}: ${url}`);
