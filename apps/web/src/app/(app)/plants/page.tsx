@@ -2,12 +2,23 @@
 
 import type { Plant } from "@honeydew/core";
 import { EmptyState, PageHeader, RowListSkeleton } from "@honeydew/ui";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { usePlants, usePlantsOverdueSummary } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
-import { AddPlantSheet } from "./_components/add-plant-sheet";
-import { PlantDetailSheet } from "./_components/plant-detail-sheet";
 import { PlantRow } from "./_components/plant-row";
+
+// Defer the sheets — they pull in the PLANT_SPECIES (~158KB) and PLANT_CARE
+// (~47KB) datasets, which would otherwise bloat the initial /plants chunk.
+// Both are trigger-driven (open on click) so a tiny load delay is fine.
+const AddPlantSheet = dynamic(
+  () => import("./_components/add-plant-sheet").then((m) => m.AddPlantSheet),
+  { ssr: false },
+);
+const PlantDetailSheet = dynamic(
+  () => import("./_components/plant-detail-sheet").then((m) => m.PlantDetailSheet),
+  { ssr: false },
+);
 
 export default function PlantsPage() {
   const { homeId } = useDb();
