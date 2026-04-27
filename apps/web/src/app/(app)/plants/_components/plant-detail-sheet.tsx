@@ -2,7 +2,9 @@
 
 import type { Harvest, Plant, ZoneCompatibility } from "@honeydew/core";
 import {
+  getCurrentSeason,
   getPlantSpeciesByScientificName,
+  getUsdaZone,
   getZoneCompatibility,
   HARVEST_UNITS,
   parseUsdaZoneNumber,
@@ -159,6 +161,8 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
 
           <ZoneCompatibilityRow species={plant.species} climateZone={climateZone} />
 
+          <SeasonalCareCalendar climateZone={climateZone} />
+
           {plantTasks.length > 0 && (
             <>
               <Separator />
@@ -285,6 +289,61 @@ function ZoneCompatibilityRow({
           <p className="text-muted-foreground text-xs">
             Hardy in {range} · Your home is Zone {climateZone}
           </p>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ─── SeasonalCareCalendar ─────────────────────────────────────────────────────
+
+const SEASONS = [
+  { key: "spring", label: "Spring", icon: "🌱" },
+  { key: "summer", label: "Summer", icon: "☀️" },
+  { key: "fall", label: "Fall", icon: "🍂" },
+  { key: "winter", label: "Winter", icon: "❄️" },
+] as const;
+
+function SeasonalCareCalendar({ climateZone }: { climateZone: string | null }) {
+  const homeZone = parseUsdaZoneNumber(climateZone);
+  const usdaZone = getUsdaZone(homeZone);
+  if (!usdaZone) return null;
+
+  const current = getCurrentSeason();
+
+  return (
+    <>
+      <Separator />
+      <div className="space-y-2">
+        <h3 className="text-sm font-medium">Seasonal care · Zone {climateZone}</h3>
+        <div className="space-y-1.5">
+          {SEASONS.map(({ key, label, icon }) => {
+            const tasks = usdaZone.seasonalCare[key];
+            if (!tasks || tasks.length === 0) return null;
+            return (
+              <details
+                key={key}
+                open={key === current}
+                className="border-border/60 rounded-md border px-3 py-2 text-sm [&[open]>summary>span:last-child]:rotate-90"
+              >
+                <summary className="flex cursor-pointer items-center gap-2 font-medium list-none">
+                  <span aria-hidden>{icon}</span>
+                  <span className="flex-1">{label}</span>
+                  <span className="text-muted-foreground text-xs">{tasks.length}</span>
+                  <span aria-hidden className="text-muted-foreground transition-transform">
+                    ›
+                  </span>
+                </summary>
+                <ul className="mt-2 space-y-1.5 pl-6 text-sm font-light text-muted-foreground">
+                  {tasks.map((t) => (
+                    <li key={t} className="list-disc">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            );
+          })}
         </div>
       </div>
     </>
