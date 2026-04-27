@@ -1,4 +1,4 @@
-import { DEFAULT_MAINTENANCE_ITEMS } from "@honeydew/core";
+import { parseUsdaZoneNumber, selectDefaultMaintenanceForZone } from "@honeydew/core";
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { eq, inArray } from "drizzle-orm";
@@ -217,11 +217,13 @@ router.openapi(createRouteDef, async (c) => {
     .returning();
   if (!home) throw internalError("Could not create home");
 
-  // Best-effort: seed default maintenance items.
+  // Best-effort: seed default maintenance items, filtered by USDA zone when set.
   try {
+    const zone = parseUsdaZoneNumber(home.climateZone);
+    const seed = selectDefaultMaintenanceForZone(zone);
     await db
       .insert(schema.maintenanceItems)
-      .values(DEFAULT_MAINTENANCE_ITEMS.map((item) => ({ ...item, homeId: home.id })));
+      .values(seed.map((item) => ({ ...item, homeId: home.id })));
   } catch (err) {
     console.error(`[api] seed default maintenance failed for home ${home.id}:`, err);
   }

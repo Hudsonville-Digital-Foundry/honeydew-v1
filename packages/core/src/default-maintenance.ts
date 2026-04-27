@@ -1,16 +1,24 @@
 import type { IntervalType, Season } from "./enums";
 
-interface DefaultMaintenanceItem {
+export interface DefaultMaintenanceItem {
   title: string;
   description?: string;
   intervalType: IntervalType;
   intervalValue: number;
   season?: Season;
+  /**
+   * USDA hardiness zone constraint. When set, the item is only seeded for
+   * homes whose parsed USDA zone falls within `[min, max]` (inclusive). When
+   * omitted the item is universal.
+   */
+  zones?: { min?: number; max?: number };
 }
 
 /**
  * Curated starter maintenance schedule seeded for every new home.
  * Covers the most common tasks a homeowner will forget without a system.
+ * Items without a `zones` constraint apply to every home; items with one
+ * are filtered to climate-appropriate homes only (see `selectDefaultMaintenanceForZone`).
  */
 export const DEFAULT_MAINTENANCE_ITEMS: DefaultMaintenanceItem[] = [
   // Monthly
@@ -88,6 +96,7 @@ export const DEFAULT_MAINTENANCE_ITEMS: DefaultMaintenanceItem[] = [
     intervalType: "seasonal",
     intervalValue: 1,
     season: "fall",
+    zones: { max: 7 },
   },
   {
     title: "Winterize outdoor faucets",
@@ -95,6 +104,7 @@ export const DEFAULT_MAINTENANCE_ITEMS: DefaultMaintenanceItem[] = [
     intervalType: "seasonal",
     intervalValue: 1,
     season: "fall",
+    zones: { max: 7 },
   },
   {
     title: "Check door and window seals",
@@ -102,6 +112,7 @@ export const DEFAULT_MAINTENANCE_ITEMS: DefaultMaintenanceItem[] = [
     intervalType: "seasonal",
     intervalValue: 1,
     season: "fall",
+    zones: { max: 7 },
   },
 
   // Annual
@@ -133,4 +144,78 @@ export const DEFAULT_MAINTENANCE_ITEMS: DefaultMaintenanceItem[] = [
     intervalType: "months",
     intervalValue: 12,
   },
+
+  // Cold zones (3–6)
+  {
+    title: "Service snow blower",
+    description:
+      "Change oil, inspect auger and shear pins, and top off fuel stabilizer before first snow.",
+    intervalType: "seasonal",
+    intervalValue: 1,
+    season: "fall",
+    zones: { min: 3, max: 7 },
+  },
+  {
+    title: "Check for ice dams",
+    description:
+      "Inspect roof eaves and gutters after snowstorms. Clear ice buildup that could back water under shingles.",
+    intervalType: "seasonal",
+    intervalValue: 1,
+    season: "winter",
+    zones: { min: 3, max: 7 },
+  },
+  {
+    title: "Inspect for salt & ice-melt damage",
+    description:
+      "Check driveways, walkways, and concrete near entries for spalling or staining once snow clears.",
+    intervalType: "seasonal",
+    intervalValue: 1,
+    season: "spring",
+    zones: { min: 3, max: 7 },
+  },
+
+  // Hot zones (8–11)
+  {
+    title: "Hurricane / storm prep",
+    description:
+      "Secure or store outdoor furniture, check shutters, trim weak limbs, and verify generator readiness before storm season.",
+    intervalType: "seasonal",
+    intervalValue: 1,
+    season: "summer",
+    zones: { min: 7, max: 11 },
+  },
+  {
+    title: "Trim palm and tropical trees",
+    description:
+      "Remove dead fronds and thin canopies on palms, oaks, and other tropicals to reduce storm damage and pest habitat.",
+    intervalType: "months",
+    intervalValue: 12,
+    zones: { min: 7, max: 11 },
+  },
+  {
+    title: "Flush HVAC condensate line",
+    description:
+      "Pour a cup of distilled vinegar through the AC condensate drain to prevent algae clogs and overflow damage.",
+    intervalType: "months",
+    intervalValue: 3,
+    zones: { min: 7, max: 11 },
+  },
 ];
+
+/**
+ * Filter `DEFAULT_MAINTENANCE_ITEMS` to those appropriate for a home's USDA
+ * zone. Items without a `zones` constraint are always included. When the
+ * home has no parsed zone, only universal items are returned.
+ */
+export function selectDefaultMaintenanceForZone(
+  zone: number | null | undefined,
+): DefaultMaintenanceItem[] {
+  return DEFAULT_MAINTENANCE_ITEMS.filter((item) => {
+    if (!item.zones) return true;
+    if (zone == null) return false;
+    const { min, max } = item.zones;
+    if (min != null && zone < min) return false;
+    if (max != null && zone > max) return false;
+    return true;
+  });
+}
