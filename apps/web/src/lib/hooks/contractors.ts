@@ -51,10 +51,7 @@ export function useCreateContractor(homeId: string) {
   return useMutation({
     mutationFn: (input: CreateContractorInput) =>
       apiClient.post<Contractor>(`/v1/homes/${homeId}/contractors`, input),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: contractorsKey(homeId) });
-      toastSuccess("Contractor added");
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: contractorsKey(homeId) }),
     onError: (err) => toastError("Couldn't add contractor", err),
   });
 }

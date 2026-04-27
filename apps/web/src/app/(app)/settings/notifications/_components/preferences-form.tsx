@@ -28,7 +28,7 @@ const CATEGORY_LABELS: Record<NotificationCategory, { title: string; body: strin
   },
   member_activity: {
     title: "Member activity",
-    body: "When other people in your household add or finish things.",
+    body: "When other people in your household add or finish tasks.",
   },
 };
 

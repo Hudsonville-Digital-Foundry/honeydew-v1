@@ -50,10 +50,7 @@ export function useUploadDocument(homeId: string) {
       if (category) form.append("category", category);
       return apiClient.upload<Document>(`/v1/homes/${homeId}/documents`, form);
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: documentsKey(homeId) });
-      toastSuccess("Document uploaded");
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: documentsKey(homeId) }),
     onError: (err) => toastError("Couldn't upload document", err),
   });
 }

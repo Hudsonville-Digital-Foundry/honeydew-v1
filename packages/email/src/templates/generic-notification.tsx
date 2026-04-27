@@ -12,11 +12,7 @@ export type GenericNotificationEmailProps = {
 
 export const genericNotificationSubject = (props: GenericNotificationEmailProps) => props.title;
 
-export function GenericNotificationEmail({
-  title = "Something happened in your home",
-  body,
-  link,
-}: GenericNotificationEmailProps) {
+export function GenericNotificationEmail({ title, body, link }: GenericNotificationEmailProps) {
   const href = link
     ? link.startsWith("http")
       ? link
@@ -24,7 +20,7 @@ export function GenericNotificationEmail({
     : null;
 
   return (
-    <Layout preview={title} footerNote="Manage what we send you in notification settings.">
+    <Layout preview={title} footerNote="You can change what we send from notification settings.">
       <Heading
         style={{
           margin: "0 0 16px 0",
@@ -43,7 +39,7 @@ export function GenericNotificationEmail({
       ) : null}
       {href ? (
         <Section style={{ paddingBottom: 24 }}>
-          <BrandedButton href={href}>Open in Honeydew</BrandedButton>
+          <BrandedButton href={href}>Take a look →</BrandedButton>
         </Section>
       ) : null}
     </Layout>

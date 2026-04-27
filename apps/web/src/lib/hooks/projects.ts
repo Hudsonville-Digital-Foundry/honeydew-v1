@@ -44,10 +44,7 @@ export function useCreateProject(homeId: string) {
   return useMutation({
     mutationFn: (input: CreateProjectInput) =>
       apiClient.post<Project>(`/v1/homes/${homeId}/projects`, input),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: projectsKey(homeId) });
-      toastSuccess("Project created");
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: projectsKey(homeId) }),
     onError: (err) => toastError("Couldn't create project", err),
   });
 }

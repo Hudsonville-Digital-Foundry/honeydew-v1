@@ -25,10 +25,7 @@ export function useCreateInventoryItem(homeId: string) {
   return useMutation({
     mutationFn: (input: CreateInventoryInput) =>
       apiClient.post<InventoryItem>(`/v1/homes/${homeId}/inventory`, input),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: inventoryKey(homeId) });
-      toastSuccess("Item added");
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: inventoryKey(homeId) }),
     onError: (err) => toastError("Couldn't add item", err),
   });
 }

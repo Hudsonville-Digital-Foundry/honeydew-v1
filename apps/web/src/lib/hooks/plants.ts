@@ -69,10 +69,7 @@ export function useCreatePlant(homeId: string) {
   return useMutation({
     mutationFn: (input: CreatePlantInput) =>
       apiClient.post<Plant>(`/v1/homes/${homeId}/plants`, input),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: plantsKey(homeId) });
-      toastSuccess("Plant added");
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: plantsKey(homeId) }),
     onError: (err) => toastError("Couldn't add plant", err),
   });
 }

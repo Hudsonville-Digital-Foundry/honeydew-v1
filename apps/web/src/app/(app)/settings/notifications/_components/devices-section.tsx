@@ -61,7 +61,9 @@ export function DevicesSection() {
     try {
       const result = await subscribeToPush();
       if (!result) {
-        toastError("Push wasn't enabled — check browser permission.");
+        toastError(
+          "Couldn't turn on push. Check your browser's notification permission for this site.",
+        );
       } else {
         toastSuccess("Push notifications enabled on this device");
       }
@@ -94,7 +96,7 @@ export function DevicesSection() {
       <div>
         <h2 className="text-sm font-medium">This device</h2>
         <p className="text-xs text-muted-foreground">
-          Push notifications go directly to this browser, even when Honeydew is closed.
+          Get nudged on this device, even when Honeydew isn't open.
         </p>
       </div>
       <Card className="p-4">

@@ -25,10 +25,7 @@ export function useCreateTask(homeId: string) {
   return useMutation({
     mutationFn: (input: CreateTaskInput) =>
       apiClient.post<Task>(`/v1/homes/${homeId}/tasks`, input),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: tasksKey(homeId) });
-      toastSuccess("Task added");
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: tasksKey(homeId) }),
     onError: (err) => toastError("Couldn't add task", err),
   });
 }

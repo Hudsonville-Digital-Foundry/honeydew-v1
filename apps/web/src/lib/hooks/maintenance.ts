@@ -32,10 +32,7 @@ export function useCreateMaintenanceItem(homeId: string) {
   return useMutation({
     mutationFn: (input: CreateMaintenanceInput) =>
       apiClient.post<MaintenanceItem>(`/v1/homes/${homeId}/maintenance`, input),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: maintenanceKey(homeId) });
-      toastSuccess("Maintenance added");
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: maintenanceKey(homeId) }),
     onError: (err) => toastError("Couldn't add maintenance", err),
   });
 }
