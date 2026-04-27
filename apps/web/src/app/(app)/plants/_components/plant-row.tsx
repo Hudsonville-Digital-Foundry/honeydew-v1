@@ -2,7 +2,8 @@
 
 import type { Plant } from "@honeydew/core";
 import { usePlantTasks } from "@/lib/hooks";
-import { useDb } from "@/lib/providers/home-provider";
+import { useHomeContext } from "@/lib/providers/home-provider";
+import { ZoneCompatibilityBadge } from "./zone-compatibility";
 
 type Props = {
   plant: Plant;
@@ -21,7 +22,7 @@ const TYPE_LABEL: Record<string, string> = {
 };
 
 export function PlantRow({ plant, onClick }: Props) {
-  const { homeId } = useDb();
+  const { homeId, climateZone } = useHomeContext();
   const { data: plantTasks = [] } = usePlantTasks(homeId, plant.id);
   const hasOverdue = plantTasks.some(
     (t) =>
@@ -51,6 +52,7 @@ export function PlantRow({ plant, onClick }: Props) {
           {plant.location && (
             <span className="text-xs font-light text-muted-foreground">{plant.location}</span>
           )}
+          <ZoneCompatibilityBadge species={plant.species} climateZone={climateZone} />
         </div>
         {plant.species && (
           <p className="mt-1 text-sm font-light italic leading-snug text-muted-foreground">

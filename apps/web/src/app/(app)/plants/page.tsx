@@ -3,9 +3,10 @@
 import type { Plant } from "@honeydew/core";
 import { EmptyState, PageHeader, RowListSkeleton } from "@honeydew/ui";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useState } from "react";
 import { usePlants, usePlantsOverdueSummary } from "@/lib/hooks";
-import { useDb } from "@/lib/providers/home-provider";
+import { useHomeContext } from "@/lib/providers/home-provider";
 import { PlantRow } from "./_components/plant-row";
 
 // Defer the sheets — they pull in the PLANT_SPECIES (~158KB) and PLANT_CARE
@@ -21,7 +22,7 @@ const PlantDetailSheet = dynamic(
 );
 
 export default function PlantsPage() {
-  const { homeId } = useDb();
+  const { homeId, climateZone } = useHomeContext();
   const { data: plants = [], isLoading } = usePlants(homeId);
   const { data: overdueSummary = [] } = usePlantsOverdueSummary(homeId);
   const [selectedPlant, setSelectedPlant] = useState<Plant | null>(null);
@@ -42,6 +43,20 @@ export default function PlantsPage() {
           plants.length === 0
             ? "Nothing growing yet"
             : `${plants.length} ${plants.length === 1 ? "plant" : "plants"} in the home`
+        }
+        meta={
+          climateZone ? (
+            <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium tracking-[0.02em] text-muted-foreground">
+              USDA Zone {climateZone}
+            </span>
+          ) : (
+            <Link
+              href="/settings"
+              className="text-xs font-light text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Set your hardiness zone
+            </Link>
+          )
         }
         actions={<AddPlantSheet />}
       />

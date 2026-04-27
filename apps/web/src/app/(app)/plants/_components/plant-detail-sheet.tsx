@@ -1,7 +1,13 @@
 "use client";
 
 import type { Harvest, Plant, PlantCareGuide } from "@honeydew/core";
-import { HARVEST_UNITS, PLANT_CARE } from "@honeydew/core";
+import {
+  getCurrentSeason,
+  getUsdaZone,
+  HARVEST_UNITS,
+  PLANT_CARE,
+  parseUsdaZoneNumber,
+} from "@honeydew/core";
 import { Badge, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { Trash2, X } from "lucide-react";
 import { useState } from "react";
@@ -15,7 +21,8 @@ import {
   useRooms,
   useUpdatePlant,
 } from "@/lib/hooks";
-import { useDb } from "@/lib/providers/home-provider";
+import { useHomeContext } from "@/lib/providers/home-provider";
+import { ZoneCompatibilityRow } from "./zone-compatibility";
 
 type Props = {
   plant: Plant;
@@ -32,7 +39,7 @@ function formatDate(d: Date | string): string {
 }
 
 export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
-  const { homeId } = useDb();
+  const { homeId, climateZone } = useHomeContext();
   const { data: rooms = [] } = useRooms(homeId);
   const updatePlant = useUpdatePlant(homeId);
   const deletePlant = useDeletePlant(homeId);
@@ -153,6 +160,10 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
           </div>
 
           <PlantCareSection species={plant.species} />
+
+          <ZoneCompatibilityRow species={plant.species} climateZone={climateZone} />
+
+          <SeasonalCareCalendar climateZone={climateZone} />
 
           {plantTasks.length > 0 && (
             <>
@@ -292,6 +303,70 @@ function PlantCareSection({ species }: { species: string | null }) {
             );
           })}
         </dl>
+      </div>
+    </>
+  );
+}
+
+// ─── SeasonalCareCalendar ─────────────────────────────────────────────────────
+
+const SEASONS = [
+  { key: "spring", label: "Spring", icon: "🌱" },
+  { key: "summer", label: "Summer", icon: "☀️" },
+  { key: "fall", label: "Fall", icon: "🍂" },
+  { key: "winter", label: "Winter", icon: "❄️" },
+] as const;
+
+function SeasonalCareCalendar({ climateZone }: { climateZone: string | null }) {
+  const homeZone = parseUsdaZoneNumber(climateZone);
+  const usdaZone = getUsdaZone(homeZone);
+  // Initialize with the current season expanded; subsequent toggles flow
+  // through state so user clicks aren't snapped back on parent re-renders.
+  const [openKey, setOpenKey] = useState<(typeof SEASONS)[number]["key"] | null>(() =>
+    usdaZone ? getCurrentSeason() : null,
+  );
+
+  if (!usdaZone) return null;
+
+  return (
+    <>
+      <Separator />
+      <div className="space-y-2">
+        <h3 className="text-sm font-medium">Seasonal care · Zone {climateZone}</h3>
+        <div className="space-y-1.5">
+          {SEASONS.map(({ key, label, icon }) => {
+            const tasks = usdaZone.seasonalCare[key];
+            if (!tasks || tasks.length === 0) return null;
+            const isOpen = openKey === key;
+            return (
+              <details
+                key={key}
+                open={isOpen}
+                onToggle={(e) => {
+                  const willBeOpen = (e.currentTarget as HTMLDetailsElement).open;
+                  setOpenKey((prev) => (willBeOpen ? key : prev === key ? null : prev));
+                }}
+                className="border-border/60 rounded-md border px-3 py-2 text-sm [&[open]>summary>span:last-child]:rotate-90"
+              >
+                <summary className="flex cursor-pointer items-center gap-2 font-medium list-none">
+                  <span aria-hidden>{icon}</span>
+                  <span className="flex-1">{label}</span>
+                  <span className="text-muted-foreground text-xs">{tasks.length}</span>
+                  <span aria-hidden className="text-muted-foreground transition-transform">
+                    ›
+                  </span>
+                </summary>
+                <ul className="mt-2 space-y-1.5 pl-6 text-sm font-light text-muted-foreground">
+                  {tasks.map((t) => (
+                    <li key={t} className="list-disc">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            );
+          })}
+        </div>
       </div>
     </>
   );

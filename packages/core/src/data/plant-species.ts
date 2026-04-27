@@ -4891,3 +4891,21 @@ export const PLANT_SPECIES: PlantSpecies[] = [
     ],
   },
 ];
+
+// Module-level index so per-row lookups in list UIs are O(1) instead of a
+// linear scan over PLANT_SPECIES (hundreds of entries).
+const PLANT_SPECIES_BY_SCIENTIFIC_NAME: Map<string, PlantSpecies> = (() => {
+  const map = new Map<string, PlantSpecies>();
+  for (const species of PLANT_SPECIES) {
+    if (!map.has(species.scientificName)) map.set(species.scientificName, species);
+  }
+  return map;
+})();
+
+/** Find a species by exact scientific name (case-sensitive). */
+export function getPlantSpeciesByScientificName(
+  scientificName: string | null | undefined,
+): PlantSpecies | undefined {
+  if (!scientificName) return undefined;
+  return PLANT_SPECIES_BY_SCIENTIFIC_NAME.get(scientificName);
+}
