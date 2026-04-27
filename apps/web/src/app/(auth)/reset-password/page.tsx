@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
 const ghostInputClass =
@@ -27,6 +27,12 @@ function ResetPasswordForm() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (!done) return;
+    const id = setTimeout(() => router.push("/login"), 1500);
+    return () => clearTimeout(id);
+  }, [done, router]);
 
   if (errorParam || !token) {
     return (
@@ -72,7 +78,6 @@ function ResetPasswordForm() {
     }
     setDone(true);
     setLoading(false);
-    setTimeout(() => router.push("/login"), 1500);
   }
 
   if (done) {

@@ -62,7 +62,11 @@ export function createAuth(env: AuthEnv | D1Database) {
         // `redirectTo` the client passed to requestPasswordReset (the web's
         // /reset-password page).
         if (!notifications) {
-          console.log(`[auth] password reset for ${user.email}: ${url}`);
+          // Don't log the full URL — it carries a one-time reset token. Set up
+          // the NOTIFICATIONS binding to receive the link via email locally.
+          console.warn(
+            `[auth] password reset requested for ${user.email}; NOTIFICATIONS binding missing — email not sent`,
+          );
           return;
         }
         await notifications.sendPasswordReset({ email: user.email, url });
@@ -74,7 +78,10 @@ export function createAuth(env: AuthEnv | D1Database) {
       magicLink({
         sendMagicLink: async ({ email, url }) => {
           if (!notifications) {
-            console.log(`[auth] magic link for ${email}: ${url}`);
+            // Don't log the full URL — it carries a one-time sign-in token.
+            console.warn(
+              `[auth] magic link requested for ${email}; NOTIFICATIONS binding missing — email not sent`,
+            );
             return;
           }
           await notifications.sendMagicLink({ email, url });

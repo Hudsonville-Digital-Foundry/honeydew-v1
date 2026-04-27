@@ -37,12 +37,14 @@ export default function ForgotPasswordPage() {
         <h1 className="font-serif text-3xl font-light text-foreground tracking-[-0.02em]">
           Check your inbox.
         </h1>
-        <p className="mt-2 text-sm font-light text-muted-foreground">If an account exists for:</p>
+        <p className="mt-2 text-sm font-light text-muted-foreground">
+          If an account exists for this address, we just sent it a reset link:
+        </p>
         <p className="mt-1 break-all text-sm font-medium text-foreground" title={email}>
           {email}
         </p>
         <p className="mt-3 text-xs font-light text-muted-foreground">
-          we sent a reset link. It expires in about an hour.
+          The link expires in about an hour.
         </p>
         <Link
           href="/login"
