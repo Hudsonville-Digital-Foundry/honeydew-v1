@@ -134,6 +134,95 @@ const UpdateSchema = z.object({
 const HomeIdParams = z.object({ homeId: z.string() });
 const HomeIdWithIdParams = z.object({ homeId: z.string(), id: z.string() });
 
+// ─── Helpers ────────────────────────────────────────────────────────────────
+
+type ProjectRow = typeof schema.projects.$inferSelect;
+
+async function buildProjectSummaries(db: ReturnType<typeof getDb>, rows: ProjectRow[]) {
+  if (rows.length === 0) return [];
+  const ids = rows.map((r) => r.id);
+
+  const allPhases = await db
+    .select()
+    .from(schema.projectPhases)
+    .where(inArray(schema.projectPhases.projectId, ids))
+    .orderBy(asc(schema.projectPhases.position));
+
+  const allExpenses = await db
+    .select()
+    .from(schema.projectExpenses)
+    .where(inArray(schema.projectExpenses.projectId, ids));
+
+  const allLinks = await db
+    .select()
+    .from(schema.projectLinks)
+    .where(inArray(schema.projectLinks.projectId, ids));
+
+  type Phase = (typeof allPhases)[number];
+  type Expense = (typeof allExpenses)[number];
+  type Link = (typeof allLinks)[number];
+
+  const phasesByProject = new Map<string, Phase[]>();
+  for (const ph of allPhases) {
+    const arr = phasesByProject.get(ph.projectId) ?? [];
+    arr.push(ph);
+    phasesByProject.set(ph.projectId, arr);
+  }
+
+  const expensesByPhase = new Map<string, Expense[]>();
+  for (const e of allExpenses) {
+    if (!e.phaseId) continue;
+    const phaseArr = expensesByPhase.get(e.phaseId) ?? [];
+    phaseArr.push(e);
+    expensesByPhase.set(e.phaseId, phaseArr);
+  }
+
+  const linksByProject = new Map<string, Link[]>();
+  for (const l of allLinks) {
+    const arr = linksByProject.get(l.projectId) ?? [];
+    arr.push(l);
+    linksByProject.set(l.projectId, arr);
+  }
+
+  return rows.map((p) => {
+    const phases = phasesByProject.get(p.id) ?? [];
+    const links = linksByProject.get(p.id) ?? [];
+
+    let budgetCents = 0;
+    let spentCents = 0;
+    for (const ph of phases) {
+      budgetCents += ph.budgetCents ?? 0;
+      const phExp = expensesByPhase.get(ph.id);
+      spentCents +=
+        phExp && phExp.length > 0
+          ? phExp.reduce((a, e) => a + e.amountCents, 0)
+          : (ph.spentOverrideCents ?? 0);
+    }
+
+    const linkCounts = { task: 0, contractor: 0, document: 0, inventory_item: 0 };
+    for (const l of links) {
+      if (l.entityType === "task") linkCounts.task++;
+      else if (l.entityType === "contractor") linkCounts.contractor++;
+      else if (l.entityType === "document") linkCounts.document++;
+      else if (l.entityType === "inventory_item") linkCounts.inventory_item++;
+    }
+
+    const currentPhase =
+      phases.find((ph) => ph.status === "in_progress") ??
+      phases.find((ph) => ph.status === "pending") ??
+      null;
+
+    return {
+      project: ser(p),
+      phaseCount: phases.length,
+      currentPhase: currentPhase ? { id: currentPhase.id, name: currentPhase.name } : null,
+      budgetCents,
+      spentCents,
+      linkCounts,
+    };
+  });
+}
+
 // ─── List ───────────────────────────────────────────────────────────────────
 
 router.openapi(
@@ -170,90 +259,60 @@ router.openapi(
       .where(whereClause)
       .orderBy(desc(schema.projects.updatedAt));
 
-    if (rows.length === 0) return c.json([]);
+    const summaries = await buildProjectSummaries(db, rows);
+    return c.json(summaries);
+  },
+);
 
-    const ids = rows.map((r) => r.id);
+// ─── List by link ───────────────────────────────────────────────────────────
 
-    const allPhases = await db
-      .select()
-      .from(schema.projectPhases)
-      .where(inArray(schema.projectPhases.projectId, ids))
-      .orderBy(asc(schema.projectPhases.position));
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/projects/by-link",
+    tags: ["Projects"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: HomeIdParams,
+      query: z.object({
+        entityType: z.enum(["task", "contractor", "document", "inventory_item"]),
+        entityId: z.string(),
+      }),
+    },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(ProjectSummarySchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+    },
+  }),
+  async (c) => {
+    const { homeId } = c.req.valid("param");
+    const { entityType, entityId } = c.req.valid("query");
+    const db = getDb(c.env.DB);
 
-    const allExpenses = await db
-      .select()
-      .from(schema.projectExpenses)
-      .where(inArray(schema.projectExpenses.projectId, ids));
-
-    const allLinks = await db
-      .select()
+    const linkRows = await db
+      .select({ projectId: schema.projectLinks.projectId })
       .from(schema.projectLinks)
-      .where(inArray(schema.projectLinks.projectId, ids));
+      .where(
+        and(
+          eq(schema.projectLinks.entityType, entityType),
+          eq(schema.projectLinks.entityId, entityId),
+        ),
+      );
 
-    type Phase = (typeof allPhases)[number];
-    type Expense = (typeof allExpenses)[number];
-    type Link = (typeof allLinks)[number];
+    const ids = linkRows.map((l) => l.projectId);
+    if (ids.length === 0) return c.json([]);
 
-    const phasesByProject = new Map<string, Phase[]>();
-    for (const ph of allPhases) {
-      const arr = phasesByProject.get(ph.projectId) ?? [];
-      arr.push(ph);
-      phasesByProject.set(ph.projectId, arr);
-    }
+    const rows = await db
+      .select()
+      .from(schema.projects)
+      .where(and(eq(schema.projects.homeId, homeId), inArray(schema.projects.id, ids)))
+      .orderBy(desc(schema.projects.updatedAt));
 
-    const expensesByPhase = new Map<string, Expense[]>();
-    for (const e of allExpenses) {
-      if (!e.phaseId) continue;
-      const phaseArr = expensesByPhase.get(e.phaseId) ?? [];
-      phaseArr.push(e);
-      expensesByPhase.set(e.phaseId, phaseArr);
-    }
-
-    const linksByProject = new Map<string, Link[]>();
-    for (const l of allLinks) {
-      const arr = linksByProject.get(l.projectId) ?? [];
-      arr.push(l);
-      linksByProject.set(l.projectId, arr);
-    }
-
-    const summaries = rows.map((p) => {
-      const phases = phasesByProject.get(p.id) ?? [];
-      const links = linksByProject.get(p.id) ?? [];
-
-      let budgetCents = 0;
-      let spentCents = 0;
-      for (const ph of phases) {
-        budgetCents += ph.budgetCents ?? 0;
-        const phExp = expensesByPhase.get(ph.id);
-        spentCents +=
-          phExp && phExp.length > 0
-            ? phExp.reduce((a, e) => a + e.amountCents, 0)
-            : (ph.spentOverrideCents ?? 0);
-      }
-
-      const linkCounts = { task: 0, contractor: 0, document: 0, inventory_item: 0 };
-      for (const l of links) {
-        if (l.entityType === "task") linkCounts.task++;
-        else if (l.entityType === "contractor") linkCounts.contractor++;
-        else if (l.entityType === "document") linkCounts.document++;
-        else if (l.entityType === "inventory_item") linkCounts.inventory_item++;
-      }
-
-      const currentPhase =
-        phases.find((ph) => ph.status === "in_progress") ??
-        phases.find((ph) => ph.status === "pending") ??
-        null;
-
-      return {
-        project: ser(p),
-        phaseCount: phases.length,
-        currentPhase: currentPhase ? { id: currentPhase.id, name: currentPhase.name } : null,
-        budgetCents,
-        spentCents,
-        linkCounts,
-      };
-    });
-
+    const summaries = await buildProjectSummaries(db, rows);
     return c.json(summaries);
   },
 );
