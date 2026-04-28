@@ -18,6 +18,12 @@ export const maintenanceItems = sqliteTable("maintenance_items", {
   season: text("season", { enum: ["spring", "summer", "fall", "winter"] }),
   lastCompletedAt: integer("last_completed_at", { mode: "timestamp" }),
   nextDueAt: integer("next_due_at", { mode: "timestamp" }),
+  category: text("category"),
+  assignedTo: text("assigned_to"),
+  contractorId: text("contractor_id").references(() => contractors.id, {
+    onDelete: "set null",
+  }),
+  installationId: text("installation_id"),
   inventoryItemId: text("inventory_item_id").references(() => inventoryItems.id, {
     onDelete: "set null",
   }),

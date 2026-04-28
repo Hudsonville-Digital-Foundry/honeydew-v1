@@ -52,52 +52,6 @@ export const plantTasks = sqliteTable(
   (table) => [uniqueIndex("plant_tasks_uidx").on(table.plantId, table.taskId)],
 );
 
-export const plantCareSchedules = sqliteTable("plant_care_schedules", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  plantId: text("plant_id")
-    .notNull()
-    .references(() => plants.id, { onDelete: "cascade" }),
-  careType: text("care_type", {
-    enum: [
-      "water",
-      "fertilize",
-      "prune",
-      "repot",
-      "mow",
-      "aerate",
-      "weed",
-      "harvest",
-      "inspect",
-      "other",
-    ],
-  }).notNull(),
-  intervalType: text("interval_type", { enum: ["days", "weeks", "months", "seasonal"] }).notNull(),
-  intervalValue: integer("interval_value").notNull(),
-  season: text("season", { enum: ["spring", "summer", "fall", "winter"] }),
-  assignedTo: text("assigned_to"),
-  lastCompletedAt: integer("last_completed_at", { mode: "timestamp" }),
-  nextDueAt: integer("next_due_at", { mode: "timestamp" }),
-  createdAt: integer("created_at", { mode: "timestamp" })
-    .notNull()
-    .$defaultFn(() => new Date()),
-});
-
-export const plantCareCompletions = sqliteTable("plant_care_completions", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  scheduleId: text("schedule_id")
-    .notNull()
-    .references(() => plantCareSchedules.id, { onDelete: "cascade" }),
-  completedById: text("completed_by_id").notNull(),
-  completedAt: integer("completed_at", { mode: "timestamp" })
-    .notNull()
-    .$defaultFn(() => new Date()),
-  notes: text("notes"),
-});
-
 export const harvests = sqliteTable("harvests", {
   id: text("id")
     .primaryKey()
@@ -116,7 +70,6 @@ export const harvests = sqliteTable("harvests", {
 
 export const plantsRelations = relations(plants, ({ one, many }) => ({
   home: one(homes, { fields: [plants.homeId], references: [homes.id] }),
-  careSchedules: many(plantCareSchedules),
   harvests: many(harvests),
   plantTasks: many(plantTasks),
 }));
@@ -125,18 +78,6 @@ export const plantTasksRelations = relations(plantTasks, ({ one }) => ({
   plant: one(plants, { fields: [plantTasks.plantId], references: [plants.id] }),
   task: one(tasks, { fields: [plantTasks.taskId], references: [tasks.id] }),
   home: one(homes, { fields: [plantTasks.homeId], references: [homes.id] }),
-}));
-
-export const plantCareSchedulesRelations = relations(plantCareSchedules, ({ one, many }) => ({
-  plant: one(plants, { fields: [plantCareSchedules.plantId], references: [plants.id] }),
-  completions: many(plantCareCompletions),
-}));
-
-export const plantCareCompletionsRelations = relations(plantCareCompletions, ({ one }) => ({
-  schedule: one(plantCareSchedules, {
-    fields: [plantCareCompletions.scheduleId],
-    references: [plantCareSchedules.id],
-  }),
 }));
 
 export const harvestsRelations = relations(harvests, ({ one }) => ({

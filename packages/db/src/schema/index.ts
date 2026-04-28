@@ -14,3 +14,4 @@ export * from "./rooms";
 export * from "./tasks";
 export * from "./user-settings";
 export * from "./warranties";
+export * from "./care-plans";
