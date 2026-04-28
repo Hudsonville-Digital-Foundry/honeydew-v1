@@ -16,6 +16,43 @@ router.use("/v1/homes/:homeId/care-plans/*", homeMiddleware);
 const IntervalTypeEnum = z.enum(["days", "weeks", "months", "seasonal"]);
 const SeasonEnum = z.enum(["spring", "summer", "fall", "winter"]);
 
+// ─── Helpers ───────────────────────────────────────────────────────────────
+
+function computeNextDueAt(
+  intervalType: "days" | "weeks" | "months" | "seasonal",
+  intervalValue: number,
+  season: "spring" | "summer" | "fall" | "winter" | null | undefined,
+  now: Date = new Date(),
+): Date {
+  if (intervalType === "seasonal" && season) {
+    const year = now.getUTCFullYear();
+    const seasonStart: Record<string, Date> = {
+      spring: new Date(Date.UTC(year, 2, 20)),
+      summer: new Date(Date.UTC(year, 5, 21)),
+      fall: new Date(Date.UTC(year, 8, 22)),
+      winter: new Date(Date.UTC(year, 11, 21)),
+    };
+    let target = seasonStart[season];
+    if (target.getTime() < now.getTime()) {
+      target = new Date(Date.UTC(year + 1, target.getUTCMonth(), target.getUTCDate()));
+    }
+    return target;
+  }
+  const ms = (() => {
+    switch (intervalType) {
+      case "days":
+        return intervalValue * 24 * 60 * 60 * 1000;
+      case "weeks":
+        return intervalValue * 7 * 24 * 60 * 60 * 1000;
+      case "months":
+        return intervalValue * 30 * 24 * 60 * 60 * 1000;
+      default:
+        return 0;
+    }
+  })();
+  return new Date(now.getTime() + ms);
+}
+
 // ─── Schemas ───────────────────────────────────────────────────────────────
 
 const InstallationSchema = z
@@ -172,6 +209,40 @@ const CreateMaterialSchema = z.object({
     .transform((v) => v ?? undefined),
 });
 const UpdateMaterialSchema = CreateMaterialSchema.partial();
+
+const InstallPresetSchema = z.object({
+  slug: z.string().min(1),
+  defaultPlantId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  defaultContractorId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  notes: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
+});
+
+const InstallCustomSchema = z.object({
+  planId: z.string().min(1),
+  defaultPlantId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  defaultContractorId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  notes: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
+});
 
 // ─── Param schemas ─────────────────────────────────────────────────────────
 
@@ -764,6 +835,221 @@ router.openapi(
       )
       .returning();
     if (!row) throw notFound("Material");
+    return c.body(null, 204);
+  },
+);
+
+// ─── Install / uninstall ───────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/homes/{homeId}/care-plans/install-preset",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: HomeIdParams,
+      body: { content: { "application/json": { schema: InstallPresetSchema } } },
+    },
+    responses: {
+      201: {
+        content: { "application/json": { schema: InstallationSchema } },
+        description: "Installed",
+      },
+      400: { description: "defaultPlantId required" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Preset not found" },
+      422: { description: "Validation error" },
+    },
+  }),
+  async (c) => {
+    const { homeId } = c.req.valid("param");
+    const body = c.req.valid("json");
+    const userId = c.get("userId");
+
+    const preset = getPresetBySlug(body.slug);
+    if (!preset) throw notFound("Preset");
+
+    const needsPlantSomewhere = preset.steps.some((s) => s.needsPlant);
+    if (needsPlantSomewhere && !body.defaultPlantId) {
+      return c.json(
+        { error: "This plan has plant-needing steps; defaultPlantId is required." },
+        400,
+      );
+    }
+
+    const db = getDb(c.env.DB);
+    const [installation] = await db
+      .insert(schema.homeCarePlanInstallations)
+      .values({
+        homeId,
+        presetSlug: preset.slug,
+        planId: null,
+        installedById: userId,
+        defaultPlantId: body.defaultPlantId ?? null,
+        defaultContractorId: body.defaultContractorId ?? null,
+        notes: body.notes ?? null,
+      })
+      .returning();
+    if (!installation) throw new Error("install failed");
+
+    for (const step of preset.steps) {
+      const [item] = await db
+        .insert(schema.maintenanceItems)
+        .values({
+          homeId,
+          title: step.title,
+          description: step.description,
+          category: step.category ?? null,
+          intervalType: step.intervalType,
+          intervalValue: step.intervalValue,
+          season: step.season ?? null,
+          nextDueAt: computeNextDueAt(step.intervalType, step.intervalValue, step.season ?? null),
+          assignedTo: userId,
+          contractorId: body.defaultContractorId ?? null,
+          installationId: installation.id,
+        })
+        .returning();
+      if (!item) continue;
+      if (step.needsPlant && body.defaultPlantId) {
+        await db.insert(schema.maintenanceItemPlants).values({
+          itemId: item.id,
+          plantId: body.defaultPlantId,
+          homeId,
+        });
+      }
+    }
+
+    return c.json(ser(installation), 201);
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/homes/{homeId}/care-plans/install-custom",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: HomeIdParams,
+      body: { content: { "application/json": { schema: InstallCustomSchema } } },
+    },
+    responses: {
+      201: {
+        content: { "application/json": { schema: InstallationSchema } },
+        description: "Installed",
+      },
+      400: { description: "defaultPlantId required" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Plan not found" },
+      422: { description: "Validation error" },
+    },
+  }),
+  async (c) => {
+    const { homeId } = c.req.valid("param");
+    const body = c.req.valid("json");
+    const userId = c.get("userId");
+    const plan = await ensurePlan(c, homeId, body.planId);
+
+    const db = getDb(c.env.DB);
+    const steps = await db
+      .select()
+      .from(schema.carePlanSteps)
+      .where(eq(schema.carePlanSteps.planId, plan.id))
+      .orderBy(schema.carePlanSteps.order);
+
+    const needsPlantSomewhere = steps.some((s) => s.needsPlant);
+    if (needsPlantSomewhere && !body.defaultPlantId) {
+      return c.json(
+        { error: "This plan has plant-needing steps; defaultPlantId is required." },
+        400,
+      );
+    }
+
+    const [installation] = await db
+      .insert(schema.homeCarePlanInstallations)
+      .values({
+        homeId,
+        planId: plan.id,
+        presetSlug: null,
+        installedById: userId,
+        defaultPlantId: body.defaultPlantId ?? null,
+        defaultContractorId: body.defaultContractorId ?? null,
+        notes: body.notes ?? null,
+      })
+      .returning();
+    if (!installation) throw new Error("install failed");
+
+    for (const step of steps) {
+      const [item] = await db
+        .insert(schema.maintenanceItems)
+        .values({
+          homeId,
+          title: step.title,
+          description: step.description,
+          category: step.category ?? null,
+          intervalType: step.intervalType,
+          intervalValue: step.intervalValue,
+          season: step.season ?? null,
+          nextDueAt: computeNextDueAt(step.intervalType, step.intervalValue, step.season ?? null),
+          assignedTo: userId,
+          contractorId: body.defaultContractorId ?? null,
+          installationId: installation.id,
+        })
+        .returning();
+      if (!item) continue;
+      if (step.needsPlant && body.defaultPlantId) {
+        await db.insert(schema.maintenanceItemPlants).values({
+          itemId: item.id,
+          plantId: body.defaultPlantId,
+          homeId,
+        });
+      }
+    }
+
+    return c.json(ser(installation), 201);
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "delete",
+    path: "/v1/homes/{homeId}/care-plans/installations/{installationId}",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: { params: InstallationParams },
+    responses: {
+      204: { description: "Uninstalled" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, installationId } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+
+    await db
+      .delete(schema.maintenanceItems)
+      .where(
+        and(
+          eq(schema.maintenanceItems.installationId, installationId),
+          eq(schema.maintenanceItems.homeId, homeId),
+        ),
+      );
+
+    const [row] = await db
+      .delete(schema.homeCarePlanInstallations)
+      .where(
+        and(
+          eq(schema.homeCarePlanInstallations.id, installationId),
+          eq(schema.homeCarePlanInstallations.homeId, homeId),
+        ),
+      )
+      .returning();
+    if (!row) throw notFound("Installation");
     return c.body(null, 204);
   },
 );
