@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && wrangler deploy"
+    "deploy": "NEXT_PUBLIC_API_URL=https://api.honeydewdone.app BETTER_AUTH_URL=https://api.honeydewdone.app opennextjs-cloudflare build && wrangler deploy"
   },
   "dependencies": {
     "@better-auth/api-key": "^1.6.8",
