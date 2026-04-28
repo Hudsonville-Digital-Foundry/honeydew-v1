@@ -11,12 +11,22 @@ const router = new OpenAPIHono<AppEnv>();
 router.use("/v1/homes/:homeId/projects", homeMiddleware);
 router.use("/v1/homes/:homeId/projects/*", homeMiddleware);
 
-const ProjectStatusEnum = z.enum(["planning", "in_progress", "on_hold", "done", "cancelled"]);
+const ProjectStatusEnum = z.enum([
+  "reported",
+  "planning",
+  "in_progress",
+  "on_hold",
+  "done",
+  "cancelled",
+]);
+
+const ProjectTypeEnum = z.enum(["repair", "renovation", "other"]);
 
 const ProjectSchema = z
   .object({
     id: z.string(),
     homeId: z.string(),
+    type: ProjectTypeEnum,
     name: z.string(),
     description: z.string().nullable(),
     status: ProjectStatusEnum,
@@ -64,7 +74,7 @@ const LinkSchema = z
     id: z.string(),
     projectId: z.string(),
     phaseId: z.string().nullable(),
-    entityType: z.enum(["task", "contractor", "document"]),
+    entityType: z.enum(["task", "contractor", "document", "inventory_item"]),
     entityId: z.string(),
     createdAt: z.string(),
   })
@@ -86,6 +96,7 @@ const ProjectSummarySchema = z
       task: z.number().int(),
       contractor: z.number().int(),
       document: z.number().int(),
+      inventory_item: z.number().int(),
     }),
   })
   .openapi("ProjectSummary");
@@ -100,12 +111,14 @@ const ProjectFullSchema = z
   .openapi("ProjectFull");
 
 const CreateSchema = z.object({
+  type: ProjectTypeEnum.optional(),
   name: z.string().min(1).max(200),
   description: z
     .string()
     .max(5000)
     .nullish()
     .transform((v) => v ?? undefined),
+  status: ProjectStatusEnum.optional(),
   initialPhases: z.array(z.string().min(1).max(200)).optional(),
 });
 
@@ -129,7 +142,10 @@ router.openapi(
     path: "/v1/homes/{homeId}/projects",
     tags: ["Projects"],
     security: [{ bearerAuth: [] }],
-    request: { params: HomeIdParams },
+    request: {
+      params: HomeIdParams,
+      query: z.object({ type: ProjectTypeEnum.optional() }),
+    },
     responses: {
       200: {
         content: { "application/json": { schema: z.array(ProjectSummarySchema) } },
@@ -141,12 +157,17 @@ router.openapi(
   }),
   async (c) => {
     const { homeId } = c.req.valid("param");
+    const { type } = c.req.valid("query");
     const db = getDb(c.env.DB);
+
+    const whereClause = type
+      ? and(eq(schema.projects.homeId, homeId), eq(schema.projects.type, type))
+      : eq(schema.projects.homeId, homeId);
 
     const rows = await db
       .select()
       .from(schema.projects)
-      .where(eq(schema.projects.homeId, homeId))
+      .where(whereClause)
       .orderBy(desc(schema.projects.updatedAt));
 
     if (rows.length === 0) return c.json([]);
@@ -210,11 +231,12 @@ router.openapi(
             : (ph.spentOverrideCents ?? 0);
       }
 
-      const linkCounts = { task: 0, contractor: 0, document: 0 };
+      const linkCounts = { task: 0, contractor: 0, document: 0, inventory_item: 0 };
       for (const l of links) {
         if (l.entityType === "task") linkCounts.task++;
         else if (l.entityType === "contractor") linkCounts.contractor++;
         else if (l.entityType === "document") linkCounts.document++;
+        else if (l.entityType === "inventory_item") linkCounts.inventory_item++;
       }
 
       const currentPhase =
@@ -263,10 +285,15 @@ router.openapi(
     const body = c.req.valid("json");
     const db = getDb(c.env.DB);
 
+    const type = body.type ?? "renovation";
+    const status = body.status ?? (type === "renovation" ? "planning" : "reported");
+
     const [project] = await db
       .insert(schema.projects)
       .values({
         homeId,
+        type,
+        status,
         name: body.name,
         description: body.description ?? null,
       })
@@ -289,7 +316,7 @@ router.openapi(
       notifyMemberActivity(c.env, {
         actorUserId: userId,
         homeId,
-        title: `New project: ${project.name}`,
+        title: type === "repair" ? `New repair: ${project.name}` : `New project: ${project.name}`,
         link: `/projects/${project.id}`,
       }),
     );
@@ -922,7 +949,7 @@ router.openapi(
         content: {
           "application/json": {
             schema: z.object({
-              entityType: z.enum(["task", "contractor", "document"]),
+              entityType: z.enum(["task", "contractor", "document", "inventory_item"]),
               entityId: z.string(),
               phaseId: z.string().nullable().optional(),
             }),
