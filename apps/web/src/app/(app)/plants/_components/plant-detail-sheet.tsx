@@ -17,6 +17,7 @@ import {
   useDeleteHarvest,
   useDeletePlant,
   usePlantHarvests,
+  usePlantMaintenanceItems,
   usePlantTasks,
   useRooms,
   useUpdatePlant,
@@ -45,6 +46,7 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
   const deletePlant = useDeletePlant(homeId);
   const { data: harvests = [] } = usePlantHarvests(homeId, plant.id);
   const { data: plantTasks = [] } = usePlantTasks(homeId, plant.id);
+  const { data: maintenanceItems = [] } = usePlantMaintenanceItems(homeId, plant.id);
   const createHarvest = useCreateHarvest(homeId);
   const deleteHarvest = useDeleteHarvest(homeId);
 
@@ -195,6 +197,31 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
               </div>
             </>
           )}
+
+          <Separator />
+          <div className="space-y-2">
+            <h3 className="text-sm font-medium">Care plan tasks</h3>
+            {maintenanceItems.length === 0 ? (
+              <p className="text-muted-foreground text-sm">No care plan tasks yet.</p>
+            ) : (
+              <ul className="space-y-1.5">
+                {maintenanceItems.map((item) => (
+                  <li key={item.id} className="text-sm">
+                    <div className="font-medium text-foreground">{item.title}</div>
+                    {(item.season || item.nextDueAt) && (
+                      <div className="text-muted-foreground text-xs">
+                        {item.season ? `Season: ${item.season}` : null}
+                        {item.season && item.nextDueAt ? " · " : null}
+                        {item.nextDueAt
+                          ? `Next due ${formatDate(item.nextDueAt)}`
+                          : null}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
           {/* Harvests — only for edible plants */}
           {plant.isEdible && (
