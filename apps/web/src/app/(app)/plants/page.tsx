@@ -1,6 +1,5 @@
 "use client";
 
-import type { Plant } from "@honeydew/core";
 import { EmptyState, PageHeader, RowListSkeleton } from "@honeydew/ui";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -25,7 +24,8 @@ export default function PlantsPage() {
   const { homeId, climateZone } = useHomeContext();
   const { data: plants = [], isLoading } = usePlants(homeId);
   const { data: overdueSummary = [] } = usePlantsOverdueSummary(homeId);
-  const [selectedPlant, setSelectedPlant] = useState<Plant | null>(null);
+  const [selectedPlantId, setSelectedPlantId] = useState<string | null>(null);
+  const selectedPlant = plants.find((p) => p.id === selectedPlantId) ?? null;
 
   const overdueIds = new Set(overdueSummary.map((o) => o.plantId));
   const sorted = [...plants].sort((a, b) => {
@@ -73,7 +73,7 @@ export default function PlantsPage() {
       {!isLoading && sorted.length > 0 && (
         <div className="rounded-2xl bg-card px-5 shadow-sm">
           {sorted.map((plant) => (
-            <PlantRow key={plant.id} plant={plant} onClick={() => setSelectedPlant(plant)} />
+            <PlantRow key={plant.id} plant={plant} onClick={() => setSelectedPlantId(plant.id)} />
           ))}
         </div>
       )}
@@ -83,7 +83,7 @@ export default function PlantsPage() {
           plant={selectedPlant}
           open={!!selectedPlant}
           onOpenChange={(o: boolean) => {
-            if (!o) setSelectedPlant(null);
+            if (!o) setSelectedPlantId(null);
           }}
         />
       )}

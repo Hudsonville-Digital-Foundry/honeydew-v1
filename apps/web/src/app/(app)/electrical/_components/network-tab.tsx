@@ -1,6 +1,5 @@
 "use client";
 
-import type { LvCabinet } from "@honeydew/core";
 import {
   Button,
   cn,
@@ -27,7 +26,8 @@ export function NetworkTab() {
   const { homeId } = useHomeContext();
   const { data: cabinets = [], isLoading } = useLvCabinets(homeId);
   const createCabinet = useCreateCabinet(homeId);
-  const [detailCabinet, setDetailCabinet] = useState<LvCabinet | null>(null);
+  const [detailCabinetId, setDetailCabinetId] = useState<string | null>(null);
+  const detailCabinet = cabinets.find((c) => c.id === detailCabinetId) ?? null;
   const [addOpen, setAddOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newLocation, setNewLocation] = useState("");
@@ -43,7 +43,7 @@ export function NetworkTab() {
     setNewName("");
     setNewLocation("");
     setAddOpen(false);
-    setDetailCabinet(cabinet);
+    setDetailCabinetId(cabinet.id);
   }
 
   if (isLoading) {
@@ -147,7 +147,7 @@ export function NetworkTab() {
             <button
               key={c.id}
               type="button"
-              onClick={() => setDetailCabinet(c)}
+              onClick={() => setDetailCabinetId(c.id)}
               className="w-full text-left"
             >
               <KodamaCard variant="flat" className={cn("p-4 transition-colors hover:bg-accent/40")}>
@@ -170,7 +170,7 @@ export function NetworkTab() {
         <CabinetDetailSheet
           cabinet={detailCabinet}
           homeId={homeId}
-          onClose={() => setDetailCabinet(null)}
+          onClose={() => setDetailCabinetId(null)}
         />
       )}
     </div>

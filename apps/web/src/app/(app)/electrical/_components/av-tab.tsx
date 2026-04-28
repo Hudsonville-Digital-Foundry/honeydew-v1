@@ -1,6 +1,5 @@
 "use client";
 
-import type { AvZone } from "@honeydew/core";
 import {
   Button,
   cn,
@@ -27,7 +26,8 @@ export function AvTab() {
   const { homeId } = useHomeContext();
   const { data: zones = [], isLoading } = useAvZones(homeId);
   const createZone = useCreateZone(homeId);
-  const [detailZone, setDetailZone] = useState<AvZone | null>(null);
+  const [detailZoneId, setDetailZoneId] = useState<string | null>(null);
+  const detailZone = zones.find((z) => z.id === detailZoneId) ?? null;
   const [addOpen, setAddOpen] = useState(false);
   const [newName, setNewName] = useState("");
 
@@ -38,7 +38,7 @@ export function AvTab() {
     const zone = await createZone.mutateAsync({ name: trimmed });
     setNewName("");
     setAddOpen(false);
-    setDetailZone(zone);
+    setDetailZoneId(zone.id);
   }
 
   if (isLoading) {
@@ -126,7 +126,7 @@ export function AvTab() {
             <button
               key={z.id}
               type="button"
-              onClick={() => setDetailZone(z)}
+              onClick={() => setDetailZoneId(z.id)}
               className="w-full text-left"
             >
               <KodamaCard variant="flat" className={cn("p-4 transition-colors hover:bg-accent/40")}>
@@ -143,7 +143,7 @@ export function AvTab() {
       )}
 
       {detailZone && (
-        <ZoneDetailSheet zone={detailZone} homeId={homeId} onClose={() => setDetailZone(null)} />
+        <ZoneDetailSheet zone={detailZone} homeId={homeId} onClose={() => setDetailZoneId(null)} />
       )}
     </div>
   );

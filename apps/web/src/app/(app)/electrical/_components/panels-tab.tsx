@@ -1,6 +1,5 @@
 "use client";
 
-import type { ElectricalPanel } from "@honeydew/core";
 import {
   Button,
   cn,
@@ -27,7 +26,8 @@ export function PanelsTab() {
   const { homeId } = useHomeContext();
   const { data: panels = [], isLoading } = usePanels(homeId);
   const createPanel = useCreatePanel(homeId);
-  const [detailPanel, setDetailPanel] = useState<ElectricalPanel | null>(null);
+  const [detailPanelId, setDetailPanelId] = useState<string | null>(null);
+  const detailPanel = panels.find((p) => p.id === detailPanelId) ?? null;
   const [addOpen, setAddOpen] = useState(false);
   const [newName, setNewName] = useState("");
 
@@ -38,7 +38,7 @@ export function PanelsTab() {
     const panel = await createPanel.mutateAsync({ name: trimmed });
     setNewName("");
     setAddOpen(false);
-    setDetailPanel(panel);
+    setDetailPanelId(panel.id);
   }
 
   if (isLoading) {
@@ -83,6 +83,7 @@ export function PanelsTab() {
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Main panel"
                   className={ghostInputClass}
+                  autoFocus
                   required
                 />
               </div>
@@ -127,7 +128,7 @@ export function PanelsTab() {
             <button
               key={p.id}
               type="button"
-              onClick={() => setDetailPanel(p)}
+              onClick={() => setDetailPanelId(p.id)}
               className="w-full text-left"
             >
               <KodamaCard variant="flat" className={cn("p-4 transition-colors hover:bg-accent/40")}>
@@ -156,7 +157,7 @@ export function PanelsTab() {
         <PanelDetailSheet
           panel={detailPanel}
           homeId={homeId}
-          onClose={() => setDetailPanel(null)}
+          onClose={() => setDetailPanelId(null)}
         />
       )}
     </div>
