@@ -47,7 +47,7 @@ export const electricalCircuits = sqliteTable("electrical_circuits", {
   label: text("label").notNull(),
   breakerSize: integer("breaker_size"),
   breakerType: text("breaker_type", {
-    enum: ["standard", "gfci", "afci", "dual_function", "other"],
+    enum: ["standard", "gfci", "afci", "dual_function", "tandem", "other"],
   }),
   poles: text("poles", { enum: ["single", "double", "triple"] }),
   notes: text("notes"),

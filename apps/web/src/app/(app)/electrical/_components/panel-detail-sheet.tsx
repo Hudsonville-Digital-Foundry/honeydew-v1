@@ -37,6 +37,7 @@ const BREAKER_TYPE_LABELS: Record<BreakerType, string> = {
   gfci: "GFCI",
   afci: "AFCI",
   dual_function: "Dual-function",
+  tandem: "Tandem",
   other: "Other",
 };
 

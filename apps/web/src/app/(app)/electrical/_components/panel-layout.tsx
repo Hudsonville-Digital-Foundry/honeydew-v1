@@ -8,6 +8,7 @@ const BREAKER_TYPE_SHORT: Record<BreakerType, string> = {
   gfci: "GFCI",
   afci: "AFCI",
   dual_function: "DF",
+  tandem: "TDM",
   other: "—",
 };
 

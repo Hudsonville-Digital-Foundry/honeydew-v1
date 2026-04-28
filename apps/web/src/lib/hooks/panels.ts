@@ -71,7 +71,7 @@ export type CreateCircuitInput = {
   label: string;
   slotNumber?: string;
   breakerSize?: number;
-  breakerType?: "standard" | "gfci" | "afci" | "dual_function" | "other";
+  breakerType?: "standard" | "gfci" | "afci" | "dual_function" | "tandem" | "other";
   poles?: "single" | "double" | "triple";
   notes?: string;
   sortOrder?: number;

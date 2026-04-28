@@ -11,7 +11,7 @@ router.use("/v1/homes/:homeId/panels", homeMiddleware);
 router.use("/v1/homes/:homeId/panels/*", homeMiddleware);
 
 const PanelTypeEnum = z.enum(["main", "subpanel", "transfer_switch", "other"]);
-const BreakerTypeEnum = z.enum(["standard", "gfci", "afci", "dual_function", "other"]);
+const BreakerTypeEnum = z.enum(["standard", "gfci", "afci", "dual_function", "tandem", "other"]);
 const BreakerPolesEnum = z.enum(["single", "double", "triple"]);
 
 const PanelSchema = z
