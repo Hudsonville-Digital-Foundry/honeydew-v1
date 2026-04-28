@@ -1,6 +1,6 @@
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import { and, desc, eq, getTableColumns } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, lt } from "drizzle-orm";
 import { getDb, ser, serMany } from "../lib/db";
 import { notFound } from "../lib/errors";
 import { homeMiddleware } from "../middleware/home";
@@ -221,28 +221,19 @@ router.openapi(
     const { homeId } = c.req.valid("param");
     const db = getDb(c.env.DB);
     const rows = await db
-      .select({
-        plantId: schema.plantTasks.plantId,
-        dueDate: schema.tasks.dueDate,
-        status: schema.tasks.status,
-      })
-      .from(schema.plantTasks)
-      .innerJoin(schema.tasks, eq(schema.tasks.id, schema.plantTasks.taskId))
-      .where(eq(schema.plantTasks.homeId, homeId));
-
-    const now = new Date();
-    const overdue = new Set<string>();
-    for (const r of rows) {
-      if (
-        r.dueDate &&
-        new Date(r.dueDate).getTime() < now.getTime() &&
-        r.status !== "done" &&
-        r.status !== "cancelled"
-      ) {
-        overdue.add(r.plantId);
-      }
-    }
-    return c.json([...overdue].map((plantId) => ({ plantId })));
+      .selectDistinct({ plantId: schema.maintenanceItemPlants.plantId })
+      .from(schema.maintenanceItemPlants)
+      .innerJoin(
+        schema.maintenanceItems,
+        eq(schema.maintenanceItems.id, schema.maintenanceItemPlants.itemId),
+      )
+      .where(
+        and(
+          eq(schema.maintenanceItemPlants.homeId, homeId),
+          lt(schema.maintenanceItems.nextDueAt, new Date()),
+        ),
+      );
+    return c.json(rows.map((r) => ({ plantId: r.plantId })));
   },
 );
 
@@ -342,6 +333,68 @@ async function ensurePlant(c: { env: AppEnv["Bindings"] }, homeId: string, plant
     .limit(1);
   if (!plant) throw notFound("Plant");
 }
+
+// ─── Plant-linked maintenance items ────────────────────────────────────────
+
+const PlantMaintenanceItemSchema = z
+  .object({
+    id: z.string(),
+    homeId: z.string(),
+    title: z.string(),
+    description: z.string().nullable(),
+    intervalType: z.enum(["days", "weeks", "months", "seasonal"]),
+    intervalValue: z.number(),
+    season: z.enum(["spring", "summer", "fall", "winter"]).nullable(),
+    lastCompletedAt: z.string().nullable(),
+    nextDueAt: z.string().nullable(),
+    category: z.string().nullable(),
+    assignedTo: z.string().nullable(),
+    contractorId: z.string().nullable(),
+    installationId: z.string().nullable(),
+    inventoryItemId: z.string().nullable(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .openapi("PlantMaintenanceItem");
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/plants/{id}/maintenance-items",
+    tags: ["Plants"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdWithIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(PlantMaintenanceItemSchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Plant not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    await ensurePlant(c, homeId, id);
+    const db = getDb(c.env.DB);
+    const rows = await db
+      .select(getTableColumns(schema.maintenanceItems))
+      .from(schema.maintenanceItems)
+      .innerJoin(
+        schema.maintenanceItemPlants,
+        eq(schema.maintenanceItemPlants.itemId, schema.maintenanceItems.id),
+      )
+      .where(
+        and(
+          eq(schema.maintenanceItemPlants.homeId, homeId),
+          eq(schema.maintenanceItemPlants.plantId, id),
+        ),
+      )
+      .orderBy(schema.maintenanceItems.nextDueAt);
+    return c.json(serMany(rows));
+  },
+);
 
 // ─── Harvests ──────────────────────────────────────────────────────────────
 
