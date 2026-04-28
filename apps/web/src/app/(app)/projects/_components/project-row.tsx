@@ -2,6 +2,7 @@ import type { ProjectSummary } from "@honeydew/core";
 import Link from "next/link";
 
 const STATUS_LABELS: Record<ProjectSummary["project"]["status"], string> = {
+  reported: "Reported",
   planning: "Planning",
   in_progress: "In progress",
   on_hold: "On hold",

@@ -1,6 +1,7 @@
 import type { ProjectStatus } from "@honeydew/core";
 
 const TONE: Record<ProjectStatus, string> = {
+  reported: "text-muted-foreground border-border/40 bg-card",
   planning: "text-muted-foreground border-border/40 bg-card",
   in_progress: "text-primary border-primary/40 bg-primary/10",
   on_hold: "text-muted-foreground border-border/40 bg-muted/30",
@@ -9,6 +10,7 @@ const TONE: Record<ProjectStatus, string> = {
 };
 
 const LABEL: Record<ProjectStatus, string> = {
+  reported: "Reported",
   planning: "Planning",
   in_progress: "In progress",
   on_hold: "On hold",
