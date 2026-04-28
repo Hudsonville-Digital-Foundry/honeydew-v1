@@ -25,6 +25,8 @@ const PRIMARY_ITEMS = [
 
 const SECONDARY_ITEMS = [
   { href: "/electrical", icon: "electric_bolt", label: "Electrical" },
+  { href: "/projects", icon: "engineering", label: "Projects" },
+  { href: "/repairs", icon: "build", label: "Repairs" },
   { href: "/documents", icon: "folder", label: "Documents" },
   { href: "/contractors", icon: "handyman", label: "Contractors" },
   { href: "/plants", icon: "local_florist", label: "Plants" },

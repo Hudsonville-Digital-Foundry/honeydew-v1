@@ -1,6 +1,7 @@
 "use client";
 
 import { EmptyState, PageHeader, RowListSkeleton } from "@honeydew/ui";
+import { useMemo } from "react";
 import { ScopedSearch } from "@/components/search/scoped-search";
 import { useProjects } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
@@ -9,7 +10,11 @@ import { ProjectRow } from "./_components/project-row";
 
 export default function ProjectsPage() {
   const { homeId } = useDb();
-  const { data: summaries = [], isLoading } = useProjects(homeId);
+  const { data: allSummaries = [], isLoading } = useProjects(homeId);
+  const summaries = useMemo(
+    () => allSummaries.filter((s) => s.project.type !== "repair"),
+    [allSummaries],
+  );
 
   return (
     <div>
