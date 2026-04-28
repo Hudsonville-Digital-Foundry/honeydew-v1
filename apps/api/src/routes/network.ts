@@ -28,6 +28,7 @@ const CabinetSchema = z
     id: z.string(),
     homeId: z.string(),
     name: z.string(),
+    roomId: z.string().nullable(),
     location: z.string().nullable(),
     notes: z.string().nullable(),
     createdAt: z.string(),
@@ -37,6 +38,7 @@ const CabinetSchema = z
 
 const CreateCabinetSchema = z.object({
   name: z.string().min(1).max(200),
+  roomId: z.string().nullable().optional(),
   location: z
     .string()
     .max(200)

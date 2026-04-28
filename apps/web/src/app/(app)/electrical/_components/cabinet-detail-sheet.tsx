@@ -120,12 +120,35 @@ export function CabinetDetailSheet({ cabinet, onClose, homeId }: Props) {
               className="text-2xl font-light tracking-[-0.02em] text-foreground"
             />
           </SheetTitle>
-          {cabinet.location && <p className="text-xs text-muted-foreground">{cabinet.location}</p>}
+          {(() => {
+            const roomName = cabinet.roomId ? rooms.find((r) => r.id === cabinet.roomId)?.name : null;
+            const parts = [roomName, cabinet.location].filter(Boolean);
+            return parts.length > 0 ? (
+              <p className="text-xs text-muted-foreground">{parts.join(" · ")}</p>
+            ) : null;
+          })()}
         </SheetHeader>
 
         <div className="mt-6 space-y-6">
           {/* Metadata */}
           <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+            <MetaField label="Room">
+              <select
+                value={cabinet.roomId ?? ""}
+                onChange={(e) =>
+                  handleCabinetPatch({ roomId: e.target.value || null })
+                }
+                className={ghostInputClass}
+              >
+                <option value="">—</option>
+                {rooms.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}{r.floor ? ` (${r.floor})` : ""}
+                  </option>
+                ))}
+              </select>
+            </MetaField>
+
             <MetaField label="Location">
               <EditableField
                 value={cabinet.location}

@@ -14,6 +14,7 @@ export const electricalPanels = sqliteTable("electrical_panels", {
     .notNull()
     .references(() => homes.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
+  roomId: text("room_id").references(() => rooms.id, { onDelete: "set null" }),
   location: text("location"),
   panelType: text("panel_type", {
     enum: ["main", "subpanel", "transfer_switch", "other"],
@@ -66,6 +67,7 @@ export const lvCabinets = sqliteTable("lv_cabinets", {
     .notNull()
     .references(() => homes.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
+  roomId: text("room_id").references(() => rooms.id, { onDelete: "set null" }),
   location: text("location"),
   notes: text("notes"),
   createdAt: integer("created_at", { mode: "timestamp" })
@@ -186,6 +188,7 @@ export const controlSystems = sqliteTable("control_systems", {
 
 export const electricalPanelsRelations = relations(electricalPanels, ({ one, many }) => ({
   home: one(homes, { fields: [electricalPanels.homeId], references: [homes.id] }),
+  room: one(rooms, { fields: [electricalPanels.roomId], references: [rooms.id] }),
   circuits: many(electricalCircuits),
 }));
 
@@ -199,6 +202,7 @@ export const electricalCircuitsRelations = relations(electricalCircuits, ({ one 
 
 export const lvCabinetsRelations = relations(lvCabinets, ({ one, many }) => ({
   home: one(homes, { fields: [lvCabinets.homeId], references: [homes.id] }),
+  room: one(rooms, { fields: [lvCabinets.roomId], references: [rooms.id] }),
   runs: many(lvRuns),
 }));
 

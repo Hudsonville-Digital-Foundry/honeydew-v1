@@ -19,6 +19,7 @@ const PanelSchema = z
     id: z.string(),
     homeId: z.string(),
     name: z.string(),
+    roomId: z.string().nullable(),
     location: z.string().nullable(),
     panelType: PanelTypeEnum.nullable(),
     serviceSize: z.number().int().nullable(),
@@ -33,6 +34,7 @@ const PanelSchema = z
 
 const CreatePanelSchema = z.object({
   name: z.string().min(1).max(200),
+  roomId: z.string().nullable().optional(),
   location: z
     .string()
     .max(200)

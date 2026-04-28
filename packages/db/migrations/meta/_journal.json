@@ -36,6 +36,13 @@
       "when": 1777341721344,
       "tag": "0004_square_ozymandias",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1777354490648,
+      "tag": "0005_thin_raider",
+      "breakpoints": true
     }
   ]
 }

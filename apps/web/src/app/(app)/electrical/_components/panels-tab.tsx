@@ -13,7 +13,7 @@ import {
 import { useState } from "react";
 import { KodamaCard } from "@/components/kodama-card";
 import { MSym } from "@/components/msym";
-import { useCreatePanel, usePanels } from "@/lib/hooks";
+import { useCreatePanel, usePanels, useRooms } from "@/lib/hooks";
 import { useHomeContext } from "@/lib/providers/home-provider";
 import { PanelDetailSheet } from "./panel-detail-sheet";
 
@@ -25,6 +25,7 @@ const SKELETON_KEYS = ["s1", "s2", "s3"] as const;
 export function PanelsTab() {
   const { homeId } = useHomeContext();
   const { data: panels = [], isLoading } = usePanels(homeId);
+  const { data: rooms = [] } = useRooms(homeId);
   const createPanel = useCreatePanel(homeId);
   const [detailPanelId, setDetailPanelId] = useState<string | null>(null);
   const detailPanel = panels.find((p) => p.id === detailPanelId) ?? null;
@@ -137,6 +138,7 @@ export function PanelsTab() {
                     <div className="font-serif text-base text-foreground">{p.name}</div>
                     <div className="truncate text-[12px] text-muted-foreground">
                       {[
+                        p.roomId ? rooms.find((r) => r.id === p.roomId)?.name : null,
                         p.location,
                         p.panelType ? p.panelType.replace("_", " ") : null,
                         p.serviceSize ? `${p.serviceSize}A service` : null,

@@ -279,6 +279,7 @@ export interface ElectricalPanel {
   id: string;
   homeId: string;
   name: string;
+  roomId: string | null;
   location: string | null;
   panelType: PanelType | null;
   serviceSize: number | null;
@@ -308,6 +309,7 @@ export interface LvCabinet {
   id: string;
   homeId: string;
   name: string;
+  roomId: string | null;
   location: string | null;
   notes: string | null;
   createdAt: Date;

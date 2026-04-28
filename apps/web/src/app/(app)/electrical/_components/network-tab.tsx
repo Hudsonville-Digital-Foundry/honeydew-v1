@@ -13,7 +13,7 @@ import {
 import { useState } from "react";
 import { KodamaCard } from "@/components/kodama-card";
 import { MSym } from "@/components/msym";
-import { useCreateCabinet, useLvCabinets } from "@/lib/hooks";
+import { useCreateCabinet, useLvCabinets, useRooms } from "@/lib/hooks";
 import { useHomeContext } from "@/lib/providers/home-provider";
 import { CabinetDetailSheet } from "./cabinet-detail-sheet";
 
@@ -25,6 +25,7 @@ const SKELETON_KEYS = ["s1", "s2", "s3"] as const;
 export function NetworkTab() {
   const { homeId } = useHomeContext();
   const { data: cabinets = [], isLoading } = useLvCabinets(homeId);
+  const { data: rooms = [] } = useRooms(homeId);
   const createCabinet = useCreateCabinet(homeId);
   const [detailCabinetId, setDetailCabinetId] = useState<string | null>(null);
   const detailCabinet = cabinets.find((c) => c.id === detailCabinetId) ?? null;
@@ -155,7 +156,12 @@ export function NetworkTab() {
                   <div className="min-w-0">
                     <div className="font-serif text-base text-foreground">{c.name}</div>
                     <div className="truncate text-[12px] text-muted-foreground">
-                      {c.location || "—"}
+                      {[
+                        c.roomId ? rooms.find((r) => r.id === c.roomId)?.name : null,
+                        c.location,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ") || "—"}
                     </div>
                   </div>
                   <MSym name="chevron_right" size={18} className="text-muted-foreground" />

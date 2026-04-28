@@ -19,6 +19,7 @@ import {
   useDeleteCircuit,
   useDeletePanel,
   usePanelCircuits,
+  useRooms,
   useUpdateCircuit,
   useUpdatePanel,
 } from "@/lib/hooks";
@@ -68,6 +69,7 @@ function toDateInputValue(d: Date | null): string {
 export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
   const updatePanel = useUpdatePanel(homeId);
   const deletePanel = useDeletePanel(homeId);
+  const { data: rooms = [] } = useRooms(homeId);
   const { data: circuits = [] } = usePanelCircuits(homeId, panel.id);
   const createCircuit = useCreateCircuit(homeId);
   const updateCircuit = useUpdateCircuit(homeId);
@@ -159,11 +161,28 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
         <div className="mt-6 space-y-6">
           {/* Metadata */}
           <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+            <MetaField label="Room">
+              <select
+                value={panel.roomId ?? ""}
+                onChange={(e) =>
+                  handlePanelPatch({ roomId: e.target.value || null })
+                }
+                className={ghostInputClass}
+              >
+                <option value="">—</option>
+                {rooms.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}{r.floor ? ` (${r.floor})` : ""}
+                  </option>
+                ))}
+              </select>
+            </MetaField>
+
             <MetaField label="Location">
               <EditableField
                 value={panel.location}
                 onSave={(v) => handlePanelPatch({ location: v.trim() || null })}
-                placeholder="e.g. Garage"
+                placeholder="e.g. North wall"
               />
             </MetaField>
 
