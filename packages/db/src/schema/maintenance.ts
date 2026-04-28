@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { homeCarePlanInstallations } from "./care-plans";
 import { contractors } from "./contractors";
 import { homes } from "./homes";
 import { inventoryItems } from "./inventory";
@@ -23,7 +24,9 @@ export const maintenanceItems = sqliteTable("maintenance_items", {
   contractorId: text("contractor_id").references(() => contractors.id, {
     onDelete: "set null",
   }),
-  installationId: text("installation_id"),
+  installationId: text("installation_id").references(() => homeCarePlanInstallations.id, {
+    onDelete: "set null",
+  }),
   inventoryItemId: text("inventory_item_id").references(() => inventoryItems.id, {
     onDelete: "set null",
   }),
@@ -60,6 +63,10 @@ export const maintenanceCompletions = sqliteTable("maintenance_completions", {
 export const maintenanceItemsRelations = relations(maintenanceItems, ({ one, many }) => ({
   home: one(homes, { fields: [maintenanceItems.homeId], references: [homes.id] }),
   completions: many(maintenanceCompletions),
+  installation: one(homeCarePlanInstallations, {
+    fields: [maintenanceItems.installationId],
+    references: [homeCarePlanInstallations.id],
+  }),
 }));
 
 export const maintenanceCompletionsRelations = relations(maintenanceCompletions, ({ one }) => ({

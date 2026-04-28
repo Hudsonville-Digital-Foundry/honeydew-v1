@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { contractors } from "./contractors";
 import { homes } from "./homes";
 import { inventoryItems } from "./inventory";
@@ -59,7 +59,7 @@ export const carePlanStepMaterials = sqliteTable("care_plan_step_materials", {
     .references(() => carePlanSteps.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   brand: text("brand"),
-  quantity: integer("quantity"),
+  quantity: real("quantity"),
   unit: text("unit"),
   notes: text("notes"),
   purchaseLink: text("purchase_link"),
