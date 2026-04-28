@@ -28,11 +28,8 @@ export default function DashboardPage() {
           <QuickCapture />
         </div>
       </div>
-      <div className="flex flex-col gap-2 pt-2 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <span aria-hidden className="home-pulse" /> All in sync
-        </div>
-        <div className="font-mono">honeydew · kodama-grove</div>
+      <div className="flex items-center gap-2 pt-2 text-[11px] text-muted-foreground">
+        <span aria-hidden className="home-pulse" /> All in sync
       </div>
     </div>
   );

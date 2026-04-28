@@ -1,15 +1,27 @@
+import Link from "next/link";
 import { Wordmark } from "@/components/wordmark";
 
 const COLUMNS = [
-  { h: "Product", l: ["Features", "Pricing", "Changelog", "Status"] },
-  { h: "Company", l: ["About", "Journal", "Hiring", "Press"] },
-  { h: "Legal", l: ["Privacy", "Terms", "Security", "Data export"] },
+  {
+    h: "Product",
+    l: [
+      { label: "Features", href: "/#features" },
+      { label: "Pricing", href: "/#pricing" },
+    ],
+  },
+  {
+    h: "Legal",
+    l: [
+      { label: "Privacy", href: "/legal/privacy" },
+      { label: "Terms", href: "/legal/terms" },
+    ],
+  },
 ];
 
 export function MarketingFooter() {
   return (
     <footer className="border-t border-border/30">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-6 py-12 md:grid-cols-5">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-6 py-12 md:grid-cols-4">
         <div className="col-span-2">
           <Wordmark size="md" />
           <p className="mt-3 max-w-xs text-xs text-muted-foreground">
@@ -28,8 +40,10 @@ export function MarketingFooter() {
             </div>
             <ul className="mt-3 space-y-1.5 text-sm">
               {c.l.map((i) => (
-                <li key={i}>
-                  <span className="text-foreground/80 hover:text-primary cursor-default">{i}</span>
+                <li key={i.label}>
+                  <Link href={i.href} className="text-foreground/80 hover:text-primary">
+                    {i.label}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -37,9 +51,8 @@ export function MarketingFooter() {
         ))}
       </div>
       <div className="border-t border-border/30">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 text-[11px] text-muted-foreground">
-          <span>© 2026 Honeydew, Inc.</span>
-          <span className="font-mono">v0.8 · kodama-grove</span>
+        <div className="mx-auto max-w-6xl px-6 py-4 text-[11px] text-muted-foreground">
+          © 2026 Honeydew, Inc.
         </div>
       </div>
     </footer>

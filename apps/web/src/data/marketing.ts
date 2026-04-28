@@ -46,7 +46,7 @@ export const productStories = [
   },
   {
     title: "Know",
-    headline: "Your home's living encyclopedia.",
+    headline: "Your home's living record.",
     body: "Log every repair, file every warranty, record every contractor. Honeydew grows richer with every entry — a complete picture of your home that pays off when something needs fixing.",
     bullets: ["Appliances, warranties, serial numbers", "Repair history and contractor notes"],
     imagePosition: "left" as const,
@@ -93,7 +93,7 @@ export const pricing = {
       priceSuffix: "/mo",
       features: [
         "Up to 6 household members",
-        "Full home encyclopedia",
+        "Full home record",
         "Document storage (50GB)",
         "Home transfer at resale",
       ],
@@ -111,7 +111,7 @@ export const finalCta = {
 
 export const footer = {
   brand: "honeydew",
-  tagline: "Your home's living encyclopedia.",
+  tagline: "The binder your house has been missing.",
   columns: [
     {
       title: "Product",

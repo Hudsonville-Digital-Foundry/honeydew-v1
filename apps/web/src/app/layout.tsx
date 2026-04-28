@@ -26,9 +26,9 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://honeydewdone.app"),
-  title: "Honeydew — your home's living encyclopedia",
+  title: "Honeydew — the binder your house has been missing",
   description:
-    "Honeydew tracks your tasks, maintenance, and home history — and stays with the house when you move on.",
+    "Honeydew is your home's living record — tasks, maintenance, warranties, and history in one place. Yours while you live there. Theirs when you sell.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

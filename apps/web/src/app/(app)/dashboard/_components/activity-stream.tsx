@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { KodamaCard } from "@/components/kodama-card";
 import { MSym } from "@/components/msym";
 import { organization } from "@/lib/auth-client";
@@ -112,7 +113,12 @@ export function ActivityStream({ homeId }: { homeId: string }) {
           <MSym name="history" size={16} className="text-muted-foreground" />
           <span className="text-sm text-foreground">Recent activity</span>
         </div>
-        <span className="text-[11px] text-muted-foreground/60">Full log →</span>
+        <Link
+          href="/maintenance/history"
+          className="text-[11px] text-muted-foreground/80 hover:text-primary"
+        >
+          Full log →
+        </Link>
       </div>
       <div className="space-y-4 px-5 pb-5">
         {entries.length === 0 ? (

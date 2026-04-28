@@ -93,10 +93,11 @@ export function InstallForm(props: InstallFormProps) {
             ))}
           </select>
           <p className="text-xs font-light text-muted-foreground">
-            Don&apos;t have one yet?{" "}
-            <Link href="/plants?addPlant=1" className="underline">
-              Add a plant first
-            </Link>
+            Don&apos;t have one yet? Head to{" "}
+            <Link href="/plants" className="underline">
+              Plants
+            </Link>{" "}
+            and add one first.
           </p>
         </div>
       )}

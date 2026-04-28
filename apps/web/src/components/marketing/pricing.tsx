@@ -114,17 +114,8 @@ export function Pricing() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-7 flex gap-3">
-                {/* TODO: wire to waitlist form */}
-                <Button asChild size="lg" className="flex-1">
-                  <Link href="/register">
-                    Join the waitlist
-                    <MSym name="mail" size={16} />
-                  </Link>
-                </Button>
-              </div>
-              <div className="mt-3 text-center text-[11px] text-muted-foreground">
-                We&apos;ll only write when it&apos;s ready. Waitlist gets the first year at 40% off.
+              <div className="mt-7 rounded-md border border-dashed border-primary/30 bg-primary/5 px-4 py-3 text-center text-[11px] uppercase tracking-widest font-mono text-primary">
+                Available at launch
               </div>
             </div>
           </KodamaCard>
