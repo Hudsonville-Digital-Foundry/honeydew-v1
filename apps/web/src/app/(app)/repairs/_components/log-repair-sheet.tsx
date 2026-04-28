@@ -58,8 +58,8 @@ export function LogRepairSheet() {
         <SheetHeader>
           <SheetTitle>Log a repair</SheetTitle>
           <SheetDescription>
-            Capture an incident — leaky faucet, broken appliance, anything that needs attention.
-            You can add quotes, contractors, and photos on the detail page.
+            Capture an incident — leaky faucet, broken appliance, anything that needs attention. You
+            can add quotes, contractors, and photos on the detail page.
           </SheetDescription>
         </SheetHeader>
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-6">
@@ -73,7 +73,6 @@ export function LogRepairSheet() {
             <input
               id="repair-name"
               required
-              autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Dishwasher leak"

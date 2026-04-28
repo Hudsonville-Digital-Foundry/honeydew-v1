@@ -1,7 +1,15 @@
 "use client";
 
 import type { ProjectPhase, ProjectPhaseStatus } from "@honeydew/core";
-import { Button, ConfirmDialog, Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@honeydew/ui";
+import {
+  Button,
+  ConfirmDialog,
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@honeydew/ui";
 import { useEffect, useState } from "react";
 import { useCreatePhase, useDeletePhase, useUpdatePhase } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
@@ -74,114 +82,114 @@ export function EditPhaseSheet({
 
   return (
     <>
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent>
-        <SheetHeader>
-          <SheetTitle>{phase ? "Edit phase" : "Add phase"}</SheetTitle>
-        </SheetHeader>
-        <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-6">
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="phase-name"
-              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
-            >
-              Name
-            </label>
-            <input
-              id="phase-name"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className={ghostInputClass}
-            />
-          </div>
-          {phase && (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>{phase ? "Edit phase" : "Add phase"}</SheetTitle>
+          </SheetHeader>
+          <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-6">
             <div className="flex flex-col gap-2">
               <label
-                htmlFor="phase-status"
+                htmlFor="phase-name"
                 className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
               >
-                Status
+                Name
               </label>
-              <select
-                id="phase-status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value as ProjectPhaseStatus)}
+              <input
+                id="phase-name"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 className={ghostInputClass}
-              >
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {STATUS_LABEL[s]}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
-          )}
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="phase-budget"
-              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
-            >
-              Budget (optional)
-            </label>
-            <input
-              id="phase-budget"
-              inputMode="decimal"
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              placeholder="0.00"
-              className={ghostInputClass}
-            />
-          </div>
-          <SheetFooter className="mt-2 flex-row items-center justify-between gap-2">
-            {phase ? (
-              <Button
-                type="button"
-                variant="whisper"
-                size="pill"
-                onClick={() => setConfirmOpen(true)}
-                className="text-destructive"
-              >
-                Delete
-              </Button>
-            ) : (
-              <span />
+            {phase && (
+              <div className="flex flex-col gap-2">
+                <label
+                  htmlFor="phase-status"
+                  className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+                >
+                  Status
+                </label>
+                <select
+                  id="phase-status"
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as ProjectPhaseStatus)}
+                  className={ghostInputClass}
+                >
+                  {STATUSES.map((s) => (
+                    <option key={s} value={s}>
+                      {STATUS_LABEL[s]}
+                    </option>
+                  ))}
+                </select>
+              </div>
             )}
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="whisper"
-                size="pill"
-                onClick={() => onOpenChange(false)}
+            <div className="flex flex-col gap-2">
+              <label
+                htmlFor="phase-budget"
+                className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
               >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                variant="anchor"
-                size="pill"
-                disabled={createMut.isPending || updateMut.isPending}
-              >
-                {createMut.isPending || updateMut.isPending
-                  ? "Saving…"
-                  : phase
-                    ? "Save"
-                    : "Add phase"}
-              </Button>
+                Budget (optional)
+              </label>
+              <input
+                id="phase-budget"
+                inputMode="decimal"
+                value={budget}
+                onChange={(e) => setBudget(e.target.value)}
+                placeholder="0.00"
+                className={ghostInputClass}
+              />
             </div>
-          </SheetFooter>
-        </form>
-      </SheetContent>
-    </Sheet>
-    {phase && (
-      <ConfirmDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        title="Delete phase?"
-        description={`"${phase.name}" will be removed from this project.`}
-        onConfirm={onDelete}
-      />
-    )}
+            <SheetFooter className="mt-2 flex-row items-center justify-between gap-2">
+              {phase ? (
+                <Button
+                  type="button"
+                  variant="whisper"
+                  size="pill"
+                  onClick={() => setConfirmOpen(true)}
+                  className="text-destructive"
+                >
+                  Delete
+                </Button>
+              ) : (
+                <span />
+              )}
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="whisper"
+                  size="pill"
+                  onClick={() => onOpenChange(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="anchor"
+                  size="pill"
+                  disabled={createMut.isPending || updateMut.isPending}
+                >
+                  {createMut.isPending || updateMut.isPending
+                    ? "Saving…"
+                    : phase
+                      ? "Save"
+                      : "Add phase"}
+                </Button>
+              </div>
+            </SheetFooter>
+          </form>
+        </SheetContent>
+      </Sheet>
+      {phase && (
+        <ConfirmDialog
+          open={confirmOpen}
+          onOpenChange={setConfirmOpen}
+          title="Delete phase?"
+          description={`"${phase.name}" will be removed from this project.`}
+          onConfirm={onDelete}
+        />
+      )}
     </>
   );
 }

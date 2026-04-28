@@ -47,7 +47,7 @@ export async function requireAuth(): Promise<AuthContext> {
 
   // Resolve the home. The cookie is the source of truth — it pins the user
   // to a specific home regardless of Better Auth's activeOrganizationId.
-  let homeId = await getHomeCookie();
+  const homeId = await getHomeCookie();
   let home = homeId ? ctx.homes.find((h) => h.id === homeId) : undefined;
   if (home && !orgIds.has(home.organizationId)) home = undefined;
 

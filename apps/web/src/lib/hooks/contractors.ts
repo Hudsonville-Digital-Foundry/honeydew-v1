@@ -67,8 +67,9 @@ export function useUpdateContractor(homeId: string) {
       apiClient.patch<Contractor>(`/v1/homes/${homeId}/contractors/${id}`, patch),
     onSuccess: (c) => {
       qc.setQueryData(contractorKey(homeId, c.id), c);
-      qc.setQueryData<Contractor[]>(contractorsKey(homeId), (old) =>
-        old?.map((x) => (x.id === c.id ? c : x)) ?? [],
+      qc.setQueryData<Contractor[]>(
+        contractorsKey(homeId),
+        (old) => old?.map((x) => (x.id === c.id ? c : x)) ?? [],
       );
       qc.invalidateQueries({ queryKey: contractorsKey(homeId) });
     },

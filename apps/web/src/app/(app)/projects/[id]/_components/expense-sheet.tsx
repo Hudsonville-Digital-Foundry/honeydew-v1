@@ -1,7 +1,15 @@
 "use client";
 
 import type { ProjectExpense } from "@honeydew/core";
-import { Button, ConfirmDialog, Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@honeydew/ui";
+import {
+  Button,
+  ConfirmDialog,
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@honeydew/ui";
 import { useEffect, useState } from "react";
 import {
   useContractors,
@@ -90,142 +98,142 @@ export function ExpenseSheet({
 
   return (
     <>
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent>
-        <SheetHeader>
-          <SheetTitle>{expense ? "Edit expense" : "Add expense"}</SheetTitle>
-        </SheetHeader>
-        <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-6">
-          <div className="flex gap-4">
-            <div className="flex w-32 flex-col gap-2">
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>{expense ? "Edit expense" : "Add expense"}</SheetTitle>
+          </SheetHeader>
+          <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-6">
+            <div className="flex gap-4">
+              <div className="flex w-32 flex-col gap-2">
+                <label
+                  htmlFor="amount"
+                  className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+                >
+                  Amount
+                </label>
+                <input
+                  id="amount"
+                  inputMode="decimal"
+                  required
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder="0.00"
+                  className={ghostInputClass}
+                />
+              </div>
+              <div className="flex flex-1 flex-col gap-2">
+                <label
+                  htmlFor="occurredAt"
+                  className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+                >
+                  Date
+                </label>
+                <input
+                  id="occurredAt"
+                  type="date"
+                  required
+                  value={occurredAt}
+                  onChange={(e) => setOccurredAt(e.target.value)}
+                  className={ghostInputClass}
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
               <label
-                htmlFor="amount"
+                htmlFor="description"
                 className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
               >
-                Amount
+                Description
               </label>
               <input
-                id="amount"
-                inputMode="decimal"
+                id="description"
                 required
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0.00"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
                 className={ghostInputClass}
               />
             </div>
-            <div className="flex flex-1 flex-col gap-2">
+            <div className="flex flex-col gap-2">
               <label
-                htmlFor="occurredAt"
+                htmlFor="contractor"
                 className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
               >
-                Date
+                Contractor (optional)
               </label>
-              <input
-                id="occurredAt"
-                type="date"
-                required
-                value={occurredAt}
-                onChange={(e) => setOccurredAt(e.target.value)}
+              <select
+                id="contractor"
+                value={contractorId}
+                onChange={(e) => setContractorId(e.target.value)}
                 className={ghostInputClass}
-              />
-            </div>
-          </div>
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="description"
-              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
-            >
-              Description
-            </label>
-            <input
-              id="description"
-              required
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className={ghostInputClass}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="contractor"
-              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
-            >
-              Contractor (optional)
-            </label>
-            <select
-              id="contractor"
-              value={contractorId}
-              onChange={(e) => setContractorId(e.target.value)}
-              className={ghostInputClass}
-            >
-              <option value="">—</option>
-              {contractors.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="document"
-              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
-            >
-              Receipt / document (optional)
-            </label>
-            <select
-              id="document"
-              value={documentId}
-              onChange={(e) => setDocumentId(e.target.value)}
-              className={ghostInputClass}
-            >
-              <option value="">—</option>
-              {documents.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <SheetFooter className="mt-2 flex-row items-center justify-between gap-2">
-            {expense ? (
-              <Button
-                type="button"
-                variant="whisper"
-                size="pill"
-                onClick={() => setConfirmOpen(true)}
-                className="text-destructive"
               >
-                Delete
-              </Button>
-            ) : (
-              <span />
-            )}
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="whisper"
-                size="pill"
-                onClick={() => onOpenChange(false)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" variant="anchor" size="pill" disabled={isPending}>
-                {isPending ? "Saving…" : expense ? "Save" : "Add expense"}
-              </Button>
+                <option value="">—</option>
+                {contractors.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
             </div>
-          </SheetFooter>
-        </form>
-      </SheetContent>
-    </Sheet>
-    <ConfirmDialog
-      open={confirmOpen}
-      onOpenChange={setConfirmOpen}
-      title="Delete expense?"
-      description="This can't be undone."
-      onConfirm={onDelete}
-    />
+            <div className="flex flex-col gap-2">
+              <label
+                htmlFor="document"
+                className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+              >
+                Receipt / document (optional)
+              </label>
+              <select
+                id="document"
+                value={documentId}
+                onChange={(e) => setDocumentId(e.target.value)}
+                className={ghostInputClass}
+              >
+                <option value="">—</option>
+                {documents.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <SheetFooter className="mt-2 flex-row items-center justify-between gap-2">
+              {expense ? (
+                <Button
+                  type="button"
+                  variant="whisper"
+                  size="pill"
+                  onClick={() => setConfirmOpen(true)}
+                  className="text-destructive"
+                >
+                  Delete
+                </Button>
+              ) : (
+                <span />
+              )}
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="whisper"
+                  size="pill"
+                  onClick={() => onOpenChange(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" variant="anchor" size="pill" disabled={isPending}>
+                  {isPending ? "Saving…" : expense ? "Save" : "Add expense"}
+                </Button>
+              </div>
+            </SheetFooter>
+          </form>
+        </SheetContent>
+      </Sheet>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Delete expense?"
+        description="This can't be undone."
+        onConfirm={onDelete}
+      />
     </>
   );
 }

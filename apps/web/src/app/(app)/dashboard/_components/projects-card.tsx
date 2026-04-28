@@ -51,9 +51,7 @@ export function ProjectsCard() {
           <List
             active={activeProjects}
             empty={
-              projects.length > 0
-                ? "No active projects. View all →"
-                : "No projects yet. Start one."
+              projects.length > 0 ? "No active projects. View all →" : "No projects yet. Start one."
             }
           />
         </TabsContent>

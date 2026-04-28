@@ -41,8 +41,9 @@ export function useUpdateCabinet(homeId: string) {
       apiClient.patch<LvCabinet>(`/v1/homes/${homeId}/cabinets/${id}`, patch),
     onSuccess: (cabinet) => {
       qc.setQueryData(lvCabinetKey(homeId, cabinet.id), cabinet);
-      qc.setQueryData<LvCabinet[]>(lvCabinetsKey(homeId), (old) =>
-        old?.map((c) => (c.id === cabinet.id ? cabinet : c)) ?? [],
+      qc.setQueryData<LvCabinet[]>(
+        lvCabinetsKey(homeId),
+        (old) => old?.map((c) => (c.id === cabinet.id ? cabinet : c)) ?? [],
       );
       qc.invalidateQueries({ queryKey: lvCabinetsKey(homeId) });
     },

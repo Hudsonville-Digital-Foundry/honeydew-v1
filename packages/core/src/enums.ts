@@ -158,7 +158,14 @@ export type ClimateBucket = (typeof CLIMATE_BUCKETS)[number];
 export const PANEL_TYPES = ["main", "subpanel", "transfer_switch", "other"] as const;
 export type PanelType = (typeof PANEL_TYPES)[number];
 
-export const BREAKER_TYPES = ["standard", "gfci", "afci", "dual_function", "tandem", "other"] as const;
+export const BREAKER_TYPES = [
+  "standard",
+  "gfci",
+  "afci",
+  "dual_function",
+  "tandem",
+  "other",
+] as const;
 export type BreakerType = (typeof BREAKER_TYPES)[number];
 
 export const BREAKER_POLES = ["single", "double", "triple"] as const;

@@ -41,8 +41,9 @@ export function useUpdatePanel(homeId: string) {
       apiClient.patch<ElectricalPanel>(`/v1/homes/${homeId}/panels/${id}`, patch),
     onSuccess: (panel) => {
       qc.setQueryData(panelKey(homeId, panel.id), panel);
-      qc.setQueryData<ElectricalPanel[]>(panelsKey(homeId), (old) =>
-        old?.map((p) => (p.id === panel.id ? panel : p)) ?? [],
+      qc.setQueryData<ElectricalPanel[]>(
+        panelsKey(homeId),
+        (old) => old?.map((p) => (p.id === panel.id ? panel : p)) ?? [],
       );
       qc.invalidateQueries({ queryKey: panelsKey(homeId) });
     },

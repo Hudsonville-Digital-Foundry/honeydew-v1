@@ -88,7 +88,10 @@ export function DocumentRow({ doc, onClick }: Props) {
         </a>
         <button
           type="button"
-          onClick={(e) => { e.stopPropagation(); if (!deleting) setConfirmOpen(true); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!deleting) setConfirmOpen(true);
+          }}
           disabled={deleting}
           className="text-muted-foreground hover:text-destructive rounded p-1 transition-colors"
           title="Delete"
@@ -96,13 +99,13 @@ export function DocumentRow({ doc, onClick }: Props) {
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
-    <ConfirmDialog
-      open={confirmOpen}
-      onOpenChange={setConfirmOpen}
-      title="Delete document?"
-      description={`"${doc.name}" will be permanently deleted.`}
-      onConfirm={handleDelete}
-    />
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Delete document?"
+        description={`"${doc.name}" will be permanently deleted.`}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

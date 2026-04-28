@@ -2,7 +2,16 @@
 
 import type { AvSpeaker, AvZone, Room, SpeakerMountType } from "@honeydew/core";
 import { SPEAKER_MOUNT_TYPES } from "@honeydew/core";
-import { Button, ConfirmDialog, cn, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
+import {
+  Button,
+  ConfirmDialog,
+  cn,
+  Separator,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@honeydew/ui";
 import { Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { EditableField } from "@/components/editable-field";
@@ -50,7 +59,11 @@ export function ZoneDetailSheet({ zone, onClose, homeId }: Props) {
   const deleteSpeaker = useDeleteSpeaker(homeId);
 
   const [editingSpeakerId, setEditingSpeakerId] = useState<string | null>(null);
-  const [pending, setPending] = useState<{ title: string; description?: string; onConfirm: () => Promise<void> } | null>(null);
+  const [pending, setPending] = useState<{
+    title: string;
+    description?: string;
+    onConfirm: () => Promise<void>;
+  } | null>(null);
 
   // Add-speaker form state
   const [addLabel, setAddLabel] = useState("");
@@ -103,186 +116,188 @@ export function ZoneDetailSheet({ zone, onClose, homeId }: Props) {
 
   return (
     <>
-    <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full sm:max-w-2xl">
-        <SheetHeader>
-          <SheetTitle>
-            <EditableField
-              value={zone.name}
-              onSave={(v) => {
-                const trimmed = v.trim();
-                if (trimmed && trimmed !== zone.name) {
-                  handleZonePatch({ name: trimmed });
-                }
-              }}
-              placeholder="Zone name"
-              className="text-2xl font-light tracking-[-0.02em] text-foreground"
-            />
-          </SheetTitle>
-        </SheetHeader>
+      <Sheet open onOpenChange={(open) => !open && onClose()}>
+        <SheetContent className="w-full sm:max-w-2xl">
+          <SheetHeader>
+            <SheetTitle>
+              <EditableField
+                value={zone.name}
+                onSave={(v) => {
+                  const trimmed = v.trim();
+                  if (trimmed && trimmed !== zone.name) {
+                    handleZonePatch({ name: trimmed });
+                  }
+                }}
+                placeholder="Zone name"
+                className="text-2xl font-light tracking-[-0.02em] text-foreground"
+              />
+            </SheetTitle>
+          </SheetHeader>
 
-        <div className="mt-6 space-y-6">
-          {/* Metadata */}
-          <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-            <div className="col-span-2">
-              <MetaField label="Notes">
-                <EditableField
-                  value={zone.notes}
-                  onSave={(v) => handleZonePatch({ notes: v.trim() || null })}
-                  placeholder="Anything worth remembering."
-                  type="textarea"
-                />
-              </MetaField>
-            </div>
-          </div>
-
-          <Separator />
-
-          {/* Speakers */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <MSym name="speaker" size={18} className="text-muted-foreground" />
-              <h3 className="font-serif text-base text-foreground">
-                Speakers <span className="text-muted-foreground">· {sortedSpeakers.length}</span>
-              </h3>
-            </div>
-
-            {sortedSpeakers.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No speakers yet. Add one below.</p>
-            ) : (
-              <div className="divide-y divide-border/30 rounded-md border border-border/30">
-                {sortedSpeakers.map((s) => (
-                  <SpeakerRow
-                    key={s.id}
-                    speaker={s}
-                    rooms={rooms}
-                    editing={editingSpeakerId === s.id}
-                    onEdit={() => setEditingSpeakerId(s.id)}
-                    onCancelEdit={() => setEditingSpeakerId(null)}
-                    onSave={async (patch) => {
-                      await updateSpeaker.mutateAsync({
-                        zoneId: zone.id,
-                        id: s.id,
-                        ...patch,
-                      });
-                      setEditingSpeakerId(null);
-                    }}
-                    onDelete={() => {
-                      setPending({
-                        title: "Delete speaker?",
-                        description: `"${s.label}" will be removed from the zone.`,
-                        onConfirm: async () => {
-                          await deleteSpeaker.mutateAsync({ zoneId: zone.id, id: s.id });
-                        },
-                      });
-                    }}
+          <div className="mt-6 space-y-6">
+            {/* Metadata */}
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+              <div className="col-span-2">
+                <MetaField label="Notes">
+                  <EditableField
+                    value={zone.notes}
+                    onSave={(v) => handleZonePatch({ notes: v.trim() || null })}
+                    placeholder="Anything worth remembering."
+                    type="textarea"
                   />
-                ))}
+                </MetaField>
               </div>
-            )}
+            </div>
 
-            {/* Add-speaker form */}
-            <form
-              onSubmit={handleAddSpeaker}
-              className="rounded-md border border-dashed border-border/40 p-3"
-            >
-              <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Add a speaker
-              </p>
-              <div className="grid grid-cols-6 gap-2">
-                <input
-                  type="text"
-                  value={addLabel}
-                  onChange={(e) => setAddLabel(e.target.value)}
-                  placeholder="Label *"
-                  required
-                  className={cn(ghostInputClass, "col-span-2")}
-                />
-                <select
-                  value={addMountType}
-                  onChange={(e) => setAddMountType(e.target.value as SpeakerMountType | "")}
-                  className={cn(ghostInputClass, "col-span-2")}
-                >
-                  <option value="">Mount type</option>
-                  {SPEAKER_MOUNT_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {MOUNT_TYPE_LABELS[t]}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={addRoomId}
-                  onChange={(e) => setAddRoomId(e.target.value)}
-                  className={cn(ghostInputClass, "col-span-2")}
-                >
-                  <option value="">— Room —</option>
-                  {rooms.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name}
-                    </option>
-                  ))}
-                </select>
+            <Separator />
+
+            {/* Speakers */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <MSym name="speaker" size={18} className="text-muted-foreground" />
+                <h3 className="font-serif text-base text-foreground">
+                  Speakers <span className="text-muted-foreground">· {sortedSpeakers.length}</span>
+                </h3>
               </div>
-              <div className="mt-2 grid grid-cols-6 gap-2">
-                <input
-                  type="text"
-                  value={addManufacturer}
-                  onChange={(e) => setAddManufacturer(e.target.value)}
-                  placeholder="Brand"
-                  className={cn(ghostInputClass, "col-span-2")}
-                />
-                <input
-                  type="text"
-                  value={addModel}
-                  onChange={(e) => setAddModel(e.target.value)}
-                  placeholder="Model"
-                  className={cn(ghostInputClass, "col-span-2")}
-                />
-                <input
-                  type="text"
-                  value={addNotes}
-                  onChange={(e) => setAddNotes(e.target.value)}
-                  placeholder="Notes"
-                  className={cn(ghostInputClass, "col-span-1")}
-                />
-                <div className="col-span-1 flex items-end justify-end">
-                  <Button
-                    type="submit"
-                    size="sm"
-                    variant="anchor"
-                    disabled={!addLabel.trim() || createSpeaker.isPending}
-                  >
-                    Add
-                  </Button>
+
+              {sortedSpeakers.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No speakers yet. Add one below.</p>
+              ) : (
+                <div className="divide-y divide-border/30 rounded-md border border-border/30">
+                  {sortedSpeakers.map((s) => (
+                    <SpeakerRow
+                      key={s.id}
+                      speaker={s}
+                      rooms={rooms}
+                      editing={editingSpeakerId === s.id}
+                      onEdit={() => setEditingSpeakerId(s.id)}
+                      onCancelEdit={() => setEditingSpeakerId(null)}
+                      onSave={async (patch) => {
+                        await updateSpeaker.mutateAsync({
+                          zoneId: zone.id,
+                          id: s.id,
+                          ...patch,
+                        });
+                        setEditingSpeakerId(null);
+                      }}
+                      onDelete={() => {
+                        setPending({
+                          title: "Delete speaker?",
+                          description: `"${s.label}" will be removed from the zone.`,
+                          onConfirm: async () => {
+                            await deleteSpeaker.mutateAsync({ zoneId: zone.id, id: s.id });
+                          },
+                        });
+                      }}
+                    />
+                  ))}
                 </div>
-              </div>
-            </form>
-          </div>
+              )}
 
-          <Separator />
+              {/* Add-speaker form */}
+              <form
+                onSubmit={handleAddSpeaker}
+                className="rounded-md border border-dashed border-border/40 p-3"
+              >
+                <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Add a speaker
+                </p>
+                <div className="grid grid-cols-6 gap-2">
+                  <input
+                    type="text"
+                    value={addLabel}
+                    onChange={(e) => setAddLabel(e.target.value)}
+                    placeholder="Label *"
+                    required
+                    className={cn(ghostInputClass, "col-span-2")}
+                  />
+                  <select
+                    value={addMountType}
+                    onChange={(e) => setAddMountType(e.target.value as SpeakerMountType | "")}
+                    className={cn(ghostInputClass, "col-span-2")}
+                  >
+                    <option value="">Mount type</option>
+                    {SPEAKER_MOUNT_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {MOUNT_TYPE_LABELS[t]}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={addRoomId}
+                    onChange={(e) => setAddRoomId(e.target.value)}
+                    className={cn(ghostInputClass, "col-span-2")}
+                  >
+                    <option value="">— Room —</option>
+                    {rooms.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="mt-2 grid grid-cols-6 gap-2">
+                  <input
+                    type="text"
+                    value={addManufacturer}
+                    onChange={(e) => setAddManufacturer(e.target.value)}
+                    placeholder="Brand"
+                    className={cn(ghostInputClass, "col-span-2")}
+                  />
+                  <input
+                    type="text"
+                    value={addModel}
+                    onChange={(e) => setAddModel(e.target.value)}
+                    placeholder="Model"
+                    className={cn(ghostInputClass, "col-span-2")}
+                  />
+                  <input
+                    type="text"
+                    value={addNotes}
+                    onChange={(e) => setAddNotes(e.target.value)}
+                    placeholder="Notes"
+                    className={cn(ghostInputClass, "col-span-1")}
+                  />
+                  <div className="col-span-1 flex items-end justify-end">
+                    <Button
+                      type="submit"
+                      size="sm"
+                      variant="anchor"
+                      disabled={!addLabel.trim() || createSpeaker.isPending}
+                    >
+                      Add
+                    </Button>
+                  </div>
+                </div>
+              </form>
+            </div>
 
-          {/* Footer */}
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={handleDeleteZone}
-              disabled={deleteZone.isPending}
-              className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-destructive"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Delete zone
-            </button>
+            <Separator />
+
+            {/* Footer */}
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={handleDeleteZone}
+                disabled={deleteZone.isPending}
+                className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-destructive"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Delete zone
+              </button>
+            </div>
           </div>
-        </div>
-      </SheetContent>
-    </Sheet>
-    <ConfirmDialog
-      open={!!pending}
-      onOpenChange={(open) => !open && setPending(null)}
-      title={pending?.title ?? ""}
-      description={pending?.description}
-      onConfirm={async () => { await pending?.onConfirm(); }}
-    />
+        </SheetContent>
+      </Sheet>
+      <ConfirmDialog
+        open={!!pending}
+        onOpenChange={(open) => !open && setPending(null)}
+        title={pending?.title ?? ""}
+        description={pending?.description}
+        onConfirm={async () => {
+          await pending?.onConfirm();
+        }}
+      />
     </>
   );
 }

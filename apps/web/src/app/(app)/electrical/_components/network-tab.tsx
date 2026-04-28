@@ -156,10 +156,7 @@ export function NetworkTab() {
                   <div className="min-w-0">
                     <div className="font-serif text-base text-foreground">{c.name}</div>
                     <div className="truncate text-[12px] text-muted-foreground">
-                      {[
-                        c.roomId ? rooms.find((r) => r.id === c.roomId)?.name : null,
-                        c.location,
-                      ]
+                      {[c.roomId ? rooms.find((r) => r.id === c.roomId)?.name : null, c.location]
                         .filter(Boolean)
                         .join(" · ") || "—"}
                     </div>

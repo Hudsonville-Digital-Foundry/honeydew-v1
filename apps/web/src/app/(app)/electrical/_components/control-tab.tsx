@@ -57,7 +57,11 @@ export function ControlTab() {
   const deleteSystem = useDeleteControlSystem(homeId);
 
   const [addOpen, setAddOpen] = useState(false);
-  const [pending, setPending] = useState<{ title: string; description?: string; onConfirm: () => Promise<void> } | null>(null);
+  const [pending, setPending] = useState<{
+    title: string;
+    description?: string;
+    onConfirm: () => Promise<void>;
+  } | null>(null);
   const [newPlatform, setNewPlatform] = useState<ControlPlatform | "">("");
   const [newHubLocation, setNewHubLocation] = useState("");
   const [newHubModel, setNewHubModel] = useState("");
@@ -290,7 +294,9 @@ export function ControlTab() {
         onOpenChange={(open) => !open && setPending(null)}
         title={pending?.title ?? ""}
         description={pending?.description}
-        onConfirm={async () => { await pending?.onConfirm(); }}
+        onConfirm={async () => {
+          await pending?.onConfirm();
+        }}
       />
     </div>
   );

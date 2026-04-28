@@ -38,7 +38,11 @@ export default function InstallationDetailPage() {
         title={title}
         description={description || undefined}
         actions={
-          <Button variant="destructive" onClick={() => setConfirmOpen(true)} disabled={uninstall.isPending}>
+          <Button
+            variant="destructive"
+            onClick={() => setConfirmOpen(true)}
+            disabled={uninstall.isPending}
+          >
             Stop following
           </Button>
         }
@@ -98,8 +102,8 @@ export default function InstallationDetailPage() {
       ) : (
         <div className="mt-4">
           <p className="text-sm text-muted-foreground">
-            Completed steps will show up here as you work through the plan. Until then, the full
-            log lives in your{" "}
+            Completed steps will show up here as you work through the plan. Until then, the full log
+            lives in your{" "}
             <Link href="/maintenance/history" className="underline">
               maintenance history
             </Link>
