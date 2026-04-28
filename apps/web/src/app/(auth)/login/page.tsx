@@ -20,7 +20,8 @@ export default function LoginPage() {
   const [magicLinkSent, setMagicLinkSent] = useState(false);
 
   function getRedirect() {
-    return new URLSearchParams(window.location.search).get("redirect") ?? "/dashboard";
+    const path = new URLSearchParams(window.location.search).get("redirect") ?? "/dashboard";
+    return `${window.location.origin}${path}`;
   }
 
   async function handleMagicLink(e: React.FormEvent) {

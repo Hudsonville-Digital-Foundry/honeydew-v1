@@ -21,7 +21,8 @@ export default function RegisterPage() {
   const [magicLinkSent, setMagicLinkSent] = useState(false);
 
   function getRedirect() {
-    return new URLSearchParams(window.location.search).get("redirect") ?? "/onboarding";
+    const path = new URLSearchParams(window.location.search).get("redirect") ?? "/onboarding";
+    return `${window.location.origin}${path}`;
   }
 
   async function handleMagicLink(e: React.FormEvent) {
