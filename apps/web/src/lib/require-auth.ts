@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { ApiError } from "./api/errors";
 import { serverApi } from "./api/server";
-import { getHomeCookie, setHomeCookie } from "./home-cookie";
+import { getHomeCookie } from "./home-cookie";
 
 type MeContext = {
   user: { id: string; email: string; name: string | null };
@@ -59,12 +59,6 @@ export async function requireAuth(): Promise<AuthContext> {
     if (ctx.homes.length === 0) redirect("/onboarding");
     if (ctx.homes.length === 1) home = ctx.homes[0];
     else redirect("/select-home");
-  }
-
-  // Persist the resolved home so subsequent requests skip the fallback chain.
-  if (home && home.id !== homeId) {
-    homeId = home.id;
-    await setHomeCookie(homeId);
   }
 
   // Keep Better Auth's activeOrganizationId in sync with the home we resolved
