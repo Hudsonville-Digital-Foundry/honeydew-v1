@@ -2,8 +2,8 @@
 
 import { CARE_PLAN_PRESETS } from "@honeydew/core";
 import { Button, Card, CardContent, CardHeader, EmptyState, PageHeader } from "@honeydew/ui";
-import { ClipboardList, Plus } from "lucide-react";
 import Link from "next/link";
+import { MSym } from "@/components/msym";
 import { useCustomPlans, useInstallations } from "@/lib/hooks/care-plans";
 import { useHomeContext } from "@/lib/providers/home-provider";
 import { InstallationCard } from "./_components/installation-card";
@@ -13,27 +13,29 @@ export default function CarePlansPage() {
   const { data: installations = [] } = useInstallations(homeId);
   const { data: customPlans = [] } = useCustomPlans(homeId);
 
+  const customPlansById = new Map(customPlans.map((p) => [p.id, p]));
+
   return (
     <div>
       <PageHeader
-        title="Care Plans"
-        description="Multi-step programs that bundle scheduling, materials, and contractor handoffs."
+        title="Care plans"
+        description="Recurring routines for the parts of your home that need a steady hand — lawns, pools, garden beds, and more."
         actions={
           <Link href="/care-plans/new">
             <Button>
-              <Plus className="mr-2 h-4 w-4" />
+              <MSym name="add" size={16} className="mr-1.5" />
               New plan
             </Button>
           </Link>
         }
       />
 
-      <h2 className="mt-6 text-lg font-semibold">Installed plans</h2>
+      <h2 className="mt-6 text-lg font-semibold">Plans you&apos;re following</h2>
       {installations.length === 0 ? (
         <EmptyState
-          icon={<ClipboardList className="h-8 w-8" />}
-          title="No plans installed yet"
-          description="Browse the preset catalog or build your own from scratch."
+          icon={<MSym name="checklist" size={32} />}
+          title="No plans yet"
+          description="Browse a curated set of seasonal routines or build your own from scratch."
           action={
             <div className="flex gap-2">
               <Link href="/care-plans/browse">
@@ -48,7 +50,11 @@ export default function CarePlansPage() {
       ) : (
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {installations.map((inst) => (
-            <InstallationCard key={inst.id} installation={inst} />
+            <InstallationCard
+              key={inst.id}
+              installation={inst}
+              customPlanName={inst.planId ? (customPlansById.get(inst.planId)?.name ?? null) : null}
+            />
           ))}
         </div>
       )}
@@ -61,10 +67,10 @@ export default function CarePlansPage() {
                 Browse preset plans
               </h3>
               <p className="text-sm font-light text-muted-foreground">
-                {CARE_PLAN_PRESETS.length} curated programs available.
+                {CARE_PLAN_PRESETS.length} curated routines available.
               </p>
             </div>
-            <Button variant="outline">Browse →</Button>
+            <Button variant="outline">Browse</Button>
           </CardHeader>
         </Card>
       </Link>
@@ -88,7 +94,7 @@ export default function CarePlansPage() {
                     </Button>
                   </Link>
                   <Link href={`/care-plans/plan/${plan.id}/install`}>
-                    <Button size="sm">Install</Button>
+                    <Button size="sm">Start plan</Button>
                   </Link>
                 </CardContent>
               </Card>

@@ -76,7 +76,8 @@ export function InstallForm(props: InstallFormProps) {
       {needsPlant && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor="install-plant" className="text-sm font-medium">
-            Apply plant-needing steps to which plant? <span className="text-destructive">*</span>
+            Which plant should this plan look after?{" "}
+            <span className="text-destructive">*</span>
           </label>
           <select
             id="install-plant"
@@ -123,7 +124,7 @@ export function InstallForm(props: InstallFormProps) {
 
       <div>
         <Button type="button" onClick={onSubmit} disabled={disabled}>
-          {pending ? "Installing…" : "Install plan"}
+          {pending ? "Starting…" : "Start plan"}
         </Button>
       </div>
     </div>

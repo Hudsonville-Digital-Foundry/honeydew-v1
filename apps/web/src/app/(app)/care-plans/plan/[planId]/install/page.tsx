@@ -22,7 +22,7 @@ export default function InstallCustomPlanPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader
-        title={`Install: ${data.plan.name}`}
+        title={`Start: ${data.plan.name}`}
         description={data.plan.description ?? undefined}
       />
       <div className="mt-6">

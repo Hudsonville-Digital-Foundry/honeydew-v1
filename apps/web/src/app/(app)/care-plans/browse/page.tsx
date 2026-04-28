@@ -44,8 +44,8 @@ export default function BrowsePresetsPage() {
   return (
     <div>
       <PageHeader
-        title="Preset Care Plans"
-        description="Curated multi-step programs you can install with one click."
+        title="Preset care plans"
+        description="A curated set of seasonal routines you can start in one tap."
       />
 
       <div className="mt-4 flex flex-wrap gap-2">

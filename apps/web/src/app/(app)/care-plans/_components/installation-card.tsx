@@ -7,14 +7,15 @@ import Link from "next/link";
 
 interface InstallationCardProps {
   installation: HomeCarePlanInstallation;
+  customPlanName?: string | null;
 }
 
-export function InstallationCard({ installation }: InstallationCardProps) {
+export function InstallationCard({ installation, customPlanName }: InstallationCardProps) {
   const preset = installation.presetSlug ? getPresetBySlug(installation.presetSlug) : undefined;
-  const title = preset?.name ?? "Custom plan";
+  const title = preset?.name ?? customPlanName ?? "Custom plan";
   const description = preset?.description ?? "";
 
-  const installedDate = new Date(installation.installedAt).toLocaleDateString(undefined, {
+  const startedDate = new Date(installation.installedAt).toLocaleDateString(undefined, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -28,7 +29,7 @@ export function InstallationCard({ installation }: InstallationCardProps) {
           {description && <p className="text-sm font-light text-muted-foreground">{description}</p>}
         </CardHeader>
         <CardContent>
-          <p className="text-[11px] font-light text-muted-foreground">Installed {installedDate}</p>
+          <p className="text-[11px] font-light text-muted-foreground">Started {startedDate}</p>
         </CardContent>
       </Card>
     </Link>

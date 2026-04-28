@@ -2,7 +2,9 @@
 
 import { getPresetBySlug } from "@honeydew/core";
 import { Card, CardContent, CardHeader, PageHeader } from "@honeydew/ui";
+import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
+import { MSym } from "@/components/msym";
 import { useHomeContext } from "@/lib/providers/home-provider";
 import { InstallForm } from "../../_components/install-form";
 
@@ -23,6 +25,13 @@ export default function PresetInstallPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
+      <Link
+        href="/care-plans/browse"
+        className="mb-3 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+      >
+        <MSym name="chevron_left" size={14} />
+        Browse all plans
+      </Link>
       <PageHeader title={preset.name} description={preset.description} />
 
       <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-light text-muted-foreground">
@@ -78,7 +87,7 @@ export default function PresetInstallPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-lg font-semibold">Install</h2>
+        <h2 className="text-lg font-semibold">Start this plan</h2>
         <div className="mt-3">
           <InstallForm kind="preset" preset={preset} homeId={homeId} homeZone={safeHomeZone} />
         </div>
