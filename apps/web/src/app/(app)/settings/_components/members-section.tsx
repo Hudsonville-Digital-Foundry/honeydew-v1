@@ -60,7 +60,10 @@ export function MembersSection() {
         role: "member",
         organizationId,
       });
-      if (res.error) throw new Error(res.error.message ?? "Could not send invite.");
+      if (res.error) {
+        console.error("[members] invite send failed:", res.error);
+        throw new Error(res.error.message ?? "Could not send invite.");
+      }
       setEmail("");
       setShowForm(false);
       qc.invalidateQueries({ queryKey: fullOrgKey(organizationId) });

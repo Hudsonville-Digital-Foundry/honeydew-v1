@@ -36,6 +36,7 @@ export default function RegisterPage() {
       callbackURL: getRedirect(),
     });
     if (error) {
+      console.error("[register] magic link send failed:", error);
       setError(error.message ?? "We couldn't send the link. Try again?");
       setLoading(false);
       return;

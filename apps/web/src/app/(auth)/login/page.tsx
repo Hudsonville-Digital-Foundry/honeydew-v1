@@ -34,6 +34,7 @@ export default function LoginPage() {
       callbackURL: getRedirect(),
     });
     if (error) {
+      console.error("[login] magic link send failed:", error);
       setError(error.message ?? "We couldn't send the link. Try again?");
       setLoading(false);
       return;

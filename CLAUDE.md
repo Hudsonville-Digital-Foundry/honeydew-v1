@@ -65,6 +65,17 @@ bunx wrangler dev --test-scheduled                       # to trigger the cron
 
 Locally-sent emails are written to `apps/notifications/.wrangler/state/v3/local-mail/` as `.eml` files (see the Email section below).
 
+### Troubleshooting: `local dev session for "NotificationsService"` errors
+
+If magic-link or invite sends fail locally with errors like:
+
+```
+Cannot access "sendMagicLink" as we couldn't find a local dev session for the
+"NotificationsService" entrypoint of service "honeydew-notifications" to proxy to.
+```
+
+…the api worker's `env.NOTIFICATIONS` service binding has lost its connection to the notifications worker. Wrangler dev's cross-process registry sometimes flaps when notifications hot-reloads (named-entrypoint service bindings are more brittle than default ones). Restart the api worker — `Ctrl+C` then `bun dev` in `apps/api` — once notifications is fully booted. Production deployments don't have this problem.
+
 ## Architecture
 
 **Honeydew** is an offline-first home management platform. Each **organization** ("household") owns one or more **homes** ("properties"); users belong to organizations via Better Auth's organization plugin and access every home in their org.
