@@ -1,17 +1,32 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { KodamaCard } from "@/components/kodama-card";
 import { MSym } from "@/components/msym";
+import { organization } from "@/lib/auth-client";
 import { useAllMaintenanceCompletions, useMaintenanceItems, useTasks } from "@/lib/hooks";
+import { useHomeContext } from "@/lib/providers/home-provider";
 
 type ActivityEntry = {
   id: string;
   title: string;
   detail: string;
-  by: string;
+  by: string | null;
   timestamp: Date;
   type: "task" | "maintenance";
 };
+
+type OrgMember = {
+  userId: string;
+  user?: { id: string; name?: string | null; email?: string | null } | null;
+};
+
+function firstName(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  return trimmed.split(/\s+/)[0] ?? trimmed;
+}
 
 function relTime(d: Date, now: Date): string {
   const diff = now.getTime() - d.getTime();
@@ -27,9 +42,26 @@ function relTime(d: Date, now: Date): string {
 }
 
 export function ActivityStream({ homeId }: { homeId: string }) {
+  const { organizationId, userId } = useHomeContext();
   const { data: tasks = [] } = useTasks(homeId);
   const { data: completions = [] } = useAllMaintenanceCompletions(homeId);
   const { data: maintenance = [] } = useMaintenanceItems(homeId);
+
+  const { data: org } = useQuery({
+    queryKey: ["org", "full", organizationId],
+    enabled: Boolean(organizationId),
+    queryFn: async () => {
+      const res = await organization.getFullOrganization({ query: { organizationId } });
+      if (res.error) throw new Error(res.error.message ?? "Could not load household");
+      return res.data;
+    },
+  });
+
+  const memberNameById = new Map<string, string>();
+  for (const m of (org?.members as OrgMember[] | undefined) ?? []) {
+    const display = firstName(m.user?.name) ?? firstName(m.user?.email);
+    if (display) memberNameById.set(m.userId, display);
+  }
 
   const now = new Date();
   const itemMap = new Map(maintenance.map((m) => [m.id, m]));
@@ -45,7 +77,8 @@ export function ActivityStream({ homeId }: { homeId: string }) {
       id: `t:${t.id}`,
       title: "Marked complete",
       detail: t.title,
-      by: "you",
+      // tasks schema has no completedById yet — see #90
+      by: null,
       timestamp: new Date(t.completedAt as Date),
       type: "task" as const,
     }));
@@ -56,11 +89,13 @@ export function ActivityStream({ homeId }: { homeId: string }) {
     .slice(0, 10)
     .map((c) => {
       const item = itemMap.get(c.itemId);
+      const by =
+        c.completedById === userId ? "you" : (memberNameById.get(c.completedById) ?? null);
       return {
         id: `m:${c.id}`,
         title: "Maintenance completed",
         detail: item?.title ?? "Maintenance task",
-        by: "you",
+        by,
         timestamp: new Date(c.completedAt),
         type: "maintenance" as const,
       };
@@ -107,9 +142,11 @@ export function ActivityStream({ homeId }: { homeId: string }) {
                     </span>
                   </div>
                   <div className="text-[12px] text-muted-foreground">{a.detail}</div>
-                  <div className="mt-0.5 font-mono text-[10px] text-muted-foreground/80">
-                    by {a.by}
-                  </div>
+                  {a.by && (
+                    <div className="mt-0.5 font-mono text-[10px] text-muted-foreground/80">
+                      by {a.by}
+                    </div>
+                  )}
                 </div>
               </div>
             );

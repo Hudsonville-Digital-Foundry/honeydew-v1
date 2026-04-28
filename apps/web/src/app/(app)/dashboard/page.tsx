@@ -6,7 +6,6 @@ import { ContractorsCard } from "./_components/contractors-card";
 import { ProjectsCard } from "./_components/projects-card";
 import { QuickCapture } from "./_components/quick-capture";
 import { TopStrip } from "./_components/top-strip";
-import { TransferTeaser } from "./_components/transfer-teaser";
 import { WarrantyRunway } from "./_components/warranty-runway";
 import { WorkColumns } from "./_components/work-columns";
 
@@ -27,7 +26,6 @@ export default function DashboardPage() {
         </div>
         <div className="order-1 space-y-4 lg:order-2">
           <QuickCapture />
-          <TransferTeaser />
         </div>
       </div>
       <div className="flex flex-col gap-2 pt-2 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">

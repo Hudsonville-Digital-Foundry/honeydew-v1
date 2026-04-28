@@ -3,9 +3,12 @@
 import { getCurrentSeason } from "@honeydew/core";
 import { KodamaCard } from "@/components/kodama-card";
 import { MSym } from "@/components/msym";
-import { DesignTag } from "@/components/tag";
-import { useMaintenanceItems, useTasks, useWarranties } from "@/lib/hooks";
-import { useHomeContext } from "@/lib/providers/home-provider";
+import {
+  useAllMaintenanceCompletions,
+  useMaintenanceItems,
+  useTasks,
+  useWarranties,
+} from "@/lib/hooks";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -16,11 +19,24 @@ const SEASONAL_TAGLINE: Record<ReturnType<typeof getCurrentSeason>, string> = {
   winter: "Keep an eye on drafts and furnace filters.",
 };
 
+function relTime(d: Date, now: Date): string {
+  const diff = now.getTime() - d.getTime();
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  if (hours < 24) return `${hours}h ago`;
+  if (days === 1) return "Yesterday";
+  if (days < 7) return `${days}d ago`;
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
 export function TopStrip({ homeId }: { homeId: string }) {
-  const { climateZone } = useHomeContext();
   const { data: maintenance = [] } = useMaintenanceItems(homeId);
   const { data: warranties = [] } = useWarranties(homeId);
   const { data: tasks = [] } = useTasks(homeId);
+  const { data: completions = [] } = useAllMaintenanceCompletions(homeId);
 
   const now = new Date();
   const in30d = new Date(now.getTime() + 30 * DAY_MS);
@@ -52,48 +68,64 @@ export function TopStrip({ homeId }: { homeId: string }) {
   const monthName = today.toLocaleDateString("en-US", { month: "short" });
   const day = today.getDate();
 
-  const rows = [
-    {
-      i: "build_circle",
-      t: "Maintenance on track",
-      d: `${overdue} overdue · ${upcoming} upcoming`,
-    },
-    {
-      i: "verified",
-      t: "Warranties healthy",
-      d: expiringSoon > 0 ? `${expiringSoon} expire in 90d` : "All clear",
-    },
-    { i: "sync", t: "All in sync", d: "Just now" },
-  ];
+  const lastActivityAt = (() => {
+    const stamps: number[] = [];
+    for (const t of tasks) {
+      if (t.completedAt) stamps.push(new Date(t.completedAt).getTime());
+    }
+    for (const c of completions) {
+      stamps.push(new Date(c.completedAt).getTime());
+    }
+    return stamps.length ? new Date(Math.max(...stamps)) : null;
+  })();
 
-  const tagline = climateZone ? SEASONAL_TAGLINE[season] : SEASONAL_TAGLINE[season];
+  const maintenanceRow =
+    overdue > 0
+      ? {
+          i: "build_circle",
+          t: `${overdue} maintenance ${overdue === 1 ? "item is" : "items are"} overdue`,
+          d: upcoming > 0 ? `+${upcoming} upcoming` : "",
+        }
+      : {
+          i: "build_circle",
+          t: "Maintenance on track",
+          d: upcoming > 0 ? `${upcoming} upcoming` : "All clear",
+        };
+
+  const warrantyRow =
+    expiringSoon > 0
+      ? {
+          i: "verified",
+          t: `${expiringSoon} ${expiringSoon === 1 ? "warranty expires" : "warranties expire"} in 90d`,
+          d: "",
+        }
+      : { i: "verified", t: "Warranties healthy", d: "All clear" };
+
+  const activityRow = lastActivityAt
+    ? { i: "sync", t: "Last activity", d: relTime(lastActivityAt, now) }
+    : { i: "sync", t: "No activity yet", d: "Log a task to get started" };
+
+  const rows = [maintenanceRow, warrantyRow, activityRow];
+
+  const tagline = SEASONAL_TAGLINE[season];
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.4fr]">
       {/* Pulse */}
       <KodamaCard variant="lifted" className="p-5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
-            <span aria-hidden className="home-pulse" /> Home pulse
-          </div>
-          <DesignTag>Coming soon</DesignTag>
+        <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+          <span aria-hidden className="home-pulse" /> Home pulse
         </div>
-        <div className="mt-4 flex items-center gap-6">
-          <div className="hidden h-[132px] w-[132px] flex-col items-center justify-center rounded-full border-2 border-dashed border-border/40 text-center sm:flex">
-            <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-              Home pulse
-            </div>
-            <div className="mt-1 text-[11px] text-muted-foreground">On the roadmap</div>
-          </div>
-          <div className="min-w-0 flex-1 space-y-2 text-sm">
-            {rows.map((r) => (
-              <div key={r.t} className="flex items-center gap-2">
-                <MSym name={r.i} size={14} className="text-primary" />
-                <span className="flex-1 truncate text-foreground">{r.t}</span>
+        <div className="mt-4 min-w-0 space-y-2 text-sm">
+          {rows.map((r) => (
+            <div key={r.t} className="flex items-center gap-2">
+              <MSym name={r.i} size={14} className="text-primary" />
+              <span className="flex-1 truncate text-foreground">{r.t}</span>
+              {r.d && (
                 <span className="truncate text-[11px] text-muted-foreground">{r.d}</span>
-              </div>
-            ))}
-          </div>
+              )}
+            </div>
+          ))}
         </div>
       </KodamaCard>
 
