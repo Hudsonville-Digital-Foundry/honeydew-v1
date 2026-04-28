@@ -1,6 +1,6 @@
 "use client";
 
-import type { CarePlanStep } from "@honeydew/core";
+import type { CarePlanStep, CarePlanStepMaterial } from "@honeydew/core";
 import { Button, Card, CardContent, CardHeader } from "@honeydew/ui";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -19,10 +19,12 @@ export function StepsEditor({
   homeId,
   planId,
   steps,
+  materials,
 }: {
   homeId: string;
   planId: string;
   steps: CarePlanStep[];
+  materials: CarePlanStepMaterial[];
 }) {
   const deleteStep = useDeleteStep(homeId, planId);
   const [creating, setCreating] = useState(false);
@@ -86,6 +88,7 @@ export function StepsEditor({
         homeId={homeId}
         planId={planId}
         defaultOrder={nextOrder}
+        materials={[]}
       />
       <StepFormSheet
         open={editing !== undefined}
@@ -96,6 +99,7 @@ export function StepsEditor({
         planId={planId}
         step={editing}
         defaultOrder={editing?.order ?? nextOrder}
+        materials={editing ? materials.filter((m) => m.stepId === editing.id) : []}
       />
     </div>
   );

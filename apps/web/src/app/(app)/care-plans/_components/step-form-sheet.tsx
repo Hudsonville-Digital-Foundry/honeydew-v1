@@ -1,9 +1,16 @@
 "use client";
 
-import type { CarePlanStep } from "@honeydew/core";
+import type { CarePlanStep, CarePlanStepMaterial } from "@honeydew/core";
 import { Button, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
+import { Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useCreateStep, useUpdateStep } from "@/lib/hooks/care-plans";
+import {
+  useAddMaterial,
+  useCreateStep,
+  useRemoveMaterial,
+  useUpdateMaterial,
+  useUpdateStep,
+} from "@/lib/hooks/care-plans";
 
 const inputClasses =
   "border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none";
@@ -21,6 +28,7 @@ type StepFormSheetProps = {
   planId: string;
   step?: CarePlanStep;
   defaultOrder: number;
+  materials: CarePlanStepMaterial[];
 };
 
 export function StepFormSheet({
@@ -30,9 +38,13 @@ export function StepFormSheet({
   planId,
   step,
   defaultOrder,
+  materials,
 }: StepFormSheetProps) {
   const createStep = useCreateStep(homeId, planId);
   const updateStep = useUpdateStep(homeId, planId);
+  const addMaterial = useAddMaterial(homeId, planId);
+  const updateMaterial = useUpdateMaterial(homeId, planId);
+  const removeMaterial = useRemoveMaterial(homeId, planId);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -226,6 +238,40 @@ export function StepFormSheet({
             <span className="text-sm font-medium">Step targets a specific plant</span>
           </div>
 
+          {step ? (
+            <div className="flex flex-col gap-3 border-t pt-4">
+              <h3 className="text-sm font-semibold">Materials</h3>
+              {materials.length === 0 ? (
+                <p className="text-xs text-muted-foreground">No materials yet.</p>
+              ) : (
+                <ul className="flex flex-col gap-2">
+                  {materials.map((m) => (
+                    <MaterialRow
+                      key={m.id}
+                      material={m}
+                      onSave={(patch) =>
+                        updateMaterial.mutateAsync({
+                          stepId: step.id,
+                          materialId: m.id,
+                          ...patch,
+                        })
+                      }
+                      onRemove={() =>
+                        removeMaterial.mutateAsync({ stepId: step.id, materialId: m.id })
+                      }
+                    />
+                  ))}
+                </ul>
+              )}
+              <NewMaterialForm
+                onAdd={(input) => addMaterial.mutateAsync({ stepId: step.id, ...input })}
+                pending={addMaterial.isPending}
+              />
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">Add the step first, then add materials.</p>
+          )}
+
           <div className="flex gap-3 pt-2">
             <Button type="submit" disabled={pending || !title.trim()} className="flex-1">
               {pending ? "Saving…" : step ? "Save changes" : "Add step"}
@@ -237,5 +283,201 @@ export function StepFormSheet({
         </form>
       </SheetContent>
     </Sheet>
+  );
+}
+
+type MaterialPatch = {
+  name?: string;
+  brand?: string;
+  quantity?: number;
+  unit?: string;
+};
+
+function MaterialRow({
+  material,
+  onSave,
+  onRemove,
+}: {
+  material: CarePlanStepMaterial;
+  onSave: (patch: MaterialPatch) => Promise<unknown>;
+  onRemove: () => Promise<unknown>;
+}) {
+  const [name, setName] = useState(material.name);
+  const [brand, setBrand] = useState(material.brand ?? "");
+  const [quantity, setQuantity] = useState(
+    material.quantity != null ? String(material.quantity) : "",
+  );
+  const [unit, setUnit] = useState(material.unit ?? "");
+  const [saving, setSaving] = useState(false);
+  const [removing, setRemoving] = useState(false);
+
+  useEffect(() => {
+    setName(material.name);
+    setBrand(material.brand ?? "");
+    setQuantity(material.quantity != null ? String(material.quantity) : "");
+    setUnit(material.unit ?? "");
+  }, [material]);
+
+  const dirty =
+    name !== material.name ||
+    brand !== (material.brand ?? "") ||
+    quantity !== (material.quantity != null ? String(material.quantity) : "") ||
+    unit !== (material.unit ?? "");
+
+  async function handleSave() {
+    if (!name.trim()) return;
+    setSaving(true);
+    try {
+      const qNum = quantity.trim() ? Number.parseFloat(quantity) : Number.NaN;
+      await onSave({
+        name: name.trim(),
+        brand: brand.trim() || undefined,
+        quantity: Number.isFinite(qNum) ? qNum : undefined,
+        unit: unit.trim() || undefined,
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleRemove() {
+    setRemoving(true);
+    try {
+      await onRemove();
+    } finally {
+      setRemoving(false);
+    }
+  }
+
+  return (
+    <li className="flex flex-col gap-2 rounded-md border border-border/40 p-2">
+      <div className="grid grid-cols-2 gap-2">
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Name"
+          className={inputClasses}
+        />
+        <input
+          type="text"
+          value={brand}
+          onChange={(e) => setBrand(e.target.value)}
+          placeholder="Brand"
+          className={inputClasses}
+        />
+        <input
+          type="number"
+          step="any"
+          value={quantity}
+          onChange={(e) => setQuantity(e.target.value)}
+          placeholder="Qty"
+          className={inputClasses}
+        />
+        <input
+          type="text"
+          value={unit}
+          onChange={(e) => setUnit(e.target.value)}
+          placeholder="Unit"
+          className={inputClasses}
+        />
+      </div>
+      <div className="flex justify-end gap-2">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={!dirty || saving || !name.trim()}
+          onClick={handleSave}
+        >
+          {saving ? "Saving…" : "Save"}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={handleRemove}
+          disabled={removing}
+          aria-label="Remove material"
+        >
+          <X className="h-3.5 w-3.5" />
+        </Button>
+      </div>
+    </li>
+  );
+}
+
+function NewMaterialForm({
+  onAdd,
+  pending,
+}: {
+  onAdd: (input: {
+    name: string;
+    brand?: string;
+    quantity?: number;
+    unit?: string;
+  }) => Promise<unknown>;
+  pending: boolean;
+}) {
+  const [name, setName] = useState("");
+  const [brand, setBrand] = useState("");
+  const [quantity, setQuantity] = useState("");
+  const [unit, setUnit] = useState("");
+
+  async function handleAdd() {
+    if (!name.trim()) return;
+    const qNum = quantity.trim() ? Number.parseFloat(quantity) : Number.NaN;
+    await onAdd({
+      name: name.trim(),
+      brand: brand.trim() || undefined,
+      quantity: Number.isFinite(qNum) ? qNum : undefined,
+      unit: unit.trim() || undefined,
+    });
+    setName("");
+    setBrand("");
+    setQuantity("");
+    setUnit("");
+  }
+
+  return (
+    <div className="flex flex-col gap-2 rounded-md border border-dashed border-border/40 p-2">
+      <div className="grid grid-cols-2 gap-2">
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Name"
+          className={inputClasses}
+        />
+        <input
+          type="text"
+          value={brand}
+          onChange={(e) => setBrand(e.target.value)}
+          placeholder="Brand"
+          className={inputClasses}
+        />
+        <input
+          type="number"
+          step="any"
+          value={quantity}
+          onChange={(e) => setQuantity(e.target.value)}
+          placeholder="Qty"
+          className={inputClasses}
+        />
+        <input
+          type="text"
+          value={unit}
+          onChange={(e) => setUnit(e.target.value)}
+          placeholder="Unit"
+          className={inputClasses}
+        />
+      </div>
+      <div className="flex justify-end">
+        <Button type="button" size="sm" onClick={handleAdd} disabled={pending || !name.trim()}>
+          <Plus className="mr-1 h-3.5 w-3.5" />
+          {pending ? "Adding…" : "Add material"}
+        </Button>
+      </div>
+    </div>
   );
 }

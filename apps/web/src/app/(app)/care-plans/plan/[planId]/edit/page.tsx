@@ -24,7 +24,12 @@ export default function EditCarePlanPage() {
       <PageHeader title={data.plan.name} description={data.plan.description ?? undefined} />
       <h2 className="mt-6 text-lg font-semibold">Steps</h2>
       <div className="mt-3">
-        <StepsEditor homeId={homeId} planId={planId} steps={data.steps} />
+        <StepsEditor
+          homeId={homeId}
+          planId={planId}
+          steps={data.steps}
+          materials={data.materials}
+        />
       </div>
     </div>
   );
