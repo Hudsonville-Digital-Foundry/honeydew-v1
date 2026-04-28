@@ -92,6 +92,38 @@ const CarePlanStepSchema = z
   })
   .openapi("CarePlanStep");
 
+const CreateCarePlanStepSchema = z.object({
+  order: z.number().int().min(0),
+  title: z.string().min(1).max(200),
+  description: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  intervalType: IntervalTypeEnum,
+  intervalValue: z.number().int().min(1),
+  season: SeasonEnum.nullish().transform((v) => v ?? undefined),
+  estimatedMinutes: z
+    .number()
+    .int()
+    .min(1)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  notes: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  needsPlant: z.boolean().default(false),
+  category: z
+    .string()
+    .max(50)
+    .nullish()
+    .transform((v) => v ?? undefined),
+});
+const UpdateCarePlanStepSchema = CreateCarePlanStepSchema.partial();
+const ReorderStepsSchema = z.object({ orderedIds: z.array(z.string()).min(1) });
+
 const MaterialSchema = z
   .object({
     id: z.string(),
@@ -106,11 +138,53 @@ const MaterialSchema = z
   })
   .openapi("CarePlanStepMaterial");
 
+const CreateMaterialSchema = z.object({
+  name: z.string().min(1).max(200),
+  brand: z
+    .string()
+    .max(200)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  quantity: z
+    .number()
+    .min(0)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  unit: z
+    .string()
+    .max(50)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  notes: z
+    .string()
+    .max(2000)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  purchaseLink: z
+    .string()
+    .url()
+    .max(500)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  inventoryItemId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+});
+const UpdateMaterialSchema = CreateMaterialSchema.partial();
+
 // ─── Param schemas ─────────────────────────────────────────────────────────
 
 const HomeIdParams = z.object({ homeId: z.string() });
 const InstallationParams = z.object({ homeId: z.string(), installationId: z.string() });
 const PlanParams = z.object({ homeId: z.string(), planId: z.string() });
+const StepParams = z.object({ homeId: z.string(), planId: z.string(), stepId: z.string() });
+const MaterialParams = z.object({
+  homeId: z.string(),
+  planId: z.string(),
+  stepId: z.string(),
+  materialId: z.string(),
+});
 
 // ─── Internal helpers ──────────────────────────────────────────────────────
 
@@ -125,6 +199,22 @@ async function ensurePlan(c: { env: AppEnv["Bindings"] }, homeId: string, planId
   return plan;
 }
 
+async function ensureStep(
+  c: { env: AppEnv["Bindings"] },
+  homeId: string,
+  planId: string,
+  stepId: string,
+) {
+  await ensurePlan(c, homeId, planId);
+  const db = getDb(c.env.DB);
+  const [step] = await db
+    .select()
+    .from(schema.carePlanSteps)
+    .where(and(eq(schema.carePlanSteps.id, stepId), eq(schema.carePlanSteps.planId, planId)))
+    .limit(1);
+  if (!step) throw notFound("Care plan step");
+  return step;
+}
 
 // ─── Installations: list + detail ──────────────────────────────────────────
 
@@ -438,6 +528,242 @@ router.openapi(
       .where(and(eq(schema.carePlans.id, planId), eq(schema.carePlans.homeId, homeId)))
       .returning();
     if (!row) throw notFound("Care plan");
+    return c.body(null, 204);
+  },
+);
+
+// ─── Steps CRUD + reorder ──────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/homes/{homeId}/care-plans/custom/{planId}/steps",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: PlanParams,
+      body: { content: { "application/json": { schema: CreateCarePlanStepSchema } } },
+    },
+    responses: {
+      201: {
+        content: { "application/json": { schema: CarePlanStepSchema } },
+        description: "Created",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+      422: { description: "Validation error" },
+    },
+  }),
+  async (c) => {
+    const { homeId, planId } = c.req.valid("param");
+    await ensurePlan(c, homeId, planId);
+    const data = c.req.valid("json");
+    const db = getDb(c.env.DB);
+    const [row] = await db
+      .insert(schema.carePlanSteps)
+      .values({ ...data, planId })
+      .returning();
+    if (!row) throw new Error("insert failed");
+    return c.json(ser(row), 201);
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "patch",
+    path: "/v1/homes/{homeId}/care-plans/custom/{planId}/steps/{stepId}",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: StepParams,
+      body: { content: { "application/json": { schema: UpdateCarePlanStepSchema } } },
+    },
+    responses: {
+      200: { content: { "application/json": { schema: CarePlanStepSchema } }, description: "OK" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+      422: { description: "Validation error" },
+    },
+  }),
+  async (c) => {
+    const { homeId, planId, stepId } = c.req.valid("param");
+    await ensurePlan(c, homeId, planId);
+    const data = c.req.valid("json");
+    const db = getDb(c.env.DB);
+    const [row] = await db
+      .update(schema.carePlanSteps)
+      .set(data)
+      .where(and(eq(schema.carePlanSteps.id, stepId), eq(schema.carePlanSteps.planId, planId)))
+      .returning();
+    if (!row) throw notFound("Care plan step");
+    return c.json(ser(row));
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "delete",
+    path: "/v1/homes/{homeId}/care-plans/custom/{planId}/steps/{stepId}",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: { params: StepParams },
+    responses: {
+      204: { description: "Deleted" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, planId, stepId } = c.req.valid("param");
+    await ensurePlan(c, homeId, planId);
+    const db = getDb(c.env.DB);
+    const [row] = await db
+      .delete(schema.carePlanSteps)
+      .where(and(eq(schema.carePlanSteps.id, stepId), eq(schema.carePlanSteps.planId, planId)))
+      .returning();
+    if (!row) throw notFound("Care plan step");
+    return c.body(null, 204);
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/homes/{homeId}/care-plans/custom/{planId}/steps/reorder",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: PlanParams,
+      body: { content: { "application/json": { schema: ReorderStepsSchema } } },
+    },
+    responses: {
+      204: { description: "Reordered" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+      422: { description: "Validation error" },
+    },
+  }),
+  async (c) => {
+    const { homeId, planId } = c.req.valid("param");
+    await ensurePlan(c, homeId, planId);
+    const { orderedIds } = c.req.valid("json");
+    const db = getDb(c.env.DB);
+    for (let i = 0; i < orderedIds.length; i++) {
+      const id = orderedIds[i];
+      if (!id) continue;
+      await db
+        .update(schema.carePlanSteps)
+        .set({ order: i })
+        .where(and(eq(schema.carePlanSteps.id, id), eq(schema.carePlanSteps.planId, planId)));
+    }
+    return c.body(null, 204);
+  },
+);
+
+// ─── Material CRUD ─────────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/homes/{homeId}/care-plans/custom/{planId}/steps/{stepId}/materials",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: StepParams,
+      body: { content: { "application/json": { schema: CreateMaterialSchema } } },
+    },
+    responses: {
+      201: { content: { "application/json": { schema: MaterialSchema } }, description: "Created" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+      422: { description: "Validation error" },
+    },
+  }),
+  async (c) => {
+    const { homeId, planId, stepId } = c.req.valid("param");
+    await ensureStep(c, homeId, planId, stepId);
+    const data = c.req.valid("json");
+    const db = getDb(c.env.DB);
+    const [row] = await db
+      .insert(schema.carePlanStepMaterials)
+      .values({ ...data, stepId })
+      .returning();
+    if (!row) throw new Error("insert failed");
+    return c.json(ser(row), 201);
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "patch",
+    path: "/v1/homes/{homeId}/care-plans/custom/{planId}/steps/{stepId}/materials/{materialId}",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: MaterialParams,
+      body: { content: { "application/json": { schema: UpdateMaterialSchema } } },
+    },
+    responses: {
+      200: { content: { "application/json": { schema: MaterialSchema } }, description: "OK" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+      422: { description: "Validation error" },
+    },
+  }),
+  async (c) => {
+    const { homeId, planId, stepId, materialId } = c.req.valid("param");
+    await ensureStep(c, homeId, planId, stepId);
+    const data = c.req.valid("json");
+    const db = getDb(c.env.DB);
+    const [row] = await db
+      .update(schema.carePlanStepMaterials)
+      .set(data)
+      .where(
+        and(
+          eq(schema.carePlanStepMaterials.id, materialId),
+          eq(schema.carePlanStepMaterials.stepId, stepId),
+        ),
+      )
+      .returning();
+    if (!row) throw notFound("Material");
+    return c.json(ser(row));
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "delete",
+    path: "/v1/homes/{homeId}/care-plans/custom/{planId}/steps/{stepId}/materials/{materialId}",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: { params: MaterialParams },
+    responses: {
+      204: { description: "Deleted" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, planId, stepId, materialId } = c.req.valid("param");
+    await ensureStep(c, homeId, planId, stepId);
+    const db = getDb(c.env.DB);
+    const [row] = await db
+      .delete(schema.carePlanStepMaterials)
+      .where(
+        and(
+          eq(schema.carePlanStepMaterials.id, materialId),
+          eq(schema.carePlanStepMaterials.stepId, stepId),
+        ),
+      )
+      .returning();
+    if (!row) throw notFound("Material");
     return c.body(null, 204);
   },
 );
