@@ -14,6 +14,7 @@ import {
   useInventoryItems,
   useLinkDocument,
   useMaintenanceItems,
+  useProjectsByLink,
   useRooms,
   useUnlinkContractor,
   useUnlinkDocument,
@@ -75,6 +76,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
   const deleteItem = useDeleteInventoryItem(homeId);
   const { data: linkedDocs = [] } = useEntityDocuments(homeId, "inventory", id);
   const { data: linkedContractors = [] } = useEntityContractors(homeId, "inventory", id);
+  const { data: linkedProjects = [] } = useProjectsByLink(homeId, "inventory_item", id);
   const unlinkDoc = useUnlinkDocument(homeId);
   const unlinkContractor = useUnlinkContractor(homeId);
   const uploadDoc = useUploadDocument(homeId);
@@ -118,6 +120,9 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
 
   // Maintenance schedules linked to this item
   const linkedMaintenance = maintenanceItems.filter((m) => m.inventoryItemId === item.id);
+
+  // Repairs linked to this item via project_links (hook called above to satisfy rules-of-hooks)
+  const linkedRepairs = linkedProjects.filter((s) => s.project.type === "repair");
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -310,6 +315,47 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
                     )}
                   </div>
                 </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Repair history */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
+              Repair history
+            </h2>
+            {linkedRepairs.length > 0 && (
+              <Link
+                href="/repairs"
+                className="text-xs font-light text-muted-foreground hover:text-foreground"
+              >
+                All repairs →
+              </Link>
+            )}
+          </div>
+          {linkedRepairs.length === 0 ? (
+            <p className="text-sm font-light text-muted-foreground">
+              No repairs logged for this item yet.
+            </p>
+          ) : (
+            <div className="rounded-2xl bg-card px-5 shadow-sm">
+              {linkedRepairs.map((s, idx) => (
+                <Link
+                  key={s.project.id}
+                  href={`/projects/${s.project.id}`}
+                  className={`flex items-center justify-between py-3.5 transition-colors hover:text-primary ${
+                    idx < linkedRepairs.length - 1 ? "border-b border-border/50" : ""
+                  }`}
+                >
+                  <span className="truncate text-sm font-normal text-foreground">
+                    {s.project.name}
+                  </span>
+                  <span className="ml-3 shrink-0 text-[11px] font-light text-muted-foreground capitalize">
+                    {s.project.status.replace(/_/g, " ")}
+                  </span>
+                </Link>
               ))}
             </div>
           )}

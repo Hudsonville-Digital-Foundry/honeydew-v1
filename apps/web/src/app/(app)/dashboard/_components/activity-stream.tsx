@@ -90,8 +90,7 @@ export function ActivityStream({ homeId }: { homeId: string }) {
     .slice(0, 10)
     .map((c) => {
       const item = itemMap.get(c.itemId);
-      const by =
-        c.completedById === userId ? "you" : (memberNameById.get(c.completedById) ?? null);
+      const by = c.completedById === userId ? "you" : (memberNameById.get(c.completedById) ?? null);
       return {
         id: `m:${c.id}`,
         title: "Maintenance completed",

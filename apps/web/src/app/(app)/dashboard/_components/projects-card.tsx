@@ -1,10 +1,12 @@
 "use client";
 
 import type { ProjectSummary } from "@honeydew/core";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@honeydew/ui";
 import Link from "next/link";
+import { useMemo } from "react";
 import { KodamaCard } from "@/components/kodama-card";
 import { MSym } from "@/components/msym";
-import { useProjects } from "@/lib/hooks";
+import { useProjects, useRepairs } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 
 function fmtMoney(cents: number): string {
@@ -13,38 +15,87 @@ function fmtMoney(cents: number): string {
 
 export function ProjectsCard() {
   const { homeId } = useDb();
-  const { data: summaries = [] } = useProjects(homeId);
+  const { data: allSummaries = [] } = useProjects(homeId);
+  const { data: repairs = [] } = useRepairs(homeId);
 
-  const active = summaries.filter((s) => s.project.status === "in_progress").slice(0, 2);
+  const projects = useMemo(
+    () => allSummaries.filter((s) => s.project.type !== "repair"),
+    [allSummaries],
+  );
+
+  const activeProjects = projects.filter((s) => s.project.status === "in_progress").slice(0, 2);
+  const activeRepairs = repairs
+    .filter((s) => s.project.status === "reported" || s.project.status === "in_progress")
+    .slice(0, 2);
 
   return (
     <KodamaCard className="p-0">
-      <div className="flex items-center justify-between px-5 pt-5 pb-3">
-        <div className="flex items-center gap-2">
-          <MSym name="architecture" size={16} className="text-muted-foreground" />
-          <Link href="/projects" className="text-sm text-foreground hover:text-primary">
-            Projects
-          </Link>
-          <span className="text-xs text-muted-foreground">· {summaries.length}</span>
+      <Tabs defaultValue="projects">
+        <div className="flex items-center justify-between px-5 pt-5 pb-3">
+          <div className="flex items-center gap-2">
+            <MSym name="architecture" size={16} className="text-muted-foreground" />
+            <TabsList>
+              <TabsTrigger value="projects">
+                Projects
+                <span className="ml-1 text-xs text-muted-foreground">· {projects.length}</span>
+              </TabsTrigger>
+              <TabsTrigger value="repairs">
+                Repairs
+                <span className="ml-1 text-xs text-muted-foreground">· {repairs.length}</span>
+              </TabsTrigger>
+            </TabsList>
+          </div>
+          <TabActionLink />
         </div>
-        <Link href="/projects" className="text-[11px] text-muted-foreground hover:text-foreground">
-          New project →
-        </Link>
-      </div>
-      <div className="space-y-4 px-5 pb-5">
-        {active.length === 0 ? (
-          <p className="text-xs font-light text-muted-foreground">
-            No active projects. {summaries.length > 0 ? "View all →" : "Start one."}
-          </p>
-        ) : (
-          active.map((summary) => <ActiveProjectRow key={summary.project.id} summary={summary} />)
-        )}
-      </div>
+        <TabsContent value="projects">
+          <List
+            active={activeProjects}
+            empty={
+              projects.length > 0 ? "No active projects. View all →" : "No projects yet. Start one."
+            }
+          />
+        </TabsContent>
+        <TabsContent value="repairs">
+          <List
+            active={activeRepairs}
+            empty={
+              repairs.length > 0
+                ? "Nothing in progress. View all →"
+                : "Nothing broken right now. Log one."
+            }
+          />
+        </TabsContent>
+      </Tabs>
     </KodamaCard>
   );
 }
 
-function ActiveProjectRow({ summary }: { summary: ProjectSummary }) {
+function TabActionLink() {
+  return (
+    <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+      <Link href="/projects" className="hover:text-foreground">
+        New project →
+      </Link>
+      <Link href="/repairs" className="hover:text-foreground">
+        Log a repair →
+      </Link>
+    </div>
+  );
+}
+
+function List({ active, empty }: { active: ProjectSummary[]; empty: string }) {
+  return (
+    <div className="space-y-4 px-5 pb-5">
+      {active.length === 0 ? (
+        <p className="text-xs font-light text-muted-foreground">{empty}</p>
+      ) : (
+        active.map((summary) => <ActiveRow key={summary.project.id} summary={summary} />)
+      )}
+    </div>
+  );
+}
+
+function ActiveRow({ summary }: { summary: ProjectSummary }) {
   const { project, currentPhase, budgetCents, spentCents, linkCounts } = summary;
   const pct = budgetCents > 0 ? Math.min(100, Math.round((spentCents / budgetCents) * 100)) : 0;
 

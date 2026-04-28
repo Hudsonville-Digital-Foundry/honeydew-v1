@@ -100,13 +100,17 @@ export function StepsEditor({
         defaultOrder={editing?.order ?? nextOrder}
         materials={editing ? materials.filter((m) => m.stepId === editing.id) : []}
       />
-    <ConfirmDialog
-      open={!!pendingDelete}
-      onOpenChange={(open) => !open && setPendingDelete(null)}
-      title="Delete step?"
-      description={pendingDelete ? `"${pendingDelete.title}" will be removed from this plan.` : undefined}
-      onConfirm={async () => { if (pendingDelete) await deleteStep.mutateAsync(pendingDelete.id); }}
-    />
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+        title="Delete step?"
+        description={
+          pendingDelete ? `"${pendingDelete.title}" will be removed from this plan.` : undefined
+        }
+        onConfirm={async () => {
+          if (pendingDelete) await deleteStep.mutateAsync(pendingDelete.id);
+        }}
+      />
     </div>
   );
 }

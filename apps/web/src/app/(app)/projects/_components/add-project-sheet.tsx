@@ -48,6 +48,7 @@ export function AddProjectSheet({
     await create.mutateAsync({
       name: name.trim(),
       description: description.trim() || null,
+      type: "renovation",
       initialPhases: initialPhases.length > 0 ? initialPhases : undefined,
     });
     setName("");
@@ -69,7 +70,9 @@ export function AddProjectSheet({
       <SheetContent>
         <SheetHeader>
           <SheetTitle>New project</SheetTitle>
-          <SheetDescription>Renovation, repair, or anything else worth tracking.</SheetDescription>
+          <SheetDescription>
+            Renovations and other multi-step work. For a one-off fix, log a repair instead.
+          </SheetDescription>
         </SheetHeader>
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-6">
           <div className="flex flex-col gap-2">

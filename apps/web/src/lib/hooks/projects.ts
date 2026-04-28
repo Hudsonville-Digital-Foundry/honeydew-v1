@@ -9,6 +9,7 @@ import type {
   ProjectPhase,
   ProjectStatus,
   ProjectSummary,
+  ProjectType,
 } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
@@ -17,14 +18,38 @@ import { toastError, toastSuccess } from "@/lib/toasts";
 const onProjectMutationError = (label: string) => (err: unknown) =>
   toastError(`Couldn't ${label}`, err);
 
-export const projectsKey = (homeId: string) => ["projects", homeId] as const;
+export const projectsKey = (homeId: string, type?: ProjectType) =>
+  type ? (["projects", homeId, type] as const) : (["projects", homeId] as const);
 export const projectKey = (homeId: string, id: string) => ["projects", homeId, id] as const;
 
-export function useProjects(homeId: string) {
+export function useProjects(homeId: string, type?: ProjectType) {
   return useQuery({
-    queryKey: projectsKey(homeId),
-    queryFn: () => apiClient.get<ProjectSummary[]>(`/v1/homes/${homeId}/projects`),
+    queryKey: projectsKey(homeId, type),
+    queryFn: () => {
+      const qs = type ? `?type=${type}` : "";
+      return apiClient.get<ProjectSummary[]>(`/v1/homes/${homeId}/projects${qs}`);
+    },
     enabled: Boolean(homeId),
+  });
+}
+
+/** Convenience wrapper for the /repairs page. */
+export function useRepairs(homeId: string) {
+  return useProjects(homeId, "repair");
+}
+
+export function useProjectsByLink(
+  homeId: string,
+  entityType: ProjectLinkEntityType,
+  entityId: string,
+) {
+  return useQuery({
+    queryKey: ["projects", homeId, "by-link", entityType, entityId] as const,
+    queryFn: () =>
+      apiClient.get<ProjectSummary[]>(
+        `/v1/homes/${homeId}/projects/by-link?entityType=${entityType}&entityId=${entityId}`,
+      ),
+    enabled: Boolean(homeId && entityId),
   });
 }
 
@@ -39,6 +64,8 @@ export function useProject(homeId: string, id: string) {
 type CreateProjectInput = {
   name: string;
   description?: string | null;
+  type?: ProjectType;
+  status?: ProjectStatus;
   initialPhases?: string[];
 };
 
@@ -47,7 +74,12 @@ export function useCreateProject(homeId: string) {
   return useMutation({
     mutationFn: (input: CreateProjectInput) =>
       apiClient.post<Project>(`/v1/homes/${homeId}/projects`, input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: projectsKey(homeId) }),
+    onSuccess: (_data, vars) => {
+      qc.invalidateQueries({ queryKey: ["projects", homeId] });
+      if (vars.type) {
+        qc.invalidateQueries({ queryKey: projectsKey(homeId, vars.type) });
+      }
+    },
     onError: (err) => toastError("Couldn't create project", err),
   });
 }

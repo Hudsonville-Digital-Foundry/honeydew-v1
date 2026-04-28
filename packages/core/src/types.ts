@@ -17,6 +17,7 @@ import type {
   ProjectLinkEntityType,
   ProjectPhaseStatus,
   ProjectStatus,
+  ProjectType,
   RoofType,
   Season,
   SpeakerMountType,
@@ -369,6 +370,7 @@ export interface ControlSystem {
 export interface Project {
   id: string;
   homeId: string;
+  type: ProjectType;
   name: string;
   description: string | null;
   status: ProjectStatus;
@@ -422,7 +424,7 @@ export interface ProjectSummary {
   currentPhase: { id: string; name: string } | null;
   budgetCents: number;
   spentCents: number;
-  linkCounts: { task: number; contractor: number; document: number };
+  linkCounts: { task: number; contractor: number; document: number; inventory_item: number };
 }
 
 /** Full denormalized shape for the detail page. */

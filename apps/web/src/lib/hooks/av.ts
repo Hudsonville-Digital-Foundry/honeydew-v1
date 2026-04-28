@@ -41,8 +41,9 @@ export function useUpdateZone(homeId: string) {
       apiClient.patch<AvZone>(`/v1/homes/${homeId}/av/zones/${id}`, patch),
     onSuccess: (zone) => {
       qc.setQueryData(avZoneKey(homeId, zone.id), zone);
-      qc.setQueryData<AvZone[]>(avZonesKey(homeId), (old) =>
-        old?.map((z) => (z.id === zone.id ? zone : z)) ?? [],
+      qc.setQueryData<AvZone[]>(
+        avZonesKey(homeId),
+        (old) => old?.map((z) => (z.id === zone.id ? zone : z)) ?? [],
       );
       qc.invalidateQueries({ queryKey: avZonesKey(homeId) });
     },

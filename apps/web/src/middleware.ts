@@ -51,9 +51,9 @@ async function fetchContext(cookie: string): Promise<MeContext | null> {
     const res =
       process.env.NODE_ENV === "development"
         ? await fetch(`${LOCAL_API_URL}/v1/me/context`, init)
-        : await (
-            await getCloudflareContext({ async: true })
-          ).env.API.fetch(new Request("http://internal/v1/me/context", init));
+        : await (await getCloudflareContext({ async: true })).env.API.fetch(
+            new Request("http://internal/v1/me/context", init),
+          );
     if (!res.ok) return null;
     return (await res.json()) as MeContext;
   } catch {
@@ -64,9 +64,7 @@ async function fetchContext(cookie: string): Promise<MeContext | null> {
 function resolveHomeId(ctx: MeContext): string | null {
   const orgIds = new Set(ctx.organizations.map((o) => o.id));
   if (ctx.defaultHomeId) {
-    const home = ctx.homes.find(
-      (h) => h.id === ctx.defaultHomeId && orgIds.has(h.organizationId),
-    );
+    const home = ctx.homes.find((h) => h.id === ctx.defaultHomeId && orgIds.has(h.organizationId));
     if (home) return home.id;
   }
   if (ctx.homes.length === 1 && orgIds.has(ctx.homes[0].organizationId)) {

@@ -83,8 +83,9 @@ export function useUpdatePlant(homeId: string) {
       apiClient.patch<Plant>(`/v1/homes/${homeId}/plants/${id}`, patch),
     onSuccess: (plant) => {
       qc.setQueryData(plantKey(homeId, plant.id), plant);
-      qc.setQueryData<Plant[]>(plantsKey(homeId), (old) =>
-        old?.map((p) => (p.id === plant.id ? plant : p)) ?? [],
+      qc.setQueryData<Plant[]>(
+        plantsKey(homeId),
+        (old) => old?.map((p) => (p.id === plant.id ? plant : p)) ?? [],
       );
       qc.invalidateQueries({ queryKey: plantsKey(homeId) });
     },

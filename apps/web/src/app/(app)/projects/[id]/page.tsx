@@ -48,6 +48,9 @@ export default function ProjectDetailPage() {
 
   const { project } = data;
   const activePhase = activePhaseId ? phases.find((p) => p.id === activePhaseId) : null;
+  const isRepair = project.type === "repair";
+  const backHref = isRepair ? "/repairs" : "/projects";
+  const backLabel = isRepair ? "← Repairs" : "← Projects";
 
   return (
     <div>
@@ -57,7 +60,7 @@ export default function ProjectDetailPage() {
         meta={<ProjectStatusPill status={project.status} />}
         actions={
           <Button asChild variant="whisper" size="pill-sm">
-            <Link href="/projects">← Projects</Link>
+            <Link href={backHref}>{backLabel}</Link>
           </Button>
         }
       />

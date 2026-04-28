@@ -158,9 +158,15 @@ export function RoomsSection() {
         open={!!pendingRoom}
         onOpenChange={(open) => !open && setPendingRoom(null)}
         title="Remove room?"
-        description={pendingRoom ? `${pendingRoom.linkedCount} item${pendingRoom.linkedCount === 1 ? "" : "s"} will become ungrouped.` : undefined}
+        description={
+          pendingRoom
+            ? `${pendingRoom.linkedCount} item${pendingRoom.linkedCount === 1 ? "" : "s"} will become ungrouped.`
+            : undefined
+        }
         confirmLabel="Remove"
-        onConfirm={async () => { if (pendingRoom) deleteRoom.mutate(pendingRoom.id); }}
+        onConfirm={async () => {
+          if (pendingRoom) deleteRoom.mutate(pendingRoom.id);
+        }}
       />
     </section>
   );

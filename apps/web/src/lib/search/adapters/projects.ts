@@ -2,6 +2,7 @@ import type { ProjectSummary } from "@honeydew/core";
 import type { IndexDoc } from "../types";
 
 const STATUS_LABEL: Record<ProjectSummary["project"]["status"], string> = {
+  reported: "Reported",
   planning: "Planning",
   in_progress: "In progress",
   on_hold: "On hold",

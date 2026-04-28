@@ -8,7 +8,16 @@ import type {
   PanelType,
 } from "@honeydew/core";
 import { BREAKER_POLES, BREAKER_TYPES, PANEL_TYPES } from "@honeydew/core";
-import { Button, ConfirmDialog, cn, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
+import {
+  Button,
+  ConfirmDialog,
+  cn,
+  Separator,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@honeydew/ui";
 import { Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { EditableField } from "@/components/editable-field";
@@ -78,7 +87,11 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
 
   const [editingCircuitId, setEditingCircuitId] = useState<string | null>(null);
   const [circuitView, setCircuitView] = useState<"list" | "layout">("list");
-  const [pending, setPending] = useState<{ title: string; description?: string; onConfirm: () => Promise<void> } | null>(null);
+  const [pending, setPending] = useState<{
+    title: string;
+    description?: string;
+    onConfirm: () => Promise<void>;
+  } | null>(null);
 
   // Add-circuit form state
   const [addLabel, setAddLabel] = useState("");
@@ -138,315 +151,316 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
 
   return (
     <>
-    <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full sm:max-w-2xl">
-        <SheetHeader>
-          <SheetTitle>
-            <EditableField
-              value={panel.name}
-              onSave={(v) => {
-                const trimmed = v.trim();
-                if (trimmed && trimmed !== panel.name) {
-                  handlePanelPatch({ name: trimmed });
-                }
-              }}
-              placeholder="Panel name"
-              className="text-2xl font-light tracking-[-0.02em] text-foreground"
-            />
-          </SheetTitle>
-          {subtitleParts.length > 0 && (
-            <p className="text-xs text-muted-foreground">{subtitleParts.join(" · ")}</p>
-          )}
-        </SheetHeader>
-
-        <div className="mt-6 space-y-6">
-          {/* Metadata */}
-          <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
-            <MetaField label="Room">
-              <select
-                value={panel.roomId ?? ""}
-                onChange={(e) =>
-                  handlePanelPatch({ roomId: e.target.value || null })
-                }
-                className={ghostInputClass}
-              >
-                <option value="">—</option>
-                {rooms.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}{r.floor ? ` (${r.floor})` : ""}
-                  </option>
-                ))}
-              </select>
-            </MetaField>
-
-            <MetaField label="Location">
+      <Sheet open onOpenChange={(open) => !open && onClose()}>
+        <SheetContent className="w-full sm:max-w-2xl">
+          <SheetHeader>
+            <SheetTitle>
               <EditableField
-                value={panel.location}
-                onSave={(v) => handlePanelPatch({ location: v.trim() || null })}
-                placeholder="e.g. North wall"
-              />
-            </MetaField>
-
-            <MetaField label="Panel type">
-              <select
-                value={panel.panelType ?? ""}
-                onChange={(e) =>
-                  handlePanelPatch({ panelType: (e.target.value as PanelType) || null })
-                }
-                className={ghostInputClass}
-              >
-                <option value="">—</option>
-                {PANEL_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {PANEL_TYPE_LABELS[t]}
-                  </option>
-                ))}
-              </select>
-            </MetaField>
-
-            <MetaField label="Service size (A)">
-              <EditableField
-                value={panel.serviceSize != null ? String(panel.serviceSize) : null}
+                value={panel.name}
                 onSave={(v) => {
                   const trimmed = v.trim();
-                  if (!trimmed) {
-                    handlePanelPatch({ serviceSize: null });
-                    return;
-                  }
-                  const n = Number(trimmed);
-                  if (Number.isFinite(n)) {
-                    handlePanelPatch({ serviceSize: n });
+                  if (trimmed && trimmed !== panel.name) {
+                    handlePanelPatch({ name: trimmed });
                   }
                 }}
-                placeholder="e.g. 200"
+                placeholder="Panel name"
+                className="text-2xl font-light tracking-[-0.02em] text-foreground"
               />
-            </MetaField>
+            </SheetTitle>
+            {subtitleParts.length > 0 && (
+              <p className="text-xs text-muted-foreground">{subtitleParts.join(" · ")}</p>
+            )}
+          </SheetHeader>
 
-            <MetaField label="Manufacturer">
-              <EditableField
-                value={panel.manufacturer}
-                onSave={(v) => handlePanelPatch({ manufacturer: v.trim() || null })}
-                placeholder="e.g. Square D"
-              />
-            </MetaField>
+          <div className="mt-6 space-y-6">
+            {/* Metadata */}
+            <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+              <MetaField label="Room">
+                <select
+                  value={panel.roomId ?? ""}
+                  onChange={(e) => handlePanelPatch({ roomId: e.target.value || null })}
+                  className={ghostInputClass}
+                >
+                  <option value="">—</option>
+                  {rooms.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name}
+                      {r.floor ? ` (${r.floor})` : ""}
+                    </option>
+                  ))}
+                </select>
+              </MetaField>
 
-            <MetaField label="Model number">
-              <EditableField
-                value={panel.modelNumber}
-                onSave={(v) => handlePanelPatch({ modelNumber: v.trim() || null })}
-                placeholder="e.g. QO140M200"
-              />
-            </MetaField>
-
-            <MetaField label="Install date">
-              <EditableField
-                value={toDateInputValue(panel.installDate) || null}
-                onSave={(v) => {
-                  const trimmed = v.trim();
-                  if (!trimmed) {
-                    handlePanelPatch({ installDate: null });
-                    return;
-                  }
-                  const parsed = new Date(trimmed);
-                  if (!Number.isNaN(parsed.getTime())) {
-                    handlePanelPatch({ installDate: parsed });
-                  }
-                }}
-                placeholder="YYYY-MM-DD"
-                type="date"
-              />
-            </MetaField>
-
-            <div className="sm:col-span-2">
-              <MetaField label="Notes">
+              <MetaField label="Location">
                 <EditableField
-                  value={panel.notes}
-                  onSave={(v) => handlePanelPatch({ notes: v.trim() || null })}
-                  placeholder="Anything worth remembering."
-                  type="textarea"
+                  value={panel.location}
+                  onSave={(v) => handlePanelPatch({ location: v.trim() || null })}
+                  placeholder="e.g. North wall"
                 />
               </MetaField>
-            </div>
-          </div>
 
-          <Separator />
-
-          {/* Circuits */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <MSym name="bolt" size={18} className="text-muted-foreground" />
-              <h3 className="font-serif text-base text-foreground">
-                Circuits <span className="text-muted-foreground">· {sortedCircuits.length}</span>
-              </h3>
-              <div className="ml-auto hidden items-center rounded-md border border-border/40 p-0.5 text-xs sm:flex">
-                <button
-                  type="button"
-                  onClick={() => setCircuitView("list")}
-                  className={cn(
-                    "rounded px-3 py-1 transition-colors",
-                    circuitView === "list"
-                      ? "bg-accent text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  List
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCircuitView("layout")}
-                  className={cn(
-                    "rounded px-3 py-1 transition-colors",
-                    circuitView === "layout"
-                      ? "bg-accent text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  Layout
-                </button>
-              </div>
-            </div>
-
-            {sortedCircuits.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No circuits yet. Add one below.</p>
-            ) : circuitView === "layout" ? (
-              <PanelLayout
-                circuits={sortedCircuits}
-                onCircuitClick={(c) => {
-                  setCircuitView("list");
-                  setEditingCircuitId(c.id);
-                }}
-              />
-            ) : (
-              <div className="divide-y divide-border/30 rounded-md border border-border/30">
-                {sortedCircuits.map((c) => (
-                  <CircuitRow
-                    key={c.id}
-                    circuit={c}
-                    editing={editingCircuitId === c.id}
-                    onEdit={() => setEditingCircuitId(c.id)}
-                    onCancelEdit={() => setEditingCircuitId(null)}
-                    onSave={async (patch) => {
-                      await updateCircuit.mutateAsync({
-                        panelId: panel.id,
-                        id: c.id,
-                        ...patch,
-                      });
-                      setEditingCircuitId(null);
-                    }}
-                    onDelete={() => {
-                      setPending({
-                        title: "Delete circuit?",
-                        description: `"${c.label}" will be removed from the panel.`,
-                        onConfirm: async () => {
-                          await deleteCircuit.mutateAsync({ panelId: panel.id, id: c.id });
-                        },
-                      });
-                    }}
-                  />
-                ))}
-              </div>
-            )}
-
-            {/* Add-circuit form */}
-            <form
-              onSubmit={handleAddCircuit}
-              className="rounded-md border border-dashed border-border/40 p-3"
-            >
-              <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                Add a circuit
-              </p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-6">
-                <input
-                  type="text"
-                  value={addSlot}
-                  onChange={(e) => setAddSlot(e.target.value)}
-                  placeholder="Slot"
-                  className={cn(ghostInputClass, "sm:col-span-1")}
-                />
-                <input
-                  type="number"
-                  value={addBreakerSize}
-                  onChange={(e) => setAddBreakerSize(e.target.value)}
-                  placeholder="Amps"
-                  className={cn(ghostInputClass, "sm:col-span-1")}
-                />
-                <input
-                  type="text"
-                  value={addLabel}
-                  onChange={(e) => setAddLabel(e.target.value)}
-                  placeholder="Label *"
-                  required
-                  className={cn(ghostInputClass, "col-span-2 sm:col-span-2")}
-                />
+              <MetaField label="Panel type">
                 <select
-                  value={addBreakerType}
-                  onChange={(e) => setAddBreakerType(e.target.value as BreakerType | "")}
-                  className={cn(ghostInputClass, "sm:col-span-1")}
+                  value={panel.panelType ?? ""}
+                  onChange={(e) =>
+                    handlePanelPatch({ panelType: (e.target.value as PanelType) || null })
+                  }
+                  className={ghostInputClass}
                 >
-                  <option value="">Type</option>
-                  {BREAKER_TYPES.map((t) => (
+                  <option value="">—</option>
+                  {PANEL_TYPES.map((t) => (
                     <option key={t} value={t}>
-                      {BREAKER_TYPE_LABELS[t]}
+                      {PANEL_TYPE_LABELS[t]}
                     </option>
                   ))}
                 </select>
-                <select
-                  value={addPoles}
-                  onChange={(e) => setAddPoles(e.target.value as BreakerPoles | "")}
-                  className={cn(ghostInputClass, "sm:col-span-1")}
-                >
-                  <option value="">Poles</option>
-                  {BREAKER_POLES.map((p) => (
-                    <option key={p} value={p}>
-                      {POLES_LABELS[p]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="mt-2 flex items-end gap-2">
-                <input
-                  type="text"
-                  value={addNotes}
-                  onChange={(e) => setAddNotes(e.target.value)}
-                  placeholder="Notes"
-                  className={cn(ghostInputClass, "flex-1")}
+              </MetaField>
+
+              <MetaField label="Service size (A)">
+                <EditableField
+                  value={panel.serviceSize != null ? String(panel.serviceSize) : null}
+                  onSave={(v) => {
+                    const trimmed = v.trim();
+                    if (!trimmed) {
+                      handlePanelPatch({ serviceSize: null });
+                      return;
+                    }
+                    const n = Number(trimmed);
+                    if (Number.isFinite(n)) {
+                      handlePanelPatch({ serviceSize: n });
+                    }
+                  }}
+                  placeholder="e.g. 200"
                 />
-                <Button
-                  type="submit"
-                  size="sm"
-                  variant="anchor"
-                  disabled={!addLabel.trim() || createCircuit.isPending}
-                >
-                  Add
-                </Button>
+              </MetaField>
+
+              <MetaField label="Manufacturer">
+                <EditableField
+                  value={panel.manufacturer}
+                  onSave={(v) => handlePanelPatch({ manufacturer: v.trim() || null })}
+                  placeholder="e.g. Square D"
+                />
+              </MetaField>
+
+              <MetaField label="Model number">
+                <EditableField
+                  value={panel.modelNumber}
+                  onSave={(v) => handlePanelPatch({ modelNumber: v.trim() || null })}
+                  placeholder="e.g. QO140M200"
+                />
+              </MetaField>
+
+              <MetaField label="Install date">
+                <EditableField
+                  value={toDateInputValue(panel.installDate) || null}
+                  onSave={(v) => {
+                    const trimmed = v.trim();
+                    if (!trimmed) {
+                      handlePanelPatch({ installDate: null });
+                      return;
+                    }
+                    const parsed = new Date(trimmed);
+                    if (!Number.isNaN(parsed.getTime())) {
+                      handlePanelPatch({ installDate: parsed });
+                    }
+                  }}
+                  placeholder="YYYY-MM-DD"
+                  type="date"
+                />
+              </MetaField>
+
+              <div className="sm:col-span-2">
+                <MetaField label="Notes">
+                  <EditableField
+                    value={panel.notes}
+                    onSave={(v) => handlePanelPatch({ notes: v.trim() || null })}
+                    placeholder="Anything worth remembering."
+                    type="textarea"
+                  />
+                </MetaField>
               </div>
-            </form>
-          </div>
+            </div>
 
-          <Separator />
+            <Separator />
 
-          {/* Footer */}
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={handleDeletePanel}
-              disabled={deletePanel.isPending}
-              className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-destructive"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Delete panel
-            </button>
+            {/* Circuits */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <MSym name="bolt" size={18} className="text-muted-foreground" />
+                <h3 className="font-serif text-base text-foreground">
+                  Circuits <span className="text-muted-foreground">· {sortedCircuits.length}</span>
+                </h3>
+                <div className="ml-auto hidden items-center rounded-md border border-border/40 p-0.5 text-xs sm:flex">
+                  <button
+                    type="button"
+                    onClick={() => setCircuitView("list")}
+                    className={cn(
+                      "rounded px-3 py-1 transition-colors",
+                      circuitView === "list"
+                        ? "bg-accent text-foreground"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    List
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCircuitView("layout")}
+                    className={cn(
+                      "rounded px-3 py-1 transition-colors",
+                      circuitView === "layout"
+                        ? "bg-accent text-foreground"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    Layout
+                  </button>
+                </div>
+              </div>
+
+              {sortedCircuits.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No circuits yet. Add one below.</p>
+              ) : circuitView === "layout" ? (
+                <PanelLayout
+                  circuits={sortedCircuits}
+                  onCircuitClick={(c) => {
+                    setCircuitView("list");
+                    setEditingCircuitId(c.id);
+                  }}
+                />
+              ) : (
+                <div className="divide-y divide-border/30 rounded-md border border-border/30">
+                  {sortedCircuits.map((c) => (
+                    <CircuitRow
+                      key={c.id}
+                      circuit={c}
+                      editing={editingCircuitId === c.id}
+                      onEdit={() => setEditingCircuitId(c.id)}
+                      onCancelEdit={() => setEditingCircuitId(null)}
+                      onSave={async (patch) => {
+                        await updateCircuit.mutateAsync({
+                          panelId: panel.id,
+                          id: c.id,
+                          ...patch,
+                        });
+                        setEditingCircuitId(null);
+                      }}
+                      onDelete={() => {
+                        setPending({
+                          title: "Delete circuit?",
+                          description: `"${c.label}" will be removed from the panel.`,
+                          onConfirm: async () => {
+                            await deleteCircuit.mutateAsync({ panelId: panel.id, id: c.id });
+                          },
+                        });
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* Add-circuit form */}
+              <form
+                onSubmit={handleAddCircuit}
+                className="rounded-md border border-dashed border-border/40 p-3"
+              >
+                <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Add a circuit
+                </p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-6">
+                  <input
+                    type="text"
+                    value={addSlot}
+                    onChange={(e) => setAddSlot(e.target.value)}
+                    placeholder="Slot"
+                    className={cn(ghostInputClass, "sm:col-span-1")}
+                  />
+                  <input
+                    type="number"
+                    value={addBreakerSize}
+                    onChange={(e) => setAddBreakerSize(e.target.value)}
+                    placeholder="Amps"
+                    className={cn(ghostInputClass, "sm:col-span-1")}
+                  />
+                  <input
+                    type="text"
+                    value={addLabel}
+                    onChange={(e) => setAddLabel(e.target.value)}
+                    placeholder="Label *"
+                    required
+                    className={cn(ghostInputClass, "col-span-2 sm:col-span-2")}
+                  />
+                  <select
+                    value={addBreakerType}
+                    onChange={(e) => setAddBreakerType(e.target.value as BreakerType | "")}
+                    className={cn(ghostInputClass, "sm:col-span-1")}
+                  >
+                    <option value="">Type</option>
+                    {BREAKER_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {BREAKER_TYPE_LABELS[t]}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={addPoles}
+                    onChange={(e) => setAddPoles(e.target.value as BreakerPoles | "")}
+                    className={cn(ghostInputClass, "sm:col-span-1")}
+                  >
+                    <option value="">Poles</option>
+                    {BREAKER_POLES.map((p) => (
+                      <option key={p} value={p}>
+                        {POLES_LABELS[p]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="mt-2 flex items-end gap-2">
+                  <input
+                    type="text"
+                    value={addNotes}
+                    onChange={(e) => setAddNotes(e.target.value)}
+                    placeholder="Notes"
+                    className={cn(ghostInputClass, "flex-1")}
+                  />
+                  <Button
+                    type="submit"
+                    size="sm"
+                    variant="anchor"
+                    disabled={!addLabel.trim() || createCircuit.isPending}
+                  >
+                    Add
+                  </Button>
+                </div>
+              </form>
+            </div>
+
+            <Separator />
+
+            {/* Footer */}
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={handleDeletePanel}
+                disabled={deletePanel.isPending}
+                className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-destructive"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Delete panel
+              </button>
+            </div>
           </div>
-        </div>
-      </SheetContent>
-    </Sheet>
-    <ConfirmDialog
-      open={!!pending}
-      onOpenChange={(open) => !open && setPending(null)}
-      title={pending?.title ?? ""}
-      description={pending?.description}
-      onConfirm={async () => { await pending?.onConfirm(); }}
-    />
+        </SheetContent>
+      </Sheet>
+      <ConfirmDialog
+        open={!!pending}
+        onOpenChange={(open) => !open && setPending(null)}
+        title={pending?.title ?? ""}
+        description={pending?.description}
+        onConfirm={async () => {
+          await pending?.onConfirm();
+        }}
+      />
     </>
   );
 }

@@ -121,9 +121,7 @@ export function TopStrip({ homeId }: { homeId: string }) {
             <div key={r.t} className="flex items-center gap-2">
               <MSym name={r.i} size={14} className="text-primary" />
               <span className="flex-1 truncate text-foreground">{r.t}</span>
-              {r.d && (
-                <span className="truncate text-[11px] text-muted-foreground">{r.d}</span>
-              )}
+              {r.d && <span className="truncate text-[11px] text-muted-foreground">{r.d}</span>}
             </div>
           ))}
         </div>

@@ -158,7 +158,14 @@ export type ClimateBucket = (typeof CLIMATE_BUCKETS)[number];
 export const PANEL_TYPES = ["main", "subpanel", "transfer_switch", "other"] as const;
 export type PanelType = (typeof PANEL_TYPES)[number];
 
-export const BREAKER_TYPES = ["standard", "gfci", "afci", "dual_function", "tandem", "other"] as const;
+export const BREAKER_TYPES = [
+  "standard",
+  "gfci",
+  "afci",
+  "dual_function",
+  "tandem",
+  "other",
+] as const;
 export type BreakerType = (typeof BREAKER_TYPES)[number];
 
 export const BREAKER_POLES = ["single", "double", "triple"] as const;
@@ -201,6 +208,7 @@ export const CONTROL_PLATFORMS = [
 export type ControlPlatform = (typeof CONTROL_PLATFORMS)[number];
 
 export const PROJECT_STATUSES = [
+  "reported",
   "planning",
   "in_progress",
   "on_hold",
@@ -209,10 +217,18 @@ export const PROJECT_STATUSES = [
 ] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
+export const PROJECT_TYPES = ["repair", "renovation", "other"] as const;
+export type ProjectType = (typeof PROJECT_TYPES)[number];
+
 export const PROJECT_PHASE_STATUSES = ["pending", "in_progress", "done"] as const;
 export type ProjectPhaseStatus = (typeof PROJECT_PHASE_STATUSES)[number];
 
-export const PROJECT_LINK_ENTITY_TYPES = ["task", "contractor", "document"] as const;
+export const PROJECT_LINK_ENTITY_TYPES = [
+  "task",
+  "contractor",
+  "document",
+  "inventory_item",
+] as const;
 export type ProjectLinkEntityType = (typeof PROJECT_LINK_ENTITY_TYPES)[number];
 
 // ─── Notifications ───────────────────────────────────────────────────────
