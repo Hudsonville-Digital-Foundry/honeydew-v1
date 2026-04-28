@@ -36,9 +36,7 @@ export function useInstallations(homeId: string) {
   return useQuery({
     queryKey: installationsKey(homeId),
     queryFn: () =>
-      apiClient.get<HomeCarePlanInstallation[]>(
-        `/v1/homes/${homeId}/care-plans/installations`,
-      ),
+      apiClient.get<HomeCarePlanInstallation[]>(`/v1/homes/${homeId}/care-plans/installations`),
     enabled: Boolean(homeId),
   });
 }
@@ -46,13 +44,11 @@ export function useInstallations(homeId: string) {
 export type InstallationDetail = {
   installation: HomeCarePlanInstallation;
   presetData: CarePlanPreset | null;
-  customPlan:
-    | {
-        plan: CarePlan;
-        steps: CarePlanStep[];
-        materials: CarePlanStepMaterial[];
-      }
-    | null;
+  customPlan: {
+    plan: CarePlan;
+    steps: CarePlanStep[];
+    materials: CarePlanStepMaterial[];
+  } | null;
   generatedItems: Array<{
     id: string;
     title: string;
@@ -183,10 +179,7 @@ export function useCreateCustomPlan(homeId: string) {
 export function useUpdateCustomPlan(homeId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      planId,
-      ...patch
-    }: Partial<CreateCarePlanInput> & { planId: string }) =>
+    mutationFn: ({ planId, ...patch }: Partial<CreateCarePlanInput> & { planId: string }) =>
       apiClient.patch<CarePlan>(`/v1/homes/${homeId}/care-plans/custom/${planId}`, patch),
     onSuccess: (_p, vars) => {
       qc.invalidateQueries({ queryKey: customPlansKey(homeId) });
@@ -228,10 +221,7 @@ export function useCreateStep(homeId: string, planId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateStepInput) =>
-      apiClient.post<CarePlanStep>(
-        `/v1/homes/${homeId}/care-plans/custom/${planId}/steps`,
-        input,
-      ),
+      apiClient.post<CarePlanStep>(`/v1/homes/${homeId}/care-plans/custom/${planId}/steps`, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: customPlanKey(homeId, planId) }),
     onError: (err) => toastError("Couldn't add step", err),
   });
@@ -240,10 +230,7 @@ export function useCreateStep(homeId: string, planId: string) {
 export function useUpdateStep(homeId: string, planId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      stepId,
-      ...patch
-    }: Partial<CreateStepInput> & { stepId: string }) =>
+    mutationFn: ({ stepId, ...patch }: Partial<CreateStepInput> & { stepId: string }) =>
       apiClient.patch<CarePlanStep>(
         `/v1/homes/${homeId}/care-plans/custom/${planId}/steps/${stepId}`,
         patch,

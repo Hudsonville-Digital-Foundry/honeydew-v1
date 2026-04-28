@@ -40,9 +40,7 @@ export function StepsEditor({
   return (
     <div className="flex flex-col gap-3">
       {sorted.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No steps yet. Add the first one below.
-        </p>
+        <p className="text-sm text-muted-foreground">No steps yet. Add the first one below.</p>
       ) : (
         sorted.map((step) => (
           <Card key={step.id}>

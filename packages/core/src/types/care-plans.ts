@@ -1,4 +1,5 @@
 export type { IntervalType, Season } from "../enums";
+
 import type { IntervalType, Season } from "../enums";
 
 export interface CarePlan {

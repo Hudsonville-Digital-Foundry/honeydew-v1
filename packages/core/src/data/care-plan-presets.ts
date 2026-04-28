@@ -245,8 +245,7 @@ export const CARE_PLAN_PRESETS: CarePlanPreset[] = [
   {
     slug: "pool-open-close",
     name: "Pool Open / Close",
-    description:
-      "Spring opening and fall winterization for an in-ground or above-ground pool.",
+    description: "Spring opening and fall winterization for an in-ground or above-ground pool.",
     category: "pool",
     steps: [
       {
@@ -322,8 +321,7 @@ export const CARE_PLAN_PRESETS: CarePlanPreset[] = [
   {
     slug: "sprinkler-spring-fall",
     name: "Sprinkler System Spring/Fall",
-    description:
-      "Spring startup and fall blowout for an in-ground irrigation system.",
+    description: "Spring startup and fall blowout for an in-ground irrigation system.",
     category: "lawn",
     applicableZonesMin: 3,
     applicableZonesMax: 8,

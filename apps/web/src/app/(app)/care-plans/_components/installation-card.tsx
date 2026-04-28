@@ -25,9 +25,7 @@ export function InstallationCard({ installation }: InstallationCardProps) {
       <Card className="h-full transition-colors hover:bg-accent/40">
         <CardHeader>
           <h3 className="text-base font-medium tracking-[-0.01em] text-foreground">{title}</h3>
-          {description && (
-            <p className="text-sm font-light text-muted-foreground">{description}</p>
-          )}
+          {description && <p className="text-sm font-light text-muted-foreground">{description}</p>}
         </CardHeader>
         <CardContent>
           <p className="text-[11px] font-light text-muted-foreground">Installed {installedDate}</p>

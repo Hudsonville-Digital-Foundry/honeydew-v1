@@ -12,9 +12,7 @@ export default function PresetInstallPage() {
   if (!preset) notFound();
 
   const { homeId, climateZone } = useHomeContext();
-  const homeZone = climateZone
-    ? Number.parseInt(climateZone.match(/^(\d+)/)?.[1] ?? "", 10)
-    : null;
+  const homeZone = climateZone ? Number.parseInt(climateZone.match(/^(\d+)/)?.[1] ?? "", 10) : null;
   const safeHomeZone = homeZone === null || Number.isNaN(homeZone) ? null : homeZone;
 
   const totalMinutes = preset.steps.reduce((acc, s) => acc + (s.estimatedMinutes ?? 0), 0);
@@ -64,13 +62,11 @@ export default function PresetInstallPage() {
                     Materials
                   </p>
                   <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-foreground">
-                    {step.materials.map((m, idx) => (
-                      <li key={`${step.order}-${idx}-${m.name}`}>
+                    {step.materials.map((m) => (
+                      <li key={`${m.brand ?? ""}|${m.name}|${m.quantity ?? ""}|${m.unit ?? ""}`}>
                         {m.brand ? `${m.brand} ` : ""}
                         {m.name}
-                        {m.quantity !== undefined
-                          ? ` — ${m.quantity}${m.unit ?? ""}`
-                          : ""}
+                        {m.quantity !== undefined ? ` — ${m.quantity}${m.unit ?? ""}` : ""}
                       </li>
                     ))}
                   </ul>
@@ -84,12 +80,7 @@ export default function PresetInstallPage() {
       <section className="mt-8">
         <h2 className="text-lg font-semibold">Install</h2>
         <div className="mt-3">
-          <InstallForm
-            kind="preset"
-            preset={preset}
-            homeId={homeId}
-            homeZone={safeHomeZone}
-          />
+          <InstallForm kind="preset" preset={preset} homeId={homeId} homeZone={safeHomeZone} />
         </div>
       </section>
     </div>

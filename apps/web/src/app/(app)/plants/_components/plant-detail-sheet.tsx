@@ -212,9 +212,7 @@ export function PlantDetailSheet({ plant, open, onOpenChange }: Props) {
                       <div className="text-muted-foreground text-xs">
                         {item.season ? `Season: ${item.season}` : null}
                         {item.season && item.nextDueAt ? " · " : null}
-                        {item.nextDueAt
-                          ? `Next due ${formatDate(item.nextDueAt)}`
-                          : null}
+                        {item.nextDueAt ? `Next due ${formatDate(item.nextDueAt)}` : null}
                       </div>
                     )}
                   </li>

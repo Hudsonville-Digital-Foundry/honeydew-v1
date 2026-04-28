@@ -27,9 +27,7 @@ export function PresetCard({ preset, homeZone }: PresetCardProps) {
   const min = preset.applicableZonesMin;
   const max = preset.applicableZonesMax;
   const hasZoneRange = min !== undefined || max !== undefined;
-  const zoneRangeLabel = hasZoneRange
-    ? `Zones ${min ?? "?"}–${max ?? "?"}`
-    : null;
+  const zoneRangeLabel = hasZoneRange ? `Zones ${min ?? "?"}–${max ?? "?"}` : null;
 
   return (
     <Link href={`/care-plans/browse/${preset.slug}`} className="block">

@@ -41,8 +41,7 @@ export function InstallForm(props: InstallFormProps) {
     const min = props.preset.applicableZonesMin;
     const max = props.preset.applicableZonesMax;
     const out =
-      (min !== undefined && props.homeZone < min) ||
-      (max !== undefined && props.homeZone > max);
+      (min !== undefined && props.homeZone < min) || (max !== undefined && props.homeZone > max);
     if (out && (min !== undefined || max !== undefined)) {
       zoneWarning = `This plan targets zones ${min ?? "?"}–${max ?? "?"}. Your home is zone ${props.homeZone}. You can install anyway, but expectations may differ.`;
     }
@@ -77,8 +76,7 @@ export function InstallForm(props: InstallFormProps) {
       {needsPlant && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor="install-plant" className="text-sm font-medium">
-            Apply plant-needing steps to which plant?{" "}
-            <span className="text-destructive">*</span>
+            Apply plant-needing steps to which plant? <span className="text-destructive">*</span>
           </label>
           <select
             id="install-plant"

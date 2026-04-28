@@ -51,12 +51,7 @@ export default function BrowsePresetsPage() {
       <div className="mt-4 flex flex-wrap gap-2">
         <FilterPill label="All" active={filter === null} onClick={() => setFilter(null)} />
         {CATEGORIES.map((c) => (
-          <FilterPill
-            key={c}
-            label={c}
-            active={filter === c}
-            onClick={() => setFilter(c)}
-          />
+          <FilterPill key={c} label={c} active={filter === c} onClick={() => setFilter(c)} />
         ))}
       </div>
 
