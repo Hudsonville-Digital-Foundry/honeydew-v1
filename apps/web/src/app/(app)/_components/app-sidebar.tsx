@@ -28,6 +28,7 @@ const SECONDARY_ITEMS = [
   { href: "/documents", icon: "folder", label: "Documents" },
   { href: "/contractors", icon: "handyman", label: "Contractors" },
   { href: "/plants", icon: "local_florist", label: "Plants" },
+  { href: "/care-plans", icon: "assignment", label: "Care Plans" },
 ];
 
 const ALL_ITEMS = [...PRIMARY_ITEMS, ...SECONDARY_ITEMS];
