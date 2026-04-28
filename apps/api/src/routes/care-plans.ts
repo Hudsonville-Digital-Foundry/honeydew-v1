@@ -53,6 +53,59 @@ function computeNextDueAt(
   return new Date(now.getTime() + ms);
 }
 
+async function createInstallationItems(
+  db: ReturnType<typeof getDb>,
+  args: {
+    installationId: string;
+    homeId: string;
+    userId: string;
+    defaultPlantId: string | undefined;
+    defaultContractorId: string | undefined;
+    steps: Array<{
+      title: string;
+      description?: string | null;
+      category?: string | null;
+      intervalType: "days" | "weeks" | "months" | "seasonal";
+      intervalValue: number;
+      season?: "spring" | "summer" | "fall" | "winter" | null;
+      needsPlant: boolean;
+    }>;
+  },
+) {
+  const now = new Date();
+  for (const step of args.steps) {
+    const [item] = await db
+      .insert(schema.maintenanceItems)
+      .values({
+        homeId: args.homeId,
+        title: step.title,
+        description: step.description ?? null,
+        category: step.category ?? null,
+        intervalType: step.intervalType,
+        intervalValue: step.intervalValue,
+        season: step.season ?? null,
+        nextDueAt: computeNextDueAt(
+          step.intervalType,
+          step.intervalValue,
+          step.season ?? null,
+          now,
+        ),
+        assignedTo: args.userId,
+        contractorId: args.defaultContractorId ?? null,
+        installationId: args.installationId,
+      })
+      .returning();
+    if (!item) continue;
+    if (step.needsPlant && args.defaultPlantId) {
+      await db.insert(schema.maintenanceItemPlants).values({
+        itemId: item.id,
+        plantId: args.defaultPlantId,
+        homeId: args.homeId,
+      });
+    }
+  }
+}
+
 // ─── Schemas ───────────────────────────────────────────────────────────────
 
 const InstallationSchema = z
@@ -712,6 +765,7 @@ router.openapi(
     },
     responses: {
       204: { description: "Reordered" },
+      400: { description: "orderedIds doesn't match plan's steps" },
       401: { description: "Unauthorized" },
       403: { description: "Forbidden" },
       404: { description: "Not found" },
@@ -723,6 +777,19 @@ router.openapi(
     await ensurePlan(c, homeId, planId);
     const { orderedIds } = c.req.valid("json");
     const db = getDb(c.env.DB);
+    const existing = await db
+      .select({ id: schema.carePlanSteps.id })
+      .from(schema.carePlanSteps)
+      .where(eq(schema.carePlanSteps.planId, planId));
+    const existingIds = new Set(existing.map((s) => s.id));
+    const orderedSet = new Set(orderedIds);
+    if (
+      orderedIds.length !== existingIds.size ||
+      orderedSet.size !== orderedIds.length ||
+      [...existingIds].some((id) => !orderedSet.has(id))
+    ) {
+      return c.json({ error: "orderedIds must contain all step IDs for this plan" }, 400);
+    }
     for (let i = 0; i < orderedIds.length; i++) {
       const id = orderedIds[i];
       if (!id) continue;
@@ -894,32 +961,14 @@ router.openapi(
       .returning();
     if (!installation) throw new Error("install failed");
 
-    for (const step of preset.steps) {
-      const [item] = await db
-        .insert(schema.maintenanceItems)
-        .values({
-          homeId,
-          title: step.title,
-          description: step.description,
-          category: step.category ?? null,
-          intervalType: step.intervalType,
-          intervalValue: step.intervalValue,
-          season: step.season ?? null,
-          nextDueAt: computeNextDueAt(step.intervalType, step.intervalValue, step.season ?? null),
-          assignedTo: userId,
-          contractorId: body.defaultContractorId ?? null,
-          installationId: installation.id,
-        })
-        .returning();
-      if (!item) continue;
-      if (step.needsPlant && body.defaultPlantId) {
-        await db.insert(schema.maintenanceItemPlants).values({
-          itemId: item.id,
-          plantId: body.defaultPlantId,
-          homeId,
-        });
-      }
-    }
+    await createInstallationItems(db, {
+      installationId: installation.id,
+      homeId,
+      userId,
+      defaultPlantId: body.defaultPlantId,
+      defaultContractorId: body.defaultContractorId,
+      steps: preset.steps,
+    });
 
     return c.json(ser(installation), 201);
   },
@@ -960,6 +1009,13 @@ router.openapi(
       .where(eq(schema.carePlanSteps.planId, plan.id))
       .orderBy(schema.carePlanSteps.order);
 
+    if (steps.length === 0) {
+      return c.json(
+        { error: "This plan has no steps. Add at least one step before installing." },
+        400,
+      );
+    }
+
     const needsPlantSomewhere = steps.some((s) => s.needsPlant);
     if (needsPlantSomewhere && !body.defaultPlantId) {
       return c.json(
@@ -982,32 +1038,14 @@ router.openapi(
       .returning();
     if (!installation) throw new Error("install failed");
 
-    for (const step of steps) {
-      const [item] = await db
-        .insert(schema.maintenanceItems)
-        .values({
-          homeId,
-          title: step.title,
-          description: step.description,
-          category: step.category ?? null,
-          intervalType: step.intervalType,
-          intervalValue: step.intervalValue,
-          season: step.season ?? null,
-          nextDueAt: computeNextDueAt(step.intervalType, step.intervalValue, step.season ?? null),
-          assignedTo: userId,
-          contractorId: body.defaultContractorId ?? null,
-          installationId: installation.id,
-        })
-        .returning();
-      if (!item) continue;
-      if (step.needsPlant && body.defaultPlantId) {
-        await db.insert(schema.maintenanceItemPlants).values({
-          itemId: item.id,
-          plantId: body.defaultPlantId,
-          homeId,
-        });
-      }
-    }
+    await createInstallationItems(db, {
+      installationId: installation.id,
+      homeId,
+      userId,
+      defaultPlantId: body.defaultPlantId,
+      defaultContractorId: body.defaultContractorId,
+      steps,
+    });
 
     return c.json(ser(installation), 201);
   },
