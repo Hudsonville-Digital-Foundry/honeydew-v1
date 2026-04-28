@@ -10,20 +10,6 @@ const router = new OpenAPIHono<AppEnv>();
 router.use("/v1/homes/:homeId/plants", homeMiddleware);
 router.use("/v1/homes/:homeId/plants/*", homeMiddleware);
 
-const CareTypeEnum = z.enum([
-  "water",
-  "fertilize",
-  "prune",
-  "repot",
-  "mow",
-  "aerate",
-  "weed",
-  "harvest",
-  "inspect",
-  "other",
-]);
-const IntervalTypeEnum = z.enum(["days", "weeks", "months", "seasonal"]);
-const SeasonEnum = z.enum(["spring", "summer", "fall", "winter"]);
 const UnitEnum = z.enum(["lbs", "oz", "kg", "g", "count", "bunches", "other"]);
 
 const PlantSchema = z
@@ -86,63 +72,6 @@ const CreatePlantSchema = z.object({
     .transform((v) => v ?? undefined),
 });
 const UpdatePlantSchema = CreatePlantSchema.partial();
-
-const CareScheduleSchema = z
-  .object({
-    id: z.string(),
-    plantId: z.string(),
-    careType: CareTypeEnum,
-    intervalType: IntervalTypeEnum,
-    intervalValue: z.number().int(),
-    season: SeasonEnum.nullable(),
-    assignedTo: z.string().nullable(),
-    lastCompletedAt: z.string().nullable(),
-    nextDueAt: z.string().nullable(),
-    createdAt: z.string(),
-  })
-  .openapi("PlantCareSchedule");
-
-const CreateScheduleSchema = z.object({
-  careType: CareTypeEnum,
-  intervalType: IntervalTypeEnum,
-  intervalValue: z.number().int().positive(),
-  season: SeasonEnum.nullish().transform((v) => v ?? undefined),
-  assignedTo: z
-    .string()
-    .nullish()
-    .transform((v) => v ?? undefined),
-  nextDueAt: z.coerce
-    .date()
-    .nullish()
-    .transform((v) => v ?? undefined),
-});
-const UpdateScheduleSchema = CreateScheduleSchema.partial().extend({
-  lastCompletedAt: z.coerce
-    .date()
-    .nullish()
-    .transform((v) => v ?? undefined),
-});
-
-const CompletionSchema = z
-  .object({
-    id: z.string(),
-    scheduleId: z.string(),
-    completedById: z.string(),
-    completedAt: z.string(),
-    notes: z.string().nullable(),
-  })
-  .openapi("PlantCareCompletion");
-const CreateCompletionSchema = z.object({
-  completedAt: z.coerce
-    .date()
-    .nullish()
-    .transform((v) => v ?? undefined),
-  notes: z
-    .string()
-    .max(5000)
-    .nullish()
-    .transform((v) => v ?? undefined),
-});
 
 const HarvestSchema = z
   .object({
@@ -207,7 +136,6 @@ const CreatePlantTaskSchema = z.object({
 
 const HomeIdParams = z.object({ homeId: z.string() });
 const HomeIdWithIdParams = z.object({ homeId: z.string(), id: z.string() });
-const ScheduleParams = z.object({ homeId: z.string(), id: z.string(), sid: z.string() });
 const HarvestParams = z.object({ homeId: z.string(), id: z.string(), hid: z.string() });
 const PlantTaskParams = z.object({ homeId: z.string(), id: z.string(), linkId: z.string() });
 
@@ -403,7 +331,7 @@ router.openapi(
   },
 );
 
-// ─── Care schedules ────────────────────────────────────────────────────────
+// ─── Helpers ───────────────────────────────────────────────────────────────
 
 async function ensurePlant(c: { env: AppEnv["Bindings"] }, homeId: string, plantId: string) {
   const db = getDb(c.env.DB);
@@ -414,182 +342,6 @@ async function ensurePlant(c: { env: AppEnv["Bindings"] }, homeId: string, plant
     .limit(1);
   if (!plant) throw notFound("Plant");
 }
-
-router.openapi(
-  createRoute({
-    method: "get",
-    path: "/v1/homes/{homeId}/plants/{id}/care-schedules",
-    tags: ["Plants"],
-    security: [{ bearerAuth: [] }],
-    request: { params: HomeIdWithIdParams },
-    responses: {
-      200: {
-        content: { "application/json": { schema: z.array(CareScheduleSchema) } },
-        description: "OK",
-      },
-      401: { description: "Unauthorized" },
-      403: { description: "Forbidden" },
-      404: { description: "Plant not found" },
-    },
-  }),
-  async (c) => {
-    const { homeId, id } = c.req.valid("param");
-    await ensurePlant(c, homeId, id);
-    const db = getDb(c.env.DB);
-    const rows = await db
-      .select()
-      .from(schema.plantCareSchedules)
-      .where(eq(schema.plantCareSchedules.plantId, id));
-    return c.json(serMany(rows));
-  },
-);
-
-router.openapi(
-  createRoute({
-    method: "post",
-    path: "/v1/homes/{homeId}/plants/{id}/care-schedules",
-    tags: ["Plants"],
-    security: [{ bearerAuth: [] }],
-    request: {
-      params: HomeIdWithIdParams,
-      body: { content: { "application/json": { schema: CreateScheduleSchema } } },
-    },
-    responses: {
-      201: {
-        content: { "application/json": { schema: CareScheduleSchema } },
-        description: "Created",
-      },
-      401: { description: "Unauthorized" },
-      403: { description: "Forbidden" },
-      404: { description: "Plant not found" },
-      422: { description: "Validation error" },
-    },
-  }),
-  async (c) => {
-    const { homeId, id } = c.req.valid("param");
-    await ensurePlant(c, homeId, id);
-    const data = c.req.valid("json");
-    const db = getDb(c.env.DB);
-    const [row] = await db
-      .insert(schema.plantCareSchedules)
-      .values({ ...data, plantId: id })
-      .returning();
-    if (!row) throw new Error("insert failed");
-    return c.json(ser(row), 201);
-  },
-);
-
-router.openapi(
-  createRoute({
-    method: "patch",
-    path: "/v1/homes/{homeId}/plants/{id}/care-schedules/{sid}",
-    tags: ["Plants"],
-    security: [{ bearerAuth: [] }],
-    request: {
-      params: ScheduleParams,
-      body: { content: { "application/json": { schema: UpdateScheduleSchema } } },
-    },
-    responses: {
-      200: { content: { "application/json": { schema: CareScheduleSchema } }, description: "OK" },
-      401: { description: "Unauthorized" },
-      403: { description: "Forbidden" },
-      404: { description: "Not found" },
-      422: { description: "Validation error" },
-    },
-  }),
-  async (c) => {
-    const { homeId, id, sid } = c.req.valid("param");
-    await ensurePlant(c, homeId, id);
-    const data = c.req.valid("json");
-    const db = getDb(c.env.DB);
-    const [row] = await db
-      .update(schema.plantCareSchedules)
-      .set(data)
-      .where(and(eq(schema.plantCareSchedules.id, sid), eq(schema.plantCareSchedules.plantId, id)))
-      .returning();
-    if (!row) throw notFound("Care schedule");
-    return c.json(ser(row));
-  },
-);
-
-router.openapi(
-  createRoute({
-    method: "delete",
-    path: "/v1/homes/{homeId}/plants/{id}/care-schedules/{sid}",
-    tags: ["Plants"],
-    security: [{ bearerAuth: [] }],
-    request: { params: ScheduleParams },
-    responses: {
-      204: { description: "Deleted" },
-      401: { description: "Unauthorized" },
-      403: { description: "Forbidden" },
-      404: { description: "Not found" },
-    },
-  }),
-  async (c) => {
-    const { homeId, id, sid } = c.req.valid("param");
-    await ensurePlant(c, homeId, id);
-    const db = getDb(c.env.DB);
-    const [row] = await db
-      .delete(schema.plantCareSchedules)
-      .where(and(eq(schema.plantCareSchedules.id, sid), eq(schema.plantCareSchedules.plantId, id)))
-      .returning();
-    if (!row) throw notFound("Care schedule");
-    return c.body(null, 204);
-  },
-);
-
-// ─── Care completions (sub-sub-resource) ───────────────────────────────────
-
-router.openapi(
-  createRoute({
-    method: "post",
-    path: "/v1/homes/{homeId}/plants/{id}/care-schedules/{sid}/completions",
-    tags: ["Plants"],
-    security: [{ bearerAuth: [] }],
-    request: {
-      params: ScheduleParams,
-      body: { content: { "application/json": { schema: CreateCompletionSchema } } },
-    },
-    responses: {
-      201: {
-        content: { "application/json": { schema: CompletionSchema } },
-        description: "Created",
-      },
-      401: { description: "Unauthorized" },
-      403: { description: "Forbidden" },
-      404: { description: "Not found" },
-      422: { description: "Validation error" },
-    },
-  }),
-  async (c) => {
-    const { homeId, id, sid } = c.req.valid("param");
-    await ensurePlant(c, homeId, id);
-    const data = c.req.valid("json");
-    const userId = c.get("userId");
-    const db = getDb(c.env.DB);
-
-    const [schedule] = await db
-      .select()
-      .from(schema.plantCareSchedules)
-      .where(and(eq(schema.plantCareSchedules.id, sid), eq(schema.plantCareSchedules.plantId, id)))
-      .limit(1);
-    if (!schedule) throw notFound("Care schedule");
-
-    const [row] = await db
-      .insert(schema.plantCareCompletions)
-      .values({ ...data, scheduleId: sid, completedById: userId })
-      .returning();
-    if (!row) throw new Error("insert failed");
-
-    await db
-      .update(schema.plantCareSchedules)
-      .set({ lastCompletedAt: row.completedAt })
-      .where(eq(schema.plantCareSchedules.id, sid));
-
-    return c.json(ser(row), 201);
-  },
-);
 
 // ─── Harvests ──────────────────────────────────────────────────────────────
 

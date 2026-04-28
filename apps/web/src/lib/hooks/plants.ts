@@ -1,14 +1,12 @@
 "use client";
 
-import type { Harvest, Plant, PlantCareSchedule, PlantTask, Task } from "@honeydew/core";
+import type { Harvest, Plant, PlantTask, Task } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 import { toastError, toastSuccess } from "@/lib/toasts";
 
 export const plantsKey = (homeId: string) => ["plants", homeId] as const;
 export const plantKey = (homeId: string, id: string) => ["plants", homeId, id] as const;
-export const plantSchedulesKey = (homeId: string, plantId: string) =>
-  ["plants", homeId, plantId, "care-schedules"] as const;
 export const plantHarvestsKey = (homeId: string, plantId: string) =>
   ["plants", homeId, plantId, "harvests"] as const;
 export const plantTasksKey = (homeId: string, plantId: string) =>
@@ -99,81 +97,6 @@ export function useDeletePlant(homeId: string) {
       toastSuccess("Plant removed");
     },
     onError: (err) => toastError("Couldn't delete plant", err),
-  });
-}
-
-export function usePlantCareSchedules(homeId: string, plantId: string) {
-  return useQuery({
-    queryKey: plantSchedulesKey(homeId, plantId),
-    queryFn: () =>
-      apiClient.get<PlantCareSchedule[]>(`/v1/homes/${homeId}/plants/${plantId}/care-schedules`),
-    enabled: Boolean(homeId) && Boolean(plantId),
-  });
-}
-
-export type CreateScheduleInput = {
-  plantId: string;
-  careType:
-    | "water"
-    | "fertilize"
-    | "prune"
-    | "repot"
-    | "mow"
-    | "aerate"
-    | "weed"
-    | "harvest"
-    | "inspect"
-    | "other";
-  intervalType: "days" | "weeks" | "months" | "seasonal";
-  intervalValue: number;
-  season?: "spring" | "summer" | "fall" | "winter";
-  assignedTo?: string;
-  nextDueAt?: Date | string;
-};
-
-export function useCreatePlantCareSchedule(homeId: string) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ plantId, ...body }: CreateScheduleInput) =>
-      apiClient.post<PlantCareSchedule>(
-        `/v1/homes/${homeId}/plants/${plantId}/care-schedules`,
-        body,
-      ),
-    onSuccess: (_s, vars) =>
-      qc.invalidateQueries({ queryKey: plantSchedulesKey(homeId, vars.plantId) }),
-  });
-}
-
-export function useDeletePlantCareSchedule(homeId: string) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ plantId, scheduleId }: { plantId: string; scheduleId: string }) =>
-      apiClient.delete(`/v1/homes/${homeId}/plants/${plantId}/care-schedules/${scheduleId}`),
-    onSuccess: (_v, vars) =>
-      qc.invalidateQueries({ queryKey: plantSchedulesKey(homeId, vars.plantId) }),
-  });
-}
-
-export function useLogPlantCareCompletion(homeId: string) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      plantId,
-      scheduleId,
-      completedAt,
-      notes,
-    }: {
-      plantId: string;
-      scheduleId: string;
-      completedAt?: Date | string;
-      notes?: string;
-    }) =>
-      apiClient.post(
-        `/v1/homes/${homeId}/plants/${plantId}/care-schedules/${scheduleId}/completions`,
-        { completedAt, notes },
-      ),
-    onSuccess: (_, vars) =>
-      qc.invalidateQueries({ queryKey: plantSchedulesKey(homeId, vars.plantId) }),
   });
 }
 
