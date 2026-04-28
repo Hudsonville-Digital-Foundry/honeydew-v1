@@ -19,8 +19,11 @@ type MeContext = {
  * `requireAuth` cannot set this cookie itself: in Next.js 16 cookie writes are
  * only allowed in Server Actions and Route Handlers, not during Server
  * Component render.
+ *
+ * Lives in `middleware.ts` (edge runtime) rather than `proxy.ts` (Node.js
+ * runtime) because OpenNext Cloudflare only supports edge-runtime middleware.
  */
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   if (request.cookies.has(HOME_COOKIE)) return NextResponse.next();
 
   const cookieHeader = request.headers.get("cookie");
