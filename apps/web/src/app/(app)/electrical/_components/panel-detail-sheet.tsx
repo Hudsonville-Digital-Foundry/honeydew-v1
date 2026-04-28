@@ -8,7 +8,7 @@ import type {
   PanelType,
 } from "@honeydew/core";
 import { BREAKER_POLES, BREAKER_TYPES, PANEL_TYPES } from "@honeydew/core";
-import { Button, cn, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
+import { Button, ConfirmDialog, cn, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { EditableField } from "@/components/editable-field";
@@ -75,6 +75,7 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
 
   const [editingCircuitId, setEditingCircuitId] = useState<string | null>(null);
   const [circuitView, setCircuitView] = useState<"list" | "layout">("list");
+  const [pending, setPending] = useState<{ title: string; description?: string; onConfirm: () => Promise<void> } | null>(null);
 
   // Add-circuit form state
   const [addLabel, setAddLabel] = useState("");
@@ -117,12 +118,15 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
     setAddNotes("");
   }
 
-  async function handleDeletePanel() {
-    if (!window.confirm(`Delete panel "${panel.name}"? This also deletes all its circuits.`)) {
-      return;
-    }
-    await deletePanel.mutateAsync(panel.id);
-    onClose();
+  function handleDeletePanel() {
+    setPending({
+      title: "Delete panel?",
+      description: `"${panel.name}" and all its circuits will be removed.`,
+      onConfirm: async () => {
+        await deletePanel.mutateAsync(panel.id);
+        onClose();
+      },
+    });
   }
 
   function handlePanelPatch(patch: Partial<ElectricalPanel>) {
@@ -130,6 +134,7 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
   }
 
   return (
+    <>
     <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="w-full sm:max-w-2xl">
         <SheetHeader>
@@ -308,9 +313,14 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
                       });
                       setEditingCircuitId(null);
                     }}
-                    onDelete={async () => {
-                      if (!window.confirm(`Delete circuit "${c.label}"?`)) return;
-                      await deleteCircuit.mutateAsync({ panelId: panel.id, id: c.id });
+                    onDelete={() => {
+                      setPending({
+                        title: "Delete circuit?",
+                        description: `"${c.label}" will be removed from the panel.`,
+                        onConfirm: async () => {
+                          await deleteCircuit.mutateAsync({ panelId: panel.id, id: c.id });
+                        },
+                      });
                     }}
                   />
                 ))}
@@ -410,6 +420,14 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
         </div>
       </SheetContent>
     </Sheet>
+    <ConfirmDialog
+      open={!!pending}
+      onOpenChange={(open) => !open && setPending(null)}
+      title={pending?.title ?? ""}
+      description={pending?.description}
+      onConfirm={async () => { await pending?.onConfirm(); }}
+    />
+    </>
   );
 }
 

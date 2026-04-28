@@ -2,7 +2,7 @@
 
 import type { CableType, LvCabinet, LvRun, Room } from "@honeydew/core";
 import { CABLE_TYPES } from "@honeydew/core";
-import { Button, cn, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
+import { Button, ConfirmDialog, cn, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { EditableField } from "@/components/editable-field";
@@ -54,6 +54,7 @@ export function CabinetDetailSheet({ cabinet, onClose, homeId }: Props) {
   const deleteRun = useDeleteRun(homeId);
 
   const [editingRunId, setEditingRunId] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ title: string; description?: string; onConfirm: () => Promise<void> } | null>(null);
 
   // Add-run form state
   const [addLabel, setAddLabel] = useState("");
@@ -86,12 +87,15 @@ export function CabinetDetailSheet({ cabinet, onClose, homeId }: Props) {
     setAddNotes("");
   }
 
-  async function handleDeleteCabinet() {
-    if (!window.confirm(`Delete cabinet "${cabinet.name}"? This also deletes all its runs.`)) {
-      return;
-    }
-    await deleteCabinet.mutateAsync(cabinet.id);
-    onClose();
+  function handleDeleteCabinet() {
+    setPending({
+      title: "Delete cabinet?",
+      description: `"${cabinet.name}" and all its runs will be removed.`,
+      onConfirm: async () => {
+        await deleteCabinet.mutateAsync(cabinet.id);
+        onClose();
+      },
+    });
   }
 
   function handleCabinetPatch(patch: Partial<LvCabinet>) {
@@ -99,6 +103,7 @@ export function CabinetDetailSheet({ cabinet, onClose, homeId }: Props) {
   }
 
   return (
+    <>
     <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="w-full sm:max-w-2xl">
         <SheetHeader>
@@ -172,9 +177,14 @@ export function CabinetDetailSheet({ cabinet, onClose, homeId }: Props) {
                       });
                       setEditingRunId(null);
                     }}
-                    onDelete={async () => {
-                      if (!window.confirm(`Delete run "${r.label}"?`)) return;
-                      await deleteRun.mutateAsync({ cabinetId: cabinet.id, id: r.id });
+                    onDelete={() => {
+                      setPending({
+                        title: "Delete run?",
+                        description: `"${r.label}" will be removed from the cabinet.`,
+                        onConfirm: async () => {
+                          await deleteRun.mutateAsync({ cabinetId: cabinet.id, id: r.id });
+                        },
+                      });
                     }}
                   />
                 ))}
@@ -270,6 +280,14 @@ export function CabinetDetailSheet({ cabinet, onClose, homeId }: Props) {
         </div>
       </SheetContent>
     </Sheet>
+    <ConfirmDialog
+      open={!!pending}
+      onOpenChange={(open) => !open && setPending(null)}
+      title={pending?.title ?? ""}
+      description={pending?.description}
+      onConfirm={async () => { await pending?.onConfirm(); }}
+    />
+    </>
   );
 }
 

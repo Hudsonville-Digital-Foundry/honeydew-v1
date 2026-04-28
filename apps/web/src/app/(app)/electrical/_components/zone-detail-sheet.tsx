@@ -2,7 +2,7 @@
 
 import type { AvSpeaker, AvZone, Room, SpeakerMountType } from "@honeydew/core";
 import { SPEAKER_MOUNT_TYPES } from "@honeydew/core";
-import { Button, cn, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
+import { Button, ConfirmDialog, cn, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { EditableField } from "@/components/editable-field";
@@ -50,6 +50,7 @@ export function ZoneDetailSheet({ zone, onClose, homeId }: Props) {
   const deleteSpeaker = useDeleteSpeaker(homeId);
 
   const [editingSpeakerId, setEditingSpeakerId] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ title: string; description?: string; onConfirm: () => Promise<void> } | null>(null);
 
   // Add-speaker form state
   const [addLabel, setAddLabel] = useState("");
@@ -85,12 +86,15 @@ export function ZoneDetailSheet({ zone, onClose, homeId }: Props) {
     setAddNotes("");
   }
 
-  async function handleDeleteZone() {
-    if (!window.confirm(`Delete zone "${zone.name}"? This also deletes all its speakers.`)) {
-      return;
-    }
-    await deleteZone.mutateAsync(zone.id);
-    onClose();
+  function handleDeleteZone() {
+    setPending({
+      title: "Delete zone?",
+      description: `"${zone.name}" and all its speakers will be removed.`,
+      onConfirm: async () => {
+        await deleteZone.mutateAsync(zone.id);
+        onClose();
+      },
+    });
   }
 
   function handleZonePatch(patch: Partial<AvZone>) {
@@ -98,6 +102,7 @@ export function ZoneDetailSheet({ zone, onClose, homeId }: Props) {
   }
 
   return (
+    <>
     <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="w-full sm:max-w-2xl">
         <SheetHeader>
@@ -162,9 +167,14 @@ export function ZoneDetailSheet({ zone, onClose, homeId }: Props) {
                       });
                       setEditingSpeakerId(null);
                     }}
-                    onDelete={async () => {
-                      if (!window.confirm(`Delete speaker "${s.label}"?`)) return;
-                      await deleteSpeaker.mutateAsync({ zoneId: zone.id, id: s.id });
+                    onDelete={() => {
+                      setPending({
+                        title: "Delete speaker?",
+                        description: `"${s.label}" will be removed from the zone.`,
+                        onConfirm: async () => {
+                          await deleteSpeaker.mutateAsync({ zoneId: zone.id, id: s.id });
+                        },
+                      });
                     }}
                   />
                 ))}
@@ -266,6 +276,14 @@ export function ZoneDetailSheet({ zone, onClose, homeId }: Props) {
         </div>
       </SheetContent>
     </Sheet>
+    <ConfirmDialog
+      open={!!pending}
+      onOpenChange={(open) => !open && setPending(null)}
+      title={pending?.title ?? ""}
+      description={pending?.description}
+      onConfirm={async () => { await pending?.onConfirm(); }}
+    />
+    </>
   );
 }
 

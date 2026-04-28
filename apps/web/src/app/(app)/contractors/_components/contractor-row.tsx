@@ -1,7 +1,7 @@
 "use client";
 
 import type { Contractor } from "@honeydew/core";
-import { cn } from "@honeydew/ui";
+import { ConfirmDialog, cn } from "@honeydew/ui";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useDeleteContractor } from "@/lib/hooks";
@@ -17,11 +17,9 @@ export function ContractorRow({ contractor, onClick, onDeleted }: Props) {
   const { homeId } = useDb();
   const deleteContractor = useDeleteContractor(homeId);
   const [deleting, setDeleting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
-  async function handleDelete(e: React.MouseEvent) {
-    e.stopPropagation();
-    if (deleting) return;
-    if (!confirm(`Remove "${contractor.name}"?`)) return;
+  async function handleDelete() {
     setDeleting(true);
     try {
       await deleteContractor.mutateAsync(contractor.id);
@@ -60,7 +58,7 @@ export function ContractorRow({ contractor, onClick, onDeleted }: Props) {
         {lastService && <span className="text-muted-foreground text-xs">{lastService}</span>}
         <button
           type="button"
-          onClick={handleDelete}
+          onClick={(e) => { e.stopPropagation(); if (!deleting) setConfirmOpen(true); }}
           disabled={deleting}
           className="text-muted-foreground hover:text-destructive rounded p-1 opacity-100 transition-[opacity,color] md:opacity-0 md:group-hover:opacity-100"
           aria-label="Delete contractor"
@@ -68,6 +66,14 @@ export function ContractorRow({ contractor, onClick, onDeleted }: Props) {
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
+    <ConfirmDialog
+      open={confirmOpen}
+      onOpenChange={setConfirmOpen}
+      title="Remove contractor?"
+      description={`"${contractor.name}" will be removed from your records.`}
+      confirmLabel="Remove"
+      onConfirm={handleDelete}
+    />
     </div>
   );
 }

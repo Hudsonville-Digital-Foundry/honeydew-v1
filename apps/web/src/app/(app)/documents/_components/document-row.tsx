@@ -1,7 +1,7 @@
 "use client";
 
 import type { Document } from "@honeydew/core";
-import { cn } from "@honeydew/ui";
+import { ConfirmDialog, cn } from "@honeydew/ui";
 import { ExternalLink, File, FileImage, FileText, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { buildDocumentFileUrl, useDeleteDocument } from "@/lib/hooks";
@@ -27,12 +27,10 @@ type Props = {
 export function DocumentRow({ doc, onClick }: Props) {
   const { homeId } = useDb();
   const [deleting, setDeleting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const deleteDoc = useDeleteDocument(homeId);
 
-  async function handleDelete(e: React.MouseEvent) {
-    e.stopPropagation();
-    if (deleting) return;
-    if (!confirm(`Delete "${doc.name}"?`)) return;
+  async function handleDelete() {
     setDeleting(true);
     try {
       await deleteDoc.mutateAsync(doc.id);
@@ -90,7 +88,7 @@ export function DocumentRow({ doc, onClick }: Props) {
         </a>
         <button
           type="button"
-          onClick={handleDelete}
+          onClick={(e) => { e.stopPropagation(); if (!deleting) setConfirmOpen(true); }}
           disabled={deleting}
           className="text-muted-foreground hover:text-destructive rounded p-1 transition-colors"
           title="Delete"
@@ -98,6 +96,13 @@ export function DocumentRow({ doc, onClick }: Props) {
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
+    <ConfirmDialog
+      open={confirmOpen}
+      onOpenChange={setConfirmOpen}
+      title="Delete document?"
+      description={`"${doc.name}" will be permanently deleted.`}
+      onConfirm={handleDelete}
+    />
     </div>
   );
 }

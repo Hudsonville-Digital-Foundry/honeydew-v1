@@ -1,7 +1,7 @@
 "use client";
 
 import type { ProjectExpense } from "@honeydew/core";
-import { Button, Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@honeydew/ui";
+import { Button, ConfirmDialog, Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { useEffect, useState } from "react";
 import {
   useContractors,
@@ -35,6 +35,7 @@ export function ExpenseSheet({
   const { data: contractors = [] } = useContractors(homeId);
   const { data: documents = [] } = useDocuments(homeId);
 
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [occurredAt, setOccurredAt] = useState("");
   const [description, setDescription] = useState("");
@@ -81,7 +82,6 @@ export function ExpenseSheet({
 
   async function onDelete() {
     if (!expense) return;
-    if (!confirm("Delete this expense?")) return;
     await deleteMut.mutateAsync(expense.id);
     onOpenChange(false);
   }
@@ -89,6 +89,7 @@ export function ExpenseSheet({
   const isPending = createMut.isPending || updateMut.isPending;
 
   return (
+    <>
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent>
         <SheetHeader>
@@ -193,7 +194,7 @@ export function ExpenseSheet({
                 type="button"
                 variant="whisper"
                 size="pill"
-                onClick={onDelete}
+                onClick={() => setConfirmOpen(true)}
                 className="text-destructive"
               >
                 Delete
@@ -218,5 +219,13 @@ export function ExpenseSheet({
         </form>
       </SheetContent>
     </Sheet>
+    <ConfirmDialog
+      open={confirmOpen}
+      onOpenChange={setConfirmOpen}
+      title="Delete expense?"
+      description="This can't be undone."
+      onConfirm={onDelete}
+    />
+    </>
   );
 }

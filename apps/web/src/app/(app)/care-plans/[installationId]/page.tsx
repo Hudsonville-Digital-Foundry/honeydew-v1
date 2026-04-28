@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, CardContent, CardHeader, PageHeader } from "@honeydew/ui";
+import { Button, Card, CardContent, CardHeader, ConfirmDialog, PageHeader } from "@honeydew/ui";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useInstallation, useUninstall } from "@/lib/hooks/care-plans";
@@ -13,6 +13,7 @@ export default function InstallationDetailPage() {
   const { data, isLoading } = useInstallation(homeId, installationId);
   const uninstall = useUninstall(homeId);
   const [tab, setTab] = useState<"steps" | "history">("steps");
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   if (isLoading) {
     return <p className="text-sm text-muted-foreground">Loading…</p>;
@@ -26,7 +27,6 @@ export default function InstallationDetailPage() {
   const description = data.presetData?.description ?? data.customPlan?.plan.description ?? "";
 
   const onUninstall = async () => {
-    if (!confirm("Uninstall this plan and remove all generated maintenance items?")) return;
     await uninstall.mutateAsync(installationId);
     router.push("/care-plans");
   };
@@ -37,7 +37,7 @@ export default function InstallationDetailPage() {
         title={title}
         description={description || undefined}
         actions={
-          <Button variant="destructive" onClick={onUninstall} disabled={uninstall.isPending}>
+          <Button variant="destructive" onClick={() => setConfirmOpen(true)} disabled={uninstall.isPending}>
             Uninstall
           </Button>
         }
@@ -105,6 +105,14 @@ export default function InstallationDetailPage() {
           </p>
         </div>
       )}
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Uninstall plan?"
+        description="All generated maintenance items will be removed."
+        confirmLabel="Uninstall"
+        onConfirm={onUninstall}
+      />
     </div>
   );
 }

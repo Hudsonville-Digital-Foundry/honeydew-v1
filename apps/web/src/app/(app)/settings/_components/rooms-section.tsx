@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@honeydew/ui";
+import { Button, ConfirmDialog } from "@honeydew/ui";
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useCreateRoom, useDeleteRoom, useInventoryItems, usePlants, useRooms } from "@/lib/hooks";
@@ -17,6 +17,7 @@ export function RoomsSection() {
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState("");
   const [floor, setFloor] = useState("");
+  const [pendingRoom, setPendingRoom] = useState<{ id: string; linkedCount: number } | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -46,13 +47,10 @@ export function RoomsSection() {
     const total = linkedInventory.length + linkedPlants.length;
 
     if (total > 0) {
-      const confirmed = confirm(
-        `This room has ${total} item${total === 1 ? "" : "s"} — they'll become ungrouped. Remove?`,
-      );
-      if (!confirmed) return;
+      setPendingRoom({ id: roomId, linkedCount: total });
+    } else {
+      deleteRoom.mutate(roomId);
     }
-
-    deleteRoom.mutate(roomId);
   }
 
   return (
@@ -156,6 +154,14 @@ export function RoomsSection() {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={!!pendingRoom}
+        onOpenChange={(open) => !open && setPendingRoom(null)}
+        title="Remove room?"
+        description={pendingRoom ? `${pendingRoom.linkedCount} item${pendingRoom.linkedCount === 1 ? "" : "s"} will become ungrouped.` : undefined}
+        confirmLabel="Remove"
+        onConfirm={async () => { if (pendingRoom) deleteRoom.mutate(pendingRoom.id); }}
+      />
     </section>
   );
 }

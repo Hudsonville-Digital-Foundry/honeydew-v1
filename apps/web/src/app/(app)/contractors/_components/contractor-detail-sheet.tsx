@@ -1,8 +1,9 @@
 "use client";
 
 import type { Contractor } from "@honeydew/core";
-import { Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
+import { ConfirmDialog, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { Trash2, X } from "lucide-react";
+import { useState } from "react";
 import { EditableField } from "@/components/editable-field";
 import {
   buildDocumentFileUrl,
@@ -75,8 +76,9 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
     });
   }
 
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
   async function handleDelete() {
-    if (!confirm(`Remove "${contractor.name}"?`)) return;
     await deleteContractor.mutateAsync(contractor.id);
     onDeleted();
     onOpenChange(false);
@@ -87,6 +89,7 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
     : null;
 
   return (
+    <>
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent>
         <SheetHeader>
@@ -284,7 +287,7 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
           {/* Delete */}
           <button
             type="button"
-            onClick={handleDelete}
+            onClick={() => setConfirmOpen(true)}
             className="text-destructive hover:text-destructive/80 flex items-center gap-1.5 text-sm transition-colors"
           >
             <Trash2 className="h-4 w-4" />
@@ -293,5 +296,14 @@ export function ContractorDetailSheet({ contractor, open, onOpenChange, onDelete
         </div>
       </SheetContent>
     </Sheet>
+    <ConfirmDialog
+      open={confirmOpen}
+      onOpenChange={setConfirmOpen}
+      title="Remove contractor?"
+      description={`"${contractor.name}" will be removed from your records.`}
+      confirmLabel="Remove"
+      onConfirm={handleDelete}
+    />
+    </>
   );
 }

@@ -2,7 +2,7 @@
 
 import type { Document } from "@honeydew/core";
 import { DOCUMENT_CATEGORIES } from "@honeydew/core";
-import { Button, cn, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
+import { Button, ConfirmDialog, cn, Separator, Sheet, SheetContent, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { ExternalLink, File, FileImage, FileText, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { EditableField } from "@/components/editable-field";
@@ -77,9 +77,9 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
     })
     .filter((n): n is { id: string; name: string } => Boolean(n));
   const [deleting, setDeleting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   async function handleDelete() {
-    if (!confirm(`Delete "${doc.name}"?`)) return;
     setDeleting(true);
     try {
       await deleteDoc.mutateAsync(doc.id);
@@ -105,6 +105,7 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
   const fileUrl = buildDocumentFileUrl(homeId, doc.id);
 
   return (
+    <>
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent>
         <SheetHeader>
@@ -167,7 +168,7 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
             <Button
               variant="outline"
               size="sm"
-              onClick={handleDelete}
+              onClick={() => setConfirmOpen(true)}
               disabled={deleting}
               className="text-destructive hover:text-destructive border-destructive/30 hover:border-destructive/60"
             >
@@ -207,5 +208,13 @@ export function DocumentDetailSheet({ doc, open, onOpenChange, onDeleted }: Prop
         </div>
       </SheetContent>
     </Sheet>
+    <ConfirmDialog
+      open={confirmOpen}
+      onOpenChange={setConfirmOpen}
+      title="Delete document?"
+      description={`"${doc.name}" will be permanently deleted.`}
+      onConfirm={handleDelete}
+    />
+    </>
   );
 }

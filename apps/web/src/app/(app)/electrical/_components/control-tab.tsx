@@ -4,6 +4,7 @@ import type { ControlPlatform, ControlSystem } from "@honeydew/core";
 import { CONTROL_PLATFORMS } from "@honeydew/core";
 import {
   Button,
+  ConfirmDialog,
   cn,
   Sheet,
   SheetContent,
@@ -56,6 +57,7 @@ export function ControlTab() {
   const deleteSystem = useDeleteControlSystem(homeId);
 
   const [addOpen, setAddOpen] = useState(false);
+  const [pending, setPending] = useState<{ title: string; description?: string; onConfirm: () => Promise<void> } | null>(null);
   const [newPlatform, setNewPlatform] = useState<ControlPlatform | "">("");
   const [newHubLocation, setNewHubLocation] = useState("");
   const [newHubModel, setNewHubModel] = useState("");
@@ -223,15 +225,14 @@ export function ControlTab() {
                   </DesignTag>
                   <button
                     type="button"
-                    onClick={async () => {
-                      if (
-                        !window.confirm(
-                          `Delete ${PLATFORM_LABELS[s.platform]} system? This can't be undone.`,
-                        )
-                      ) {
-                        return;
-                      }
-                      await deleteSystem.mutateAsync(s.id);
+                    onClick={() => {
+                      setPending({
+                        title: `Delete ${PLATFORM_LABELS[s.platform]} system?`,
+                        description: "This can't be undone.",
+                        onConfirm: async () => {
+                          await deleteSystem.mutateAsync(s.id);
+                        },
+                      });
                     }}
                     disabled={deleteSystem.isPending}
                     className="flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-destructive"
@@ -284,6 +285,13 @@ export function ControlTab() {
           })}
         </div>
       )}
+      <ConfirmDialog
+        open={!!pending}
+        onOpenChange={(open) => !open && setPending(null)}
+        title={pending?.title ?? ""}
+        description={pending?.description}
+        onConfirm={async () => { await pending?.onConfirm(); }}
+      />
     </div>
   );
 }

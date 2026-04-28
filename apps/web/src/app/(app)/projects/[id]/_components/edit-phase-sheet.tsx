@@ -1,7 +1,7 @@
 "use client";
 
 import type { ProjectPhase, ProjectPhaseStatus } from "@honeydew/core";
-import { Button, Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@honeydew/ui";
+import { Button, ConfirmDialog, Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@honeydew/ui";
 import { useEffect, useState } from "react";
 import { useCreatePhase, useDeletePhase, useUpdatePhase } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
@@ -32,6 +32,7 @@ export function EditPhaseSheet({
   const updateMut = useUpdatePhase(homeId, projectId);
   const deleteMut = useDeletePhase(homeId, projectId);
 
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [name, setName] = useState("");
   const [status, setStatus] = useState<ProjectPhaseStatus>("pending");
   const [budget, setBudget] = useState("");
@@ -67,12 +68,12 @@ export function EditPhaseSheet({
 
   async function onDelete() {
     if (!phase) return;
-    if (!confirm(`Delete phase "${phase.name}"?`)) return;
     await deleteMut.mutateAsync(phase.id);
     onOpenChange(false);
   }
 
   return (
+    <>
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent>
         <SheetHeader>
@@ -138,7 +139,7 @@ export function EditPhaseSheet({
                 type="button"
                 variant="whisper"
                 size="pill"
-                onClick={onDelete}
+                onClick={() => setConfirmOpen(true)}
                 className="text-destructive"
               >
                 Delete
@@ -172,5 +173,15 @@ export function EditPhaseSheet({
         </form>
       </SheetContent>
     </Sheet>
+    {phase && (
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Delete phase?"
+        description={`"${phase.name}" will be removed from this project.`}
+        onConfirm={onDelete}
+      />
+    )}
+    </>
   );
 }

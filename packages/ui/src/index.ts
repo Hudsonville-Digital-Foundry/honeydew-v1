@@ -1,5 +1,6 @@
 export { Avatar, AvatarFallback, AvatarImage } from "./components/avatar";
 export { Badge, badgeVariants } from "./components/badge";
+export { ConfirmDialog } from "./components/confirm-dialog";
 export { Button, buttonVariants } from "./components/button";
 export {
   Card,

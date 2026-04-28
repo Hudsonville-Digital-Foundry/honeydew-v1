@@ -1,7 +1,7 @@
 "use client";
 
 import type { CarePlanStep, CarePlanStepMaterial } from "@honeydew/core";
-import { Button, Card, CardContent, CardHeader } from "@honeydew/ui";
+import { Button, Card, CardContent, CardHeader, ConfirmDialog } from "@honeydew/ui";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useDeleteStep } from "@/lib/hooks/care-plans";
@@ -29,14 +29,13 @@ export function StepsEditor({
   const deleteStep = useDeleteStep(homeId, planId);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<CarePlanStep | undefined>(undefined);
+  const [pendingDelete, setPendingDelete] = useState<CarePlanStep | null>(null);
 
   const sorted = [...steps].sort((a, b) => a.order - b.order);
   const nextOrder = sorted.length > 0 ? sorted[sorted.length - 1].order + 1 : 0;
 
   function handleDelete(step: CarePlanStep) {
-    if (confirm(`Delete step "${step.title}"?`)) {
-      deleteStep.mutate(step.id);
-    }
+    setPendingDelete(step);
   }
 
   return (
@@ -101,6 +100,13 @@ export function StepsEditor({
         defaultOrder={editing?.order ?? nextOrder}
         materials={editing ? materials.filter((m) => m.stepId === editing.id) : []}
       />
+    <ConfirmDialog
+      open={!!pendingDelete}
+      onOpenChange={(open) => !open && setPendingDelete(null)}
+      title="Delete step?"
+      description={pendingDelete ? `"${pendingDelete.title}" will be removed from this plan.` : undefined}
+      onConfirm={async () => { if (pendingDelete) await deleteStep.mutateAsync(pendingDelete.id); }}
+    />
     </div>
   );
 }
