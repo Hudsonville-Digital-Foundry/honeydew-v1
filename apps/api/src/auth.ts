@@ -134,7 +134,7 @@ export function createAuth(env: AuthEnv | D1Database) {
         : {}),
     },
 
-    trustedOrigins: [webOrigin, "http://localhost:3000"],
+    trustedOrigins: [webOrigin, "https://www.honeydewdone.app", "http://localhost:3000"],
   });
 }
 
