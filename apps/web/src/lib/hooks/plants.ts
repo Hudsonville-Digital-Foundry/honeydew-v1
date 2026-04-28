@@ -135,3 +135,28 @@ export function useDeleteHarvest(homeId: string) {
       qc.invalidateQueries({ queryKey: plantHarvestsKey(homeId, vars.plantId) }),
   });
 }
+
+export const plantMaintenanceItemsKey = (homeId: string, plantId: string) =>
+  ["plants", homeId, plantId, "maintenance-items"] as const;
+
+export function usePlantMaintenanceItems(homeId: string, plantId: string) {
+  return useQuery({
+    queryKey: plantMaintenanceItemsKey(homeId, plantId),
+    queryFn: () =>
+      apiClient.get<
+        Array<{
+          id: string;
+          title: string;
+          description: string | null;
+          category: string | null;
+          intervalType: "days" | "weeks" | "months" | "seasonal";
+          intervalValue: number;
+          season: "spring" | "summer" | "fall" | "winter" | null;
+          lastCompletedAt: string | null;
+          nextDueAt: string | null;
+          contractorId: string | null;
+        }>
+      >(`/v1/homes/${homeId}/plants/${plantId}/maintenance-items`),
+    enabled: Boolean(homeId) && Boolean(plantId),
+  });
+}
