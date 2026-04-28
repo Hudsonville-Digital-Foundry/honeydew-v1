@@ -11,10 +11,13 @@ export const projects = sqliteTable("projects", {
   homeId: text("home_id")
     .notNull()
     .references(() => homes.id, { onDelete: "cascade" }),
+  type: text("type", { enum: ["repair", "renovation", "other"] })
+    .notNull()
+    .default("renovation"),
   name: text("name").notNull(),
   description: text("description"),
   status: text("status", {
-    enum: ["planning", "in_progress", "on_hold", "done", "cancelled"],
+    enum: ["reported", "planning", "in_progress", "on_hold", "done", "cancelled"],
   })
     .notNull()
     .$default(() => "planning"),
@@ -84,7 +87,9 @@ export const projectLinks = sqliteTable(
       .notNull()
       .references(() => projects.id, { onDelete: "cascade" }),
     phaseId: text("phase_id").references(() => projectPhases.id, { onDelete: "set null" }),
-    entityType: text("entity_type", { enum: ["task", "contractor", "document"] }).notNull(),
+    entityType: text("entity_type", {
+      enum: ["task", "contractor", "document", "inventory_item"],
+    }).notNull(),
     entityId: text("entity_id").notNull(),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
