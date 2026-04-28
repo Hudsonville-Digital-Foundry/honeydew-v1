@@ -1,0 +1,445 @@
+import { type CarePlanPreset, getPresetBySlug } from "@honeydew/core";
+import * as schema from "@honeydew/db";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { and, desc, eq, inArray } from "drizzle-orm";
+import { getDb, ser, serMany } from "../lib/db";
+import { conflict, notFound } from "../lib/errors";
+import { homeMiddleware } from "../middleware/home";
+import type { AppEnv } from "../types";
+
+const router = new OpenAPIHono<AppEnv>();
+router.use("/v1/homes/:homeId/care-plans", homeMiddleware);
+router.use("/v1/homes/:homeId/care-plans/*", homeMiddleware);
+
+// ─── Common enums ──────────────────────────────────────────────────────────
+
+const IntervalTypeEnum = z.enum(["days", "weeks", "months", "seasonal"]);
+const SeasonEnum = z.enum(["spring", "summer", "fall", "winter"]);
+
+// ─── Schemas ───────────────────────────────────────────────────────────────
+
+const InstallationSchema = z
+  .object({
+    id: z.string(),
+    homeId: z.string(),
+    planId: z.string().nullable(),
+    presetSlug: z.string().nullable(),
+    installedAt: z.string(),
+    installedById: z.string(),
+    defaultPlantId: z.string().nullable(),
+    defaultContractorId: z.string().nullable(),
+    notes: z.string().nullable(),
+  })
+  .openapi("CarePlanInstallation");
+
+const CarePlanSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    description: z.string().nullable(),
+    category: z.string(),
+    applicableZonesMin: z.number().nullable(),
+    applicableZonesMax: z.number().nullable(),
+    isPreset: z.boolean(),
+    presetSlug: z.string().nullable(),
+    homeId: z.string().nullable(),
+    createdById: z.string().nullable(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .openapi("CarePlan");
+
+const CreateCarePlanSchema = z.object({
+  name: z.string().min(1).max(200),
+  description: z
+    .string()
+    .max(5000)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  category: z.string().min(1).max(50),
+  applicableZonesMin: z
+    .number()
+    .int()
+    .min(1)
+    .max(13)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  applicableZonesMax: z
+    .number()
+    .int()
+    .min(1)
+    .max(13)
+    .nullish()
+    .transform((v) => v ?? undefined),
+});
+const UpdateCarePlanSchema = CreateCarePlanSchema.partial();
+
+const CarePlanStepSchema = z
+  .object({
+    id: z.string(),
+    planId: z.string(),
+    order: z.number(),
+    title: z.string(),
+    description: z.string().nullable(),
+    intervalType: IntervalTypeEnum,
+    intervalValue: z.number(),
+    season: SeasonEnum.nullable(),
+    estimatedMinutes: z.number().nullable(),
+    notes: z.string().nullable(),
+    needsPlant: z.boolean(),
+    category: z.string().nullable(),
+    createdAt: z.string(),
+  })
+  .openapi("CarePlanStep");
+
+const MaterialSchema = z
+  .object({
+    id: z.string(),
+    stepId: z.string(),
+    name: z.string(),
+    brand: z.string().nullable(),
+    quantity: z.number().nullable(),
+    unit: z.string().nullable(),
+    notes: z.string().nullable(),
+    purchaseLink: z.string().nullable(),
+    inventoryItemId: z.string().nullable(),
+  })
+  .openapi("CarePlanStepMaterial");
+
+// ─── Param schemas ─────────────────────────────────────────────────────────
+
+const HomeIdParams = z.object({ homeId: z.string() });
+const InstallationParams = z.object({ homeId: z.string(), installationId: z.string() });
+const PlanParams = z.object({ homeId: z.string(), planId: z.string() });
+
+// ─── Internal helpers ──────────────────────────────────────────────────────
+
+async function ensurePlan(c: { env: AppEnv["Bindings"] }, homeId: string, planId: string) {
+  const db = getDb(c.env.DB);
+  const [plan] = await db
+    .select()
+    .from(schema.carePlans)
+    .where(and(eq(schema.carePlans.id, planId), eq(schema.carePlans.homeId, homeId)))
+    .limit(1);
+  if (!plan) throw notFound("Care plan");
+  return plan;
+}
+
+
+// ─── Installations: list + detail ──────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/care-plans/installations",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(InstallationSchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+    },
+  }),
+  async (c) => {
+    const { homeId } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+    const rows = await db
+      .select()
+      .from(schema.homeCarePlanInstallations)
+      .where(eq(schema.homeCarePlanInstallations.homeId, homeId))
+      .orderBy(desc(schema.homeCarePlanInstallations.installedAt));
+    return c.json(serMany(rows));
+  },
+);
+
+const InstallationDetailSchema = z
+  .object({
+    installation: InstallationSchema,
+    presetData: z.any().nullable(),
+    customPlan: z
+      .object({
+        plan: CarePlanSchema,
+        steps: z.array(CarePlanStepSchema),
+        materials: z.array(MaterialSchema),
+      })
+      .nullable(),
+    generatedItems: z.array(z.any()),
+  })
+  .openapi("CarePlanInstallationDetail");
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/care-plans/installations/{installationId}",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: { params: InstallationParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: InstallationDetailSchema } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, installationId } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+
+    const [installation] = await db
+      .select()
+      .from(schema.homeCarePlanInstallations)
+      .where(
+        and(
+          eq(schema.homeCarePlanInstallations.id, installationId),
+          eq(schema.homeCarePlanInstallations.homeId, homeId),
+        ),
+      )
+      .limit(1);
+    if (!installation) throw notFound("Installation");
+
+    let presetData: CarePlanPreset | null = null;
+    if (installation.presetSlug) {
+      presetData = getPresetBySlug(installation.presetSlug) ?? null;
+    }
+
+    let customPlan: {
+      plan: Record<string, unknown>;
+      steps: Record<string, unknown>[];
+      materials: Record<string, unknown>[];
+    } | null = null;
+    if (installation.planId) {
+      const [plan] = await db
+        .select()
+        .from(schema.carePlans)
+        .where(eq(schema.carePlans.id, installation.planId))
+        .limit(1);
+      if (plan) {
+        const steps = await db
+          .select()
+          .from(schema.carePlanSteps)
+          .where(eq(schema.carePlanSteps.planId, plan.id))
+          .orderBy(schema.carePlanSteps.order);
+        const stepIds = steps.map((s) => s.id);
+        const materials =
+          stepIds.length > 0
+            ? await db
+                .select()
+                .from(schema.carePlanStepMaterials)
+                .where(inArray(schema.carePlanStepMaterials.stepId, stepIds))
+            : [];
+        customPlan = {
+          plan: ser(plan),
+          steps: serMany(steps),
+          materials: serMany(materials),
+        };
+      }
+    }
+
+    const generatedItems = await db
+      .select()
+      .from(schema.maintenanceItems)
+      .where(
+        and(
+          eq(schema.maintenanceItems.installationId, installationId),
+          eq(schema.maintenanceItems.homeId, homeId),
+        ),
+      )
+      .orderBy(schema.maintenanceItems.nextDueAt);
+
+    return c.json({
+      installation: ser(installation),
+      presetData,
+      customPlan,
+      generatedItems: serMany(generatedItems),
+    });
+  },
+);
+
+// ─── Custom plan CRUD ──────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/care-plans/custom",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: { params: HomeIdParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(CarePlanSchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+    },
+  }),
+  async (c) => {
+    const { homeId } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+    const rows = await db
+      .select()
+      .from(schema.carePlans)
+      .where(and(eq(schema.carePlans.homeId, homeId), eq(schema.carePlans.isPreset, false)))
+      .orderBy(desc(schema.carePlans.createdAt));
+    return c.json(serMany(rows));
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/homes/{homeId}/care-plans/custom",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: HomeIdParams,
+      body: { content: { "application/json": { schema: CreateCarePlanSchema } } },
+    },
+    responses: {
+      201: { content: { "application/json": { schema: CarePlanSchema } }, description: "Created" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      422: { description: "Validation error" },
+    },
+  }),
+  async (c) => {
+    const { homeId } = c.req.valid("param");
+    const data = c.req.valid("json");
+    const userId = c.get("userId");
+    const db = getDb(c.env.DB);
+    const [row] = await db
+      .insert(schema.carePlans)
+      .values({ ...data, homeId, isPreset: false, createdById: userId })
+      .returning();
+    if (!row) throw new Error("insert failed");
+    return c.json(ser(row), 201);
+  },
+);
+
+const CustomPlanDetailSchema = z
+  .object({
+    plan: CarePlanSchema,
+    steps: z.array(CarePlanStepSchema),
+    materials: z.array(MaterialSchema),
+  })
+  .openapi("CarePlanCustomDetail");
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/homes/{homeId}/care-plans/custom/{planId}",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: { params: PlanParams },
+    responses: {
+      200: {
+        content: { "application/json": { schema: CustomPlanDetailSchema } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+    },
+  }),
+  async (c) => {
+    const { homeId, planId } = c.req.valid("param");
+    const plan = await ensurePlan(c, homeId, planId);
+    const db = getDb(c.env.DB);
+
+    const steps = await db
+      .select()
+      .from(schema.carePlanSteps)
+      .where(eq(schema.carePlanSteps.planId, planId))
+      .orderBy(schema.carePlanSteps.order);
+    const stepIds = steps.map((s) => s.id);
+    const materials =
+      stepIds.length > 0
+        ? await db
+            .select()
+            .from(schema.carePlanStepMaterials)
+            .where(inArray(schema.carePlanStepMaterials.stepId, stepIds))
+        : [];
+    return c.json({
+      plan: ser(plan),
+      steps: serMany(steps),
+      materials: serMany(materials),
+    });
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "patch",
+    path: "/v1/homes/{homeId}/care-plans/custom/{planId}",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: PlanParams,
+      body: { content: { "application/json": { schema: UpdateCarePlanSchema } } },
+    },
+    responses: {
+      200: { content: { "application/json": { schema: CarePlanSchema } }, description: "OK" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+      422: { description: "Validation error" },
+    },
+  }),
+  async (c) => {
+    const { homeId, planId } = c.req.valid("param");
+    const data = c.req.valid("json");
+    const db = getDb(c.env.DB);
+    const [row] = await db
+      .update(schema.carePlans)
+      .set(data)
+      .where(and(eq(schema.carePlans.id, planId), eq(schema.carePlans.homeId, homeId)))
+      .returning();
+    if (!row) throw notFound("Care plan");
+    return c.json(ser(row));
+  },
+);
+
+router.openapi(
+  createRoute({
+    method: "delete",
+    path: "/v1/homes/{homeId}/care-plans/custom/{planId}",
+    tags: ["CarePlans"],
+    security: [{ bearerAuth: [] }],
+    request: { params: PlanParams },
+    responses: {
+      204: { description: "Deleted" },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Not found" },
+      409: { description: "Plan has active installations" },
+    },
+  }),
+  async (c) => {
+    const { homeId, planId } = c.req.valid("param");
+    await ensurePlan(c, homeId, planId);
+    const db = getDb(c.env.DB);
+
+    const [existingInstall] = await db
+      .select({ id: schema.homeCarePlanInstallations.id })
+      .from(schema.homeCarePlanInstallations)
+      .where(eq(schema.homeCarePlanInstallations.planId, planId))
+      .limit(1);
+    if (existingInstall) throw conflict("Plan has active installations.");
+
+    const [row] = await db
+      .delete(schema.carePlans)
+      .where(and(eq(schema.carePlans.id, planId), eq(schema.carePlans.homeId, homeId)))
+      .returning();
+    if (!row) throw notFound("Care plan");
+    return c.body(null, 204);
+  },
+);
+
+export default router;
