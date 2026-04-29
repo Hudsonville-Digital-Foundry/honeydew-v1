@@ -218,6 +218,16 @@ router.openapi(createRouteDef, async (c) => {
     await auth.api.setActiveOrganization({ headers, body: { organizationId } });
   }
 
+  // Ensure the org has a billing row. New orgs get a 7-day trial starting now;
+  // pre-existing orgs without a row get the same fresh trial (one-time
+  // backfill — prod cutover handled manually if a longer trial is desired for
+  // grandfathered orgs).
+  const trialEndsAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  await db
+    .insert(schema.orgBilling)
+    .values({ organizationId, trialEndsAt })
+    .onConflictDoNothing({ target: schema.orgBilling.organizationId });
+
   const [home] = await db
     .insert(schema.homes)
     .values({ ...data, organizationId })

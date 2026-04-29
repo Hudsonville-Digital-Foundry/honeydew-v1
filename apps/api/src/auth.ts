@@ -1,5 +1,7 @@
 import { apiKey } from "@better-auth/api-key";
 import * as schema from "@honeydew/db";
+import { checkout, polar, portal, webhooks } from "@polar-sh/better-auth";
+import { Polar } from "@polar-sh/sdk";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { bearer, magicLink, mcp, organization } from "better-auth/plugins";
@@ -39,6 +41,24 @@ export type AuthEnv = {
    * invitation emails fall back to console logging.
    */
   NOTIFICATIONS?: Fetcher & NotificationsServiceRpc;
+  /**
+   * Polar credentials. When all three are set we mount the Polar plugin which
+   * exposes /api/auth/checkout, /api/auth/portal, and /api/auth/polar/webhooks.
+   * Local dev without Polar can leave these unset — billing flows simply
+   * won't be available, but the rest of auth keeps working.
+   */
+  POLAR_ACCESS_TOKEN?: string;
+  POLAR_WEBHOOK_SECRET?: string;
+  POLAR_SERVER?: "sandbox" | "production";
+  /**
+   * Polar product IDs for the four SKUs. Captured from the Polar dashboard
+   * after products are created. Used both as the slug-mapped product list for
+   * checkout and to identify which plan a webhook event belongs to.
+   */
+  POLAR_PRODUCT_FAMILY_MONTHLY?: string;
+  POLAR_PRODUCT_FAMILY_ANNUAL?: string;
+  POLAR_PRODUCT_FOUNDER_MONTHLY?: string;
+  POLAR_PRODUCT_FOUNDER_ANNUAL?: string;
 };
 
 /**
@@ -170,6 +190,7 @@ export function createAuth(env: AuthEnv | D1Database) {
         loginPage: `${webOrigin}/login`,
         resource: isProd ? PROD_MCP_ORIGIN : "http://localhost:8789",
       }),
+      ...buildPolarPlugin(resolved, webOrigin),
     ],
 
     session: {
@@ -198,3 +219,74 @@ export function createAuth(env: AuthEnv | D1Database) {
 }
 
 export type Auth = ReturnType<typeof createAuth>;
+
+/**
+ * Mount the Polar plugin only when credentials are configured. Returns an
+ * empty array in environments without Polar set up (e.g. local dev that
+ * doesn't need billing flows) so auth still boots.
+ *
+ * The plugin exposes:
+ *   POST /api/auth/checkout         — start a Polar checkout (returns redirect)
+ *   GET  /api/auth/portal           — open the Polar customer portal
+ *   POST /api/auth/polar/webhooks   — receive Polar webhook events
+ *
+ * Webhook handlers are intentionally no-ops in this PR — subsequent PRs (#93
+ * onward) attach the real subscription state mirroring logic.
+ */
+function buildPolarPlugin(env: AuthEnv, webOrigin: string) {
+  if (!env.POLAR_ACCESS_TOKEN) return [];
+
+  const products: { productId: string; slug: string }[] = [];
+  if (env.POLAR_PRODUCT_FAMILY_MONTHLY) {
+    products.push({ productId: env.POLAR_PRODUCT_FAMILY_MONTHLY, slug: "family_monthly" });
+  }
+  if (env.POLAR_PRODUCT_FAMILY_ANNUAL) {
+    products.push({ productId: env.POLAR_PRODUCT_FAMILY_ANNUAL, slug: "family_annual" });
+  }
+  if (env.POLAR_PRODUCT_FOUNDER_MONTHLY) {
+    products.push({ productId: env.POLAR_PRODUCT_FOUNDER_MONTHLY, slug: "founder_monthly" });
+  }
+  if (env.POLAR_PRODUCT_FOUNDER_ANNUAL) {
+    products.push({ productId: env.POLAR_PRODUCT_FOUNDER_ANNUAL, slug: "founder_annual" });
+  }
+
+  const polarPlugins: Parameters<typeof polar>[0]["use"] = [
+    checkout({
+      products,
+      successUrl: `${webOrigin}/upgrade?success=true`,
+      authenticatedUsersOnly: true,
+    }),
+    portal(),
+  ];
+
+  if (env.POLAR_WEBHOOK_SECRET) {
+    polarPlugins.push(
+      webhooks({
+        secret: env.POLAR_WEBHOOK_SECRET,
+        onSubscriptionCreated: async () => {
+          // Wired in #94: set status='active', plan, currentPeriodEndsAt, isFounder.
+        },
+        onSubscriptionUpdated: async () => {
+          // Wired in #96: update plan, currentPeriodEndsAt, cancelAtPeriodEnd.
+        },
+        onSubscriptionCanceled: async () => {
+          // Wired in #96: status='canceled'.
+        },
+        onCustomerStateChanged: async () => {
+          // Wired in #96: sync polarCustomerId to the org_billing row.
+        },
+      }),
+    );
+  }
+
+  return [
+    polar({
+      client: new Polar({
+        accessToken: env.POLAR_ACCESS_TOKEN,
+        server: env.POLAR_SERVER ?? "sandbox",
+      }),
+      createCustomerOnSignUp: true,
+      use: polarPlugins as Parameters<typeof polar>[0]["use"],
+    }),
+  ];
+}

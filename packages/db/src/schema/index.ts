@@ -9,6 +9,7 @@ export * from "./homes";
 export * from "./inventory";
 export * from "./maintenance";
 export * from "./notifications";
+export * from "./org-billing";
 export * from "./plants";
 export * from "./projects";
 export * from "./rooms";
