@@ -1,9 +1,10 @@
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { Polar } from "@polar-sh/sdk";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "../lib/db";
 import { ApiError } from "../lib/errors";
-import type { AppEnv } from "../types";
+import type { AppEnv, Env } from "../types";
 
 const router = new OpenAPIHono<AppEnv>();
 
@@ -117,6 +118,113 @@ router.openapi(
       cancelAtPeriodEnd: billing.cancelAtPeriodEnd,
       founderSpotsAvailable,
     });
+  },
+);
+
+// ─── Checkout ────────────────────────────────────────────────────────────
+
+const PLAN_TO_ENV_KEY = {
+  family_monthly: "POLAR_PRODUCT_FAMILY_MONTHLY",
+  family_annual: "POLAR_PRODUCT_FAMILY_ANNUAL",
+  founder_monthly: "POLAR_PRODUCT_FOUNDER_MONTHLY",
+  founder_annual: "POLAR_PRODUCT_FOUNDER_ANNUAL",
+} as const satisfies Record<z.infer<typeof PlanEnum>, keyof Env>;
+
+function isFounderPlan(plan: z.infer<typeof PlanEnum>): boolean {
+  return plan === "founder_monthly" || plan === "founder_annual";
+}
+
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/me/subscription/checkout",
+    tags: ["Billing"],
+    summary: "Start a Polar checkout session for the chosen plan. Returns the redirect URL.",
+    security: [{ bearerAuth: [] }],
+    request: {
+      body: {
+        content: { "application/json": { schema: z.object({ plan: PlanEnum }) } },
+      },
+    },
+    responses: {
+      200: {
+        description: "OK",
+        content: { "application/json": { schema: z.object({ url: z.string().url() }) } },
+      },
+      401: { description: "Unauthorized" },
+      404: { description: "No organization for the caller" },
+      409: { description: "Founder cohort full" },
+      422: { description: "Plan not configured on the server" },
+      503: { description: "Billing not configured on the server" },
+    },
+  }),
+  async (c) => {
+    const userId = c.get("userId");
+    const userEmail = c.get("userEmail");
+    const { plan } = c.req.valid("json");
+    const env = c.env;
+    const db = getDb(env.DB);
+
+    if (!env.POLAR_ACCESS_TOKEN) {
+      throw new ApiError(503, "INTERNAL_ERROR", "Billing is not configured");
+    }
+    const productId = env[PLAN_TO_ENV_KEY[plan]];
+    if (!productId) {
+      throw new ApiError(422, "VALIDATION_ERROR", `Plan ${plan} has no product id configured`);
+    }
+
+    // Resolve active org (same logic as the read endpoint).
+    const memberOrgs = await db
+      .select({ organizationId: schema.member.organizationId })
+      .from(schema.member)
+      .where(eq(schema.member.userId, userId));
+    if (memberOrgs.length === 0) {
+      throw new ApiError(404, "NOT_FOUND", "No organization for caller");
+    }
+    const orgIds = memberOrgs.map((m) => m.organizationId);
+    const [sessionRow] = await db
+      .select({ activeOrganizationId: schema.session.activeOrganizationId })
+      .from(schema.session)
+      .where(eq(schema.session.userId, userId))
+      .orderBy(desc(schema.session.expiresAt))
+      .limit(1);
+    const candidate = sessionRow?.activeOrganizationId ?? null;
+    const organizationId = candidate && orgIds.includes(candidate) ? candidate : orgIds[0];
+
+    // Founder gating — race-safe enough for a 50-spot cohort.
+    if (isFounderPlan(plan)) {
+      const [founderRow] = await db
+        .select({ n: count() })
+        .from(schema.orgBilling)
+        .where(
+          and(
+            eq(schema.orgBilling.isFounder, true),
+            inArray(schema.orgBilling.status, ["trialing", "active", "past_due"]),
+          ),
+        );
+      if ((founderRow?.n ?? 0) >= FOUNDER_CAP) {
+        throw new ApiError(409, "CONFLICT", "Founder pricing is no longer available");
+      }
+    }
+
+    const polar = new Polar({
+      accessToken: env.POLAR_ACCESS_TOKEN,
+      server: env.POLAR_SERVER ?? "sandbox",
+    });
+
+    const webOrigin = env.WEB_ORIGIN ?? "https://honeydewdone.app";
+
+    const checkout = await polar.checkouts.create({
+      products: [productId],
+      successUrl: `${webOrigin}/upgrade?success=true`,
+      customerEmail: userEmail,
+      // Tag the checkout so the subscription.created webhook can route the
+      // mirror update to the right org_billing row, and the founder flag is
+      // settable on activation.
+      metadata: { organizationId, plan, isFounder: isFounderPlan(plan) },
+    });
+
+    return c.json({ url: checkout.url });
   },
 );
 

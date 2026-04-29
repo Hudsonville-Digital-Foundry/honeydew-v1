@@ -65,6 +65,14 @@ export interface Env {
    * re-validating the token. Set via `wrangler secret put MCP_SERVICE_SECRET`.
    */
   MCP_SERVICE_SECRET?: string;
+  /** Polar billing — see apps/api/src/auth.ts for the conditional plugin wiring. */
+  POLAR_ACCESS_TOKEN?: string;
+  POLAR_WEBHOOK_SECRET?: string;
+  POLAR_SERVER?: "sandbox" | "production";
+  POLAR_PRODUCT_FAMILY_MONTHLY?: string;
+  POLAR_PRODUCT_FAMILY_ANNUAL?: string;
+  POLAR_PRODUCT_FOUNDER_MONTHLY?: string;
+  POLAR_PRODUCT_FOUNDER_ANNUAL?: string;
 }
 
 export type Variables = {

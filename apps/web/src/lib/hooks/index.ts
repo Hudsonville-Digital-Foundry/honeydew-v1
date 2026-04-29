@@ -1,5 +1,6 @@
 export * from "./av";
 export * from "./billing";
+export * from "./checkout";
 export * from "./contractors";
 export * from "./control";
 export * from "./documents";

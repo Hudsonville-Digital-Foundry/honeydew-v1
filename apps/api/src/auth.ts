@@ -5,6 +5,7 @@ import { Polar } from "@polar-sh/sdk";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { bearer, magicLink, mcp, organization } from "better-auth/plugins";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
 import type { NotificationsServiceRpc } from "./types";
@@ -236,6 +237,28 @@ export type Auth = ReturnType<typeof createAuth>;
 function buildPolarPlugin(env: AuthEnv, webOrigin: string) {
   if (!env.POLAR_ACCESS_TOKEN) return [];
 
+  const db = drizzle(env.DB, { schema });
+
+  // Map productId -> our internal plan slug. Used by webhook handlers to know
+  // which plan a subscription event is for. Founder vs standard is derived
+  // from this mapping, not from a separate metadata read.
+  const productIdToPlan: Record<
+    string,
+    "family_monthly" | "family_annual" | "founder_monthly" | "founder_annual"
+  > = {};
+  if (env.POLAR_PRODUCT_FAMILY_MONTHLY) {
+    productIdToPlan[env.POLAR_PRODUCT_FAMILY_MONTHLY] = "family_monthly";
+  }
+  if (env.POLAR_PRODUCT_FAMILY_ANNUAL) {
+    productIdToPlan[env.POLAR_PRODUCT_FAMILY_ANNUAL] = "family_annual";
+  }
+  if (env.POLAR_PRODUCT_FOUNDER_MONTHLY) {
+    productIdToPlan[env.POLAR_PRODUCT_FOUNDER_MONTHLY] = "founder_monthly";
+  }
+  if (env.POLAR_PRODUCT_FOUNDER_ANNUAL) {
+    productIdToPlan[env.POLAR_PRODUCT_FOUNDER_ANNUAL] = "founder_annual";
+  }
+
   const products: { productId: string; slug: string }[] = [];
   if (env.POLAR_PRODUCT_FAMILY_MONTHLY) {
     products.push({ productId: env.POLAR_PRODUCT_FAMILY_MONTHLY, slug: "family_monthly" });
@@ -263,17 +286,59 @@ function buildPolarPlugin(env: AuthEnv, webOrigin: string) {
     polarPlugins.push(
       webhooks({
         secret: env.POLAR_WEBHOOK_SECRET,
-        onSubscriptionCreated: async () => {
-          // Wired in #94: set status='active', plan, currentPeriodEndsAt, isFounder.
+        // Subscription created — checkout completed, sub is being set up.
+        // The activation event (`onSubscriptionActive`) is the right place to
+        // flip status='active', but we also mirror plan + customer linkage
+        // here so the data is correct even if we miss the active event.
+        onSubscriptionCreated: async (payload) => {
+          const sub = payload.data;
+          const orgId = (sub.metadata?.organizationId as string | undefined) ?? null;
+          if (!orgId) {
+            console.error("[polar] subscription.created without organizationId metadata", {
+              subscriptionId: sub.id,
+            });
+            return;
+          }
+          const plan = productIdToPlan[sub.productId] ?? null;
+          const isFounder = plan === "founder_monthly" || plan === "founder_annual";
+          await db
+            .update(schema.orgBilling)
+            .set({
+              polarSubscriptionId: sub.id,
+              polarCustomerId: sub.customerId,
+              plan,
+              isFounder,
+              currentPeriodEndsAt: sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd) : null,
+              cancelAtPeriodEnd: sub.cancelAtPeriodEnd ?? false,
+              updatedAt: new Date(),
+            })
+            .where(eq(schema.orgBilling.organizationId, orgId));
+        },
+        // Subscription is now active and billable — the moment the user
+        // actually has Family entitlements. Webhook fires on first activation
+        // and on resumption from past_due.
+        onSubscriptionActive: async (payload) => {
+          const sub = payload.data;
+          const orgId = (sub.metadata?.organizationId as string | undefined) ?? null;
+          if (!orgId) return;
+          await db
+            .update(schema.orgBilling)
+            .set({
+              status: "active",
+              currentPeriodEndsAt: sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd) : null,
+              cancelAtPeriodEnd: sub.cancelAtPeriodEnd ?? false,
+              updatedAt: new Date(),
+            })
+            .where(eq(schema.orgBilling.organizationId, orgId));
         },
         onSubscriptionUpdated: async () => {
-          // Wired in #96: update plan, currentPeriodEndsAt, cancelAtPeriodEnd.
+          // Wired in #96: handle plan changes + lifetime founder lock.
         },
         onSubscriptionCanceled: async () => {
           // Wired in #96: status='canceled'.
         },
         onCustomerStateChanged: async () => {
-          // Wired in #96: sync polarCustomerId to the org_billing row.
+          // Wired in #96: sync polarCustomerId fallback path.
         },
       }),
     );
