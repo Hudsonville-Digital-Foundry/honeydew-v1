@@ -53,4 +53,6 @@ export const api = {
     request<T>(ctx.env, ctx.bearer, path, { method: "POST", body }),
   patch: <T>(ctx: ToolCtx, path: string, body: unknown) =>
     request<T>(ctx.env, ctx.bearer, path, { method: "PATCH", body }),
+  delete: <T = void>(ctx: ToolCtx, path: string) =>
+    request<T>(ctx.env, ctx.bearer, path, { method: "DELETE" }),
 };

@@ -33,12 +33,15 @@ app.use(
   }),
 );
 
+// MCP clients POST to the resource origin directly (mcp.honeydewdone.app).
+// GET responds with a small status payload so a curl to the root works as a
+// health check.
 app.get("/", (c) =>
   c.json({
     service: "honeydew-mcp",
     status: "ok",
+    transport: "streamable-http",
     docs: "https://modelcontextprotocol.io",
-    endpoint: new URL("/mcp", c.req.url).toString(),
   }),
 );
 
@@ -49,10 +52,18 @@ app.get("/", (c) =>
 // origin.
 app.get("/.well-known/oauth-protected-resource", async (c) => {
   const upstream = await fetch(`${c.env.AUTH_URL}/.well-known/oauth-protected-resource`);
-  return new Response(upstream.body, {
-    status: upstream.status,
-    headers: { "Content-Type": "application/json" },
-  });
+  if (!upstream.ok) {
+    return new Response(upstream.body, {
+      status: upstream.status,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+  // Rewrite `resource` to point at this worker (the actual MCP endpoint),
+  // not the api worker that issued the metadata. Per RFC 9728, `resource`
+  // is the URL of the protected resource being accessed.
+  const data = (await upstream.json()) as { resource?: string; [k: string]: unknown };
+  const origin = new URL(c.req.url).origin;
+  return Response.json({ ...data, resource: origin });
 });
 
 app.get("/.well-known/oauth-authorization-server", async (c) => {
@@ -68,7 +79,7 @@ function makeAuth(env: Env) {
   return createMcpAuthClient({ authURL: env.AUTH_URL });
 }
 
-app.post("/mcp", async (c) => {
+app.post("/", async (c) => {
   const auth = makeAuth(c.env);
   const handler = auth.handler(async (req, session: McpSession) => {
     const bearer = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -98,8 +109,12 @@ app.post("/mcp", async (c) => {
   return handler(c.req.raw);
 });
 
-// Streamable HTTP without sessions: GET / DELETE return Method Not Allowed.
-app.on(["GET", "DELETE"], "/mcp", (c) => c.text("Method Not Allowed", 405, { Allow: "POST" }));
+// Streamable HTTP without sessions: DELETE on the resource is not used.
+app.delete("/", (c) => c.text("Method Not Allowed", 405, { Allow: "GET, POST" }));
+
+// Backwards compatibility for clients still POSTing to /mcp — forward to the
+// root handler. Safe to remove once no real client depends on it.
+app.post("/mcp", (c) => app.fetch(new Request(new URL("/", c.req.url), c.req.raw), c.env));
 
 async function dispatch(req: JsonRpcRequest, ctx: ToolCtx): Promise<JsonRpcResponse | null> {
   const id = req.id ?? null;

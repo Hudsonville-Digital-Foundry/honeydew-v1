@@ -53,6 +53,28 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
   return auth.handler(c.req.raw);
 });
 
+// OAuth 2.1 / RFC 8414: clients discover the authorization server's metadata
+// at `${issuer}/.well-known/oauth-authorization-server`. Better Auth's MCP
+// plugin advertises the worker root as the issuer (i.e. `api.honeydewdone.app`,
+// not `.../api/auth`), so MCP clients fetch the well-known at the root. Better
+// Auth itself only serves it under `/api/auth/`, so we forward.
+//
+// Same pattern for `/.well-known/oauth-protected-resource` (RFC 9728).
+app.on(["GET", "OPTIONS"], "/.well-known/oauth-authorization-server", async (c) => {
+  const auth = createAuth(c.env);
+  const url = new URL(c.req.url);
+  const forwarded = new URL(c.req.url);
+  forwarded.pathname = `/api/auth${url.pathname}`;
+  return auth.handler(new Request(forwarded, c.req.raw));
+});
+app.on(["GET", "OPTIONS"], "/.well-known/oauth-protected-resource", async (c) => {
+  const auth = createAuth(c.env);
+  const url = new URL(c.req.url);
+  const forwarded = new URL(c.req.url);
+  forwarded.pathname = `/api/auth${url.pathname}`;
+  return auth.handler(new Request(forwarded, c.req.raw));
+});
+
 app.route("/", homesRouter);
 app.route("/", roomsRouter);
 app.route("/", inventoryRouter);
