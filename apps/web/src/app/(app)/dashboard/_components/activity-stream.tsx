@@ -78,8 +78,11 @@ export function ActivityStream({ homeId }: { homeId: string }) {
       id: `t:${t.id}`,
       title: "Marked complete",
       detail: t.title,
-      // tasks schema has no completedById yet — see #90
-      by: null,
+      by: t.completedById
+        ? t.completedById === userId
+          ? "you"
+          : (memberNameById.get(t.completedById) ?? null)
+        : null,
       timestamp: new Date(t.completedAt as Date),
       type: "task" as const,
     }));

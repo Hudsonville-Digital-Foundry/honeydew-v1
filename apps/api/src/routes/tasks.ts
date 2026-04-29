@@ -25,6 +25,7 @@ const TaskSchema = z
     dueDate: z.string().nullable(),
     assignedTo: z.string().nullable(),
     completedAt: z.string().nullable(),
+    completedById: z.string().nullable(),
     createdAt: z.string(),
     updatedAt: z.string(),
   })
@@ -196,15 +197,23 @@ router.openapi(
       .where(and(eq(schema.tasks.id, id), eq(schema.tasks.homeId, homeId)))
       .limit(1);
 
+    const userId = c.get("userId");
+    const transitioningToDone = data.status === "done" && previous?.status !== "done";
+    const transitioningOutOfDone =
+      data.status !== undefined && data.status !== "done" && previous?.status === "done";
+
+    const writes: Record<string, unknown> = { ...data };
+    if (transitioningToDone) writes.completedById = userId;
+    if (transitioningOutOfDone) writes.completedById = null;
+
     const [row] = await db
       .update(schema.tasks)
-      .set(data)
+      .set(writes)
       .where(and(eq(schema.tasks.id, id), eq(schema.tasks.homeId, homeId)))
       .returning();
     if (!row) throw notFound("Task");
 
-    if (data.status === "done" && previous?.status !== "done") {
-      const userId = c.get("userId");
+    if (transitioningToDone) {
       c.executionCtx.waitUntil(
         notifyMemberActivity(c.env, {
           actorUserId: userId,

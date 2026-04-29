@@ -127,6 +127,7 @@ export interface Task {
   dueDate: Date | null;
   assignedTo: string | null;
   completedAt: Date | null;
+  completedById: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

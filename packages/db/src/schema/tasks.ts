@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { user } from "./auth.generated";
 import { homes } from "./homes";
 
 export const tasks = sqliteTable("tasks", {
@@ -20,6 +21,7 @@ export const tasks = sqliteTable("tasks", {
   dueDate: integer("due_date", { mode: "timestamp" }),
   assignedTo: text("assigned_to"),
   completedAt: integer("completed_at", { mode: "timestamp" }),
+  completedById: text("completed_by_id").references(() => user.id, { onDelete: "set null" }),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),

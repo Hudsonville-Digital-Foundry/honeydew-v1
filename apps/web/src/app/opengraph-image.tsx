@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "honeydew — the quiet operating system for your home";
+export const alt = "Honeydew — the binder your house has been missing";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -45,7 +45,7 @@ export default function OpengraphImage() {
             margin: 0,
           }}
         >
-          The quiet operating system for your home.
+          The binder your house has been missing.
         </h1>
         <p
           style={{
@@ -53,10 +53,11 @@ export default function OpengraphImage() {
             fontWeight: 300,
             color: "#5C6B62",
             margin: 0,
-            maxWidth: 780,
+            maxWidth: 820,
           }}
         >
-          Chores, documents, and reminders — in sync, even offline.
+          Tasks, maintenance, warranties, and history in one place — yours while you live there,
+          theirs when you sell.
         </p>
       </div>
 

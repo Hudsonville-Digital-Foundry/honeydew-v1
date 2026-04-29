@@ -8,6 +8,13 @@
       "when": 1777424184985,
       "tag": "0000_eager_korvac",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1777435036977,
+      "tag": "0001_rapid_exodus",
+      "breakpoints": true
     }
   ]
 }

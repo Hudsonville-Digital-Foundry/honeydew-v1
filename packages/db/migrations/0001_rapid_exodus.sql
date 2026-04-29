@@ -1,0 +1,1 @@
+ALTER TABLE `tasks` ADD `completed_by_id` text REFERENCES user(id);
