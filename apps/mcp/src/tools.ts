@@ -121,16 +121,22 @@ const InventoryCategoryEnum = z.enum([
   "other",
 ]);
 
+const InventoryConditionEnum = z.enum(["new", "good", "fair", "poor", "needs_replacement"]);
+
 const InventoryCreate = z.object({
   name: z.string().min(1).max(200),
   category: InventoryCategoryEnum.optional(),
-  brand: z.string().max(200).optional(),
-  model: z.string().max(200).optional(),
+  manufacturer: z.string().max(200).optional().describe("Brand or manufacturer (e.g. 'Whirlpool')"),
+  modelNumber: z.string().max(200).optional(),
   serialNumber: z.string().max(200).optional(),
   roomId: z.string().optional(),
+  location: z.string().max(200).optional(),
   installDate: z.string().datetime().optional().describe("ISO 8601"),
+  purchasePrice: z.number().int().nonnegative().optional().describe("Price in cents"),
+  condition: InventoryConditionEnum.optional(),
+  color: z.string().max(100).optional(),
+  dimensions: z.string().max(200).optional(),
   notes: z.string().max(5000).optional(),
-  costInCents: z.number().int().nonnegative().optional(),
 });
 
 const TaskStatusEnum = z.enum(["todo", "in_progress", "done", "cancelled"]);
