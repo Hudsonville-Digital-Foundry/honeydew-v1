@@ -181,11 +181,11 @@ const PlantCreate = z.object({
 
 const ContractorCreate = z.object({
   name: z.string().min(1).max(200),
-  trade: z.string().max(100).optional(),
+  company: z.string().max(200).optional(),
+  specialty: z.string().max(200).optional().describe("Trade or service specialty"),
   phone: z.string().max(50).optional(),
-  email: z.string().max(200).optional(),
+  email: z.string().email().max(200).optional(),
   notes: z.string().max(5000).optional(),
-  preferredRating: z.number().int().min(1).max(5).optional(),
   lastServiceDate: z.string().datetime().optional(),
 });
 
@@ -198,15 +198,24 @@ const WarrantyCreate = z.object({
   notes: z.string().max(5000).optional(),
 });
 
-const ProjectTypeEnum = z.enum(["renovation", "repair"]);
+const ProjectTypeEnum = z.enum(["repair", "renovation", "other"]);
+const ProjectStatusEnum = z.enum([
+  "reported",
+  "planning",
+  "in_progress",
+  "on_hold",
+  "done",
+  "cancelled",
+]);
 
+// Note: startDate/targetDate/notes are intentionally update-only on the api
+// (see apps/api/src/routes/projects.ts). Use update_project to set them after
+// create.
 const ProjectCreate = z.object({
   name: z.string().min(1).max(200),
   description: z.string().max(5000).optional(),
   type: ProjectTypeEnum.optional().describe("Defaults to 'renovation'"),
-  startDate: z.string().datetime().optional(),
-  targetDate: z.string().datetime().optional(),
-  notes: z.string().max(10000).optional(),
+  status: ProjectStatusEnum.optional(),
   initialPhases: z.array(z.string().min(1).max(200)).optional(),
 });
 
@@ -224,15 +233,48 @@ const PanelCreate = z.object({
   notes: z.string().max(5000).optional(),
 });
 
+const HomeTypeEnum = z.enum(["house", "condo", "apartment", "townhouse", "mobile", "other"]);
+const HeatingEnum = z.enum([
+  "forced_air",
+  "radiant",
+  "baseboard",
+  "heat_pump",
+  "boiler",
+  "wood",
+  "none",
+  "other",
+]);
+const CoolingEnum = z.enum([
+  "central_ac",
+  "window_unit",
+  "mini_split",
+  "evaporative",
+  "none",
+  "other",
+]);
+const RoofEnum = z.enum([
+  "asphalt_shingle",
+  "metal",
+  "tile",
+  "flat",
+  "slate",
+  "wood_shake",
+  "other",
+]);
+
 const HomeUpdate = z.object({
   name: z.string().min(1).max(200).optional(),
   address: z.string().max(500).optional(),
+  homeType: HomeTypeEnum.optional(),
   yearBuilt: z.number().int().min(1600).max(2100).optional(),
   squareFootage: z.number().int().min(0).max(1_000_000).optional(),
   bedrooms: z.number().int().min(0).max(50).optional(),
   bathrooms: z.number().min(0).max(50).optional(),
-  climateZone: z.string().max(20).optional(),
-  notes: z.string().max(10000).optional(),
+  lotSize: z.number().min(0).optional(),
+  heatingType: HeatingEnum.optional(),
+  coolingType: CoolingEnum.optional(),
+  roofType: RoofEnum.optional(),
+  climateZone: z.string().max(50).optional(),
 });
 
 // ─── Read-only and write tools that don't fit the standard CRUD shape ─────

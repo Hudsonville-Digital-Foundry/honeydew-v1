@@ -26,6 +26,9 @@ const MaintenanceSchema = z
     lastCompletedAt: z.string().nullable(),
     nextDueAt: z.string().nullable(),
     inventoryItemId: z.string().nullable(),
+    category: z.string().nullable(),
+    assignedTo: z.string().nullable(),
+    contractorId: z.string().nullable(),
     createdAt: z.string(),
     updatedAt: z.string(),
   })
@@ -46,6 +49,19 @@ const CreateSchema = z.object({
     .nullish()
     .transform((v) => v ?? undefined),
   inventoryItemId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  category: z
+    .string()
+    .max(100)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  assignedTo: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  contractorId: z
     .string()
     .nullish()
     .transform((v) => v ?? undefined),
