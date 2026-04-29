@@ -5,57 +5,8 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1777142869756,
-      "tag": "0000_known_bruce_banner",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1777229095129,
-      "tag": "0001_calm_mulholland_black",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1777232909422,
-      "tag": "0002_cooing_dust",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "6",
-      "when": 1777341403388,
-      "tag": "0003_tranquil_william_stryker",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "6",
-      "when": 1777341721344,
-      "tag": "0004_square_ozymandias",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "6",
-      "when": 1777354490648,
-      "tag": "0005_thin_raider",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "6",
-      "when": 1777402720402,
-      "tag": "0006_mature_true_believers",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "6",
-      "when": 1777422320646,
-      "tag": "0007_moaning_aaron_stack",
+      "when": 1777424184985,
+      "tag": "0000_eager_korvac",
       "breakpoints": true
     }
   ]

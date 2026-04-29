@@ -1,1 +1,0 @@
-ALTER TABLE `projects` ADD `type` text DEFAULT 'renovation' NOT NULL;

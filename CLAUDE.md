@@ -132,7 +132,7 @@ Components land in `packages/ui/src/components/` via the `components.json` alias
 
 - **Drizzle ORM** with SQLite dialect (Cloudflare D1)
 - Schema files: `packages/db/src/schema/` — one file per domain
-- Migrations: `packages/db/migrations/` (consolidated `0000_*.sql` after the org-plugin cutover)
+- Migrations: `packages/db/migrations/` — consolidated into a single `0000_*.sql` after the auth-codegen cutover. Don't hand-edit; regenerate via `bun db:generate` (and `bun auth:generate` first if auth tables changed).
 - All tables use text UUIDs as primary keys with `crypto.randomUUID()`
 - Timestamps stored as integers (Unix epoch) via `{ mode: "timestamp" }`
 - All feature tables include `homeId` FK with cascade delete
