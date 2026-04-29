@@ -57,6 +57,15 @@ export function AddHomeSheet({ open, onOpenChange }: Props) {
       router.push("/dashboard");
       router.refresh();
     } catch (err) {
+      if (err instanceof ApiError && err.code === "PLAN_HOME_LIMIT") {
+        const tier = (err.details?.tier as string | undefined) ?? "free";
+        setError(
+          tier === "free"
+            ? "Free supports 1 home. Upgrade to Family to add another."
+            : "Family supports 2 homes. Pro tier with multi-home pricing is coming.",
+        );
+        return;
+      }
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
     }
   }

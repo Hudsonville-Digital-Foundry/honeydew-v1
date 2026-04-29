@@ -9,6 +9,13 @@ export type SubscriptionPlan =
   | "family_annual"
   | "founder_monthly"
   | "founder_annual";
+export type SubscriptionTier = "free" | "family" | "founder";
+
+export type SubscriptionUsage = {
+  homes: { used: number; limit: number | null };
+  members: { used: number; limit: number | null };
+  storage: { usedBytes: number; limitBytes: number };
+};
 
 export type Subscription = {
   organizationId: string;
@@ -19,6 +26,8 @@ export type Subscription = {
   currentPeriodEndsAt: string | null;
   cancelAtPeriodEnd: boolean;
   founderSpotsAvailable: number;
+  effectiveTier: SubscriptionTier;
+  usage: SubscriptionUsage;
 };
 
 export function useSubscription() {

@@ -84,10 +84,12 @@ Computed from `org_billing.status` for the active org:
 
 | Limit | Family (trialing/active/past_due) | Free (canceled/free) |
 |---|---|---|
-| Homes | unlimited | 1 |
+| Homes | **2** (see [household spec](./2026-04-29-household-management-design.md)) | 1 |
 | Members | unlimited | 1 (owner only) |
 | Document storage | 50 GB | 5 GB |
 | Home transfer | yes (post-launch feature) | no |
+
+> **3+ homes** require a future **Pro tier** with per-home pricing and bulk discounts (landlords/property managers/apartments). This resolves the "Multi-home pricing" open question below.
 
 Enforcement points:
 - `POST /v1/homes` — count existing homes for org, reject 402 if Free + ≥1.

@@ -1,7 +1,7 @@
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { Polar } from "@polar-sh/sdk";
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "../lib/db";
 import { ApiError } from "../lib/errors";
 import type { AppEnv, Env } from "../types";
@@ -10,6 +10,24 @@ const router = new OpenAPIHono<AppEnv>();
 
 const StatusEnum = z.enum(["trialing", "active", "past_due", "canceled", "free"]);
 const PlanEnum = z.enum(["family_monthly", "family_annual", "founder_monthly", "founder_annual"]);
+const TierEnum = z.enum(["free", "family", "founder"]);
+
+const UsageSchema = z
+  .object({
+    homes: z.object({
+      used: z.number().int().min(0),
+      limit: z.number().int().min(0).nullable(),
+    }),
+    members: z.object({
+      used: z.number().int().min(0),
+      limit: z.number().int().min(0).nullable(),
+    }),
+    storage: z.object({
+      usedBytes: z.number().int().min(0),
+      limitBytes: z.number().int().min(0),
+    }),
+  })
+  .openapi("SubscriptionUsage");
 
 const SubscriptionResponse = z
   .object({
@@ -21,10 +39,29 @@ const SubscriptionResponse = z
     currentPeriodEndsAt: z.string().nullable(),
     cancelAtPeriodEnd: z.boolean(),
     founderSpotsAvailable: z.number().int().min(0),
+    effectiveTier: TierEnum,
+    usage: UsageSchema,
   })
   .openapi("Subscription");
 
 const FOUNDER_CAP = 50;
+const HOME_LIMITS = { free: 1, family: 2, founder: 2 } as const;
+const STORAGE_LIMITS_BYTES = {
+  free: 5 * 1024 * 1024 * 1024,
+  family: 50 * 1024 * 1024 * 1024,
+  founder: 50 * 1024 * 1024 * 1024,
+} as const;
+
+type Tier = "free" | "family" | "founder";
+
+function deriveTier(
+  status: "trialing" | "active" | "past_due" | "canceled" | "free",
+  isFounder: boolean,
+): Tier {
+  const effective = status === "trialing" || status === "active" || status === "past_due";
+  if (!effective) return "free";
+  return isFounder ? "founder" : "family";
+}
 
 router.openapi(
   createRoute({
@@ -90,6 +127,53 @@ router.openapi(
     const founderTaken = founderRow?.n ?? 0;
     const founderSpotsAvailable = Math.max(0, FOUNDER_CAP - founderTaken);
 
+    // Compute current usage so the household page can render in one round trip.
+    const [homesRow] = await db
+      .select({ n: count() })
+      .from(schema.homes)
+      .where(eq(schema.homes.organizationId, organizationId));
+    const homesUsed = homesRow?.n ?? 0;
+
+    const [membersRow] = await db
+      .select({ n: count() })
+      .from(schema.member)
+      .where(eq(schema.member.organizationId, organizationId));
+    const [invitesRow] = await db
+      .select({ n: count() })
+      .from(schema.invitation)
+      .where(
+        and(
+          eq(schema.invitation.organizationId, organizationId),
+          eq(schema.invitation.status, "pending"),
+        ),
+      );
+    const membersUsed = (membersRow?.n ?? 0) + (invitesRow?.n ?? 0);
+
+    const orgHomeIds = await db
+      .select({ id: schema.homes.id })
+      .from(schema.homes)
+      .where(eq(schema.homes.organizationId, organizationId));
+    let storageUsedBytes = 0;
+    if (orgHomeIds.length > 0) {
+      const [sizeRow] = await db
+        .select({ total: sql<number>`coalesce(sum(${schema.documents.size}), 0)` })
+        .from(schema.documents)
+        .where(
+          inArray(
+            schema.documents.homeId,
+            orgHomeIds.map((h) => h.id),
+          ),
+        );
+      storageUsedBytes = Number(sizeRow?.total ?? 0);
+    }
+
+    const tier = deriveTier(billing?.status ?? "free", billing?.isFounder ?? false);
+    const usage = {
+      homes: { used: homesUsed, limit: HOME_LIMITS[tier] },
+      members: { used: membersUsed, limit: tier === "free" ? 1 : null },
+      storage: { usedBytes: storageUsedBytes, limitBytes: STORAGE_LIMITS_BYTES[tier] },
+    };
+
     // Defensive default: if there's no row for the org (pre-billing-system
     // org that somehow didn't get backfilled), pretend the trial just ended.
     // The right next step for that user is to upgrade — Free is the floor.
@@ -103,6 +187,8 @@ router.openapi(
         currentPeriodEndsAt: null,
         cancelAtPeriodEnd: false,
         founderSpotsAvailable,
+        effectiveTier: "free" as const,
+        usage,
       });
     }
 
@@ -117,6 +203,8 @@ router.openapi(
         : null,
       cancelAtPeriodEnd: billing.cancelAtPeriodEnd,
       founderSpotsAvailable,
+      effectiveTier: tier,
+      usage,
     });
   },
 );

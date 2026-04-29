@@ -1,7 +1,7 @@
 import { parseUsdaZoneNumber, selectDefaultMaintenanceForZone } from "@honeydew/core";
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import { eq, inArray } from "drizzle-orm";
+import { count, eq, inArray } from "drizzle-orm";
 import { createAuth } from "../auth";
 import { getDb, ser, serMany } from "../lib/db";
 import { internalError, notFound } from "../lib/errors";
@@ -169,6 +169,7 @@ const createRouteDef = createRoute({
   responses: {
     201: { content: { "application/json": { schema: HomeSchema } }, description: "Created" },
     401: { description: "Unauthorized" },
+    402: { description: "Plan home limit reached" },
     422: { description: "Validation error" },
   },
 });
@@ -227,6 +228,37 @@ router.openapi(createRouteDef, async (c) => {
     .insert(schema.orgBilling)
     .values({ organizationId, trialEndsAt })
     .onConflictDoNothing({ target: schema.orgBilling.organizationId });
+
+  // Plan-aware home cap: Free = 1, Family/Founder = 2. Pro tier (future)
+  // will lift this with per-home pricing and bulk discounts.
+  {
+    const [billingRow] = await db
+      .select({
+        status: schema.orgBilling.status,
+        isFounder: schema.orgBilling.isFounder,
+      })
+      .from(schema.orgBilling)
+      .where(eq(schema.orgBilling.organizationId, organizationId))
+      .limit(1);
+    const status = billingRow?.status ?? "free";
+    const effective = status === "trialing" || status === "active" || status === "past_due";
+    const tier: "free" | "family" | "founder" = !effective
+      ? "free"
+      : billingRow?.isFounder
+        ? "founder"
+        : "family";
+    const limit = tier === "free" ? 1 : 2;
+
+    const [homesRow] = await db
+      .select({ n: count() })
+      .from(schema.homes)
+      .where(eq(schema.homes.organizationId, organizationId));
+    const homesUsed = homesRow?.n ?? 0;
+
+    if (homesUsed >= limit) {
+      return c.json({ error: { code: "PLAN_HOME_LIMIT", limit, tier } }, 402);
+    }
+  }
 
   const [home] = await db
     .insert(schema.homes)
