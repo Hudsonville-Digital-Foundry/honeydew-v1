@@ -28,6 +28,24 @@ import type { AppEnv } from "./types";
 
 const app = new OpenAPIHono<AppEnv>();
 
+// OAuth + OAuth-discovery endpoints must be reachable cross-origin from any
+// MCP client (Claude.ai, Cursor, etc.), so they get a permissive CORS policy
+// that does NOT echo credentials. Mounted before the credentialed CORS below
+// so the wildcard origin wins for these paths.
+app.use(
+  "/.well-known/*",
+  cors({ origin: "*", allowMethods: ["GET", "OPTIONS"], allowHeaders: ["Content-Type"] }),
+);
+app.use(
+  "/api/auth/mcp/*",
+  cors({
+    origin: "*",
+    allowMethods: ["GET", "POST", "OPTIONS"],
+    allowHeaders: ["Content-Type", "Authorization"],
+    exposeHeaders: ["WWW-Authenticate"],
+  }),
+);
+
 app.use(
   "*",
   cors({
