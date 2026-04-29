@@ -25,7 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 const SITE_TITLE = "Honeydew — the binder your house has been missing";
 const SITE_DESCRIPTION =
-  "Honeydew is your home's living record — tasks, maintenance, warranties, and history in one place. Yours while you live there. Theirs when you sell.";
+  "The binder your house has been missing — tasks, maintenance, warranties, and history in one place. Yours while you live there. Theirs when you sell.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://honeydewdone.app"),
