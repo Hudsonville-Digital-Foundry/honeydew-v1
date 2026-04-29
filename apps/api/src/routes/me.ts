@@ -1,7 +1,6 @@
 import * as schema from "@honeydew/db";
 import { OpenAPIHono, z } from "@hono/zod-openapi";
-import { and, eq, inArray } from "drizzle-orm";
-import { createAuth } from "../auth";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "../lib/db";
 import { ApiError, unauthorized } from "../lib/errors";
 import type { AppEnv } from "../types";
@@ -62,24 +61,35 @@ router.openapi(
   async (c) => {
     const userId = c.get("userId");
     const userEmail = c.get("userEmail");
-
-    const auth = createAuth(c.env);
-    const headers = c.req.raw.headers;
-
-    const session = await auth.api.getSession({ headers });
-    if (!session) throw unauthorized();
-
-    const orgsRaw = (await auth.api.listOrganizations({ headers })) ?? [];
-    const orgs = orgsRaw.map((o) => ({
-      id: o.id,
-      name: o.name,
-      slug: o.slug ?? null,
-    }));
-
-    const activeOrganizationId =
-      (session.session as { activeOrganizationId?: string | null }).activeOrganizationId ?? null;
-
     const db = getDb(c.env.DB);
+
+    // Source orgs + active-org + user profile from Drizzle directly so this
+    // works under any auth path (cookie, bearer, MCP trust header). Better
+    // Auth's org tables are mirrored in our schema via auth-codegen.
+    const orgs = await db
+      .select({
+        id: schema.organization.id,
+        name: schema.organization.name,
+        slug: schema.organization.slug,
+      })
+      .from(schema.organization)
+      .innerJoin(schema.member, eq(schema.member.organizationId, schema.organization.id))
+      .where(eq(schema.member.userId, userId));
+
+    const [userRow] = await db
+      .select({ name: schema.user.name, image: schema.user.image })
+      .from(schema.user)
+      .where(eq(schema.user.id, userId))
+      .limit(1);
+    if (!userRow) throw unauthorized();
+
+    const [sessionRow] = await db
+      .select({ activeOrganizationId: schema.session.activeOrganizationId })
+      .from(schema.session)
+      .where(eq(schema.session.userId, userId))
+      .orderBy(desc(schema.session.expiresAt))
+      .limit(1);
+    const activeOrganizationId = sessionRow?.activeOrganizationId ?? null;
 
     let homes: { id: string; organizationId: string; name: string; address: string | null }[] = [];
     if (orgs.length > 0) {
@@ -106,10 +116,10 @@ router.openapi(
       user: {
         id: userId,
         email: userEmail,
-        name: session.user.name ?? null,
-        image: session.user.image ?? null,
+        name: userRow.name ?? null,
+        image: userRow.image ?? null,
       },
-      organizations: orgs,
+      organizations: orgs.map((o) => ({ id: o.id, name: o.name, slug: o.slug ?? null })),
       activeOrganizationId,
       homes,
       defaultHomeId: settings?.defaultHomeId ?? null,
@@ -158,9 +168,11 @@ router.openapi(
     // also exposes us to defaultHomeId reuse exploits if requireAuth ever
     // trusts it without re-checking org membership.
     if (defaultHomeId !== null) {
-      const auth = createAuth(c.env);
-      const orgs = (await auth.api.listOrganizations({ headers: c.req.raw.headers })) ?? [];
-      const orgIds = orgs.map((o) => o.id);
+      const memberOrgs = await db
+        .select({ organizationId: schema.member.organizationId })
+        .from(schema.member)
+        .where(eq(schema.member.userId, userId));
+      const orgIds = memberOrgs.map((m) => m.organizationId);
       const [home] = orgIds.length
         ? await db
             .select({ id: schema.homes.id })

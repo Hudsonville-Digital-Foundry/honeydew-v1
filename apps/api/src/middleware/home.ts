@@ -1,7 +1,6 @@
 import * as schema from "@honeydew/db";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { createMiddleware } from "hono/factory";
-import { createAuth } from "../auth";
 import { getDb } from "../lib/db";
 import { forbidden, notFound } from "../lib/errors";
 import type { AppEnv } from "../types";
@@ -10,8 +9,11 @@ import type { AppEnv } from "../types";
  * Verify the authenticated user is a member of the organization that owns
  * `:homeId`, and attach `userRole` (their role in that org) to the context.
  *
- * Roles are sourced from the Better Auth organization plugin. Drizzle has no
- * relation to the org tables — Better Auth manages them itself.
+ * Sources the role directly from the `member` table (mirrored in Drizzle via
+ * the auth-codegen schema) instead of going through `auth.api.listMembers`.
+ * That avoids a Better Auth session lookup, so this middleware works under
+ * the MCP trust-header path (where there's no session cookie or bearer
+ * token, just the resolved userId).
  *
  * Assumes `authMiddleware` has already run and set `userId`.
  */
@@ -29,17 +31,13 @@ export const homeMiddleware = createMiddleware<AppEnv>(async (c, next) => {
     .limit(1);
   if (!home) throw notFound("Home");
 
-  const auth = createAuth(c.env);
-  const headers = c.req.raw.headers;
-
-  type Member = { userId: string; role: string };
-  const members = ((await auth.api.listMembers({
-    headers,
-    query: { organizationId: home.organizationId },
-  })) ?? []) as { members?: Member[] } | Member[];
-
-  const list: Member[] = Array.isArray(members) ? members : (members.members ?? []);
-  const me = list.find((m) => m.userId === userId);
+  const [me] = await db
+    .select({ role: schema.member.role })
+    .from(schema.member)
+    .where(
+      and(eq(schema.member.organizationId, home.organizationId), eq(schema.member.userId, userId)),
+    )
+    .limit(1);
   if (!me) throw forbidden("Not a member of this home");
 
   c.set("userRole", normalizeRole(me.role));

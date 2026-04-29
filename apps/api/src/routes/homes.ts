@@ -129,19 +129,26 @@ const listRoute = createRoute({
 });
 
 router.openapi(listRoute, async (c) => {
-  const auth = createAuth(c.env);
-  const headers = c.req.raw.headers;
-  const orgs = (await auth.api.listOrganizations({ headers })) ?? [];
-  if (orgs.length === 0) return c.json([]);
-
+  // Source orgs from the member table directly (Better Auth org plugin's
+  // table, mirrored via auth-codegen). Avoids a session lookup so this
+  // works whether the caller authenticated via cookie, bearer, or the MCP
+  // trust-header path.
+  const userId = c.get("userId");
   const db = getDb(c.env.DB);
+
+  const memberOrgs = await db
+    .select({ organizationId: schema.member.organizationId })
+    .from(schema.member)
+    .where(eq(schema.member.userId, userId));
+  if (memberOrgs.length === 0) return c.json([]);
+
   const rows = await db
     .select()
     .from(schema.homes)
     .where(
       inArray(
         schema.homes.organizationId,
-        orgs.map((o) => o.id),
+        memberOrgs.map((m) => m.organizationId),
       ),
     );
   return c.json(serMany(rows));
