@@ -75,12 +75,16 @@ app.get("/.well-known/oauth-authorization-server", async (c) => {
 });
 
 // Bind the mcp auth client lazily per-request — env isn't available at module init.
-function makeAuth(env: Env) {
-  return createMcpAuthClient({ authURL: env.AUTH_URL });
+// `resource` is the MCP server origin (this worker), which goes into the
+// resource_metadata URL on the WWW-Authenticate header. Per RFC 9728 the
+// resource has to match the origin the client is calling, so we derive it
+// from the inbound request rather than baking it in.
+function makeAuth(env: Env, resource: string) {
+  return createMcpAuthClient({ authURL: env.AUTH_URL, resource });
 }
 
 app.post("/", async (c) => {
-  const auth = makeAuth(c.env);
+  const auth = makeAuth(c.env, new URL(c.req.url).origin);
   const handler = auth.handler(async (req, session: McpSession) => {
     const bearer = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
     const ctx: ToolCtx = { env: c.env, session, bearer };

@@ -9,6 +9,7 @@ import type { NotificationsServiceRpc } from "./types";
 
 const PROD_BASE_URL = "https://api.honeydewdone.app";
 const PROD_WEB_ORIGIN = "https://honeydewdone.app";
+const PROD_MCP_ORIGIN = "https://mcp.honeydewdone.app";
 const PROD_COOKIE_DOMAIN = ".honeydewdone.app";
 
 export type AuthEnv = {
@@ -160,7 +161,15 @@ export function createAuth(env: AuthEnv | D1Database) {
       //   /.well-known/oauth-protected-resource
       // Authorization endpoints live under /api/auth/mcp/*. The mcp worker
       // validates Bearer tokens by calling back through this instance.
-      mcp({ loginPage: `${webOrigin}/login` }),
+      //
+      // `resource` advertises the actual MCP server origin in the
+      // protected-resource metadata. Per RFC 9728 strict validation (which
+      // Claude Code's MCP SDK enforces), the `resource` value must match the
+      // origin the client is calling — that's the mcp worker, not this api.
+      mcp({
+        loginPage: `${webOrigin}/login`,
+        resource: isProd ? PROD_MCP_ORIGIN : "http://localhost:8789",
+      }),
     ],
 
     session: {
