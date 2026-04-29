@@ -4,7 +4,7 @@ import { serverApi } from "./api/server";
 import { getHomeCookie } from "./home-cookie";
 
 type MeContext = {
-  user: { id: string; email: string; name: string | null };
+  user: { id: string; email: string; name: string | null; image: string | null };
   organizations: { id: string; name: string; slug: string | null }[];
   activeOrganizationId: string | null;
   homes: { id: string; organizationId: string; name: string; address: string | null }[];
@@ -12,7 +12,7 @@ type MeContext = {
 };
 
 export type AuthContext = {
-  user: { id: string; email: string; name: string | null };
+  user: { id: string; email: string; name: string | null; image: string | null };
   organizationId: string;
   homeId: string;
 };

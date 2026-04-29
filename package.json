@@ -15,7 +15,8 @@
     "format": "biome format --fix .",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
-    "email:dev": "bun --cwd packages/email run email:dev"
+    "email:dev": "bun --cwd packages/email run email:dev",
+    "auth:generate": "bunx @better-auth/cli@latest generate --config apps/api/src/auth.codegen.ts --output packages/db/src/schema/auth.generated.ts -y"
   },
   "workspaces": [
     "apps/*",

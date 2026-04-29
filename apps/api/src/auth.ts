@@ -98,7 +98,7 @@ export function createAuth(env: AuthEnv | D1Database) {
           const inviter = data.inviter.user;
           await notifications.sendOrgInvitation({
             to: data.email,
-            inviterName: inviter.name ?? inviter.email,
+            inviterName: inviter.name || inviter.email,
             inviterEmail: inviter.email,
             organizationName: data.organization.name,
             inviteUrl,

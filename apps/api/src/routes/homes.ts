@@ -218,12 +218,17 @@ router.openapi(createRouteDef, async (c) => {
   if (!home) throw internalError("Could not create home");
 
   // Best-effort: seed default maintenance items, filtered by USDA zone when set.
+  // D1 caps bound parameters at 100 per statement. maintenanceItems has 16
+  // columns, so we insert in chunks of 6 rows (96 params worst case) to stay
+  // under the limit with headroom for future columns.
   try {
     const zone = parseUsdaZoneNumber(home.climateZone);
     const seed = selectDefaultMaintenanceForZone(zone);
-    await db
-      .insert(schema.maintenanceItems)
-      .values(seed.map(({ zones: _zones, ...item }) => ({ ...item, homeId: home.id })));
+    const rows = seed.map(({ zones: _zones, ...item }) => ({ ...item, homeId: home.id }));
+    const CHUNK = 6;
+    for (let i = 0; i < rows.length; i += CHUNK) {
+      await db.insert(schema.maintenanceItems).values(rows.slice(i, i + CHUNK));
+    }
   } catch (err) {
     console.error(`[api] seed default maintenance failed for home ${home.id}:`, err);
   }

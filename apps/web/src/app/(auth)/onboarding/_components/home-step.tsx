@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api/errors";
 import { useCreateHome } from "@/lib/hooks";
@@ -8,8 +7,7 @@ import { useCreateHome } from "@/lib/hooks";
 const ghostInputClass =
   "w-full border-0 border-b-2 border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors";
 
-export function OnboardingForm() {
-  const router = useRouter();
+export function HomeStep({ onSuccess }: { onSuccess: (homeId: string) => void }) {
   const createHome = useCreateHome();
   const [error, setError] = useState<string | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -33,14 +31,12 @@ export function OnboardingForm() {
 
     try {
       const home = await createHome.mutateAsync({ name, address });
-      // Pin the new home as active so requireAuth resolves it on /dashboard.
       await fetch("/api/active-home", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ homeId: home.id }),
       });
-      router.push("/dashboard");
-      router.refresh();
+      onSuccess(home.id);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
     }

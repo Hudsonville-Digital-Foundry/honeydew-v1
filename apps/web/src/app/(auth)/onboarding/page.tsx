@@ -1,46 +1,34 @@
 import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/api/errors";
 import { serverApi } from "@/lib/api/server";
-import { OnboardingForm } from "./_components/onboarding-form";
+import { OnboardingWizard } from "./_components/onboarding-wizard";
 
 export const dynamic = "force-dynamic";
 
+type MeContext = {
+  user: { id: string; email: string; name: string | null; image: string | null };
+  homes: { id: string }[];
+};
+
 export default async function OnboardingPage() {
-  let homes: Array<{ id: string }> = [];
+  let ctx: MeContext;
   try {
-    homes = await serverApi.get<Array<{ id: string }>>("/v1/homes");
+    ctx = await serverApi.get<MeContext>("/v1/me/context");
   } catch (err) {
-    if (err instanceof ApiError && err.status === 401) {
-      redirect("/login");
-    }
+    if (err instanceof ApiError && err.status === 401) redirect("/login");
     throw err;
   }
 
-  if (homes.length > 0) redirect("/dashboard");
+  if (ctx.homes.length > 0) redirect("/dashboard");
+
+  const trimmedName = (ctx.user.name ?? "").trim();
+  const needsProfile = trimmedName.length === 0;
 
   return (
-    <div className="w-full max-w-md rounded-2xl bg-card p-10 shadow-sm">
-      <div className="mb-8">
-        <div className="mb-6 flex items-center gap-2">
-          <span className="text-xs font-medium tracking-[0.02em] text-muted-foreground uppercase">
-            One last thing
-          </span>
-        </div>
-        <h1 className="font-serif text-3xl font-light text-foreground tracking-[-0.02em]">
-          Name your home.
-        </h1>
-        <p className="mt-2 text-sm font-light text-muted-foreground">
-          Honeydew organizes everything around the home itself — not the people in it. Give yours a
-          name and we'll start a quiet maintenance schedule for you.
-        </p>
-      </div>
-
-      <OnboardingForm />
-
-      <p className="mt-6 text-xs font-light text-muted-foreground">
-        We'll add starter items — filter changes, gutter cleaning, and more. You can edit or remove
-        any of them later.
-      </p>
-    </div>
+    <OnboardingWizard
+      needsProfile={needsProfile}
+      initialName={trimmedName}
+      initialImage={ctx.user.image}
+    />
   );
 }

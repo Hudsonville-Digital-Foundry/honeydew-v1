@@ -57,6 +57,8 @@
       "packages/**",
       "apps/**",
       "!apps/web/worker-configuration.d.ts",
+      "!packages/db/src/schema/auth.generated.ts",
+      "!packages/db/migrations/**",
       "!**/node_modules",
       "!**/.next",
       "!**/.open-next",

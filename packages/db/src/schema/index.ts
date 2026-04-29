@@ -1,4 +1,4 @@
-export * from "./auth";
+export * from "./auth.generated";
 export * from "./care-plans";
 export * from "./contractors";
 export * from "./document-links";

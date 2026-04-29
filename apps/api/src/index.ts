@@ -22,6 +22,7 @@ import projectsRouter from "./routes/projects";
 import reportLinksRouter from "./routes/report-links";
 import roomsRouter from "./routes/rooms";
 import tasksRouter from "./routes/tasks";
+import uploadsRouter from "./routes/uploads";
 import warrantiesRouter from "./routes/warranties";
 import type { AppEnv } from "./types";
 
@@ -67,6 +68,7 @@ app.route("/", controlRouter);
 app.route("/", projectsRouter);
 app.route("/", notificationsRouter);
 app.route("/", carePlansRouter);
+app.route("/", uploadsRouter);
 
 // OpenAPI spec + Scalar docs UI
 app.doc("/openapi.json", {

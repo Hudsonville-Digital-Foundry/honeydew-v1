@@ -33,6 +33,7 @@ router.openapi(
                 id: z.string(),
                 email: z.string(),
                 name: z.string().nullable(),
+                image: z.string().nullable(),
               }),
               organizations: z.array(
                 z.object({
@@ -106,6 +107,7 @@ router.openapi(
         id: userId,
         email: userEmail,
         name: session.user.name ?? null,
+        image: session.user.image ?? null,
       },
       organizations: orgs,
       activeOrganizationId,
