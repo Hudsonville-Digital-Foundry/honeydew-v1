@@ -11,7 +11,7 @@ type Row = { email: string; role: "member" | "admin"; error: string | null };
 
 const blankRow = (): Row => ({ email: "", role: "member", error: null });
 
-export function InviteStep() {
+export function InviteStep({ organizationId }: { organizationId: string }) {
   const router = useRouter();
   const [rows, setRows] = useState<Row[]>([blankRow()]);
   const [submitting, setSubmitting] = useState(false);
@@ -50,7 +50,11 @@ export function InviteStep() {
     // against the same org, and the volume here is tiny.
     for (const { row, index, email } of filled) {
       try {
-        const res = await authClient.organization.inviteMember({ email, role: row.role });
+        const res = await authClient.organization.inviteMember({
+          email,
+          role: row.role,
+          organizationId,
+        });
         if (res.error) {
           allOk = false;
           update(index, { error: res.error.message ?? "Couldn't send invite." });

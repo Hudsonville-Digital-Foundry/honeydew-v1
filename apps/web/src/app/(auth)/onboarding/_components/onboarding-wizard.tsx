@@ -38,6 +38,7 @@ export function OnboardingWizard({
   initialImage: string | null;
 }) {
   const [step, setStep] = useState<Step>(needsProfile ? "profile" : "home");
+  const [organizationId, setOrganizationId] = useState<string | null>(null);
   const copy = COPY[step];
 
   return (
@@ -61,8 +62,15 @@ export function OnboardingWizard({
           onSuccess={() => setStep("home")}
         />
       )}
-      {step === "home" && <HomeStep onSuccess={() => setStep("invite")} />}
-      {step === "invite" && <InviteStep />}
+      {step === "home" && (
+        <HomeStep
+          onSuccess={(home) => {
+            setOrganizationId(home.organizationId);
+            setStep("invite");
+          }}
+        />
+      )}
+      {step === "invite" && organizationId && <InviteStep organizationId={organizationId} />}
 
       {step === "home" && (
         <p className="mt-6 text-xs font-light text-muted-foreground">

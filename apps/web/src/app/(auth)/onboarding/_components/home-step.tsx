@@ -7,7 +7,11 @@ import { useCreateHome } from "@/lib/hooks";
 const ghostInputClass =
   "w-full border-0 border-b-2 border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors";
 
-export function HomeStep({ onSuccess }: { onSuccess: (homeId: string) => void }) {
+export function HomeStep({
+  onSuccess,
+}: {
+  onSuccess: (home: { id: string; organizationId: string }) => void;
+}) {
   const createHome = useCreateHome();
   const [error, setError] = useState<string | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -36,7 +40,7 @@ export function HomeStep({ onSuccess }: { onSuccess: (homeId: string) => void })
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ homeId: home.id }),
       });
-      onSuccess(home.id);
+      onSuccess({ id: home.id, organizationId: home.organizationId });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
     }
