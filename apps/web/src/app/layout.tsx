@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Merriweather, Source_Serif_4 } from "next/font/google";
-import { QueryProvider } from "@/lib/providers/query-provider";
 import "./globals.css";
 
 const merriweather = Merriweather({
@@ -58,9 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`${merriweather.variable} ${sourceSerif.variable} ${jetbrainsMono.variable}`}
     >
-      <body>
-        <QueryProvider>{children}</QueryProvider>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
