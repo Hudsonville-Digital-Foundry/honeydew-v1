@@ -26,6 +26,14 @@
       "path": "/__inbox"
     },
     {
+      "name": "mcp-dev",
+      "cwd": "apps/mcp",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "dev"],
+      "port": 8789,
+      "path": "/"
+    },
+    {
       "name": "drizzle-studio",
       "cwd": "packages/db",
       "runtimeExecutable": "bun",

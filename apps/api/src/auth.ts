@@ -2,7 +2,7 @@ import { apiKey } from "@better-auth/api-key";
 import * as schema from "@honeydew/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { bearer, magicLink, organization } from "better-auth/plugins";
+import { bearer, magicLink, mcp, organization } from "better-auth/plugins";
 import { drizzle } from "drizzle-orm/d1";
 
 import type { NotificationsServiceRpc } from "./types";
@@ -155,6 +155,12 @@ export function createAuth(env: AuthEnv | D1Database) {
         },
       }),
       apiKey(),
+      // OAuth 2.1 + PKCE provider for MCP clients. Discovery routes:
+      //   /.well-known/oauth-authorization-server
+      //   /.well-known/oauth-protected-resource
+      // Authorization endpoints live under /api/auth/mcp/*. The mcp worker
+      // validates Bearer tokens by calling back through this instance.
+      mcp({ loginPage: `${webOrigin}/login` }),
     ],
 
     session: {

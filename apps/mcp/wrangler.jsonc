@@ -1,0 +1,29 @@
+{
+  "name": "honeydew-mcp",
+  "account_id": "a4d0d1d78d27ace242a34b77894fce25",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-04-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "vars": {
+    "AUTH_URL": "https://api.honeydewdone.app/api/auth"
+  },
+
+  "dev": {
+    "port": 8789
+  },
+
+  "services": [
+    {
+      "binding": "API",
+      "service": "honeydew-api"
+    }
+  ],
+
+  "routes": [{ "pattern": "mcp.honeydewdone.app", "custom_domain": true }],
+
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+}

@@ -185,11 +185,13 @@ router.openapi(
   async (c) => {
     const { token } = c.req.valid("param");
 
-    // Per-token rate limit (60/hour). Prevents a leaked link from being
-    // scraped at high volume and shifts cost-of-abuse onto the holder.
+    // Per-token rate limit (10/60s — Workers Rate Limiter only accepts a
+    // 10s or 60s period). Genuine readers won't refresh more than 10x/min;
+    // scrapers get blocked. If we ever want hourly caps, we can switch to a
+    // KV-backed counter.
     const rl = await c.env.REPORT_LIMITER.limit({ key: `report:${token}` });
     if (!rl.success) {
-      c.header("Retry-After", "3600");
+      c.header("Retry-After", "60");
       throw new ApiError(429, "RATE_LIMITED", "Too many requests");
     }
 

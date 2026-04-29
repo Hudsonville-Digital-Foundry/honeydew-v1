@@ -91,6 +91,7 @@ apps/
   web/               # Next.js (App Router) — marketing site + authenticated dashboard
   api/               # Hono on Cloudflare Workers — REST API + Better Auth handler
   notifications/    # Cloudflare Worker — email service (magic links, invites, digest cron)
+  mcp/               # Cloudflare Worker — Model Context Protocol server (mcp.honeydewdone.app)
 
 packages/
   core/              # Shared types, enums, domain logic, scheduling utils
@@ -108,7 +109,7 @@ packages/
 - **TanStack Query** for data fetching/caching in the web app
 - **Drizzle ORM** with SQLite dialect (targeting Cloudflare D1)
 - **Hono + @hono/zod-openapi** on Cloudflare Workers for the api
-- **Better Auth** with `magicLink`, `apiKey`, `bearer`, and `organization` plugins
+- **Better Auth** with `magicLink`, `apiKey`, `bearer`, `organization`, and `mcp` plugins (the `mcp` plugin makes the api worker an OAuth 2.1 provider for the mcp worker)
 - **OpenNext** for deploying Next.js to Cloudflare Workers
 - **Service binding** from web → api (no public api calls from server components)
 - **shadcn/ui** with `new-york` style, components live in `packages/ui/`
@@ -201,11 +202,25 @@ bunx wrangler d1 migrations apply honeydew-db --remote
 | **Workers (api)** | Hono REST API + Better Auth handler at `api.honeydewdone.app` |
 | **Workers (web)** | Next.js via OpenNext at `honeydewdone.app` |
 | **Workers (notifications)** | Email + push + in-app notifications service (RPC entrypoint `NotificationsService`) + weekly digest cron |
-| **Service binding** | web → api (`env.API.fetch(...)`); api & web → notifications (`env.NOTIFICATIONS.sendMagicLink(...)` etc.) |
+| **Workers (mcp)** | Model Context Protocol server at `mcp.honeydewdone.app` (Streamable HTTP `/mcp`); Better Auth issues OAuth tokens, mcp worker validates + forwards to api via service binding |
+| **Service binding** | web → api (`env.API.fetch(...)`); mcp → api (same shape); api & web → notifications (`env.NOTIFICATIONS.sendMagicLink(...)` etc.) |
 | **Email** | Cloudflare Email Service (`send_email` binding `EMAIL` on notifications) — see Email section |
 | **D1** | Authoritative SQLite database (single `honeydew-db` shared across workers) |
 | **R2** | File storage for documents (bound to api as `FILES`) |
 | **Cron Triggers** | Weekly digest in notifications worker (Mon 8am UTC) |
+
+### MCP server
+
+The mcp worker (`apps/mcp`) exposes a Streamable HTTP MCP endpoint at `/mcp` and proxies the OAuth discovery routes (`/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`) from Better Auth on the api worker.
+
+- **Auth**: Better Auth's `mcp` plugin in `apps/api/src/auth.ts` makes the api worker an OAuth 2.1 + PKCE provider. The mcp worker validates incoming Bearer tokens via `createMcpAuthClient({ authURL })` (HTTP call back to `/api/auth`).
+- **Tool invocations**: After auth, each tool forwards the original Bearer token through to the api worker over the `API` service binding. The api worker authenticates the request with the same Better Auth instance, so tools never re-implement permission checks.
+- **Tool surface**: 12 read tools + 3 write tools (`create_task`, `log_maintenance_completion`, `create_inventory_item`). See `apps/mcp/src/tools.ts` to add more.
+- **Local dev**: `apps/mcp/.dev.vars` sets `AUTH_URL=http://localhost:8787/api/auth`. With api + mcp workers running, `curl -X POST http://localhost:8789/mcp -d '{"jsonrpc":"2.0","id":1,"method":"initialize"}'` returns a 401 with `WWW-Authenticate` (the auth handshake is exercised end-to-end).
+
+Connector setup for Claude.ai (after deploy):
+- Connector URL: `https://mcp.honeydewdone.app/mcp`
+- The OAuth dance is automatic; user signs in via Honeydew's `/login` and authorizes.
 
 ### Email
 
