@@ -20,7 +20,20 @@ export default function LoginPage() {
   const [magicLinkSent, setMagicLinkSent] = useState(false);
 
   function getRedirect() {
-    const path = new URLSearchParams(window.location.search).get("redirect") ?? "/dashboard";
+    const params = new URLSearchParams(window.location.search);
+
+    // OAuth bounce: if Better Auth's MCP plugin redirected here with OAuth
+    // params (response_type, client_id, redirect_uri, code_challenge…),
+    // resume the flow by sending the authenticated user back to the api
+    // worker's /api/auth/mcp/authorize. Better Auth picks up the cookie it
+    // set earlier and completes the consent + code issuance.
+    if (params.has("response_type") && params.has("client_id")) {
+      const apiOrigin =
+        process.env.NEXT_PUBLIC_API_URL ?? "https://api.honeydewdone.app";
+      return `${apiOrigin}/api/auth/mcp/authorize?${params.toString()}`;
+    }
+
+    const path = params.get("redirect") ?? "/dashboard";
     return `${window.location.origin}${path}`;
   }
 
