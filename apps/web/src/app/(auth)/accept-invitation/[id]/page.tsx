@@ -15,16 +15,18 @@ export default async function AcceptInvitationPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const loginRedirect = `/login?redirect=${encodeURIComponent(`/accept-invitation/${id}`)}`;
 
-  // Guard: must be signed in to accept. If unauthenticated, send the user to
-  // /login with the current path as the redirect so they come right back here.
   try {
     await serverApi.get<MeContext>("/v1/me/context");
   } catch (err) {
-    if (err instanceof ApiError && err.status === 401) {
-      redirect(`/login?redirect=${encodeURIComponent(`/accept-invitation/${id}`)}`);
+    // 401 = not signed in. Anything else (5xx, network) probably also means
+    // we can't validate a session right now — sending the user through
+    // /login is safer than rendering Next.js's framework crash page.
+    if (err instanceof ApiError && err.status !== 401) {
+      console.error("[accept-invitation] /v1/me/context failed:", err);
     }
-    throw err;
+    redirect(loginRedirect);
   }
 
   return <AcceptInvitationForm invitationId={id} />;
