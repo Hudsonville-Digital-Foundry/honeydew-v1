@@ -15,6 +15,7 @@ import { MSym } from "@/components/msym";
 import { Wordmark } from "@/components/wordmark";
 import { signOut } from "@/lib/auth-client";
 import { useHome, useHomes } from "@/lib/hooks";
+import { useSubscription } from "@/lib/hooks/billing";
 import { useHomeContext } from "@/lib/providers/home-provider";
 import { AddHomeSheet } from "./add-home-sheet";
 
@@ -144,6 +145,34 @@ function initialsOf(name: string | null, email: string): string {
   return (first + second).toUpperCase() || "?";
 }
 
+function PlanPill() {
+  const { data: sub } = useSubscription();
+  if (!sub) return null;
+  const tone =
+    sub.status === "past_due"
+      ? "border-destructive/40 bg-destructive/10 text-destructive"
+      : sub.status === "active"
+        ? "border-primary/40 bg-primary/10 text-primary"
+        : "border-border/40 bg-muted text-muted-foreground";
+  const label =
+    sub.status === "trialing"
+      ? "Trial"
+      : sub.status === "past_due"
+        ? "Past due"
+        : sub.status === "active"
+          ? sub.isFounder
+            ? "Founder"
+            : "Family"
+          : "Free";
+  return (
+    <span
+      className={`mt-0.5 inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] uppercase tracking-wide ${tone}`}
+    >
+      {label}
+    </span>
+  );
+}
+
 function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
   const router = useRouter();
   const { userName, userEmail, userImage } = useHomeContext();
@@ -174,6 +203,7 @@ function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm text-foreground">{display}</div>
             <div className="truncate text-[11px] text-muted-foreground">{userEmail}</div>
+            <PlanPill />
           </div>
           <MSym name="unfold_more" size={14} className="text-muted-foreground" />
         </button>
@@ -187,6 +217,12 @@ function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
           <Link href="/profile" onClick={onNavigate} className="flex items-center gap-2">
             <MSym name="person" size={14} />
             <span>Profile</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/household" onClick={onNavigate} className="flex items-center gap-2">
+            <MSym name="home_work" size={14} />
+            <span>Household</span>
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

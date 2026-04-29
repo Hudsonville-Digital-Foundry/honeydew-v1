@@ -109,7 +109,7 @@ export function MembersSection() {
   return (
     <section className="mt-10">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-xs font-medium text-muted-foreground tracking-[0.02em]">Household</h2>
+        <h2 className="text-xs font-medium text-muted-foreground tracking-[0.02em]">Members</h2>
         <Button
           variant="whisper"
           size="pill-sm"
@@ -153,7 +153,7 @@ export function MembersSection() {
       <div className="rounded-2xl bg-card px-5 shadow-sm">
         {pendingInvites.length === 0 ? (
           <p className="py-5 text-sm font-light text-muted-foreground">
-            No pending invites. Invite someone to share this home.
+            No pending invites. Invite someone to share your household.
           </p>
         ) : (
           pendingInvites.map((invite) => (

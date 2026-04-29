@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useHome } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 import { HomeSettings } from "./_components/home-settings";
-import { MembersSection } from "./_components/members-section";
 import { ReportLinksSection } from "./_components/report-links-section";
 import { RoomsSection } from "./_components/rooms-section";
 
@@ -19,9 +18,6 @@ export default function SettingsPage() {
       {home && <HomeSettings home={home} />}
       <div id="rooms" className="scroll-mt-6">
         <RoomsSection />
-      </div>
-      <div id="members" className="scroll-mt-6">
-        <MembersSection />
       </div>
       <ReportLinksSection />
       <Card className="mt-8 p-4">

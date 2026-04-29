@@ -23,7 +23,7 @@ export function WelcomeCard({ homeId }: { homeId: string }) {
     { label: "Create your first task", href: "/tasks", done: data.counts.tasks > 0 },
     {
       label: "Invite a household member",
-      href: "/settings#members",
+      href: "/household#members",
       done: data.counts.members > 1,
     },
     { label: "Upload a document", href: "/documents", done: data.counts.documents > 0 },
