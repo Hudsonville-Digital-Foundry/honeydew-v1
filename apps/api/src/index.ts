@@ -6,6 +6,7 @@ import { ApiError } from "./lib/errors";
 import { authRateLimitMiddleware, rateLimitMiddleware } from "./lib/rate-limit";
 import { authMiddleware } from "./middleware/auth";
 import avRouter from "./routes/av";
+import billingRouter from "./routes/billing";
 import carePlansRouter from "./routes/care-plans";
 import contractorsRouter from "./routes/contractors";
 import controlRouter from "./routes/control";
@@ -112,6 +113,7 @@ app.route("/", projectsRouter);
 app.route("/", notificationsRouter);
 app.route("/", carePlansRouter);
 app.route("/", uploadsRouter);
+app.route("/", billingRouter);
 
 // OpenAPI spec + Scalar docs UI
 app.doc("/openapi.json", {
