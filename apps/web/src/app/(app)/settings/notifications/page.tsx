@@ -4,7 +4,7 @@ import { PreferencesForm } from "./_components/preferences-form";
 
 export default function NotificationsSettingsPage() {
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="space-y-4">
       <PageHeader
         title="Notifications"
         description="Choose how Honeydew reaches you for each kind of update."

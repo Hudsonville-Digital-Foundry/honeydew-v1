@@ -8,6 +8,7 @@ type HomeContextValue = {
   userId: string;
   userEmail: string;
   userName: string | null;
+  userImage: string | null;
   climateZone: string | null;
 };
 
@@ -28,12 +29,21 @@ export function HomeProvider({
   userId,
   userEmail,
   userName,
+  userImage,
   climateZone,
   children,
 }: HomeContextValue & { children: React.ReactNode }) {
   return (
     <HomeContext.Provider
-      value={{ homeId, organizationId, userId, userEmail, userName, climateZone }}
+      value={{
+        homeId,
+        organizationId,
+        userId,
+        userEmail,
+        userName,
+        userImage,
+        climateZone,
+      }}
     >
       {children}
     </HomeContext.Provider>

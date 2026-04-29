@@ -6,6 +6,7 @@ import { Plus, Send, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { organization } from "@/lib/auth-client";
 import { useHomeContext } from "@/lib/providers/home-provider";
+import { toastPromise } from "@/lib/toasts";
 
 type Member = {
   id: string;
@@ -54,16 +55,27 @@ export function MembersSection() {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
+    const target = email.trim();
     try {
-      const res = await organization.inviteMember({
-        email: email.trim(),
-        role: "member",
-        organizationId,
-      });
-      if (res.error) {
-        console.error("[members] invite send failed:", res.error);
-        throw new Error(res.error.message ?? "Could not send invite.");
-      }
+      await toastPromise(
+        (async () => {
+          const res = await organization.inviteMember({
+            email: target,
+            role: "member",
+            organizationId,
+          });
+          if (res.error) {
+            console.error("[members] invite send failed:", res.error);
+            throw new Error(res.error.message ?? "Could not send invite.");
+          }
+          return res.data;
+        })(),
+        {
+          loading: `Inviting ${target}…`,
+          success: `Invite sent to ${target}.`,
+          error: (err) => (err instanceof Error ? err.message : "Could not send invite."),
+        },
+      );
       setEmail("");
       setShowForm(false);
       qc.invalidateQueries({ queryKey: fullOrgKey(organizationId) });
@@ -76,7 +88,18 @@ export function MembersSection() {
 
   async function handleRevoke(invitationId: string) {
     try {
-      await organization.cancelInvitation({ invitationId });
+      await toastPromise(
+        (async () => {
+          const res = await organization.cancelInvitation({ invitationId });
+          if (res.error) throw new Error(res.error.message ?? "Could not revoke invite.");
+          return res.data;
+        })(),
+        {
+          loading: "Revoking invite…",
+          success: "Invite revoked.",
+          error: (err) => (err instanceof Error ? err.message : "Could not revoke invite."),
+        },
+      );
       qc.invalidateQueries({ queryKey: fullOrgKey(organizationId) });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not revoke invite.");

@@ -26,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       userId={user.id}
       userEmail={user.email}
       userName={user.name}
+      userImage={user.image}
       climateZone={home?.climateZone ?? null}
     >
       <link

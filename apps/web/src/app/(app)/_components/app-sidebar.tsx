@@ -4,6 +4,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@honeydew/ui";
@@ -12,6 +13,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { MSym } from "@/components/msym";
 import { Wordmark } from "@/components/wordmark";
+import { signOut } from "@/lib/auth-client";
 import { useHome, useHomes } from "@/lib/hooks";
 import { useHomeContext } from "@/lib/providers/home-provider";
 import { AddHomeSheet } from "./add-home-sheet";
@@ -136,16 +138,85 @@ function NavLink({
   );
 }
 
+function initialsOf(name: string | null, email: string): string {
+  const source = name?.trim() || email;
+  const parts = source.split(/\s+/).filter(Boolean);
+  const first = parts[0]?.[0] ?? "";
+  const second = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "";
+  return (first + second).toUpperCase() || "?";
+}
+
+function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
+  const router = useRouter();
+  const { userName, userEmail, userImage } = useHomeContext();
+  const display = userName?.trim() || userEmail;
+
+  async function handleSignOut() {
+    onNavigate?.();
+    await signOut();
+    router.push("/login");
+    router.refresh();
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="flex w-full items-center gap-3 rounded-md border border-border/30 bg-card px-3 py-2 text-left shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] hover:bg-accent"
+        >
+          <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border/30 bg-muted text-[11px] font-medium text-muted-foreground">
+            {userImage ? (
+              // biome-ignore lint/performance/noImgElement: avatar source is dynamic and on the api worker origin; next/image would require remotePatterns config
+              <img src={userImage} alt="" className="size-full object-cover" />
+            ) : (
+              initialsOf(userName, userEmail)
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-sm text-foreground">{display}</div>
+            <div className="truncate text-[11px] text-muted-foreground">{userEmail}</div>
+          </div>
+          <MSym name="unfold_more" size={14} className="text-muted-foreground" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-60">
+        <DropdownMenuLabel className="truncate font-normal text-muted-foreground">
+          {userEmail}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/profile" onClick={onNavigate} className="flex items-center gap-2">
+            <MSym name="person" size={14} />
+            <span>Profile</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/settings" onClick={onNavigate} className="flex items-center gap-2">
+            <MSym name="settings" size={14} />
+            <span>Settings</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={(e) => {
+            e.preventDefault();
+            void handleSignOut();
+          }}
+          className="flex items-center gap-2 text-destructive focus:text-destructive"
+        >
+          <MSym name="logout" size={14} />
+          <span>Sign out</span>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <div className="mt-6 space-y-2">
-      <Link
-        href="/settings"
-        onClick={onNavigate}
-        className="flex min-h-[44px] items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
-      >
-        <MSym name="settings" size={16} /> Settings
-      </Link>
+    <div className="mt-6 space-y-3">
+      <UserMenu onNavigate={onNavigate} />
       <div className="rounded-md border border-primary/20 bg-primary/10 p-3">
         <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-primary">
           <MSym name="bolt" size={12} fill={1} /> Premium preview

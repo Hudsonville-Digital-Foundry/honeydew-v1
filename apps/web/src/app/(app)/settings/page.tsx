@@ -14,7 +14,7 @@ export default function SettingsPage() {
   const { data: home } = useHome(homeId);
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="space-y-4">
       <PageHeader title="Home" description="How the home remembers itself." />
       {home && <HomeSettings home={home} />}
       <RoomsSection />
