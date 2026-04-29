@@ -13,5 +13,6 @@ export * from "./plants";
 export * from "./projects";
 export * from "./rooms";
 export * from "./tasks";
+export * from "./user-home-state";
 export * from "./user-settings";
 export * from "./warranties";

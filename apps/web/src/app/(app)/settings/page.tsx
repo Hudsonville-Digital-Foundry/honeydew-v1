@@ -17,8 +17,12 @@ export default function SettingsPage() {
     <div className="space-y-4">
       <PageHeader title="Home" description="How the home remembers itself." />
       {home && <HomeSettings home={home} />}
-      <RoomsSection />
-      <MembersSection />
+      <div id="rooms" className="scroll-mt-6">
+        <RoomsSection />
+      </div>
+      <div id="members" className="scroll-mt-6">
+        <MembersSection />
+      </div>
       <ReportLinksSection />
       <Card className="mt-8 p-4">
         <Link href="/settings/notifications" className="flex items-center justify-between text-sm">

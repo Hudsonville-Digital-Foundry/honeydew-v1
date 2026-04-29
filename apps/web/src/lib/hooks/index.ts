@@ -7,6 +7,7 @@ export * from "./inventory";
 export * from "./maintenance";
 export * from "./network";
 export * from "./notifications";
+export * from "./onboarding";
 export * from "./panels";
 export * from "./plants";
 export * from "./projects";

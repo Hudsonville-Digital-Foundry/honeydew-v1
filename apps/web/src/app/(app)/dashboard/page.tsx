@@ -6,12 +6,14 @@ import { ContractorsCard } from "./_components/contractors-card";
 import { ProjectsCard } from "./_components/projects-card";
 import { TopStrip } from "./_components/top-strip";
 import { WarrantyRunway } from "./_components/warranty-runway";
+import { WelcomeCard } from "./_components/welcome-card";
 import { WorkColumns } from "./_components/work-columns";
 
 export default function DashboardPage() {
   const { homeId } = useHomeContext();
   return (
     <div className="space-y-4">
+      <WelcomeCard homeId={homeId} />
       <TopStrip homeId={homeId} />
       <WorkColumns homeId={homeId} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">

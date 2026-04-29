@@ -1,11 +1,13 @@
 import * as schema from "@honeydew/db";
 import { OpenAPIHono, z } from "@hono/zod-openapi";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "../lib/db";
 import { ApiError, unauthorized } from "../lib/errors";
+import { homeMiddleware } from "../middleware/home";
 import type { AppEnv } from "../types";
 
 const router = new OpenAPIHono<AppEnv>();
+router.use("/v1/homes/:homeId/me/*", homeMiddleware);
 
 /**
  * Single-call context endpoint used by the web app's `requireAuth`.
@@ -197,6 +199,121 @@ router.openapi(
     });
 
     return c.json({ defaultHomeId });
+  },
+);
+
+// ─── Per-home onboarding state ───────────────────────────────────────────
+
+const OnboardingResponse = z
+  .object({
+    welcomeDismissedAt: z.string().nullable(),
+    counts: z.object({
+      rooms: z.number().int(),
+      tasks: z.number().int(),
+      members: z.number().int(),
+      documents: z.number().int(),
+      carePlanInstalls: z.number().int(),
+    }),
+  })
+  .openapi("OnboardingState");
+
+router.openapi(
+  {
+    method: "get",
+    path: "/v1/homes/{homeId}/me/onboarding",
+    tags: ["Me"],
+    summary: "Onboarding state and entity counts for the dashboard welcome card.",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ homeId: z.string() }) },
+    responses: {
+      200: { description: "OK", content: { "application/json": { schema: OnboardingResponse } } },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+    },
+  },
+  async (c) => {
+    const userId = c.get("userId");
+    const { homeId } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+
+    const [home] = await db
+      .select({ organizationId: schema.homes.organizationId })
+      .from(schema.homes)
+      .where(eq(schema.homes.id, homeId))
+      .limit(1);
+    if (!home) throw new ApiError(404, "NOT_FOUND", "Home not found");
+
+    const [[state], [roomsRow], [tasksRow], [membersRow], [documentsRow], [carePlansRow]] =
+      await Promise.all([
+        db
+          .select()
+          .from(schema.userHomeState)
+          .where(
+            and(eq(schema.userHomeState.userId, userId), eq(schema.userHomeState.homeId, homeId)),
+          )
+          .limit(1),
+        db.select({ n: count() }).from(schema.rooms).where(eq(schema.rooms.homeId, homeId)),
+        db.select({ n: count() }).from(schema.tasks).where(eq(schema.tasks.homeId, homeId)),
+        db
+          .select({ n: count() })
+          .from(schema.member)
+          .where(eq(schema.member.organizationId, home.organizationId)),
+        db.select({ n: count() }).from(schema.documents).where(eq(schema.documents.homeId, homeId)),
+        db
+          .select({ n: count() })
+          .from(schema.homeCarePlanInstallations)
+          .where(eq(schema.homeCarePlanInstallations.homeId, homeId)),
+      ]);
+
+    return c.json({
+      welcomeDismissedAt: state?.welcomeDismissedAt ? state.welcomeDismissedAt.toISOString() : null,
+      counts: {
+        rooms: roomsRow?.n ?? 0,
+        tasks: tasksRow?.n ?? 0,
+        members: membersRow?.n ?? 0,
+        documents: documentsRow?.n ?? 0,
+        carePlanInstalls: carePlansRow?.n ?? 0,
+      },
+    });
+  },
+);
+
+router.openapi(
+  {
+    method: "post",
+    path: "/v1/homes/{homeId}/me/dismiss-welcome",
+    tags: ["Me"],
+    summary: "Dismiss the dashboard welcome card for this home.",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ homeId: z.string() }) },
+    responses: {
+      200: {
+        description: "OK",
+        content: {
+          "application/json": {
+            schema: z.object({ welcomeDismissedAt: z.string() }),
+          },
+        },
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+    },
+  },
+  async (c) => {
+    const userId = c.get("userId");
+    const { homeId } = c.req.valid("param");
+    const db = getDb(c.env.DB);
+
+    const now = new Date();
+    await db
+      .insert(schema.userHomeState)
+      .values({ userId, homeId, welcomeDismissedAt: now })
+      .onConflictDoUpdate({
+        target: [schema.userHomeState.userId, schema.userHomeState.homeId],
+        set: { welcomeDismissedAt: now },
+      });
+
+    return c.json({ welcomeDismissedAt: now.toISOString() });
   },
 );
 
