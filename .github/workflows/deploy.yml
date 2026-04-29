@@ -47,11 +47,11 @@ jobs:
           MCP_SERVICE_SECRET: ${{ secrets.MCP_SERVICE_SECRET }}
           POLAR_ACCESS_TOKEN: ${{ secrets.POLAR_ACCESS_TOKEN }}
           POLAR_WEBHOOK_SECRET: ${{ secrets.POLAR_WEBHOOK_SECRET }}
-          POLAR_SERVER: ${{ secrets.POLAR_SERVER }}
-          POLAR_PRODUCT_FAMILY_MONTHLY: ${{ secrets.POLAR_PRODUCT_FAMILY_MONTHLY }}
-          POLAR_PRODUCT_FAMILY_ANNUAL: ${{ secrets.POLAR_PRODUCT_FAMILY_ANNUAL }}
-          POLAR_PRODUCT_FOUNDER_MONTHLY: ${{ secrets.POLAR_PRODUCT_FOUNDER_MONTHLY }}
-          POLAR_PRODUCT_FOUNDER_ANNUAL: ${{ secrets.POLAR_PRODUCT_FOUNDER_ANNUAL }}
+          POLAR_SERVER: ${{ variables.POLAR_SERVER }}
+          POLAR_PRODUCT_FAMILY_MONTHLY: ${{ variables.POLAR_PRODUCT_FAMILY_MONTHLY }}
+          POLAR_PRODUCT_FAMILY_ANNUAL: ${{ variables.POLAR_PRODUCT_FAMILY_ANNUAL }}
+          POLAR_PRODUCT_FOUNDER_MONTHLY: ${{ variables.POLAR_PRODUCT_FOUNDER_MONTHLY }}
+          POLAR_PRODUCT_FOUNDER_ANNUAL: ${{ variables.POLAR_PRODUCT_FOUNDER_ANNUAL }}
 
       - name: Deploy notifications worker
         uses: cloudflare/wrangler-action@v3
