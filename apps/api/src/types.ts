@@ -40,10 +40,17 @@ export type NotificationsServiceRpc = {
   }) => Promise<unknown>;
 };
 
+type RateLimiter = { limit: (options: { key: string }) => Promise<{ success: boolean }> };
+
 export interface Env {
   DB: D1Database;
   FILES: R2Bucket;
-  RATE_LIMITER: { limit: (options: { key: string }) => Promise<{ success: boolean }> };
+  /** Per-user limiter for /v1/* (authenticated app traffic). 100/60s. */
+  RATE_LIMITER: RateLimiter;
+  /** Per-IP strict limiter for sign-in / sign-up / forgot-password. 10/60s. */
+  AUTH_STRICT_LIMITER: RateLimiter;
+  /** Per-IP looser limiter for token verification + session endpoints. 30/60s. */
+  AUTH_VERIFY_LIMITER: RateLimiter;
   NOTIFICATIONS: Fetcher & NotificationsServiceRpc;
   /** Public URL of this worker. Defaults to production if unset. */
   BETTER_AUTH_URL?: string;

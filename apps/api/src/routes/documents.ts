@@ -1,9 +1,14 @@
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import { and, desc, eq, getTableColumns } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, sql } from "drizzle-orm";
 import { getDb, ser, serMany } from "../lib/db";
 import { ApiError, notFound } from "../lib/errors";
 import { buildStorageKey, deleteFromR2, streamFromR2, uploadToR2 } from "../lib/r2";
+import {
+  FILE_RESPONSE_HEADERS,
+  safeContentDisposition,
+  validateUpload,
+} from "../lib/upload-safety";
 import { homeMiddleware } from "../middleware/home";
 import type { AppEnv } from "../types";
 
@@ -93,6 +98,8 @@ const HomeIdWithIdParams = z.object({ homeId: z.string(), id: z.string() });
 const LinkParams = z.object({ homeId: z.string(), id: z.string(), lid: z.string() });
 
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+/** Aggregate per-home storage cap (1 GB). Enforced before each upload. */
+const MAX_HOME_STORAGE_BYTES = 1024 * 1024 * 1024;
 
 // ─── Documents ─────────────────────────────────────────────────────────────
 
@@ -146,6 +153,15 @@ router.post("/v1/homes/:homeId/documents", async (c) => {
     throw new ApiError(422, "VALIDATION_ERROR", `File exceeds ${MAX_UPLOAD_BYTES} bytes`);
   }
 
+  // Mime allowlist + magic-byte check defends against an attacker uploading
+  // an HTML file with a forged Content-Type that we'd then serve from
+  // api.honeydewdone.app (cookie-shared with the web app).
+  const claimedType = file.type || "application/octet-stream";
+  const validationError = await validateUpload(file, claimedType);
+  if (validationError) {
+    throw new ApiError(422, "VALIDATION_ERROR", validationError);
+  }
+
   const category =
     typeof categoryRaw === "string"
       ? CategoryEnum.optional().parse(categoryRaw || undefined)
@@ -153,11 +169,27 @@ router.post("/v1/homes/:homeId/documents", async (c) => {
 
   const db = getDb(c.env.DB);
 
+  // Per-home aggregate cap. Read-then-write isn't strictly atomic, but at our
+  // scale a small over-cap from concurrent uploads is acceptable; the next
+  // upload will block.
+  const [usage] = await db
+    .select({ total: sql<number>`coalesce(sum(${schema.documents.size}), 0)` })
+    .from(schema.documents)
+    .where(eq(schema.documents.homeId, homeId));
+  const usedBytes = usage?.total ?? 0;
+  if (usedBytes + file.size > MAX_HOME_STORAGE_BYTES) {
+    throw new ApiError(
+      422,
+      "VALIDATION_ERROR",
+      `Storage quota exceeded for this home (${MAX_HOME_STORAGE_BYTES} bytes total).`,
+    );
+  }
+
   // Generate the document ID up front so we can build the storage key.
   const id = crypto.randomUUID();
   const storageKey = buildStorageKey(homeId, id, file.name);
 
-  await uploadToR2(c.env.FILES, storageKey, file.stream(), file.type || "application/octet-stream");
+  await uploadToR2(c.env.FILES, storageKey, file.stream(), claimedType);
 
   const [row] = await db
     .insert(schema.documents)
@@ -167,15 +199,18 @@ router.post("/v1/homes/:homeId/documents", async (c) => {
       uploadedById: userId,
       name: file.name,
       size: file.size,
-      mimeType: file.type || "application/octet-stream",
+      mimeType: claimedType,
       storageKey,
       category: category ?? null,
     })
     .returning();
 
   if (!row) {
-    // R2 write already succeeded — attempt to roll it back
-    await deleteFromR2(c.env.FILES, storageKey).catch(() => {});
+    // R2 write already succeeded — attempt to roll it back. Log if cleanup
+    // fails so we can detect orphans (cron sweep is a future concern).
+    await deleteFromR2(c.env.FILES, storageKey).catch((err) => {
+      console.error("[documents] orphan R2 cleanup failed:", { storageKey, error: err });
+    });
     throw new Error("insert failed");
   }
 
@@ -214,8 +249,13 @@ router.openapi(
       headers: {
         "Content-Type": streamed.contentType,
         "Content-Length": streamed.size.toString(),
-        "Content-Disposition": `inline; filename="${doc.name.replace(/"/g, "")}"`,
+        // Default to attachment; only safe types (PDF + images) get inline.
+        // Defends against an HTML file slipping through with a forged
+        // Content-Type from being rendered (and stealing cookies on the
+        // shared *.honeydewdone.app eTLD).
+        "Content-Disposition": safeContentDisposition(doc.name, streamed.contentType),
         "Cache-Control": "private, max-age=300",
+        ...FILE_RESPONSE_HEADERS,
       },
     });
   },

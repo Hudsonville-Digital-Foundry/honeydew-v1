@@ -3,7 +3,7 @@ import { apiReference } from "@scalar/hono-api-reference";
 import { cors } from "hono/cors";
 import { createAuth } from "./auth";
 import { ApiError } from "./lib/errors";
-import { rateLimitMiddleware } from "./lib/rate-limit";
+import { authRateLimitMiddleware, rateLimitMiddleware } from "./lib/rate-limit";
 import { authMiddleware } from "./middleware/auth";
 import avRouter from "./routes/av";
 import carePlansRouter from "./routes/care-plans";
@@ -44,7 +44,10 @@ app.get("/", (c) => c.json({ service: "honeydew-api", status: "ok" }));
 app.use("/v1/*", authMiddleware);
 app.use("/v1/*", rateLimitMiddleware);
 
-// Better Auth handler — mounted at /api/auth/* (Better Auth's default basePath)
+// Better Auth handler — mounted at /api/auth/* (Better Auth's default basePath).
+// Rate-limit auth endpoints separately from /v1/* so credential stuffing on a
+// single IP can't brute-force sign-in even though /v1/* keys by userId.
+app.use("/api/auth/*", authRateLimitMiddleware);
 app.on(["GET", "POST"], "/api/auth/*", async (c) => {
   const auth = createAuth(c.env);
   return auth.handler(c.req.raw);

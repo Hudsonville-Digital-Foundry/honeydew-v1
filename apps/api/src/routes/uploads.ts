@@ -1,6 +1,11 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { ApiError } from "../lib/errors";
 import { deleteFromR2, streamFromR2, uploadToR2 } from "../lib/r2";
+import {
+  FILE_RESPONSE_HEADERS,
+  safeContentDisposition,
+  validateUpload,
+} from "../lib/upload-safety";
 import type { AppEnv } from "../types";
 
 const router = new OpenAPIHono<AppEnv>();
@@ -26,15 +31,24 @@ router.post("/v1/uploads/avatar", async (c) => {
   if (!(file instanceof File)) {
     throw new ApiError(422, "VALIDATION_ERROR", "Missing 'file' field");
   }
-  if (!file.type.startsWith("image/")) {
-    throw new ApiError(422, "VALIDATION_ERROR", "Avatar must be an image");
-  }
   if (file.size > MAX_AVATAR_BYTES) {
     throw new ApiError(422, "VALIDATION_ERROR", `Avatar exceeds ${MAX_AVATAR_BYTES} bytes`);
   }
 
+  // Mime allowlist + magic-byte check — same threat model as the documents
+  // route. validateUpload also enforces the mime allowlist (which restricts
+  // avatars to actual image formats, no SVG / HTML).
+  const claimedType = file.type || "application/octet-stream";
+  const validationError = await validateUpload(file, claimedType);
+  if (validationError) {
+    throw new ApiError(422, "VALIDATION_ERROR", validationError);
+  }
+  if (!claimedType.startsWith("image/")) {
+    throw new ApiError(422, "VALIDATION_ERROR", "Avatar must be an image");
+  }
+
   const key = avatarKey(userId);
-  await uploadToR2(c.env.FILES, key, file.stream(), file.type);
+  await uploadToR2(c.env.FILES, key, file.stream(), claimedType);
 
   // The api worker's public URL serves the avatar back. We point user.image at
   // the same origin the api responds on so the link works in any context.
@@ -56,7 +70,9 @@ router.get("/v1/uploads/avatar/:userId", async (c) => {
     headers: {
       "Content-Type": streamed.contentType,
       "Content-Length": streamed.size.toString(),
+      "Content-Disposition": safeContentDisposition(`avatar-${userId}`, streamed.contentType),
       "Cache-Control": "public, max-age=300",
+      ...FILE_RESPONSE_HEADERS,
     },
   });
 });
@@ -67,7 +83,9 @@ router.get("/v1/uploads/avatar/:userId", async (c) => {
  */
 router.delete("/v1/uploads/avatar", async (c) => {
   const userId = c.get("userId");
-  await deleteFromR2(c.env.FILES, avatarKey(userId)).catch(() => {});
+  await deleteFromR2(c.env.FILES, avatarKey(userId)).catch((err) => {
+    console.error("[uploads] avatar delete failed:", { userId, error: err });
+  });
   return c.body(null, 204);
 });
 

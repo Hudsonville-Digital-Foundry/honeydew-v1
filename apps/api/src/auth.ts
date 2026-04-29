@@ -69,7 +69,18 @@ export function createAuth(env: AuthEnv | D1Database) {
           );
           return;
         }
-        await notifications.sendPasswordReset({ email: user.email, url });
+        // Swallow send failures so a transient email transport hiccup doesn't
+        // (a) leak account existence via differential errors and (b) break the
+        // user's "check your inbox" success state. The structured log is the
+        // signal for an operator to investigate.
+        try {
+          await notifications.sendPasswordReset({ email: user.email, url });
+        } catch (err) {
+          console.error("[auth] sendPasswordReset failed:", {
+            email: user.email,
+            error: err instanceof Error ? err.message : String(err),
+          });
+        }
       },
     },
 
@@ -84,7 +95,14 @@ export function createAuth(env: AuthEnv | D1Database) {
             );
             return;
           }
-          await notifications.sendMagicLink({ email, url });
+          try {
+            await notifications.sendMagicLink({ email, url });
+          } catch (err) {
+            console.error("[auth] sendMagicLink failed:", {
+              email,
+              error: err instanceof Error ? err.message : String(err),
+            });
+          }
         },
       }),
       organization({
@@ -96,18 +114,29 @@ export function createAuth(env: AuthEnv | D1Database) {
             return;
           }
           const inviter = data.inviter.user;
-          await notifications.sendOrgInvitation({
-            to: data.email,
-            inviterName: inviter.name || inviter.email,
-            inviterEmail: inviter.email,
-            organizationName: data.organization.name,
-            inviteUrl,
-            expiresAt:
-              data.invitation.expiresAt instanceof Date
-                ? data.invitation.expiresAt.toISOString()
-                : (data.invitation.expiresAt as string | undefined),
-            role: data.role,
-          });
+          try {
+            await notifications.sendOrgInvitation({
+              to: data.email,
+              inviterName: inviter.name || inviter.email,
+              inviterEmail: inviter.email,
+              organizationName: data.organization.name,
+              inviteUrl,
+              expiresAt:
+                data.invitation.expiresAt instanceof Date
+                  ? data.invitation.expiresAt.toISOString()
+                  : (data.invitation.expiresAt as string | undefined),
+              role: data.role,
+            });
+          } catch (err) {
+            // Unlike magic-link / reset, the invite UX *does* expect the
+            // sender to learn about a hard failure (so they can resend or
+            // cancel). Re-throw — Better Auth will surface it to the caller.
+            console.error("[auth] sendOrgInvitation failed:", {
+              to: data.email,
+              error: err instanceof Error ? err.message : String(err),
+            });
+            throw err;
+          }
         },
       }),
       apiKey(),
