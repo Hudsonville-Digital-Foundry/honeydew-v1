@@ -4,3 +4,9 @@
 # Point the mcp client at the local api worker so token validation hits
 # Better Auth on localhost rather than production.
 AUTH_URL=http://localhost:8787/api/auth
+
+# Shared secret with the api worker — must match apps/api/.dev.vars value.
+# Generate with `openssl rand -hex 32` and set the same value in both files.
+# Without this, tool calls hit the api worker and 401 (Better Auth's
+# getSession doesn't recognize OAuth tokens).
+MCP_SERVICE_SECRET=dev-only-change-me-locally

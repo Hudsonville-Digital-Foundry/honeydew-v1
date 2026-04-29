@@ -1,25 +1,54 @@
+import * as schema from "@honeydew/db";
+import { eq } from "drizzle-orm";
 import { createMiddleware } from "hono/factory";
 import { createAuth } from "../auth";
+import { getDb } from "../lib/db";
 import { unauthorized } from "../lib/errors";
 import type { AppEnv } from "../types";
 
 /**
  * Validate the caller's session and attach `userId`/`userEmail` to the context.
  *
- * Accepts either:
+ * Accepts:
  * - `Authorization: Bearer <token>` (session token or API key)
  * - Session cookie (set by Better Auth on `.honeydewdone.app`)
+ * - Service-trust headers from the mcp worker (see below)
  *
  * Skips auth for:
  * - the public report endpoint (`/v1/report/*`)
  * - GET requests for avatar streams (`/v1/uploads/avatar/{userId}`) so the URL
  *   works in emails and other unauthenticated contexts
+ *
+ * MCP service trust:
+ *   Better Auth's `mcp` plugin issues OAuth access tokens that `getSession()`
+ *   doesn't validate (different format from session bearer tokens). The mcp
+ *   worker validates those tokens itself, then forwards requests with two
+ *   headers: `X-Honeydew-MCP-Auth: <MCP_SERVICE_SECRET>` (proves the call
+ *   originates from our trusted service binding) and `X-Honeydew-MCP-User:
+ *   <userId>` (the resolved user id). When both match, we skip Better Auth
+ *   and act as the named user.
  */
 export const authMiddleware = createMiddleware<AppEnv>(async (c, next) => {
   if (c.req.path.startsWith("/v1/report/")) {
     return next();
   }
   if (c.req.method === "GET" && c.req.path.startsWith("/v1/uploads/avatar/")) {
+    return next();
+  }
+
+  // Trusted-service path: mcp worker has already validated an OAuth token.
+  const mcpAuth = c.req.header("x-honeydew-mcp-auth");
+  const mcpUser = c.req.header("x-honeydew-mcp-user");
+  if (mcpAuth && mcpUser && c.env.MCP_SERVICE_SECRET && mcpAuth === c.env.MCP_SERVICE_SECRET) {
+    const db = getDb(c.env.DB);
+    const [user] = await db
+      .select({ id: schema.user.id, email: schema.user.email })
+      .from(schema.user)
+      .where(eq(schema.user.id, mcpUser))
+      .limit(1);
+    if (!user) throw unauthorized();
+    c.set("userId", user.id);
+    c.set("userEmail", user.email);
     return next();
   }
 

@@ -5,6 +5,13 @@ export type Env = {
   API: Fetcher;
   /** Better Auth base URL on the api worker, used by the mcp client to validate tokens. */
   AUTH_URL: string;
+  /**
+   * Shared secret with the api worker — sent as `X-Honeydew-MCP-Auth` so the
+   * api side can trust the resolved user we forward instead of validating the
+   * OAuth token itself (which Better Auth's getSession doesn't accept).
+   * Set via `wrangler secret put MCP_SERVICE_SECRET` from apps/mcp.
+   */
+  MCP_SERVICE_SECRET?: string;
 };
 
 export type McpSession = BetterAuthMcpSession;

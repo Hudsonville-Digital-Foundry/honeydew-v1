@@ -58,6 +58,13 @@ export interface Env {
   BETTER_AUTH_URL?: string;
   /** Public URL of the web app, added to trustedOrigins. */
   WEB_ORIGIN?: string;
+  /**
+   * Shared secret with the mcp worker. When the mcp worker forwards a
+   * pre-validated OAuth user via service binding, it includes this secret
+   * so authMiddleware can trust the X-Honeydew-MCP-User header without
+   * re-validating the token. Set via `wrangler secret put MCP_SERVICE_SECRET`.
+   */
+  MCP_SERVICE_SECRET?: string;
 }
 
 export type Variables = {

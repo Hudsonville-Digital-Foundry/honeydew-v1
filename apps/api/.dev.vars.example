@@ -6,3 +6,9 @@ BETTER_AUTH_URL=http://localhost:8787
 
 # Tell the auth handler to trust the local web app origin.
 WEB_ORIGIN=http://localhost:3000
+
+# Shared secret with the mcp worker. authMiddleware trusts the
+# X-Honeydew-MCP-Auth header when it matches this value (the mcp worker
+# pre-validates OAuth tokens and forwards the resolved user). Generate with
+# `openssl rand -hex 32` and use the same value in apps/mcp/.dev.vars.
+MCP_SERVICE_SECRET=dev-only-change-me-locally

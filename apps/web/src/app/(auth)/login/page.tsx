@@ -28,8 +28,7 @@ export default function LoginPage() {
     // worker's /api/auth/mcp/authorize. Better Auth picks up the cookie it
     // set earlier and completes the consent + code issuance.
     if (params.has("response_type") && params.has("client_id")) {
-      const apiOrigin =
-        process.env.NEXT_PUBLIC_API_URL ?? "https://api.honeydewdone.app";
+      const apiOrigin = process.env.NEXT_PUBLIC_API_URL ?? "https://api.honeydewdone.app";
       return `${apiOrigin}/api/auth/mcp/authorize?${params.toString()}`;
     }
 
