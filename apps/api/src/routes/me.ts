@@ -1,9 +1,9 @@
 import * as schema from "@honeydew/db";
 import { OpenAPIHono, z } from "@hono/zod-openapi";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { createAuth } from "../auth";
 import { getDb } from "../lib/db";
-import { unauthorized } from "../lib/errors";
+import { ApiError, unauthorized } from "../lib/errors";
 import type { AppEnv } from "../types";
 
 const router = new OpenAPIHono<AppEnv>();
@@ -151,6 +151,33 @@ router.openapi(
     const userId = c.get("userId");
     const { defaultHomeId } = c.req.valid("json");
     const db = getDb(c.env.DB);
+
+    // Validate that defaultHomeId belongs to a home in one of the caller's
+    // orgs. Without this we'd accept any string — a curious attacker could
+    // pin themselves to a foreign home id and break their own dashboard, but
+    // also exposes us to defaultHomeId reuse exploits if requireAuth ever
+    // trusts it without re-checking org membership.
+    if (defaultHomeId !== null) {
+      const auth = createAuth(c.env);
+      const orgs = (await auth.api.listOrganizations({ headers: c.req.raw.headers })) ?? [];
+      const orgIds = orgs.map((o) => o.id);
+      const [home] = orgIds.length
+        ? await db
+            .select({ id: schema.homes.id })
+            .from(schema.homes)
+            .where(
+              and(eq(schema.homes.id, defaultHomeId), inArray(schema.homes.organizationId, orgIds)),
+            )
+            .limit(1)
+        : [];
+      if (!home) {
+        throw new ApiError(
+          422,
+          "VALIDATION_ERROR",
+          "defaultHomeId must reference a home you have access to",
+        );
+      }
+    }
 
     await db.insert(schema.userSettings).values({ userId, defaultHomeId }).onConflictDoUpdate({
       target: schema.userSettings.userId,

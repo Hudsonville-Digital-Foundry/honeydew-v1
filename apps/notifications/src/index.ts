@@ -1,7 +1,7 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import * as schema from "@honeydew/db";
 import { renderEmail } from "@honeydew/email";
-import { eq } from "drizzle-orm";
+import { eq, lt } from "drizzle-orm";
 import { Hono } from "hono";
 import type { EnqueueInput, SenderResult } from "./channels";
 import { getDb } from "./db";
@@ -36,8 +36,38 @@ app.post("/trigger", async (c) => {
 // the secret stays scoped to this worker.
 app.get("/__vapid-public-key", (c) => c.json({ publicKey: c.env.VAPID_PUBLIC_KEY ?? "" }));
 
+/**
+ * Delete expired Better Auth session and verification rows. Both tables can
+ * grow unbounded on their own (sessions are 30-day, verifications shorter)
+ * since Better Auth doesn't prune. Folded into the weekly cron — once a week
+ * is plenty for cleanup, and consolidating cron triggers keeps the Workers
+ * config simple.
+ */
+async function pruneStaleAuthRows(env: Env): Promise<void> {
+  const db = getDb(env.DB);
+  const now = new Date();
+  try {
+    const sessionResult = await db.delete(schema.session).where(lt(schema.session.expiresAt, now));
+    const verificationResult = await db
+      .delete(schema.verification)
+      .where(lt(schema.verification.expiresAt, now));
+    console.log(
+      JSON.stringify({
+        event: "auth.prune",
+        sessionsDeleted: (sessionResult as { meta?: { changes?: number } })?.meta?.changes ?? null,
+        verificationsDeleted:
+          (verificationResult as { meta?: { changes?: number } })?.meta?.changes ?? null,
+      }),
+    );
+  } catch (err) {
+    console.error("[notifications] auth prune failed:", err);
+  }
+}
+
 async function runDigest(env: Env): Promise<SendDigestRunResult> {
   console.log("[notifications] Starting digest run");
+
+  await pruneStaleAuthRows(env);
 
   const { digests, skipped } = await buildAllDigests(env);
 
@@ -88,8 +118,42 @@ export class NotificationsService extends WorkerEntrypoint<Env> {
     return app.fetch(request, this.env, this.ctx);
   }
 
-  override async scheduled(_event: ScheduledController): Promise<void> {
-    this.ctx.waitUntil(runDigest(this.env));
+  override async scheduled(event: ScheduledController): Promise<void> {
+    // Wrap the cron run so a thrown error is logged rather than swallowed
+    // silently by waitUntil — historically the only signal a digest run
+    // failed was the absence of emails the next morning.
+    const startedAt = Date.now();
+    console.log(
+      JSON.stringify({
+        event: "digest.cron.start",
+        scheduledTime: event.scheduledTime,
+        cron: event.cron,
+      }),
+    );
+    this.ctx.waitUntil(
+      runDigest(this.env)
+        .then((result) => {
+          console.log(
+            JSON.stringify({
+              event: "digest.cron.complete",
+              durationMs: Date.now() - startedAt,
+              homesProcessed: result.homesProcessed,
+              homesSkipped: result.homesSkipped,
+              emailsSent: result.emailsSent,
+              errors: result.errors.length,
+            }),
+          );
+        })
+        .catch((err) => {
+          console.error(
+            JSON.stringify({
+              event: "digest.cron.failed",
+              durationMs: Date.now() - startedAt,
+              error: err instanceof Error ? err.message : String(err),
+            }),
+          );
+        }),
+    );
   }
 
   async sendMagicLink(input: SendMagicLinkInput): Promise<{ ok: true }> {

@@ -57,6 +57,12 @@
         "type": "ratelimit",
         "namespace_id": "1003",
         "simple": { "limit": 30, "period": 60 }
+      },
+      {
+        "name": "REPORT_LIMITER",
+        "type": "ratelimit",
+        "namespace_id": "1004",
+        "simple": { "limit": 60, "period": 3600 }
       }
     ]
   },

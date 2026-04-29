@@ -51,6 +51,8 @@ export interface Env {
   AUTH_STRICT_LIMITER: RateLimiter;
   /** Per-IP looser limiter for token verification + session endpoints. 30/60s. */
   AUTH_VERIFY_LIMITER: RateLimiter;
+  /** Per-token limiter for the public /v1/report/:token endpoint. 60/hour. */
+  REPORT_LIMITER: RateLimiter;
   NOTIFICATIONS: Fetcher & NotificationsServiceRpc;
   /** Public URL of this worker. Defaults to production if unset. */
   BETTER_AUTH_URL?: string;

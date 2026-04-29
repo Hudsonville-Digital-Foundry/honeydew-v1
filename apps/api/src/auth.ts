@@ -25,6 +25,14 @@ export type AuthEnv = {
    */
   WEB_ORIGIN?: string;
   /**
+   * Better Auth signing secret for session tokens. **Must** be set in prod via
+   * `wrangler secret put BETTER_AUTH_SECRET`. If missing, Better Auth derives a
+   * secret from the auth handler's path which is stable but not cryptographically
+   * appropriate for production session signing. We warn at runtime when prod
+   * starts up without it.
+   */
+  BETTER_AUTH_SECRET?: string;
+  /**
    * Service binding to the notifications worker. Optional so the back-compat
    * `createAuth(D1Database)` callers still work — when missing, magic-link and
    * invitation emails fall back to console logging.
@@ -48,10 +56,17 @@ export function createAuth(env: AuthEnv | D1Database) {
   const isProd = baseURL === PROD_BASE_URL;
   const notifications = resolved.NOTIFICATIONS;
 
+  if (isProd && !resolved.BETTER_AUTH_SECRET) {
+    console.warn(
+      "[auth] BETTER_AUTH_SECRET is not set — Better Auth will derive a secret from the path. Set via `wrangler secret put BETTER_AUTH_SECRET` in apps/api.",
+    );
+  }
+
   const db = drizzle(resolved.DB, { schema });
 
   return betterAuth({
     baseURL,
+    secret: resolved.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "sqlite" }),
 
     emailAndPassword: {

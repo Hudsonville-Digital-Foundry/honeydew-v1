@@ -97,11 +97,16 @@ async function createInstallationItems(
       .returning();
     if (!item) continue;
     if (step.needsPlant && args.defaultPlantId) {
-      await db.insert(schema.maintenanceItemPlants).values({
-        itemId: item.id,
-        plantId: args.defaultPlantId,
-        homeId: args.homeId,
-      });
+      // onConflictDoNothing so re-running install after a partial failure
+      // doesn't error on the (itemId, plantId) unique constraint.
+      await db
+        .insert(schema.maintenanceItemPlants)
+        .values({
+          itemId: item.id,
+          plantId: args.defaultPlantId,
+          homeId: args.homeId,
+        })
+        .onConflictDoNothing();
     }
   }
 }
@@ -790,13 +795,21 @@ router.openapi(
     ) {
       return c.json({ error: "orderedIds must contain all step IDs for this plan" }, 400);
     }
-    for (let i = 0; i < orderedIds.length; i++) {
-      const id = orderedIds[i];
-      if (!id) continue;
-      await db
-        .update(schema.carePlanSteps)
-        .set({ order: i })
-        .where(and(eq(schema.carePlanSteps.id, id), eq(schema.carePlanSteps.planId, planId)));
+    // Batch the N updates so they execute atomically on D1 instead of N
+    // sequential round trips (and partial failure leaving the order
+    // half-applied). Drizzle's db.batch requires at least one statement.
+    const statements = orderedIds
+      .map((id, i) =>
+        id
+          ? db
+              .update(schema.carePlanSteps)
+              .set({ order: i })
+              .where(and(eq(schema.carePlanSteps.id, id), eq(schema.carePlanSteps.planId, planId)))
+          : null,
+      )
+      .filter((s): s is NonNullable<typeof s> => s !== null);
+    if (statements.length > 0) {
+      await db.batch(statements as [(typeof statements)[number], ...typeof statements]);
     }
     return c.body(null, 204);
   },

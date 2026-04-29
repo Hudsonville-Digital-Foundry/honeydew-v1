@@ -184,6 +184,15 @@ router.openapi(
   }),
   async (c) => {
     const { token } = c.req.valid("param");
+
+    // Per-token rate limit (60/hour). Prevents a leaked link from being
+    // scraped at high volume and shifts cost-of-abuse onto the holder.
+    const rl = await c.env.REPORT_LIMITER.limit({ key: `report:${token}` });
+    if (!rl.success) {
+      c.header("Retry-After", "3600");
+      throw new ApiError(429, "RATE_LIMITED", "Too many requests");
+    }
+
     const db = getDb(c.env.DB);
 
     const [link] = await db
@@ -195,6 +204,10 @@ router.openapi(
     if (!link) throw notFound("Report");
     if (link.revokedAt) throw new ApiError(410, "GONE", "Report link revoked");
     if (link.expiresAt < new Date()) throw new ApiError(410, "GONE", "Report link expired");
+
+    // Cache at the edge so repeat fetches don't hit D1. The token is opaque
+    // and unguessable, so cache by URL is safe.
+    c.header("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
 
     const homeId = link.homeId;
 
