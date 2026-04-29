@@ -32,6 +32,12 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/api
           command: deploy
+          secrets: |
+            BETTER_AUTH_SECRET
+            MCP_SERVICE_SECRET
+        env:
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          MCP_SERVICE_SECRET: ${{ secrets.MCP_SERVICE_SECRET }}
 
       - name: Deploy notifications worker
         uses: cloudflare/wrangler-action@v3
@@ -48,6 +54,10 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/mcp
           command: deploy
+          secrets: |
+            MCP_SERVICE_SECRET
+        env:
+          MCP_SERVICE_SECRET: ${{ secrets.MCP_SERVICE_SECRET }}
 
       - name: Build web app for Cloudflare
         working-directory: apps/web
