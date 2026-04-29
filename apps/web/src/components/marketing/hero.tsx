@@ -33,8 +33,8 @@ export function Hero() {
           </h1>
 
           <p className="mt-8 max-w-[46ch] text-[17px] leading-relaxed text-muted-foreground">
-            Every manual, receipt, warranty, and maintenance log — in one binder your house
-            actually keeps current. Yours while you live there. Theirs when you sell.
+            Every manual, receipt, warranty, and maintenance log — in one binder your house actually
+            keeps current. Yours while you live there. Theirs when you sell.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">

@@ -22,20 +22,18 @@ const PRIMARY_ITEMS = [
   { href: "/dashboard", icon: "dashboard", label: "Dashboard" },
   { href: "/tasks", icon: "checklist", label: "Tasks" },
   { href: "/maintenance", icon: "build_circle", label: "Maintenance" },
-  { href: "/inventory", icon: "inventory_2", label: "Inventory" },
+  { href: "/care-plans", icon: "assignment", label: "Care Plans" },
+  { href: "/plants", icon: "local_florist", label: "Plants" },
+  { href: "/projects", icon: "engineering", label: "Projects" },
 ];
 
-const SECONDARY_ITEMS = [
-  { href: "/electrical", icon: "electric_bolt", label: "Electrical" },
-  { href: "/projects", icon: "engineering", label: "Projects" },
-  { href: "/repairs", icon: "build", label: "Repairs" },
+const LIBRARY_ITEMS = [
+  { href: "/inventory", icon: "inventory_2", label: "Inventory" },
   { href: "/documents", icon: "folder", label: "Documents" },
   { href: "/contractors", icon: "handyman", label: "Contractors" },
-  { href: "/plants", icon: "local_florist", label: "Plants" },
-  { href: "/care-plans", icon: "assignment", label: "Care Plans" },
+  { href: "/electrical", icon: "electric_bolt", label: "Electrical" },
+  { href: "/repairs", icon: "build", label: "Repairs" },
 ];
-
-const ALL_ITEMS = [...PRIMARY_ITEMS, ...SECONDARY_ITEMS];
 
 function HomeSwitcher({ activeHomeId }: { activeHomeId: string }) {
   const router = useRouter();
@@ -242,7 +240,21 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <HomeSwitcher activeHomeId={homeId} />
 
       <nav className="flex-1 space-y-0.5">
-        {ALL_ITEMS.map((it) => (
+        {PRIMARY_ITEMS.map((it) => (
+          <NavLink
+            key={it.href}
+            href={it.href}
+            icon={it.icon}
+            label={it.label}
+            active={pathname.startsWith(it.href)}
+            onNavigate={onNavigate}
+          />
+        ))}
+
+        <div className="mt-5 mb-1 px-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70">
+          Library
+        </div>
+        {LIBRARY_ITEMS.map((it) => (
           <NavLink
             key={it.href}
             href={it.href}
@@ -276,7 +288,7 @@ export function MoreSheetContent({ onNavigate }: { onNavigate?: () => void }) {
       <HomeSwitcher activeHomeId={homeId} />
 
       <nav className="flex-1 space-y-0.5">
-        {SECONDARY_ITEMS.map((it) => (
+        {[...PRIMARY_ITEMS, ...LIBRARY_ITEMS].map((it) => (
           <NavLink
             key={it.href}
             href={it.href}
