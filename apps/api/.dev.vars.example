@@ -18,6 +18,7 @@ MCP_SERVICE_SECRET=dev-only-change-me-locally
 # POLAR_ACCESS_TOKEN=
 # POLAR_WEBHOOK_SECRET=
 # POLAR_SERVER=sandbox
+# Product IDs map to shared plan slugs in `@honeydew/core` (billing.ts).
 # POLAR_PRODUCT_FAMILY_MONTHLY=
 # POLAR_PRODUCT_FAMILY_ANNUAL=
 # POLAR_PRODUCT_FOUNDER_MONTHLY=

@@ -1,5 +1,12 @@
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import {
+  BILLING_PLAN_SLUGS,
+  isFounderPlan,
+  POLAR_PRODUCT_ENV_KEYS,
+  type BillingPlanSlug,
+  type PolarProductEnvKey,
+} from "@honeydew/core";
 import { Polar } from "@polar-sh/sdk";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "../lib/db";
@@ -9,7 +16,7 @@ import type { AppEnv, Env } from "../types";
 const router = new OpenAPIHono<AppEnv>();
 
 const StatusEnum = z.enum(["trialing", "active", "past_due", "canceled", "free"]);
-const PlanEnum = z.enum(["family_monthly", "family_annual", "founder_monthly", "founder_annual"]);
+const PlanEnum = z.enum(BILLING_PLAN_SLUGS);
 const TierEnum = z.enum(["free", "family", "founder"]);
 
 const UsageSchema = z
@@ -214,16 +221,7 @@ router.openapi(
 
 // ─── Checkout ────────────────────────────────────────────────────────────
 
-const PLAN_TO_ENV_KEY = {
-  family_monthly: "POLAR_PRODUCT_FAMILY_MONTHLY",
-  family_annual: "POLAR_PRODUCT_FAMILY_ANNUAL",
-  founder_monthly: "POLAR_PRODUCT_FOUNDER_MONTHLY",
-  founder_annual: "POLAR_PRODUCT_FOUNDER_ANNUAL",
-} as const satisfies Record<z.infer<typeof PlanEnum>, keyof Env>;
-
-function isFounderPlan(plan: z.infer<typeof PlanEnum>): boolean {
-  return plan === "founder_monthly" || plan === "founder_annual";
-}
+const PLAN_TO_ENV_KEY = POLAR_PRODUCT_ENV_KEYS as Record<BillingPlanSlug, PolarProductEnvKey>;
 
 router.openapi(
   createRoute({
@@ -260,7 +258,7 @@ router.openapi(
     if (!env.POLAR_ACCESS_TOKEN) {
       throw new ApiError(503, "INTERNAL_ERROR", "Billing is not configured");
     }
-    const productId = env[PLAN_TO_ENV_KEY[plan]];
+    const productId = env[PLAN_TO_ENV_KEY[plan] as keyof Env] as string | undefined;
     if (!productId) {
       throw new ApiError(422, "VALIDATION_ERROR", `Plan ${plan} has no product id configured`);
     }

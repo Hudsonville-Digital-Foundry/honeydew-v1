@@ -59,6 +59,27 @@ bun dev                           # → http://localhost:3000
 
 `apps/web/.env.local` and `apps/api/.dev.vars` are gitignored. Both default to production URLs if unset, so deploys keep working without any env config — local overrides only matter on your machine.
 
+### Billing env setup (Polar)
+
+Honeydew billing uses Polar through Better Auth (`@polar-sh/better-auth` + `@polar-sh/sdk`), with product IDs mapped to shared plan slugs in `packages/core/src/billing.ts`.
+
+For local billing flows, set these in `apps/api/.dev.vars`:
+
+```bash
+POLAR_ACCESS_TOKEN=...
+POLAR_WEBHOOK_SECRET=...
+POLAR_SERVER=sandbox
+POLAR_PRODUCT_FAMILY_MONTHLY=...
+POLAR_PRODUCT_FAMILY_ANNUAL=...
+POLAR_PRODUCT_FOUNDER_MONTHLY=...
+POLAR_PRODUCT_FOUNDER_ANNUAL=...
+```
+
+Notes:
+- If these are unset, auth still boots; checkout/portal/webhook billing flows are disabled.
+- Plan slug ↔ env key mapping lives in `packages/core/src/billing.ts` (`POLAR_PRODUCT_ENV_KEYS`).
+- In production, `POLAR_ACCESS_TOKEN` and `POLAR_WEBHOOK_SECRET` are worker secrets; `POLAR_SERVER` and product IDs are configured as environment vars in CI/deploy.
+
 The notifications worker hosts the email service. Run it locally if you're testing magic-link / invitation emails or the weekly digest cron:
 
 ```bash

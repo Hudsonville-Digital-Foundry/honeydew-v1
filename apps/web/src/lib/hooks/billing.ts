@@ -1,14 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import type { BillingPlanSlug } from "@honeydew/core";
 import { apiClient } from "@/lib/api";
 
 export type SubscriptionStatus = "trialing" | "active" | "past_due" | "canceled" | "free";
-export type SubscriptionPlan =
-  | "family_monthly"
-  | "family_annual"
-  | "founder_monthly"
-  | "founder_annual";
+export type SubscriptionPlan = BillingPlanSlug;
 export type SubscriptionTier = "free" | "family" | "founder";
 
 export type SubscriptionUsage = {

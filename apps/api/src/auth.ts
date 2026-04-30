@@ -1,4 +1,5 @@
 import { apiKey } from "@better-auth/api-key";
+import { BILLING_PLAN_SLUGS, POLAR_PRODUCT_ENV_KEYS, type BillingPlanSlug } from "@honeydew/core";
 import * as schema from "@honeydew/db";
 import { checkout, polar, portal, webhooks } from "@polar-sh/better-auth";
 import { Polar } from "@polar-sh/sdk";
@@ -301,35 +302,14 @@ function buildPolarPlugin(env: AuthEnv, webOrigin: string) {
   // Map productId -> our internal plan slug. Used by webhook handlers to know
   // which plan a subscription event is for. Founder vs standard is derived
   // from this mapping, not from a separate metadata read.
-  const productIdToPlan: Record<
-    string,
-    "family_monthly" | "family_annual" | "founder_monthly" | "founder_annual"
-  > = {};
-  if (env.POLAR_PRODUCT_FAMILY_MONTHLY) {
-    productIdToPlan[env.POLAR_PRODUCT_FAMILY_MONTHLY] = "family_monthly";
-  }
-  if (env.POLAR_PRODUCT_FAMILY_ANNUAL) {
-    productIdToPlan[env.POLAR_PRODUCT_FAMILY_ANNUAL] = "family_annual";
-  }
-  if (env.POLAR_PRODUCT_FOUNDER_MONTHLY) {
-    productIdToPlan[env.POLAR_PRODUCT_FOUNDER_MONTHLY] = "founder_monthly";
-  }
-  if (env.POLAR_PRODUCT_FOUNDER_ANNUAL) {
-    productIdToPlan[env.POLAR_PRODUCT_FOUNDER_ANNUAL] = "founder_annual";
-  }
-
+  const productIdToPlan: Record<string, BillingPlanSlug> = {};
   const products: { productId: string; slug: string }[] = [];
-  if (env.POLAR_PRODUCT_FAMILY_MONTHLY) {
-    products.push({ productId: env.POLAR_PRODUCT_FAMILY_MONTHLY, slug: "family_monthly" });
-  }
-  if (env.POLAR_PRODUCT_FAMILY_ANNUAL) {
-    products.push({ productId: env.POLAR_PRODUCT_FAMILY_ANNUAL, slug: "family_annual" });
-  }
-  if (env.POLAR_PRODUCT_FOUNDER_MONTHLY) {
-    products.push({ productId: env.POLAR_PRODUCT_FOUNDER_MONTHLY, slug: "founder_monthly" });
-  }
-  if (env.POLAR_PRODUCT_FOUNDER_ANNUAL) {
-    products.push({ productId: env.POLAR_PRODUCT_FOUNDER_ANNUAL, slug: "founder_annual" });
+  for (const plan of BILLING_PLAN_SLUGS) {
+    const envKey = POLAR_PRODUCT_ENV_KEYS[plan] as keyof AuthEnv;
+    const productId = env[envKey] as string | undefined;
+    if (!productId) continue;
+    productIdToPlan[productId] = plan;
+    products.push({ productId, slug: plan });
   }
 
   const polarPlugins: Parameters<typeof polar>[0]["use"] = [
