@@ -41,6 +41,8 @@ export interface Home {
   coolingType: CoolingType | null;
   roofType: RoofType | null;
   climateZone: string | null;
+  iconKey: string | null;
+  imageUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -1,4 +1,8 @@
-import { parseUsdaZoneNumber, selectDefaultMaintenanceForZone } from "@honeydew/core";
+import {
+  HOME_ICON_KEYS,
+  parseUsdaZoneNumber,
+  selectDefaultMaintenanceForZone,
+} from "@honeydew/core";
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { count, eq, inArray } from "drizzle-orm";
@@ -59,6 +63,8 @@ const HomeSchema = z
     coolingType: CoolingEnum.nullable(),
     roofType: RoofEnum.nullable(),
     climateZone: z.string().nullable(),
+    iconKey: z.string().nullable(),
+    imageUrl: z.string().nullable(),
     createdAt: z.string(),
     updatedAt: z.string(),
   })
@@ -114,7 +120,12 @@ const CreateHomeSchema = z.object({
     .transform((v) => v ?? undefined),
 });
 
-const UpdateHomeSchema = CreateHomeSchema.partial();
+const UpdateHomeSchema = CreateHomeSchema.partial().extend({
+  // Picking an icon clears any uploaded photo (the upload endpoint is the
+  // only thing that sets imageUrl directly; null on iconKey here means
+  // "leave as-is" for partial-update consumers).
+  iconKey: z.enum(HOME_ICON_KEYS).nullish(),
+});
 
 const listRoute = createRoute({
   method: "get",
@@ -331,9 +342,17 @@ router.openapi(updateRoute, async (c) => {
   const data = c.req.valid("json");
   const db = getDb(c.env.DB);
 
+  // Picking an icon clears any uploaded photo. The R2 object is left in
+  // place — re-uploading just overwrites it. Cleanup happens on home delete
+  // (cascades) or via the explicit DELETE upload endpoint.
+  const patch =
+    data.iconKey !== undefined && data.iconKey !== null
+      ? { ...data, imageUrl: null }
+      : data;
+
   const [home] = await db
     .update(schema.homes)
-    .set(data)
+    .set(patch)
     .where(eq(schema.homes.id, homeId))
     .returning();
   if (!home) throw notFound("Home");

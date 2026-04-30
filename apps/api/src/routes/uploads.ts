@@ -1,4 +1,7 @@
+import * as schema from "@honeydew/db";
 import { OpenAPIHono } from "@hono/zod-openapi";
+import { eq } from "drizzle-orm";
+import { getDb } from "../lib/db";
 import { ApiError } from "../lib/errors";
 import { deleteFromR2, streamFromR2, uploadToR2 } from "../lib/r2";
 import {
@@ -6,14 +9,28 @@ import {
   safeContentDisposition,
   validateUpload,
 } from "../lib/upload-safety";
+import { homeMiddleware, requireOwner } from "../middleware/home";
 import type { AppEnv } from "../types";
 
 const router = new OpenAPIHono<AppEnv>();
 
+// Home-image WRITE endpoints (POST, DELETE) call homeMiddleware inline so
+// userRole is set for requireOwner(). The GET endpoint stays public — same
+// model as avatars (URL contains an unguessable id).
+router.use("/v1/uploads/home-image/:homeId", async (c, next) => {
+  if (c.req.method === "GET") return next();
+  return homeMiddleware(c, next);
+});
+
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2 MB
+const MAX_HOME_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 function avatarKey(userId: string): string {
   return `avatars/${userId}`;
+}
+
+function homeImageKey(homeId: string): string {
+  return `home-images/${homeId}`;
 }
 
 /**
@@ -86,6 +103,93 @@ router.delete("/v1/uploads/avatar", async (c) => {
   await deleteFromR2(c.env.FILES, avatarKey(userId)).catch((err) => {
     console.error("[uploads] avatar delete failed:", { userId, error: err });
   });
+  return c.body(null, 204);
+});
+
+// ─── Home images ─────────────────────────────────────────────────────────
+
+/**
+ * Upload (or replace) a home's photo. Owner role required. Setting a photo
+ * clears any picked icon — they're mutually exclusive at the application
+ * level.
+ */
+router.post("/v1/uploads/home-image/:homeId", async (c) => {
+  requireOwner(c.get("userRole"));
+  const homeId = c.req.param("homeId");
+
+  const form = await c.req.formData();
+  const file = form.get("file") as unknown as File | string | null;
+
+  if (!(file instanceof File)) {
+    throw new ApiError(422, "VALIDATION_ERROR", "Missing 'file' field");
+  }
+  if (file.size > MAX_HOME_IMAGE_BYTES) {
+    throw new ApiError(422, "VALIDATION_ERROR", `Home image exceeds ${MAX_HOME_IMAGE_BYTES} bytes`);
+  }
+
+  const claimedType = file.type || "application/octet-stream";
+  const validationError = await validateUpload(file, claimedType);
+  if (validationError) {
+    throw new ApiError(422, "VALIDATION_ERROR", validationError);
+  }
+  if (!claimedType.startsWith("image/")) {
+    throw new ApiError(422, "VALIDATION_ERROR", "Home image must be an image");
+  }
+
+  const key = homeImageKey(homeId);
+  await uploadToR2(c.env.FILES, key, file.stream(), claimedType);
+
+  const origin = new URL(c.req.url).origin;
+  const url = `${origin}/v1/uploads/home-image/${homeId}`;
+
+  // Mirror the URL onto the home row and clear any chosen icon.
+  const db = getDb(c.env.DB);
+  await db
+    .update(schema.homes)
+    .set({ imageUrl: url, iconKey: null })
+    .where(eq(schema.homes.id, homeId));
+
+  return c.json({ url }, 201);
+});
+
+/**
+ * Stream a home's photo. Public read by homeId — same model as avatars
+ * (URL contains an unguessable id; if you have the URL you can fetch).
+ */
+router.get("/v1/uploads/home-image/:homeId", async (c) => {
+  const homeId = c.req.param("homeId");
+  const streamed = await streamFromR2(c.env.FILES, homeImageKey(homeId));
+  if (!streamed) return c.notFound();
+
+  return new Response(streamed.body, {
+    headers: {
+      "Content-Type": streamed.contentType,
+      "Content-Length": streamed.size.toString(),
+      "Content-Disposition": safeContentDisposition(`home-${homeId}`, streamed.contentType),
+      "Cache-Control": "public, max-age=300",
+      ...FILE_RESPONSE_HEADERS,
+    },
+  });
+});
+
+/**
+ * Remove a home's photo and clear the imageUrl on the row. The home falls
+ * back to its iconKey (or the rendered default) afterwards.
+ */
+router.delete("/v1/uploads/home-image/:homeId", async (c) => {
+  requireOwner(c.get("userRole"));
+  const homeId = c.req.param("homeId");
+
+  await deleteFromR2(c.env.FILES, homeImageKey(homeId)).catch((err) => {
+    console.error("[uploads] home image delete failed:", { homeId, error: err });
+  });
+
+  const db = getDb(c.env.DB);
+  await db
+    .update(schema.homes)
+    .set({ imageUrl: null })
+    .where(eq(schema.homes.id, homeId));
+
   return c.body(null, 204);
 });
 

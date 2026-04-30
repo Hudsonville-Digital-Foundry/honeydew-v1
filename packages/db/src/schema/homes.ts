@@ -30,6 +30,8 @@ export const homes = sqliteTable("homes", {
     enum: ["asphalt_shingle", "metal", "tile", "flat", "slate", "wood_shake", "other"],
   }),
   climateZone: text("climate_zone"),
+  iconKey: text("icon_key"),
+  imageUrl: text("image_url"),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),

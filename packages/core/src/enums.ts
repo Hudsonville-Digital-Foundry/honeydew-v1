@@ -82,6 +82,21 @@ export type InventoryCondition = (typeof INVENTORY_CONDITIONS)[number];
 export const HOME_TYPES = ["house", "condo", "apartment", "townhouse", "mobile", "other"] as const;
 export type HomeType = (typeof HOME_TYPES)[number];
 
+/**
+ * Bundled icon options for a home's visual identity. Each maps to a Lucide
+ * icon component on the web side. Mutually exclusive with an uploaded photo.
+ */
+export const HOME_ICON_KEYS = [
+  "house",
+  "townhouse",
+  "apartment",
+  "condo",
+  "warehouse",
+  "lot",
+] as const;
+export type HomeIconKey = (typeof HOME_ICON_KEYS)[number];
+export const DEFAULT_HOME_ICON_KEY: HomeIconKey = "house";
+
 // Heating types
 export const HEATING_TYPES = [
   "forced_air",

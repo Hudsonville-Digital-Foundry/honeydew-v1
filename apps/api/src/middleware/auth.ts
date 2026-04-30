@@ -18,6 +18,8 @@ import type { AppEnv } from "../types";
  * - the public report endpoint (`/v1/report/*`)
  * - GET requests for avatar streams (`/v1/uploads/avatar/{userId}`) so the URL
  *   works in emails and other unauthenticated contexts
+ * - GET requests for home image streams (`/v1/uploads/home-image/{homeId}`)
+ *   for the same reason — the URL is rendered in <img src> from any context
  *
  * MCP service trust:
  *   Better Auth's `mcp` plugin issues OAuth access tokens that `getSession()`
@@ -33,6 +35,9 @@ export const authMiddleware = createMiddleware<AppEnv>(async (c, next) => {
     return next();
   }
   if (c.req.method === "GET" && c.req.path.startsWith("/v1/uploads/avatar/")) {
+    return next();
+  }
+  if (c.req.method === "GET" && c.req.path.startsWith("/v1/uploads/home-image/")) {
     return next();
   }
 
