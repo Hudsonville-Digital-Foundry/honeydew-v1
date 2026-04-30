@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ImageEditDialog } from "@/components/image-edit-dialog";
 import { apiClient } from "@/lib/api";
 import { ApiError } from "@/lib/api/errors";
 import { authClient } from "@/lib/auth-client";
@@ -26,12 +27,13 @@ export function ProfileStep({
   const [error, setError] = useState<string | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [editorSource, setEditorSource] = useState<File | null>(null);
 
   useEffect(() => {
     nameInputRef.current?.focus();
   }, []);
 
-  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -39,18 +41,23 @@ export function ProfileStep({
       setError("Avatar must be an image.");
       return;
     }
-    if (file.size > MAX_AVATAR_BYTES) {
-      setError("Avatar must be under 2 MB.");
+    setError(null);
+    setEditorSource(file);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  async function handleAvatarUpload(blob: Blob) {
+    if (blob.size > MAX_AVATAR_BYTES) {
+      setError("Avatar must be under 2 MB after editing.");
       return;
     }
-
     setError(null);
     setUploading(true);
     try {
       const form = new FormData();
-      form.append("file", file);
+      form.append("file", new File([blob], "avatar.jpg", { type: blob.type || "image/jpeg" }));
       const { url } = await apiClient.upload<{ url: string }>("/v1/uploads/avatar", form);
-      setImageUrl(url);
+      setImageUrl(`${url}?v=${Date.now()}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't upload that image.");
     } finally {
@@ -145,6 +152,14 @@ export function ProfileStep({
       >
         {submitting ? "Saving…" : "Continue"}
       </button>
+
+      <ImageEditDialog
+        open={!!editorSource}
+        onOpenChange={(open) => !open && setEditorSource(null)}
+        source={editorSource}
+        aspectRatio={1}
+        onSave={handleAvatarUpload}
+      />
     </form>
   );
 }

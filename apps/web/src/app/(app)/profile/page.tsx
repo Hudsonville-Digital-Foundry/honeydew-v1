@@ -3,6 +3,7 @@
 import { Button, Card, PageHeader } from "@honeydew/ui";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { ImageEditDialog } from "@/components/image-edit-dialog";
 import { apiClient } from "@/lib/api";
 import { ApiError } from "@/lib/api/errors";
 import { authClient } from "@/lib/auth-client";
@@ -22,11 +23,12 @@ export default function ProfilePage() {
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [editorSource, setEditorSource] = useState<File | null>(null);
 
   const trimmed = name.trim();
   const dirty = trimmed !== (userName ?? "") || imageUrl !== userImage;
 
-  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -34,15 +36,22 @@ export default function ProfilePage() {
       toastError("Avatar must be an image.");
       return;
     }
-    if (file.size > MAX_AVATAR_BYTES) {
-      toastError("Avatar must be under 2 MB.");
+    // Cap is enforced again post-edit (filerobot can output a larger file
+    // than the input if the user e.g. zooms in dramatically).
+    setEditorSource(file);
+    // Reset the input so re-selecting the same file re-opens the editor.
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  async function handleAvatarUpload(blob: Blob) {
+    if (blob.size > MAX_AVATAR_BYTES) {
+      toastError("Avatar must be under 2 MB after editing.");
       return;
     }
-
     setUploading(true);
     try {
       const form = new FormData();
-      form.append("file", file);
+      form.append("file", new File([blob], "avatar.jpg", { type: blob.type || "image/jpeg" }));
       const result = await toastPromise(
         apiClient.upload<{ url: string }>("/v1/uploads/avatar", form),
         {
@@ -51,7 +60,8 @@ export default function ProfilePage() {
           error: (err) => (err instanceof ApiError ? err.message : "Couldn't upload that image."),
         },
       );
-      setImageUrl(result.url);
+      // Append a cache-buster so the <img> reloads — same canonical URL.
+      setImageUrl(`${result.url}?v=${Date.now()}`);
     } catch {
       // Toast handled the surface; nothing else to do.
     } finally {
@@ -173,6 +183,14 @@ export default function ProfilePage() {
           </Button>
         </div>
       </form>
+
+      <ImageEditDialog
+        open={!!editorSource}
+        onOpenChange={(open) => !open && setEditorSource(null)}
+        source={editorSource}
+        aspectRatio={1}
+        onSave={handleAvatarUpload}
+      />
     </div>
   );
 }
