@@ -1,6 +1,11 @@
+import {
+  deriveSubscriptionTier,
+  ORG_STORAGE_LIMIT_BYTES,
+  type OrgBillingStatus,
+} from "@honeydew/core";
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import { and, desc, eq, getTableColumns, sql } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, inArray, sql } from "drizzle-orm";
 import { getDb, ser, serMany } from "../lib/db";
 import { ApiError, notFound } from "../lib/errors";
 import { buildStorageKey, deleteFromR2, streamFromR2, uploadToR2 } from "../lib/r2";
@@ -98,8 +103,6 @@ const HomeIdWithIdParams = z.object({ homeId: z.string(), id: z.string() });
 const LinkParams = z.object({ homeId: z.string(), id: z.string(), lid: z.string() });
 
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
-/** Aggregate per-home storage cap (1 GB). Enforced before each upload. */
-const MAX_HOME_STORAGE_BYTES = 1024 * 1024 * 1024;
 
 // ─── Documents ─────────────────────────────────────────────────────────────
 
@@ -169,20 +172,48 @@ router.post("/v1/homes/:homeId/documents", async (c) => {
 
   const db = getDb(c.env.DB);
 
-  // Per-home aggregate cap. Read-then-write isn't strictly atomic, but at our
-  // scale a small over-cap from concurrent uploads is acceptable; the next
-  // upload will block.
-  const [usage] = await db
-    .select({ total: sql<number>`coalesce(sum(${schema.documents.size}), 0)` })
-    .from(schema.documents)
-    .where(eq(schema.documents.homeId, homeId));
-  const usedBytes = usage?.total ?? 0;
-  if (usedBytes + file.size > MAX_HOME_STORAGE_BYTES) {
-    throw new ApiError(
-      422,
-      "VALIDATION_ERROR",
-      `Storage quota exceeded for this home (${MAX_HOME_STORAGE_BYTES} bytes total).`,
-    );
+  const [homeRow] = await db
+    .select({ organizationId: schema.homes.organizationId })
+    .from(schema.homes)
+    .where(eq(schema.homes.id, homeId))
+    .limit(1);
+  if (!homeRow) {
+    throw new ApiError(404, "NOT_FOUND", "Home not found");
+  }
+
+  const orgHomeIds = await db
+    .select({ id: schema.homes.id })
+    .from(schema.homes)
+    .where(eq(schema.homes.organizationId, homeRow.organizationId));
+  const homeIds = orgHomeIds.map((h) => h.id);
+  let usedBytes = 0;
+  if (homeIds.length > 0) {
+    const [usage] = await db
+      .select({ total: sql<number>`coalesce(sum(${schema.documents.size}), 0)` })
+      .from(schema.documents)
+      .where(inArray(schema.documents.homeId, homeIds));
+    usedBytes = Number(usage?.total ?? 0);
+  }
+
+  const [billingRow] = await db
+    .select({
+      status: schema.orgBilling.status,
+      isFounder: schema.orgBilling.isFounder,
+    })
+    .from(schema.orgBilling)
+    .where(eq(schema.orgBilling.organizationId, homeRow.organizationId))
+    .limit(1);
+  const tier = deriveSubscriptionTier(
+    (billingRow?.status ?? "free") as OrgBillingStatus,
+    billingRow?.isFounder ?? false,
+  );
+  const orgStorageLimit = ORG_STORAGE_LIMIT_BYTES[tier];
+
+  // Org-wide aggregate cap (read-then-write; small concurrent over-cap is acceptable).
+  if (usedBytes + file.size > orgStorageLimit) {
+    throw new ApiError(402, "FREE_TIER_LIMIT", "Storage quota exceeded for your plan.", {
+      limit: "storage",
+    });
   }
 
   // Generate the document ID up front so we can build the storage key.

@@ -1,12 +1,16 @@
-import * as schema from "@honeydew/db";
-import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import {
   BILLING_PLAN_SLUGS,
-  isFounderPlan,
-  POLAR_PRODUCT_ENV_KEYS,
   type BillingPlanSlug,
+  deriveSubscriptionTier,
+  isFounderPlan,
+  ORG_HOME_CAP,
+  ORG_STORAGE_LIMIT_BYTES,
+  type OrgBillingStatus,
+  POLAR_PRODUCT_ENV_KEYS,
   type PolarProductEnvKey,
 } from "@honeydew/core";
+import * as schema from "@honeydew/db";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { Polar } from "@polar-sh/sdk";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "../lib/db";
@@ -53,23 +57,6 @@ const SubscriptionResponse = z
   .openapi("Subscription");
 
 const FOUNDER_CAP = 50;
-const HOME_LIMITS = { free: 1, family: 2, founder: 2 } as const;
-const STORAGE_LIMITS_BYTES = {
-  free: 5 * 1024 * 1024 * 1024,
-  family: 50 * 1024 * 1024 * 1024,
-  founder: 50 * 1024 * 1024 * 1024,
-} as const;
-
-type Tier = "free" | "family" | "founder";
-
-function deriveTier(
-  status: "trialing" | "active" | "past_due" | "canceled" | "free",
-  isFounder: boolean,
-): Tier {
-  const effective = status === "trialing" || status === "active" || status === "past_due";
-  if (!effective) return "free";
-  return isFounder ? "founder" : "family";
-}
 
 router.openapi(
   createRoute({
@@ -175,11 +162,14 @@ router.openapi(
       storageUsedBytes = Number(sizeRow?.total ?? 0);
     }
 
-    const tier = deriveTier(billing?.status ?? "free", billing?.isFounder ?? false);
+    const tier = deriveSubscriptionTier(
+      (billing?.status ?? "free") as OrgBillingStatus,
+      billing?.isFounder ?? false,
+    );
     const usage = {
-      homes: { used: homesUsed, limit: HOME_LIMITS[tier] },
+      homes: { used: homesUsed, limit: ORG_HOME_CAP[tier] },
       members: { used: membersUsed, limit: tier === "free" ? 1 : null },
-      storage: { usedBytes: storageUsedBytes, limitBytes: STORAGE_LIMITS_BYTES[tier] },
+      storage: { usedBytes: storageUsedBytes, limitBytes: ORG_STORAGE_LIMIT_BYTES[tier] },
     };
 
     // Defensive default: if there's no row for the org (pre-billing-system

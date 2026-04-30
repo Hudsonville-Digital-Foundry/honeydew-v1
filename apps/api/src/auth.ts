@@ -1,12 +1,21 @@
 import { apiKey } from "@better-auth/api-key";
-import { BILLING_PLAN_SLUGS, POLAR_PRODUCT_ENV_KEYS, type BillingPlanSlug } from "@honeydew/core";
+import {
+  BILLING_PLAN_SLUGS,
+  type BillingPlanSlug,
+  deriveSubscriptionTier,
+  isFounderPlan,
+  mapPolarSubscriptionStatus,
+  type OrgBillingStatus,
+  POLAR_PRODUCT_ENV_KEYS,
+} from "@honeydew/core";
 import * as schema from "@honeydew/db";
 import { checkout, polar, portal, webhooks } from "@polar-sh/better-auth";
 import { Polar } from "@polar-sh/sdk";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import { bearer, magicLink, mcp, organization } from "better-auth/plugins";
-import { eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
 import type { NotificationsServiceRpc } from "./types";
@@ -204,6 +213,60 @@ export function createAuth(env: AuthEnv | D1Database) {
       }),
       organization({
         allowUserToCreateOrganization: true,
+        membershipLimit: async (_user, organization) => {
+          const [row] = await db
+            .select({
+              status: schema.orgBilling.status,
+              isFounder: schema.orgBilling.isFounder,
+            })
+            .from(schema.orgBilling)
+            .where(eq(schema.orgBilling.organizationId, organization.id))
+            .limit(1);
+          const tier = deriveSubscriptionTier(
+            (row?.status ?? "free") as OrgBillingStatus,
+            row?.isFounder ?? false,
+          );
+          return tier === "free" ? 1 : 100;
+        },
+        organizationHooks: {
+          beforeCreateInvitation: async ({ organization }) => {
+            const [billingRow] = await db
+              .select({
+                status: schema.orgBilling.status,
+                isFounder: schema.orgBilling.isFounder,
+              })
+              .from(schema.orgBilling)
+              .where(eq(schema.orgBilling.organizationId, organization.id))
+              .limit(1);
+            const tier = deriveSubscriptionTier(
+              (billingRow?.status ?? "free") as OrgBillingStatus,
+              billingRow?.isFounder ?? false,
+            );
+            if (tier !== "free") return;
+
+            const [mRow] = await db
+              .select({ n: count() })
+              .from(schema.member)
+              .where(eq(schema.member.organizationId, organization.id));
+            const [iRow] = await db
+              .select({ n: count() })
+              .from(schema.invitation)
+              .where(
+                and(
+                  eq(schema.invitation.organizationId, organization.id),
+                  eq(schema.invitation.status, "pending"),
+                ),
+              );
+            const occupied = (mRow?.n ?? 0) + (iRow?.n ?? 0);
+            if (occupied >= 1) {
+              throw APIError.from("FORBIDDEN", {
+                message:
+                  "The free plan includes one household member. Upgrade to invite more people.",
+                code: "FREE_TIER_LIMIT",
+              } as { code: string; message: string } & Record<string, unknown>);
+            }
+          },
+        },
         sendInvitationEmail: async (data) => {
           const inviteUrl = `${webOrigin}/accept-invitation/${data.id}`;
           if (!notifications) {
@@ -291,8 +354,7 @@ export type Auth = ReturnType<typeof createAuth>;
  *   GET  /api/auth/portal           — open the Polar customer portal
  *   POST /api/auth/polar/webhooks   — receive Polar webhook events
  *
- * Webhook handlers are intentionally no-ops in this PR — subsequent PRs (#93
- * onward) attach the real subscription state mirroring logic.
+ * Webhook handlers mirror Polar subscription + customer events into `org_billing`.
  */
 function buildPolarPlugin(env: AuthEnv, webOrigin: string) {
   if (!env.POLAR_ACCESS_TOKEN) return [];
@@ -310,6 +372,64 @@ function buildPolarPlugin(env: AuthEnv, webOrigin: string) {
     if (!productId) continue;
     productIdToPlan[productId] = plan;
     products.push({ productId, slug: plan });
+  }
+
+  type PolarSubscriptionPayload = {
+    id: string;
+    customerId: string;
+    productId?: string | null;
+    status?: string | null;
+    currentPeriodEnd?: string | Date | null;
+    cancelAtPeriodEnd?: boolean | null;
+    metadata?: Record<string, unknown> | null;
+  };
+
+  function planFieldsAfterPolarEvent(
+    existing: typeof schema.orgBilling.$inferSelect | undefined,
+    productId: string | undefined,
+  ): { plan: BillingPlanSlug | null; isFounder: boolean } {
+    if (!productId) {
+      return {
+        plan: (existing?.plan as BillingPlanSlug | null) ?? null,
+        isFounder: existing?.isFounder ?? false,
+      };
+    }
+    const mapped = productIdToPlan[productId];
+    if (!mapped) {
+      return {
+        plan: (existing?.plan as BillingPlanSlug | null) ?? null,
+        isFounder: existing?.isFounder ?? false,
+      };
+    }
+    if (existing?.isFounder && !isFounderPlan(mapped)) {
+      return {
+        plan: (existing.plan as BillingPlanSlug | null) ?? null,
+        isFounder: true,
+      };
+    }
+    return { plan: mapped, isFounder: isFounderPlan(mapped) };
+  }
+
+  async function upsertOrgBilling(
+    orgId: string,
+    patch: Partial<typeof schema.orgBilling.$inferInsert>,
+  ) {
+    await db
+      .insert(schema.orgBilling)
+      .values({
+        organizationId: orgId,
+        // Webhooks can arrive for orgs that predate billing backfills.
+        trialEndsAt: new Date(0),
+        ...patch,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: schema.orgBilling.organizationId,
+        set: {
+          ...patch,
+          updatedAt: new Date(),
+        },
+      });
   }
 
   const polarPlugins: Parameters<typeof polar>[0]["use"] = [
@@ -330,7 +450,7 @@ function buildPolarPlugin(env: AuthEnv, webOrigin: string) {
         // flip status='active', but we also mirror plan + customer linkage
         // here so the data is correct even if we miss the active event.
         onSubscriptionCreated: async (payload) => {
-          const sub = payload.data;
+          const sub = payload.data as PolarSubscriptionPayload;
           const orgId = (sub.metadata?.organizationId as string | undefined) ?? null;
           if (!orgId) {
             console.error("[polar] subscription.created without organizationId metadata", {
@@ -338,46 +458,112 @@ function buildPolarPlugin(env: AuthEnv, webOrigin: string) {
             });
             return;
           }
-          const plan = productIdToPlan[sub.productId] ?? null;
-          const isFounder = plan === "founder_monthly" || plan === "founder_annual";
-          await db
-            .update(schema.orgBilling)
-            .set({
-              polarSubscriptionId: sub.id,
-              polarCustomerId: sub.customerId,
-              plan,
-              isFounder,
-              currentPeriodEndsAt: sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd) : null,
-              cancelAtPeriodEnd: sub.cancelAtPeriodEnd ?? false,
-              updatedAt: new Date(),
-            })
-            .where(eq(schema.orgBilling.organizationId, orgId));
+          const [existing] = await db
+            .select()
+            .from(schema.orgBilling)
+            .where(eq(schema.orgBilling.organizationId, orgId))
+            .limit(1);
+          const { plan, isFounder } = planFieldsAfterPolarEvent(
+            existing,
+            sub.productId ?? undefined,
+          );
+          const mappedStatus = mapPolarSubscriptionStatus(sub.status ?? undefined);
+          await upsertOrgBilling(orgId, {
+            polarSubscriptionId: sub.id,
+            polarCustomerId: sub.customerId,
+            plan,
+            isFounder,
+            ...(mappedStatus !== null ? { status: mappedStatus } : {}),
+            currentPeriodEndsAt: sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd) : null,
+            cancelAtPeriodEnd: sub.cancelAtPeriodEnd ?? false,
+          });
         },
         // Subscription is now active and billable — the moment the user
         // actually has Family entitlements. Webhook fires on first activation
         // and on resumption from past_due.
         onSubscriptionActive: async (payload) => {
-          const sub = payload.data;
+          const sub = payload.data as PolarSubscriptionPayload;
           const orgId = (sub.metadata?.organizationId as string | undefined) ?? null;
           if (!orgId) return;
-          await db
-            .update(schema.orgBilling)
-            .set({
-              status: "active",
-              currentPeriodEndsAt: sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd) : null,
-              cancelAtPeriodEnd: sub.cancelAtPeriodEnd ?? false,
-              updatedAt: new Date(),
-            })
-            .where(eq(schema.orgBilling.organizationId, orgId));
+          const [existing] = await db
+            .select()
+            .from(schema.orgBilling)
+            .where(eq(schema.orgBilling.organizationId, orgId))
+            .limit(1);
+          const { plan, isFounder } = planFieldsAfterPolarEvent(
+            existing,
+            sub.productId ?? undefined,
+          );
+          await upsertOrgBilling(orgId, {
+            status: "active",
+            polarSubscriptionId: sub.id,
+            polarCustomerId: sub.customerId,
+            plan,
+            isFounder,
+            currentPeriodEndsAt: sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd) : null,
+            cancelAtPeriodEnd: sub.cancelAtPeriodEnd ?? false,
+          });
         },
-        onSubscriptionUpdated: async () => {
-          // Wired in #96: handle plan changes + lifetime founder lock.
+        onSubscriptionUpdated: async (payload) => {
+          const sub = payload.data as PolarSubscriptionPayload;
+          const orgId = (sub.metadata?.organizationId as string | undefined) ?? null;
+          if (!orgId) {
+            console.error("[polar] subscription.updated without organizationId metadata", {
+              subscriptionId: sub.id,
+            });
+            return;
+          }
+          const [existing] = await db
+            .select()
+            .from(schema.orgBilling)
+            .where(eq(schema.orgBilling.organizationId, orgId))
+            .limit(1);
+          const { plan, isFounder } = planFieldsAfterPolarEvent(
+            existing,
+            sub.productId ?? undefined,
+          );
+          const mappedStatus = mapPolarSubscriptionStatus(sub.status ?? undefined);
+          await upsertOrgBilling(orgId, {
+            polarSubscriptionId: sub.id,
+            polarCustomerId: sub.customerId,
+            plan,
+            isFounder,
+            ...(mappedStatus !== null ? { status: mappedStatus } : {}),
+            currentPeriodEndsAt: sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd) : null,
+            cancelAtPeriodEnd: sub.cancelAtPeriodEnd ?? false,
+          });
         },
-        onSubscriptionCanceled: async () => {
-          // Wired in #96: status='canceled'.
+        onSubscriptionCanceled: async (payload) => {
+          const sub = payload.data as PolarSubscriptionPayload;
+          const orgId = (sub.metadata?.organizationId as string | undefined) ?? null;
+          if (!orgId) return;
+          await upsertOrgBilling(orgId, {
+            status: "canceled",
+            currentPeriodEndsAt: sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd) : null,
+            cancelAtPeriodEnd: sub.cancelAtPeriodEnd ?? false,
+          });
         },
-        onCustomerStateChanged: async () => {
-          // Wired in #96: sync polarCustomerId fallback path.
+        onCustomerStateChanged: async (payload) => {
+          const raw = payload.data as Record<string, unknown>;
+          const customer =
+            raw &&
+            typeof raw === "object" &&
+            "customer" in raw &&
+            raw.customer &&
+            typeof raw.customer === "object"
+              ? (raw.customer as { id?: string; metadata?: Record<string, unknown> })
+              : undefined;
+          const customerId =
+            customer?.id ??
+            (typeof raw.customerId === "string" ? raw.customerId : undefined) ??
+            (typeof raw.id === "string" ? raw.id : undefined);
+          const orgFromMeta =
+            (typeof customer?.metadata?.organizationId === "string"
+              ? customer.metadata.organizationId
+              : undefined) ??
+            (typeof raw.organizationId === "string" ? raw.organizationId : undefined);
+          if (!customerId || !orgFromMeta) return;
+          await upsertOrgBilling(orgFromMeta, { polarCustomerId: customerId });
         },
       }),
     );

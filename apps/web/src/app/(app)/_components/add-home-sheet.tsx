@@ -57,12 +57,13 @@ export function AddHomeSheet({ open, onOpenChange }: Props) {
       router.push("/dashboard");
       router.refresh();
     } catch (err) {
-      if (err instanceof ApiError && err.code === "PLAN_HOME_LIMIT") {
-        const tier = (err.details?.tier as string | undefined) ?? "free";
+      if (
+        err instanceof ApiError &&
+        err.code === "FREE_TIER_LIMIT" &&
+        err.details?.limit === "homes"
+      ) {
         setError(
-          tier === "free"
-            ? "Free supports 1 home. Upgrade to Family to add another."
-            : "Family supports 2 homes. Pro tier with multi-home pricing is coming.",
+          "This household already has the maximum number of homes allowed on your current plan. Remove a home or upgrade your subscription to add another.",
         );
         return;
       }

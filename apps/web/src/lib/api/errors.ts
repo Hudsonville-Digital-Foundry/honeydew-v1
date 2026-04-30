@@ -6,7 +6,8 @@ export type ApiErrorCode =
   | "CONFLICT"
   | "GONE"
   | "RATE_LIMITED"
-  | "INTERNAL_ERROR";
+  | "INTERNAL_ERROR"
+  | "FREE_TIER_LIMIT";
 
 export class ApiError extends Error {
   constructor(

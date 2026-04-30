@@ -141,10 +141,14 @@ app.get(
 // Global error handler
 app.onError((err, c) => {
   if (err instanceof ApiError) {
-    return c.json(
-      { error: { code: err.code, message: err.message } },
-      err.status as 400 | 401 | 403 | 404 | 409 | 410 | 422 | 429 | 500,
-    );
+    const body = {
+      error: {
+        code: err.code,
+        message: err.message,
+        ...(err.details ?? {}),
+      },
+    };
+    return c.json(body, err.status as 400 | 401 | 402 | 403 | 404 | 409 | 410 | 422 | 429 | 500);
   }
   console.error("[api] Unhandled error:", err);
   return c.json({ error: { code: "INTERNAL_ERROR", message: "Internal server error" } }, 500);

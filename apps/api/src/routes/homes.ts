@@ -1,5 +1,8 @@
 import {
+  deriveSubscriptionTier,
   HOME_ICON_KEYS,
+  ORG_HOME_CAP,
+  type OrgBillingStatus,
   parseUsdaZoneNumber,
   selectDefaultMaintenanceForZone,
 } from "@honeydew/core";
@@ -8,7 +11,7 @@ import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { count, eq, inArray } from "drizzle-orm";
 import { createAuth } from "../auth";
 import { getDb, ser, serMany } from "../lib/db";
-import { internalError, notFound } from "../lib/errors";
+import { ApiError, internalError, notFound } from "../lib/errors";
 import { homeMiddleware, requireOwner } from "../middleware/home";
 import type { AppEnv } from "../types";
 
@@ -251,14 +254,11 @@ router.openapi(createRouteDef, async (c) => {
       .from(schema.orgBilling)
       .where(eq(schema.orgBilling.organizationId, organizationId))
       .limit(1);
-    const status = billingRow?.status ?? "free";
-    const effective = status === "trialing" || status === "active" || status === "past_due";
-    const tier: "free" | "family" | "founder" = !effective
-      ? "free"
-      : billingRow?.isFounder
-        ? "founder"
-        : "family";
-    const limit = tier === "free" ? 1 : 2;
+    const tier = deriveSubscriptionTier(
+      (billingRow?.status ?? "free") as OrgBillingStatus,
+      billingRow?.isFounder ?? false,
+    );
+    const limit = ORG_HOME_CAP[tier];
 
     const [homesRow] = await db
       .select({ n: count() })
@@ -267,7 +267,9 @@ router.openapi(createRouteDef, async (c) => {
     const homesUsed = homesRow?.n ?? 0;
 
     if (homesUsed >= limit) {
-      return c.json({ error: { code: "PLAN_HOME_LIMIT", limit, tier } }, 402);
+      throw new ApiError(402, "FREE_TIER_LIMIT", "Home limit reached for current plan.", {
+        limit: "homes",
+      });
     }
   }
 
@@ -346,9 +348,7 @@ router.openapi(updateRoute, async (c) => {
   // place — re-uploading just overwrites it. Cleanup happens on home delete
   // (cascades) or via the explicit DELETE upload endpoint.
   const patch =
-    data.iconKey !== undefined && data.iconKey !== null
-      ? { ...data, imageUrl: null }
-      : data;
+    data.iconKey !== undefined && data.iconKey !== null ? { ...data, imageUrl: null } : data;
 
   const [home] = await db
     .update(schema.homes)

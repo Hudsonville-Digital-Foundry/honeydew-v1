@@ -7,13 +7,15 @@ export type ApiErrorCode =
   | "GONE"
   | "RATE_LIMITED"
   | "INTERNAL_ERROR"
-  | "BILLING_PROVIDER_ERROR";
+  | "BILLING_PROVIDER_ERROR"
+  | "FREE_TIER_LIMIT";
 
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
     public readonly code: ApiErrorCode,
     message: string,
+    public readonly details?: Record<string, unknown>,
   ) {
     super(message);
     this.name = "ApiError";
