@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Card, PageHeader } from "@honeydew/ui";
+import { DeleteAccountSection } from "./_components/delete-account-section";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ImageEditDialog } from "@/components/image-edit-dialog";
@@ -183,6 +184,8 @@ export default function ProfilePage() {
           </Button>
         </div>
       </form>
+
+      <DeleteAccountSection />
 
       <ImageEditDialog
         open={!!editorSource}

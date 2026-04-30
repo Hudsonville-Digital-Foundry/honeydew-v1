@@ -92,7 +92,7 @@ export function HomeAppearancePicker({ home, onClose }: Props) {
   const selectedIconKey = home.iconKey;
 
   return (
-    <div className="space-y-4 rounded-2xl bg-card px-5 py-5 shadow-sm">
+    <div className="space-y-4 border-t border-border/30 pt-4">
       <div className="flex items-center justify-between">
         <h3 className="text-xs font-medium text-muted-foreground tracking-[0.02em]">
           Appearance

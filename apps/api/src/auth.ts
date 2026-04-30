@@ -91,6 +91,59 @@ export function createAuth(env: AuthEnv | D1Database) {
     secret: resolved.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "sqlite" }),
 
+    user: {
+      deleteUser: {
+        enabled: true,
+        // Refuse to hard-delete a user who would orphan a multi-member org.
+        // Personal/sole-self orgs are deleted alongside the user (cascade
+        // through homes and the rest of the schema).
+        beforeDelete: async (user) => {
+          // Find every org where this user is a member, with the role and
+          // the count of total members in that org.
+          const memberships = await db
+            .select({
+              organizationId: schema.member.organizationId,
+              role: schema.member.role,
+            })
+            .from(schema.member)
+            .where(eq(schema.member.userId, user.id));
+
+          for (const m of memberships) {
+            if (m.role !== "owner" && m.role !== "admin") continue;
+            // For each org where this user is owner/admin, check whether
+            // any other owner/admin exists. If not, and there are other
+            // members, refuse — they'd be orphaned.
+            const others = await db
+              .select({ userId: schema.member.userId, role: schema.member.role })
+              .from(schema.member)
+              .where(eq(schema.member.organizationId, m.organizationId));
+            const otherOwners = others.filter(
+              (o) => o.userId !== user.id && (o.role === "owner" || o.role === "admin"),
+            );
+            const otherMembers = others.filter((o) => o.userId !== user.id);
+            if (otherMembers.length > 0 && otherOwners.length === 0) {
+              throw new Error(
+                "Transfer ownership of your household to another admin before deleting your account.",
+              );
+            }
+            // Sole owner with no other members: delete the org and its
+            // homes. The `homes` table has no FK to `organization` (the org
+            // plugin manages that table), so we delete homes manually
+            // first — they cascade to all home-scoped data. org_billing
+            // cascades on the org delete itself.
+            if (otherMembers.length === 0) {
+              await db
+                .delete(schema.homes)
+                .where(eq(schema.homes.organizationId, m.organizationId));
+              await db
+                .delete(schema.organization)
+                .where(eq(schema.organization.id, m.organizationId));
+            }
+          }
+        },
+      },
+    },
+
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,

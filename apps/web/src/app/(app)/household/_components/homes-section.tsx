@@ -1,8 +1,15 @@
 "use client";
 
-import { ConfirmDialog } from "@honeydew/ui";
+import {
+  ConfirmDialog,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@honeydew/ui";
 import { useQuery } from "@tanstack/react-query";
-import { Pencil, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { HomeAvatar } from "@/components/home-avatar";
 import { organization } from "@/lib/auth-client";
@@ -67,30 +74,39 @@ export function HomesSection() {
                     )}
                   </div>
                   {canDelete && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setEditingAppearanceId(isEditing ? null : home.id)}
-                        className="shrink-0 text-muted opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-foreground transition-opacity"
-                        aria-label={`Edit appearance for ${home.name}`}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPending({ id: home.id, name: home.name })}
-                        disabled={isLast}
-                        title={
-                          isLast
-                            ? "A household must have at least one home."
-                            : "Delete home"
-                        }
-                        className="shrink-0 text-muted opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-destructive transition-opacity disabled:cursor-not-allowed disabled:opacity-30"
-                        aria-label={`Delete ${home.name}`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          className="shrink-0 rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                          aria-label={`Actions for ${home.name}`}
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-44">
+                        <DropdownMenuItem
+                          onSelect={() =>
+                            setEditingAppearanceId(isEditing ? null : home.id)
+                          }
+                        >
+                          <Pencil className="mr-2 h-4 w-4" />
+                          Edit appearance
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          disabled={isLast}
+                          onSelect={() => {
+                            if (isLast) return;
+                            setPending({ id: home.id, name: home.name });
+                          }}
+                          className="text-destructive focus:text-destructive"
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          {isLast ? "Last home — can't delete" : "Delete home"}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   )}
                 </div>
                 {isEditing && (
