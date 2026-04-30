@@ -56,3 +56,15 @@ export function useUpdateHome(homeId: string) {
     },
   });
 }
+
+export function useDeleteHome() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (homeId: string) => apiClient.delete(`/v1/homes/${homeId}`),
+    onSuccess: (_data, homeId) => {
+      qc.removeQueries({ queryKey: homeKey(homeId) });
+      qc.invalidateQueries({ queryKey: homesKey });
+      qc.invalidateQueries({ queryKey: ["subscription"] }); // usage counts change
+    },
+  });
+}

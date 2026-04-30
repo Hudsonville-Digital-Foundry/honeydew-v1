@@ -340,4 +340,34 @@ router.openapi(updateRoute, async (c) => {
   return c.json(ser(home));
 });
 
+const deleteRoute = createRoute({
+  method: "delete",
+  path: "/v1/homes/{homeId}",
+  tags: ["Homes"],
+  summary:
+    "Delete a home. Owner role required. Cascades to all home-scoped data (rooms, inventory, tasks, maintenance, plants, projects, contractors, panels, documents, etc.).",
+  security: [{ bearerAuth: [] }],
+  request: { params: z.object({ homeId: z.string() }) },
+  responses: {
+    204: { description: "Deleted" },
+    401: { description: "Unauthorized" },
+    403: { description: "Owner role required" },
+    404: { description: "Not found" },
+  },
+});
+
+router.openapi(deleteRoute, async (c) => {
+  requireOwner(c.get("userRole"));
+  const { homeId } = c.req.valid("param");
+  const db = getDb(c.env.DB);
+
+  const [home] = await db
+    .delete(schema.homes)
+    .where(eq(schema.homes.id, homeId))
+    .returning({ id: schema.homes.id });
+  if (!home) throw notFound("Home");
+
+  return c.body(null, 204);
+});
+
 export default router;
