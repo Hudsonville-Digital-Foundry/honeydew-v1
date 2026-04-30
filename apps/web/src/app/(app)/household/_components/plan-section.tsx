@@ -51,6 +51,9 @@ export function PlanSection() {
   const isPaidLike = sub.status === "active" || sub.status === "past_due";
   const showUpgrade =
     sub.status === "trialing" || sub.status === "canceled" || sub.status === "free";
+  // Hide the portal CTA when there's no Polar customer behind the row
+  // (e.g. comped/manually-configured accounts) — clicking it would 409.
+  const showManage = isPaidLike && sub.hasBillingPortal;
 
   return (
     <Card className="p-4">
@@ -78,7 +81,7 @@ export function PlanSection() {
               <Link href="/upgrade">Upgrade</Link>
             </Button>
           )}
-          {isPaidLike && (
+          {showManage && (
             <Button variant="outline" onClick={openPortal}>
               Manage subscription
             </Button>

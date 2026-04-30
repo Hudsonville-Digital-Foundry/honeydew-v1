@@ -41,6 +41,7 @@ const SubscriptionResponse = z
     founderSpotsAvailable: z.number().int().min(0),
     effectiveTier: TierEnum,
     usage: UsageSchema,
+    hasBillingPortal: z.boolean(),
   })
   .openapi("Subscription");
 
@@ -189,6 +190,7 @@ router.openapi(
         founderSpotsAvailable,
         effectiveTier: "free" as const,
         usage,
+        hasBillingPortal: false,
       });
     }
 
@@ -205,6 +207,7 @@ router.openapi(
       founderSpotsAvailable,
       effectiveTier: tier,
       usage,
+      hasBillingPortal: Boolean(billing.polarCustomerId),
     });
   },
 );
@@ -343,6 +346,110 @@ router.openapi(
     }
 
     return c.json({ url: checkout.url });
+  },
+);
+
+// ─── Customer Portal ─────────────────────────────────────────────────────
+
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/me/subscription/portal",
+    tags: ["Billing"],
+    summary:
+      "Create a Polar customer portal session. Returns the redirect URL where the user can manage their subscription, payment method, and invoices.",
+    security: [{ bearerAuth: [] }],
+    responses: {
+      200: {
+        description: "OK",
+        content: { "application/json": { schema: z.object({ url: z.string().url() }) } },
+      },
+      401: { description: "Unauthorized" },
+      404: { description: "No organization for the caller" },
+      409: { description: "No billing portal available for this account" },
+      502: { description: "Billing provider returned an error" },
+      503: { description: "Billing not configured on the server" },
+    },
+  }),
+  async (c) => {
+    const userId = c.get("userId");
+    const env = c.env;
+    const db = getDb(env.DB);
+
+    if (!env.POLAR_ACCESS_TOKEN) {
+      throw new ApiError(503, "INTERNAL_ERROR", "Billing is not configured");
+    }
+
+    // Resolve active org (same logic as the read endpoint).
+    const memberOrgs = await db
+      .select({ organizationId: schema.member.organizationId })
+      .from(schema.member)
+      .where(eq(schema.member.userId, userId));
+    if (memberOrgs.length === 0) {
+      throw new ApiError(404, "NOT_FOUND", "No organization for caller");
+    }
+    const orgIds = memberOrgs.map((m) => m.organizationId);
+    const [sessionRow] = await db
+      .select({ activeOrganizationId: schema.session.activeOrganizationId })
+      .from(schema.session)
+      .where(eq(schema.session.userId, userId))
+      .orderBy(desc(schema.session.expiresAt))
+      .limit(1);
+    const candidate = sessionRow?.activeOrganizationId ?? null;
+    const organizationId = candidate && orgIds.includes(candidate) ? candidate : orgIds[0];
+
+    const [billing] = await db
+      .select({ polarCustomerId: schema.orgBilling.polarCustomerId })
+      .from(schema.orgBilling)
+      .where(eq(schema.orgBilling.organizationId, organizationId))
+      .limit(1);
+
+    // No Polar customer = no portal. Manually-configured rows (e.g. comped
+    // accounts, founder grandfathering) live entirely in our DB. The UI hides
+    // the button when this case is true, so anyone hitting this branch is
+    // either testing or our `hasBillingPortal` flag drifted out of sync.
+    if (!billing?.polarCustomerId) {
+      throw new ApiError(
+        409,
+        "CONFLICT",
+        "This account isn't linked to a billing portal. If you need to update payment, contact support.",
+      );
+    }
+
+    const polar = new Polar({
+      accessToken: env.POLAR_ACCESS_TOKEN,
+      server: env.POLAR_SERVER ?? "sandbox",
+    });
+
+    // TODO(observability): same alerting hook as the checkout error handler.
+    let session: { customerPortalUrl: string };
+    try {
+      session = await polar.customerSessions.create({
+        customerId: billing.polarCustomerId,
+      });
+    } catch (err) {
+      const status = (err as { statusCode?: number }).statusCode;
+      const polarBody = (err as { body?: string }).body;
+      console.error("[billing] Polar portal session failed", {
+        polarStatus: status,
+        polarBody,
+        organizationId,
+      });
+      if (status === 401 || status === 403) {
+        throw new ApiError(
+          502,
+          "BILLING_PROVIDER_ERROR",
+          "Billing service rejected our credentials. Our team has been notified.",
+        );
+      }
+      throw new ApiError(
+        502,
+        "BILLING_PROVIDER_ERROR",
+        "Couldn't reach the billing service. Please try again in a moment.",
+      );
+    }
+
+    return c.json({ url: session.customerPortalUrl });
   },
 );
 

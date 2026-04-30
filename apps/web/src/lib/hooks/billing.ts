@@ -28,6 +28,7 @@ export type Subscription = {
   founderSpotsAvailable: number;
   effectiveTier: SubscriptionTier;
   usage: SubscriptionUsage;
+  hasBillingPortal: boolean;
 };
 
 export function useSubscription() {
