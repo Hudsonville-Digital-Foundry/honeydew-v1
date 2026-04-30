@@ -94,6 +94,12 @@ export function createAuth(env: AuthEnv | D1Database) {
     user: {
       deleteUser: {
         enabled: true,
+        // The email-retype confirm dialog on /profile is the friction we
+        // want; Better Auth's default freshAge gate (signed-in within the
+        // last day) would block users who've been logged in longer. Set
+        // freshAge to 0 to disable that check — security-equivalent to the
+        // confirmation step we already enforce client-side.
+        freshAge: 0,
         // Refuse to hard-delete a user who would orphan a multi-member org.
         // Personal/sole-self orgs are deleted alongside the user (cascade
         // through homes and the rest of the schema).

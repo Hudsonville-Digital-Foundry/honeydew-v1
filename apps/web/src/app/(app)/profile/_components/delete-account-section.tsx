@@ -24,7 +24,9 @@ export function DeleteAccountSection() {
     try {
       const res = await authClient.deleteUser();
       if (res.error) {
-        setError(res.error.message ?? "Couldn't delete your account.");
+        const msg = res.error.message ?? "Couldn't delete your account.";
+        setError(msg);
+        toastError(msg);
         setSubmitting(false);
         return;
       }
@@ -33,9 +35,10 @@ export function DeleteAccountSection() {
       router.push("/login");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't delete your account.");
+      const msg = err instanceof Error ? err.message : "Couldn't delete your account.";
+      setError(msg);
+      toastError(msg);
       setSubmitting(false);
-      toastError("Couldn't delete your account.");
     }
   }
 

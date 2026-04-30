@@ -42,7 +42,8 @@ export function HomesSection() {
     (org?.members as { userId: string; role: string }[] | undefined)?.find(
       (m) => m.userId === userId,
     )?.role ?? null;
-  const canDelete = myRole === "owner";
+  // Match the API's normalizeRole — both owner and admin can manage homes.
+  const canDelete = myRole === "owner" || myRole === "admin";
 
   const orgHomes = (homes ?? []).filter((h) => h.organizationId === organizationId);
   const [editingAppearanceId, setEditingAppearanceId] = useState<string | null>(null);
