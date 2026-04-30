@@ -15,16 +15,6 @@ import { useHome } from "@/lib/hooks";
 import { useHomeContext } from "@/lib/providers/home-provider";
 import { type CaptureKind, useSheetTrigger } from "./sheet-trigger-provider";
 
-function computeInitials(name: string | null, email: string): string {
-  const source = name ?? email;
-  const parts = source
-    .split(/[\s@.]+/)
-    .filter(Boolean)
-    .slice(0, 2);
-  const initials = parts.map((p) => p[0]?.toUpperCase() ?? "").join("");
-  return initials || "?";
-}
-
 const CAPTURE_OPTIONS: { kind: CaptureKind; icon: string; label: string }[] = [
   { kind: "task", icon: "checklist", label: "Add a chore" },
   { kind: "maintenance", icon: "build_circle", label: "Add maintenance" },
@@ -33,10 +23,9 @@ const CAPTURE_OPTIONS: { kind: CaptureKind; icon: string; label: string }[] = [
 ];
 
 export function AppTopbar() {
-  const { homeId, userEmail, userName } = useHomeContext();
+  const { homeId } = useHomeContext();
   const { data: home } = useHome(homeId);
   const weekday = new Date().toLocaleDateString("en-US", { weekday: "long" });
-  const initials = computeInitials(userName, userEmail);
   const { openSheet } = useSheetTrigger();
   const [paletteOpen, setPaletteOpen] = useState(false);
 
@@ -94,9 +83,6 @@ export function AppTopbar() {
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/25 font-serif text-xs text-primary sm:h-8 sm:w-8 sm:text-sm">
-            {initials}
-          </div>
         </div>
       </div>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />

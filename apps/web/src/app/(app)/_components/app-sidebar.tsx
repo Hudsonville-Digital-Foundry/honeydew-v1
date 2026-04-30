@@ -249,16 +249,8 @@ function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
 
 function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <div className="mt-6 space-y-3">
+    <div className="mt-6">
       <UserMenu onNavigate={onNavigate} />
-      <div className="rounded-md border border-primary/20 bg-primary/10 p-3">
-        <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-primary">
-          <MSym name="bolt" size={12} fill={1} /> Premium preview
-        </div>
-        <p className="mt-1 text-[11px] text-muted-foreground">
-          Transfer, tenant mode, mobile app — on the roadmap.
-        </p>
-      </div>
     </div>
   );
 }
