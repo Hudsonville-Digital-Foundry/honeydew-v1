@@ -1,13 +1,15 @@
 "use client";
 
-import { Button, ConfirmDialog } from "@honeydew/ui";
+import { ConfirmDialog } from "@honeydew/ui";
 import { useQuery } from "@tanstack/react-query";
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { HomeAvatar } from "@/components/home-avatar";
 import { organization } from "@/lib/auth-client";
 import { useDeleteHome, useHomes } from "@/lib/hooks";
 import { useHomeContext } from "@/lib/providers/home-provider";
 import { toastPromise } from "@/lib/toasts";
+import { HomeAppearancePicker } from "./home-appearance-picker";
 
 type PendingDelete = { id: string; name: string };
 
@@ -36,6 +38,7 @@ export function HomesSection() {
   const canDelete = myRole === "owner";
 
   const orgHomes = (homes ?? []).filter((h) => h.organizationId === organizationId);
+  const [editingAppearanceId, setEditingAppearanceId] = useState<string | null>(null);
 
   return (
     <section>
@@ -50,30 +53,53 @@ export function HomesSection() {
         ) : (
           orgHomes.map((home) => {
             const isLast = orgHomes.length === 1;
+            const isEditing = editingAppearanceId === home.id;
             return (
-              <div
-                key={home.id}
-                className="group flex items-center gap-3 py-4 first:pt-5 last:pb-5"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-normal text-foreground truncate">{home.name}</p>
-                  {home.address && (
-                    <p className="text-xs font-light text-muted-foreground truncate">
-                      {home.address}
-                    </p>
+              <div key={home.id}>
+                <div className="group flex items-center gap-3 py-4 first:pt-5 last:pb-5">
+                  <HomeAvatar home={home} size={40} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-normal text-foreground truncate">{home.name}</p>
+                    {home.address && (
+                      <p className="text-xs font-light text-muted-foreground truncate">
+                        {home.address}
+                      </p>
+                    )}
+                  </div>
+                  {canDelete && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setEditingAppearanceId(isEditing ? null : home.id)}
+                        className="shrink-0 text-muted opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-foreground transition-opacity"
+                        aria-label={`Edit appearance for ${home.name}`}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPending({ id: home.id, name: home.name })}
+                        disabled={isLast}
+                        title={
+                          isLast
+                            ? "A household must have at least one home."
+                            : "Delete home"
+                        }
+                        className="shrink-0 text-muted opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-destructive transition-opacity disabled:cursor-not-allowed disabled:opacity-30"
+                        aria-label={`Delete ${home.name}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </>
                   )}
                 </div>
-                {canDelete && (
-                  <button
-                    type="button"
-                    onClick={() => setPending({ id: home.id, name: home.name })}
-                    disabled={isLast}
-                    title={isLast ? "A household must have at least one home." : "Delete home"}
-                    className="shrink-0 text-muted opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-destructive transition-opacity disabled:cursor-not-allowed disabled:opacity-30"
-                    aria-label={`Delete ${home.name}`}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                {isEditing && (
+                  <div className="pb-4">
+                    <HomeAppearancePicker
+                      home={home}
+                      onClose={() => setEditingAppearanceId(null)}
+                    />
+                  </div>
                 )}
               </div>
             );

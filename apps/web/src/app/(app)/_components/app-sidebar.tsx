@@ -13,6 +13,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { MSym } from "@/components/msym";
 import { Wordmark } from "@/components/wordmark";
+import { HomeAvatar } from "@/components/home-avatar";
 import { signOut } from "@/lib/auth-client";
 import { useHome, useHomes } from "@/lib/hooks";
 import { useSubscription } from "@/lib/hooks/billing";
@@ -60,13 +61,11 @@ function HomeSwitcher({ activeHomeId }: { activeHomeId: string }) {
             type="button"
             className="mb-5 flex w-full items-center gap-3 rounded-md border border-border/30 bg-card px-3 py-2 text-left shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] hover:bg-accent"
           >
-            <div
-              className="h-8 w-8 shrink-0 rounded-md border border-border/30"
-              style={{
-                backgroundImage:
-                  "repeating-linear-gradient(135deg, oklch(0.88 0.05 91) 0 6px, oklch(0.84 0.07 90) 6px 7px)",
-              }}
-            />
+            {home ? (
+              <HomeAvatar home={home} size={32} />
+            ) : (
+              <div className="h-8 w-8 shrink-0 rounded-md bg-muted" />
+            )}
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm text-foreground">{home?.name ?? "Home"}</div>
               <div className="truncate text-[11px] text-muted-foreground">
@@ -86,6 +85,7 @@ function HomeSwitcher({ activeHomeId }: { activeHomeId: string }) {
               }}
               className="flex items-center gap-2"
             >
+              <HomeAvatar home={h} size={20} />
               <span className="flex-1 truncate">{h.name}</span>
               {h.id === activeHomeId && <MSym name="check" size={14} className="text-primary" />}
             </DropdownMenuItem>
