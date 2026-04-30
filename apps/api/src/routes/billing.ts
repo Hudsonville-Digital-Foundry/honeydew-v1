@@ -243,6 +243,7 @@ router.openapi(
       404: { description: "No organization for the caller" },
       409: { description: "Founder cohort full" },
       422: { description: "Plan not configured on the server" },
+      502: { description: "Billing provider returned an error" },
       503: { description: "Billing not configured on the server" },
     },
   }),
@@ -302,15 +303,44 @@ router.openapi(
 
     const webOrigin = env.WEB_ORIGIN ?? "https://honeydewdone.app";
 
-    const checkout = await polar.checkouts.create({
-      products: [productId],
-      successUrl: `${webOrigin}/upgrade?success=true`,
-      customerEmail: userEmail,
-      // Tag the checkout so the subscription.created webhook can route the
-      // mirror update to the right org_billing row, and the founder flag is
-      // settable on activation.
-      metadata: { organizationId, plan, isFounder: isFounderPlan(plan) },
-    });
+    // Polar can fail for ops reasons (expired/revoked token, downtime, schema
+    // change). Distinguish those from our bugs so the user sees an actionable
+    // message and we can route the alert in observability.
+    // TODO(observability): wire BILLING_PROVIDER_ERROR into the prod alerting
+    // stack — every occurrence is a stop-the-world event (no one can pay).
+    let checkout: { url: string };
+    try {
+      checkout = await polar.checkouts.create({
+        products: [productId],
+        successUrl: `${webOrigin}/upgrade?success=true`,
+        customerEmail: userEmail,
+        // Tag the checkout so the subscription.created webhook can route the
+        // mirror update to the right org_billing row, and the founder flag is
+        // settable on activation.
+        metadata: { organizationId, plan, isFounder: isFounderPlan(plan) },
+      });
+    } catch (err) {
+      const status = (err as { statusCode?: number }).statusCode;
+      const polarBody = (err as { body?: string }).body;
+      console.error("[billing] Polar checkout failed", {
+        polarStatus: status,
+        polarBody,
+        plan,
+        organizationId,
+      });
+      if (status === 401 || status === 403) {
+        throw new ApiError(
+          502,
+          "BILLING_PROVIDER_ERROR",
+          "Billing service rejected our credentials. Our team has been notified.",
+        );
+      }
+      throw new ApiError(
+        502,
+        "BILLING_PROVIDER_ERROR",
+        "Couldn't reach the billing service. Please try again in a moment.",
+      );
+    }
 
     return c.json({ url: checkout.url });
   },

@@ -4,7 +4,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 import { KodamaCard } from "@/components/kodama-card";
 import { MSym } from "@/components/msym";
+import { ApiError } from "@/lib/api";
 import { type SubscriptionPlan, useStartCheckout, useSubscription } from "@/lib/hooks";
+
+function checkoutErrorMessage(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.code === "BILLING_PROVIDER_ERROR") return err.message;
+    if (err.code === "CONFLICT") return "Founder pricing just sold out — refresh to see the standard plan.";
+  }
+  return "Couldn't start checkout. Try again, or get in touch if it keeps failing.";
+}
 
 export default function UpgradePage() {
   return (
@@ -106,9 +115,7 @@ function UpgradeInner() {
       </div>
 
       {checkout.isError && (
-        <p className="text-sm text-destructive">
-          Couldn't start checkout. Try again, or get in touch if it keeps failing.
-        </p>
+        <p className="text-sm text-destructive">{checkoutErrorMessage(checkout.error)}</p>
       )}
     </div>
   );
