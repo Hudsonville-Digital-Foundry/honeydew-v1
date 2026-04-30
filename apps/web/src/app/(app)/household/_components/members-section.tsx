@@ -2,7 +2,7 @@
 
 import { Button } from "@honeydew/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Send, Trash2 } from "lucide-react";
+import { Pencil, Plus, Send, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { organization } from "@/lib/auth-client";
 import { useHomeContext } from "@/lib/providers/home-provider";
@@ -86,6 +86,65 @@ export function MembersSection() {
     }
   }
 
+  // Edit state for an in-place invite refresh. We never mutate an invitation
+  // record directly — Better Auth's API doesn't expose it. Instead we cancel
+  // the existing invite and create a fresh one with the (possibly updated)
+  // email and role, refreshing the expiry as a side effect.
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editEmail, setEditEmail] = useState("");
+  const [editRole, setEditRole] = useState<"member" | "admin">("member");
+  const [editSubmitting, setEditSubmitting] = useState(false);
+
+  function startEdit(invite: Invitation) {
+    setEditingId(invite.id);
+    setEditEmail(invite.email);
+    setEditRole(invite.role === "admin" ? "admin" : "member");
+    setError(null);
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setEditEmail("");
+    setError(null);
+  }
+
+  async function handleResend(invite: Invitation) {
+    const targetEmail = editEmail.trim();
+    if (!targetEmail) {
+      setError("Email is required.");
+      return;
+    }
+    setEditSubmitting(true);
+    try {
+      await toastPromise(
+        (async () => {
+          const cancel = await organization.cancelInvitation({ invitationId: invite.id });
+          if (cancel.error)
+            throw new Error(cancel.error.message ?? "Could not refresh invite.");
+          const created = await organization.inviteMember({
+            email: targetEmail,
+            role: editRole,
+            organizationId,
+          });
+          if (created.error)
+            throw new Error(created.error.message ?? "Could not refresh invite.");
+          return created.data;
+        })(),
+        {
+          loading: `Sending invite to ${targetEmail}…`,
+          success: `Invite sent to ${targetEmail}.`,
+          error: (err) => (err instanceof Error ? err.message : "Could not refresh invite."),
+        },
+      );
+      cancelEdit();
+      qc.invalidateQueries({ queryKey: fullOrgKey(organizationId) });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not refresh invite.");
+    } finally {
+      setEditSubmitting(false);
+    }
+  }
+
   async function handleRevoke(invitationId: string) {
     try {
       await toastPromise(
@@ -156,31 +215,88 @@ export function MembersSection() {
             No pending invites. Invite someone to share your household.
           </p>
         ) : (
-          pendingInvites.map((invite) => (
-            <div
-              key={invite.id}
-              className="group flex items-center gap-3 py-4 first:pt-5 last:pb-5"
-            >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-primary">
-                ?
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-normal text-foreground truncate">{invite.email}</p>
-                <p className="text-xs font-light text-muted-foreground">Invite pending</p>
-              </div>
-              <span className="shrink-0 text-xs font-light text-muted-foreground capitalize">
-                {invite.role}
-              </span>
-              <button
-                type="button"
-                onClick={() => handleRevoke(invite.id)}
-                className="shrink-0 text-muted opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-destructive transition-opacity"
-                aria-label={`Revoke invite for ${invite.email}`}
+          pendingInvites.map((invite) => {
+            const isEditing = editingId === invite.id;
+            return (
+              <div
+                key={invite.id}
+                className="group flex items-center gap-3 py-4 first:pt-5 last:pb-5"
               >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
-          ))
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-primary">
+                  ?
+                </div>
+                {isEditing ? (
+                  <>
+                    <div className="min-w-0 flex-1">
+                      <input
+                        type="email"
+                        value={editEmail}
+                        onChange={(e) => setEditEmail(e.target.value)}
+                        className="w-full border-0 border-b border-border bg-transparent px-0 py-1 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
+                      />
+                      <p className="mt-1 text-xs font-light text-muted-foreground">
+                        Saving will revoke the old invite and email a new one.
+                      </p>
+                    </div>
+                    <select
+                      value={editRole}
+                      onChange={(e) => setEditRole(e.target.value as "member" | "admin")}
+                      className="shrink-0 rounded-md border border-border bg-transparent px-2 py-1 text-xs capitalize"
+                    >
+                      <option value="member">member</option>
+                      <option value="admin">admin</option>
+                    </select>
+                    <Button
+                      variant="anchor"
+                      size="pill-sm"
+                      type="button"
+                      disabled={editSubmitting}
+                      onClick={() => handleResend(invite)}
+                    >
+                      <Send className="mr-1 h-3 w-3" />
+                      Resend
+                    </Button>
+                    <button
+                      type="button"
+                      onClick={cancelEdit}
+                      className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
+                      aria-label="Cancel edit"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-normal text-foreground truncate">
+                        {invite.email}
+                      </p>
+                      <p className="text-xs font-light text-muted-foreground">Invite pending</p>
+                    </div>
+                    <span className="shrink-0 text-xs font-light text-muted-foreground capitalize">
+                      {invite.role}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => startEdit(invite)}
+                      className="shrink-0 text-muted opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-foreground transition-opacity"
+                      aria-label={`Edit invite for ${invite.email}`}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRevoke(invite.id)}
+                      className="shrink-0 text-muted opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:text-destructive transition-opacity"
+                      aria-label={`Revoke invite for ${invite.email}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </>
+                )}
+              </div>
+            );
+          })
         )}
       </div>
 
