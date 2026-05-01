@@ -26,7 +26,9 @@
   ],
 
   "triggers": {
-    "crons": ["0 8 * * 1"]
+    // 08:00 UTC Mon — weekly digest. 09:00 UTC daily — trial-expiry sweep.
+    // The scheduled handler dispatches by cron string.
+    "crons": ["0 8 * * 1", "0 9 * * *"]
   },
 
   "observability": {

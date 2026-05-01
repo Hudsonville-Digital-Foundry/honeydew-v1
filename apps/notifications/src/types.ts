@@ -64,3 +64,12 @@ export type SendDigestRunResult = {
   errors: string[];
   timestamp: string;
 };
+
+export type TrialExpiryRunResult = {
+  candidates: number;
+  flipped: number;
+  emailsSent: number;
+  errors: string[];
+  durationMs: number;
+  timestamp: string;
+};

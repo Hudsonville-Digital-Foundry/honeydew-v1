@@ -25,6 +25,11 @@ export {
   passwordResetSubject,
 } from "./templates/password-reset";
 export {
+  TrialEndedEmail,
+  type TrialEndedEmailProps,
+  trialEndedSubject,
+} from "./templates/trial-ended";
+export {
   WeeklyDigestEmail,
   type WeeklyDigestEmailProps,
   weeklyDigestSubject,

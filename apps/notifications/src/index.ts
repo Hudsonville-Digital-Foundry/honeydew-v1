@@ -9,6 +9,7 @@ import { isLocalInboxEnabled, mountDevInbox } from "./dev-inbox";
 import { buildAllDigests } from "./digest";
 import { sendDigestEmail, sendRendered } from "./email";
 import { enqueue } from "./enqueue";
+import { runTrialExpiry } from "./trial-expiry";
 import type {
   Env,
   SendDigestRunResult,
@@ -16,7 +17,10 @@ import type {
   SendMagicLinkInput,
   SendOrgInvitationInput,
   SendPasswordResetInput,
+  TrialExpiryRunResult,
 } from "./types";
+
+const TRIAL_EXPIRY_CRON = "0 9 * * *";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -29,6 +33,11 @@ mountDevInbox(app);
 
 app.post("/trigger", async (c) => {
   const result = await runDigest(c.env);
+  return c.json(result);
+});
+
+app.post("/trigger-trial-expiry", async (c) => {
+  const result = await runTrialExpiry(c.env);
   return c.json(result);
 });
 
@@ -119,10 +128,45 @@ export class NotificationsService extends WorkerEntrypoint<Env> {
   }
 
   override async scheduled(event: ScheduledController): Promise<void> {
-    // Wrap the cron run so a thrown error is logged rather than swallowed
-    // silently by waitUntil — historically the only signal a digest run
-    // failed was the absence of emails the next morning.
+    // Dispatch by cron string. Wrap each run so a thrown error is logged
+    // rather than swallowed silently by waitUntil — historically the only
+    // signal a cron run failed was the absence of emails the next morning.
     const startedAt = Date.now();
+    if (event.cron === TRIAL_EXPIRY_CRON) {
+      console.log(
+        JSON.stringify({
+          event: "trial_expiry.cron.start",
+          scheduledTime: event.scheduledTime,
+          cron: event.cron,
+        }),
+      );
+      this.ctx.waitUntil(
+        runTrialExpiry(this.env)
+          .then((result) => {
+            console.log(
+              JSON.stringify({
+                event: "trial_expiry.cron.complete",
+                durationMs: Date.now() - startedAt,
+                candidates: result.candidates,
+                flipped: result.flipped,
+                emailsSent: result.emailsSent,
+                errors: result.errors.length,
+              }),
+            );
+          })
+          .catch((err) => {
+            console.error(
+              JSON.stringify({
+                event: "trial_expiry.cron.failed",
+                durationMs: Date.now() - startedAt,
+                error: err instanceof Error ? err.message : String(err),
+              }),
+            );
+          }),
+      );
+      return;
+    }
+
     console.log(
       JSON.stringify({
         event: "digest.cron.start",
@@ -228,6 +272,10 @@ export class NotificationsService extends WorkerEntrypoint<Env> {
 
   async sendWeeklyDigest(): Promise<SendDigestRunResult> {
     return runDigest(this.env);
+  }
+
+  async runTrialExpiry(): Promise<TrialExpiryRunResult> {
+    return runTrialExpiry(this.env);
   }
 
   async sendEmail(input: SendEmailInput): Promise<{ ok: true }> {
