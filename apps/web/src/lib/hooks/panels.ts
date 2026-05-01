@@ -75,6 +75,11 @@ export type CreateCircuitInput = {
   breakerType?: "standard" | "gfci" | "afci" | "dual_function" | "tandem" | "other";
   poles?: "single" | "double" | "triple";
   notes?: string;
+  /**
+   * Rooms this circuit serves. Undefined = leave existing links unchanged.
+   * Empty array = clear all links.
+   */
+  roomIds?: string[];
   sortOrder?: number;
 };
 

@@ -64,6 +64,13 @@
       "when": 1777669193565,
       "tag": "0008_natural_mariko_yashida",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1777673696918,
+      "tag": "0009_steep_thor",
+      "breakpoints": true
     }
   ]
 }

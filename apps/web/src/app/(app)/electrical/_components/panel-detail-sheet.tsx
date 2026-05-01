@@ -101,6 +101,7 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
   const [addBreakerType, setAddBreakerType] = useState<BreakerType | "">("");
   const [addPoles, setAddPoles] = useState<BreakerPoles | "">("");
   const [addNotes, setAddNotes] = useState("");
+  const [addRoomIds, setAddRoomIds] = useState<string[]>([]);
 
   const sortedCircuits = [...circuits].sort((a, b) => {
     if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
@@ -126,6 +127,7 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
       breakerType: addBreakerType || undefined,
       poles: addPoles || undefined,
       notes: addNotes.trim() || undefined,
+      roomIds: addRoomIds.length > 0 ? addRoomIds : undefined,
     });
     setAddLabel("");
     setAddSlot("");
@@ -133,6 +135,7 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
     setAddBreakerType("");
     setAddPoles("");
     setAddNotes("");
+    setAddRoomIds([]);
   }
 
   function handleDeletePanel() {
@@ -351,6 +354,7 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
               ) : (
                 <CircuitList
                   circuits={sortedCircuits}
+                  rooms={rooms}
                   editingCircuitId={editingCircuitId}
                   onEdit={(c) => setEditingCircuitId(c.id)}
                   onCancelEdit={() => setEditingCircuitId(null)}
@@ -471,6 +475,22 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
                     Add
                   </Button>
                 </div>
+                {rooms.length > 0 && (
+                  <div className="mt-2">
+                    <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                      Rooms served
+                    </p>
+                    <RoomChips
+                      rooms={rooms}
+                      selectedIds={addRoomIds}
+                      onToggle={(rid) =>
+                        setAddRoomIds((cur) =>
+                          cur.includes(rid) ? cur.filter((x) => x !== rid) : [...cur, rid],
+                        )
+                      }
+                    />
+                  </div>
+                )}
               </form>
             </div>
 
@@ -504,6 +524,40 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
   );
 }
 
+function RoomChips({
+  rooms,
+  selectedIds,
+  onToggle,
+}: {
+  rooms: { id: string; name: string }[];
+  selectedIds: string[];
+  onToggle: (roomId: string) => void;
+}) {
+  const selected = new Set(selectedIds);
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {rooms.map((r) => {
+        const isSelected = selected.has(r.id);
+        return (
+          <button
+            key={r.id}
+            type="button"
+            onClick={() => onToggle(r.id)}
+            className={cn(
+              "rounded-full border px-2.5 py-0.5 text-[11px] transition-colors",
+              isSelected
+                ? "border-primary/60 bg-primary/15 text-foreground"
+                : "border-border/40 bg-background/60 text-muted-foreground hover:bg-accent/40",
+            )}
+          >
+            {r.name}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function MetaField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
@@ -522,6 +576,7 @@ type CircuitPatch = {
   breakerType?: BreakerType;
   poles?: BreakerPoles;
   notes?: string;
+  roomIds?: string[];
 };
 
 /**
@@ -531,6 +586,7 @@ type CircuitPatch = {
  */
 function CircuitList({
   circuits,
+  rooms,
   editingCircuitId,
   onEdit,
   onCancelEdit,
@@ -539,6 +595,7 @@ function CircuitList({
   onReorder,
 }: {
   circuits: ElectricalCircuit[];
+  rooms: { id: string; name: string }[];
   editingCircuitId: string | null;
   onEdit: (c: ElectricalCircuit) => void;
   onCancelEdit: () => void;
@@ -591,6 +648,7 @@ function CircuitList({
         <CircuitRow
           key={c.id}
           circuit={c}
+          rooms={rooms}
           editing={editingCircuitId === c.id}
           dragging={draggingId === c.id}
           dropTarget={dropTargetId === c.id && draggingId !== null && draggingId !== c.id}
@@ -618,6 +676,7 @@ function CircuitList({
 
 function CircuitRow({
   circuit,
+  rooms,
   editing,
   dragging,
   dropTarget,
@@ -631,6 +690,7 @@ function CircuitRow({
   onDelete,
 }: {
   circuit: ElectricalCircuit;
+  rooms: { id: string; name: string }[];
   editing: boolean;
   dragging?: boolean;
   dropTarget?: boolean;
@@ -651,6 +711,7 @@ function CircuitRow({
   const [breakerType, setBreakerType] = useState<BreakerType | "">(circuit.breakerType ?? "");
   const [poles, setPoles] = useState<BreakerPoles | "">(circuit.poles ?? "");
   const [notes, setNotes] = useState(circuit.notes ?? "");
+  const [roomIds, setRoomIds] = useState<string[]>(circuit.roomIds);
 
   if (editing) {
     return (
@@ -667,6 +728,7 @@ function CircuitRow({
             breakerType: breakerType || undefined,
             poles: poles || undefined,
             notes: notes.trim() || undefined,
+            roomIds,
           });
         }}
         className="space-y-2 bg-muted/20 p-3"
@@ -734,6 +796,22 @@ function CircuitRow({
             Cancel
           </Button>
         </div>
+        {rooms.length > 0 && (
+          <div>
+            <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              Rooms served
+            </p>
+            <RoomChips
+              rooms={rooms}
+              selectedIds={roomIds}
+              onToggle={(rid) =>
+                setRoomIds((cur) =>
+                  cur.includes(rid) ? cur.filter((x) => x !== rid) : [...cur, rid],
+                )
+              }
+            />
+          </div>
+        )}
       </form>
     );
   }
@@ -781,7 +859,24 @@ function CircuitRow({
       <div className="w-10 shrink-0 font-mono text-[11px] text-muted-foreground">
         {circuit.slotNumber ?? "—"}
       </div>
-      <div className="min-w-0 flex-1 truncate text-foreground">{circuit.label}</div>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-foreground">{circuit.label}</div>
+        {circuit.roomIds.length > 0 && (
+          <div className="mt-0.5 flex flex-wrap gap-1">
+            {circuit.roomIds
+              .map((id) => rooms.find((r) => r.id === id))
+              .filter((r): r is { id: string; name: string } => Boolean(r))
+              .map((r) => (
+                <span
+                  key={r.id}
+                  className="rounded-full border border-border/40 bg-background/40 px-1.5 py-px text-[10px] text-muted-foreground"
+                >
+                  {r.name}
+                </span>
+              ))}
+          </div>
+        )}
+      </div>
       <div className="shrink-0">
         {circuit.breakerSize || circuit.breakerType ? (
           <DesignTag tone={tone}>

@@ -1,6 +1,6 @@
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { getDb, ser, serMany } from "../lib/db";
 import { notFound } from "../lib/errors";
 import { homeMiddleware } from "../middleware/home";
@@ -88,6 +88,7 @@ const CircuitSchema = z
     breakerType: BreakerTypeEnum.nullable(),
     poles: BreakerPolesEnum.nullable(),
     notes: z.string().nullable(),
+    roomIds: z.array(z.string()),
     sortOrder: z.number().int(),
     createdAt: z.string(),
   })
@@ -113,6 +114,9 @@ const CreateCircuitSchema = z.object({
     .max(5000)
     .nullish()
     .transform((v) => v ?? undefined),
+  // Optional on create/update. Undefined means "leave unchanged"; an empty
+  // array clears all room links.
+  roomIds: z.array(z.string()).max(50).optional(),
   sortOrder: z
     .number()
     .int()
@@ -120,6 +124,74 @@ const CreateCircuitSchema = z.object({
     .transform((v) => v ?? undefined),
 });
 const UpdateCircuitSchema = CreateCircuitSchema.partial();
+
+/**
+ * Hydrate a list of circuit rows with their roomIds in one pass. Single
+ * SELECT against the junction table bounded by the circuits we just
+ * fetched — avoids N+1 across the list endpoint.
+ */
+async function hydrateRoomIds(
+  db: ReturnType<typeof getDb>,
+  rows: (typeof schema.electricalCircuits.$inferSelect)[],
+): Promise<Record<string, unknown>[]> {
+  if (rows.length === 0) return [];
+  const ids = rows.map((r) => r.id);
+  const links = await db
+    .select()
+    .from(schema.electricalCircuitRooms)
+    .where(inArray(schema.electricalCircuitRooms.circuitId, ids));
+  const byCircuit = new Map<string, string[]>();
+  for (const l of links) {
+    const list = byCircuit.get(l.circuitId) ?? [];
+    list.push(l.roomId);
+    byCircuit.set(l.circuitId, list);
+  }
+  return rows.map((r) => ser({ ...r, roomIds: byCircuit.get(r.id) ?? [] }));
+}
+
+async function hydrateOneRoomIds(
+  db: ReturnType<typeof getDb>,
+  row: typeof schema.electricalCircuits.$inferSelect,
+): Promise<Record<string, unknown>> {
+  const links = await db
+    .select({ roomId: schema.electricalCircuitRooms.roomId })
+    .from(schema.electricalCircuitRooms)
+    .where(eq(schema.electricalCircuitRooms.circuitId, row.id));
+  return ser({ ...row, roomIds: links.map((l) => l.roomId) });
+}
+
+/**
+ * Replace the room-link set for a circuit. Verifies every targeted room
+ * belongs to the same home — guards against forging rooms in other orgs.
+ */
+async function setCircuitRooms(
+  db: ReturnType<typeof getDb>,
+  circuitId: string,
+  homeId: string,
+  roomIds: string[],
+): Promise<void> {
+  const unique = Array.from(new Set(roomIds));
+  if (unique.length > 0) {
+    const validRooms = await db
+      .select({ id: schema.rooms.id })
+      .from(schema.rooms)
+      .where(and(inArray(schema.rooms.id, unique), eq(schema.rooms.homeId, homeId)));
+    const validIds = new Set(validRooms.map((r) => r.id));
+    const filtered = unique.filter((id) => validIds.has(id));
+    await db
+      .delete(schema.electricalCircuitRooms)
+      .where(eq(schema.electricalCircuitRooms.circuitId, circuitId));
+    if (filtered.length > 0) {
+      await db
+        .insert(schema.electricalCircuitRooms)
+        .values(filtered.map((roomId) => ({ circuitId, roomId })));
+    }
+  } else {
+    await db
+      .delete(schema.electricalCircuitRooms)
+      .where(eq(schema.electricalCircuitRooms.circuitId, circuitId));
+  }
+}
 
 const HomeIdParams = z.object({ homeId: z.string() });
 const HomeIdWithIdParams = z.object({ homeId: z.string(), id: z.string() });
@@ -226,7 +298,7 @@ router.openapi(
         ),
       )
       .orderBy(asc(schema.electricalCircuits.sortOrder), asc(schema.electricalCircuits.createdAt));
-    return c.json(serMany(rows));
+    return c.json(await hydrateRoomIds(db, rows));
   },
 );
 
@@ -261,12 +333,16 @@ router.openapi(
       .where(and(eq(schema.electricalPanels.id, id), eq(schema.electricalPanels.homeId, homeId)))
       .limit(1);
     if (!panel) throw notFound("Panel");
+    const { roomIds, ...circuitData } = data;
     const [row] = await db
       .insert(schema.electricalCircuits)
-      .values({ ...data, panelId: id, homeId })
+      .values({ ...circuitData, panelId: id, homeId })
       .returning();
     if (!row) throw new Error("insert failed");
-    return c.json(ser(row), 201);
+    if (roomIds && roomIds.length > 0) {
+      await setCircuitRooms(db, row.id, homeId, roomIds);
+    }
+    return c.json(await hydrateOneRoomIds(db, row), 201);
   },
 );
 
@@ -292,19 +368,40 @@ router.openapi(
     const { homeId, id, cid } = c.req.valid("param");
     const data = c.req.valid("json");
     const db = getDb(c.env.DB);
-    const [row] = await db
-      .update(schema.electricalCircuits)
-      .set(data)
-      .where(
-        and(
-          eq(schema.electricalCircuits.id, cid),
-          eq(schema.electricalCircuits.panelId, id),
-          eq(schema.electricalCircuits.homeId, homeId),
-        ),
-      )
-      .returning();
+    const { roomIds, ...circuitPatch } = data;
+    let row: typeof schema.electricalCircuits.$inferSelect | undefined;
+    if (Object.keys(circuitPatch).length > 0) {
+      const [updated] = await db
+        .update(schema.electricalCircuits)
+        .set(circuitPatch)
+        .where(
+          and(
+            eq(schema.electricalCircuits.id, cid),
+            eq(schema.electricalCircuits.panelId, id),
+            eq(schema.electricalCircuits.homeId, homeId),
+          ),
+        )
+        .returning();
+      row = updated;
+    } else {
+      const [existing] = await db
+        .select()
+        .from(schema.electricalCircuits)
+        .where(
+          and(
+            eq(schema.electricalCircuits.id, cid),
+            eq(schema.electricalCircuits.panelId, id),
+            eq(schema.electricalCircuits.homeId, homeId),
+          ),
+        )
+        .limit(1);
+      row = existing;
+    }
     if (!row) throw notFound("Circuit");
-    return c.json(ser(row));
+    if (roomIds !== undefined) {
+      await setCircuitRooms(db, row.id, homeId, roomIds);
+    }
+    return c.json(await hydrateOneRoomIds(db, row));
   },
 );
 

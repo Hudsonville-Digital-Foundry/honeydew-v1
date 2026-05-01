@@ -309,6 +309,8 @@ export interface ElectricalCircuit {
   breakerType: BreakerType | null;
   poles: BreakerPoles | null;
   notes: string | null;
+  /** Room IDs this circuit serves. A single circuit can feed multiple rooms. */
+  roomIds: string[];
   sortOrder: number;
   createdAt: Date;
 }

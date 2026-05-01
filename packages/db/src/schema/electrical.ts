@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { contractors } from "./contractors";
 import { homes } from "./homes";
 import { rooms } from "./rooms";
@@ -60,6 +60,28 @@ export const electricalCircuits = sqliteTable("electrical_circuits", {
     .notNull()
     .$defaultFn(() => new Date()),
 });
+
+/**
+ * Junction table — each circuit can serve any number of rooms (kitchen +
+ * dining is a common single-circuit split, for example). Composite PK
+ * dedupes naturally; both columns get an index for the two query directions
+ * we use ("rooms for this circuit" and "circuits for this room").
+ */
+export const electricalCircuitRooms = sqliteTable(
+  "electrical_circuit_rooms",
+  {
+    circuitId: text("circuit_id")
+      .notNull()
+      .references(() => electricalCircuits.id, { onDelete: "cascade" }),
+    roomId: text("room_id")
+      .notNull()
+      .references(() => rooms.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.circuitId, table.roomId] }),
+    index("electrical_circuit_rooms_room_idx").on(table.roomId),
+  ],
+);
 
 // ─── LV cabinets + runs ──────────────────────────────────────────────────
 
@@ -233,12 +255,24 @@ export const electricalPanelsRelations = relations(electricalPanels, ({ one, man
   circuits: many(electricalCircuits),
 }));
 
-export const electricalCircuitsRelations = relations(electricalCircuits, ({ one }) => ({
+export const electricalCircuitsRelations = relations(electricalCircuits, ({ one, many }) => ({
   panel: one(electricalPanels, {
     fields: [electricalCircuits.panelId],
     references: [electricalPanels.id],
   }),
   home: one(homes, { fields: [electricalCircuits.homeId], references: [homes.id] }),
+  rooms: many(electricalCircuitRooms),
+}));
+
+export const electricalCircuitRoomsRelations = relations(electricalCircuitRooms, ({ one }) => ({
+  circuit: one(electricalCircuits, {
+    fields: [electricalCircuitRooms.circuitId],
+    references: [electricalCircuits.id],
+  }),
+  room: one(rooms, {
+    fields: [electricalCircuitRooms.roomId],
+    references: [rooms.id],
+  }),
 }));
 
 export const lvCabinetsRelations = relations(lvCabinets, ({ one, many }) => ({

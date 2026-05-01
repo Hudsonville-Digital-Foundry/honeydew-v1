@@ -1,6 +1,6 @@
 "use client";
 
-import type { LvCabinet, LvRun } from "@honeydew/core";
+import type { CableType, LvCabinet, LvRun } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 
@@ -65,18 +65,6 @@ export function useCabinetRuns(homeId: string, cabinetId: string) {
     enabled: Boolean(homeId) && Boolean(cabinetId),
   });
 }
-
-export type CableType =
-  | "cat5e"
-  | "cat6"
-  | "cat6a"
-  | "cat7"
-  | "rg6"
-  | "rg11"
-  | "fiber_multimode"
-  | "fiber_singlemode"
-  | "speaker_wire"
-  | "other";
 
 export type CreateRunInput = {
   cabinetId: string;
