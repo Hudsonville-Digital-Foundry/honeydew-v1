@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/api/errors";
 import { serverApi } from "@/lib/api/server";
-import { selectHome } from "./actions";
+import { SelectHomeForm } from "./_components/select-home-form";
 
 export const dynamic = "force-dynamic";
 
@@ -29,10 +29,12 @@ export default async function SelectHomePage() {
     redirect("/dashboard");
   }
 
-  const byOrg = ctx.organizations.map((org) => ({
-    org,
-    homes: ctx.homes.filter((h) => h.organizationId === org.id),
-  }));
+  const byOrg = ctx.organizations
+    .map((org) => ({
+      org,
+      homes: ctx.homes.filter((h) => h.organizationId === org.id),
+    }))
+    .filter((g) => g.homes.length > 0);
 
   return (
     <div className="w-full max-w-lg rounded-2xl bg-card p-10 shadow-sm">
@@ -48,41 +50,7 @@ export default async function SelectHomePage() {
         </p>
       </div>
 
-      <div className="space-y-6">
-        {byOrg.map(({ org, homes }) => (
-          <div key={org.id}>
-            <h2 className="mb-3 text-xs font-medium tracking-[0.02em] text-muted-foreground">
-              {org.name}
-            </h2>
-            <div className="space-y-2">
-              {homes.map((home) => (
-                <form key={home.id} action={selectHome}>
-                  <input type="hidden" name="homeId" value={home.id} />
-                  <div className="flex items-center gap-3 rounded-2xl bg-muted/40 px-4 py-3 transition-colors hover:bg-muted">
-                    <button type="submit" className="min-w-0 flex-1 text-left">
-                      <p className="truncate text-sm font-normal text-foreground">{home.name}</p>
-                      {home.address && (
-                        <p className="truncate text-xs font-light text-muted-foreground">
-                          {home.address}
-                        </p>
-                      )}
-                    </button>
-                    <label className="flex shrink-0 items-center gap-1.5 text-xs font-light text-muted-foreground">
-                      <input
-                        type="checkbox"
-                        name="makeDefault"
-                        defaultChecked={home.id === ctx.defaultHomeId}
-                        className="accent-primary"
-                      />
-                      Default
-                    </label>
-                  </div>
-                </form>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
+      <SelectHomeForm byOrg={byOrg} defaultHomeId={ctx.defaultHomeId} />
     </div>
   );
 }
