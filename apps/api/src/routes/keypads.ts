@@ -2,9 +2,32 @@ import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb, ser } from "../lib/db";
-import { notFound } from "../lib/errors";
+import { ApiError, notFound } from "../lib/errors";
 import { homeMiddleware } from "../middleware/home";
 import type { AppEnv } from "../types";
+
+/**
+ * Verify a roomId (if provided) belongs to the same home as the keypad.
+ * Without this, a member of home A could attach their keypad to a room in
+ * home B since the FK only enforces row existence, not the home boundary.
+ */
+async function assertRoomInHome(
+  db: ReturnType<typeof getDb>,
+  roomId: string | null | undefined,
+  homeId: string,
+): Promise<void> {
+  if (!roomId) return;
+  const [row] = await db
+    .select({ id: schema.rooms.id })
+    .from(schema.rooms)
+    .where(and(eq(schema.rooms.id, roomId), eq(schema.rooms.homeId, homeId)))
+    .limit(1);
+  if (!row) {
+    throw new ApiError(422, "VALIDATION_ERROR", "Room does not belong to this home", {
+      roomId,
+    });
+  }
+}
 
 const router = new OpenAPIHono<AppEnv>();
 router.use("/v1/homes/:homeId/keypads", homeMiddleware);
@@ -163,6 +186,8 @@ router.openapi(
       .limit(1);
     if (!system) throw notFound("Control system");
 
+    await assertRoomInHome(db, body.roomId, homeId);
+
     const id = crypto.randomUUID();
     const now = new Date();
     await db.insert(schema.controlKeypads).values({
@@ -215,6 +240,10 @@ router.openapi(
     const { homeId, id } = c.req.valid("param");
     const body = c.req.valid("json");
     const db = getDb(c.env.DB);
+
+    if (body.roomId !== undefined) {
+      await assertRoomInHome(db, body.roomId, homeId);
+    }
 
     const patch: Partial<typeof schema.controlKeypads.$inferInsert> = {};
     if (body.name !== undefined) patch.name = body.name;

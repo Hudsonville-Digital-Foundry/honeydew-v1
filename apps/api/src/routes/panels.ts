@@ -2,9 +2,22 @@ import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { getDb, ser, serMany } from "../lib/db";
-import { notFound } from "../lib/errors";
+import { ApiError, notFound } from "../lib/errors";
 import { homeMiddleware } from "../middleware/home";
 import type { AppEnv } from "../types";
+
+// D1 binds query parameters into the prepared statement; SQLite's default
+// limit is 999, but D1's HTTP envelope is more conservative. Keep the chunk
+// size well under any plausible limit so a panel with hundreds of circuits
+// (or a future bulk caller) doesn't silently fail the SELECT.
+const D1_PARAM_CHUNK = 80;
+
+function chunk<T>(arr: T[], size: number): T[][] {
+  if (arr.length <= size) return [arr];
+  const out: T[][] = [];
+  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
+  return out;
+}
 
 const router = new OpenAPIHono<AppEnv>();
 router.use("/v1/homes/:homeId/panels", homeMiddleware);
@@ -136,15 +149,20 @@ async function hydrateRoomIds(
 ): Promise<Record<string, unknown>[]> {
   if (rows.length === 0) return [];
   const ids = rows.map((r) => r.id);
-  const links = await db
-    .select()
-    .from(schema.electricalCircuitRooms)
-    .where(inArray(schema.electricalCircuitRooms.circuitId, ids));
   const byCircuit = new Map<string, string[]>();
-  for (const l of links) {
-    const list = byCircuit.get(l.circuitId) ?? [];
-    list.push(l.roomId);
-    byCircuit.set(l.circuitId, list);
+  // Chunk inArray() to stay under D1's parameter limit. For a typical panel
+  // (~40 circuits) this is one query; the loop only matters for very large
+  // panels or future bulk callers.
+  for (const slice of chunk(ids, D1_PARAM_CHUNK)) {
+    const links = await db
+      .select()
+      .from(schema.electricalCircuitRooms)
+      .where(inArray(schema.electricalCircuitRooms.circuitId, slice));
+    for (const l of links) {
+      const list = byCircuit.get(l.circuitId) ?? [];
+      list.push(l.roomId);
+      byCircuit.set(l.circuitId, list);
+    }
   }
   return rows.map((r) => ser({ ...r, roomIds: byCircuit.get(r.id) ?? [] }));
 }
@@ -163,6 +181,13 @@ async function hydrateOneRoomIds(
 /**
  * Replace the room-link set for a circuit. Verifies every targeted room
  * belongs to the same home — guards against forging rooms in other orgs.
+ *
+ * Throws 422 if any roomId in the input doesn't belong to the home, rather
+ * than silently dropping it: callers shouldn't have to compare the response
+ * back to their input to discover their request was partially honored.
+ *
+ * The delete + insert pair runs as a single D1 batch so a concurrent edit
+ * to the same circuit can't interleave half-way and lose links.
  */
 async function setCircuitRooms(
   db: ReturnType<typeof getDb>,
@@ -171,26 +196,45 @@ async function setCircuitRooms(
   roomIds: string[],
 ): Promise<void> {
   const unique = Array.from(new Set(roomIds));
+
   if (unique.length > 0) {
-    const validRooms = await db
-      .select({ id: schema.rooms.id })
-      .from(schema.rooms)
-      .where(and(inArray(schema.rooms.id, unique), eq(schema.rooms.homeId, homeId)));
-    const validIds = new Set(validRooms.map((r) => r.id));
-    const filtered = unique.filter((id) => validIds.has(id));
-    await db
-      .delete(schema.electricalCircuitRooms)
-      .where(eq(schema.electricalCircuitRooms.circuitId, circuitId));
-    if (filtered.length > 0) {
-      await db
-        .insert(schema.electricalCircuitRooms)
-        .values(filtered.map((roomId) => ({ circuitId, roomId })));
+    const validIds = new Set<string>();
+    for (const slice of chunk(unique, D1_PARAM_CHUNK)) {
+      const rows = await db
+        .select({ id: schema.rooms.id })
+        .from(schema.rooms)
+        .where(and(inArray(schema.rooms.id, slice), eq(schema.rooms.homeId, homeId)));
+      for (const r of rows) validIds.add(r.id);
     }
-  } else {
-    await db
-      .delete(schema.electricalCircuitRooms)
-      .where(eq(schema.electricalCircuitRooms.circuitId, circuitId));
+    const invalid = unique.filter((id) => !validIds.has(id));
+    if (invalid.length > 0) {
+      throw new ApiError(
+        422,
+        "VALIDATION_ERROR",
+        `Some room IDs don't belong to this home: ${invalid.join(", ")}`,
+        { invalidRoomIds: invalid },
+      );
+    }
   }
+
+  // Atomic delete-then-insert via D1 batch. The batch API serializes the
+  // statements as a single SQLite transaction inside D1's runtime; without
+  // it, two concurrent setCircuitRooms calls for the same circuit could
+  // interleave delete/insert and drop or duplicate-PK each other.
+  //
+  // Drizzle's batch() is tuple-typed — we need the literal-array shape so
+  // TypeScript infers the heterogeneous (delete, insert) pair correctly.
+  const del = db
+    .delete(schema.electricalCircuitRooms)
+    .where(eq(schema.electricalCircuitRooms.circuitId, circuitId));
+  if (unique.length === 0) {
+    await db.batch([del]);
+    return;
+  }
+  const ins = db
+    .insert(schema.electricalCircuitRooms)
+    .values(unique.map((roomId) => ({ circuitId, roomId })));
+  await db.batch([del, ins]);
 }
 
 const HomeIdParams = z.object({ homeId: z.string() });
@@ -339,7 +383,7 @@ router.openapi(
       .values({ ...circuitData, panelId: id, homeId })
       .returning();
     if (!row) throw new Error("insert failed");
-    if (roomIds && roomIds.length > 0) {
+    if (roomIds !== undefined) {
       await setCircuitRooms(db, row.id, homeId, roomIds);
     }
     return c.json(await hydrateOneRoomIds(db, row), 201);
