@@ -50,6 +50,13 @@
       "when": 1777606752564,
       "tag": "0006_noisy_maelstrom",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1777608654765,
+      "tag": "0007_unique_firebird",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1 @@
+ALTER TABLE `electrical_panels` ADD `slot_count` integer;

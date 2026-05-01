@@ -28,8 +28,17 @@ type SlotCell =
       rowSpan: number;
       // 1 = full slot width, 2 = tandem (two circuits share this slot footprint)
       circuits: ElectricalCircuit[];
+      // Set when this circuit's pole-span overlaps a slot another circuit
+      // occupies. Rendered with a warning border + tooltip.
+      collidesWith?: ElectricalCircuit[];
     }
   | { kind: "occupied" };
+
+export type PanelWarning = {
+  slot: number;
+  message: string;
+  circuitIds: string[];
+};
 
 function parseSlot(s: string | null): number | null {
   if (!s) return null;
@@ -42,7 +51,7 @@ function parseSlot(s: string | null): number | null {
 function buildLayout(
   circuits: ElectricalCircuit[],
   slotCount: number,
-): { left: SlotCell[]; right: SlotCell[]; rows: number } {
+): { left: SlotCell[]; right: SlotCell[]; rows: number; warnings: PanelWarning[] } {
   // Group circuits by their starting slot. Multiple circuits at the same slot
   // means a tandem (or, when poles=double, a quad).
   const bySlot = new Map<number, ElectricalCircuit[]>();
@@ -58,10 +67,38 @@ function buildLayout(
     kind: "empty" as const,
     slot: i + 1,
   }));
+  const warnings: PanelWarning[] = [];
 
   for (const [startSlot, group] of bySlot) {
     const startIdx = startSlot - 1;
-    if (cells[startIdx]?.kind !== "empty") continue;
+
+    // Slot already taken by a multi-pole circuit's downstream span. The new
+    // circuit collides — flag both, but keep showing the original so the user
+    // can see the overlap.
+    if (cells[startIdx]?.kind !== "empty") {
+      const existing = cells[startIdx];
+      if (existing.kind === "circuit") {
+        existing.collidesWith = (existing.collidesWith ?? []).concat(group);
+        warnings.push({
+          slot: startSlot,
+          message: `Slot ${startSlot} is occupied by an upstream multi-pole circuit; ${group
+            .map((c) => `"${c.label}"`)
+            .join(", ")} cannot fit here.`,
+          circuitIds: [...existing.circuits.map((c) => c.id), ...group.map((c) => c.id)],
+        });
+      } else {
+        // Sentinel "occupied" cell — record the conflict against the
+        // upstream circuit by walking back to find the parent.
+        warnings.push({
+          slot: startSlot,
+          message: `Slot ${startSlot} collides with an upstream multi-pole circuit; ${group
+            .map((c) => `"${c.label}"`)
+            .join(", ")} cannot start here.`,
+          circuitIds: group.map((c) => c.id),
+        });
+      }
+      continue;
+    }
 
     const ordered = [...group].sort((a, b) => a.sortOrder - b.sortOrder).slice(0, 2);
     const span = ordered.reduce((max, c) => {
@@ -69,11 +106,32 @@ function buildLayout(
       return s > max ? s : max;
     }, 1);
 
+    // Detect downstream conflicts before claiming the slot.
+    const downstreamConflicts: ElectricalCircuit[] = [];
+    for (let i = 1; i < span; i += 1) {
+      const occupiedSlot = startSlot + i * 2;
+      const occupiedIdx = occupiedSlot - 1;
+      if (occupiedIdx < slotCount) {
+        const occCell = cells[occupiedIdx];
+        if (occCell.kind === "circuit") {
+          downstreamConflicts.push(...occCell.circuits);
+          warnings.push({
+            slot: occupiedSlot,
+            message: `"${ordered[0].label}" (${span}-slot span starting at ${startSlot}) overlaps "${
+              occCell.circuits[0]?.label ?? "circuit"
+            }" at slot ${occupiedSlot}.`,
+            circuitIds: [...ordered.map((c) => c.id), ...occCell.circuits.map((c) => c.id)],
+          });
+        }
+      }
+    }
+
     cells[startIdx] = {
       kind: "circuit",
       slot: startSlot,
       rowSpan: span,
       circuits: ordered,
+      collidesWith: downstreamConflicts.length ? downstreamConflicts : undefined,
     };
 
     for (let i = 1; i < span; i += 1) {
@@ -98,7 +156,7 @@ function buildLayout(
     }
   }
 
-  return { left, right, rows: slotCount / 2 };
+  return { left, right, rows: slotCount / 2, warnings };
 }
 
 function inferSlotCount(circuits: ElectricalCircuit[]): number {
@@ -122,38 +180,58 @@ type Props = {
 
 export function PanelLayout({ circuits, onCircuitClick, slotCount: explicitSlotCount }: Props) {
   const slotCount = explicitSlotCount ?? inferSlotCount(circuits);
-  const { left, right } = buildLayout(circuits, slotCount);
+  const { left, right, warnings } = buildLayout(circuits, slotCount);
 
   return (
-    <div className="rounded-md border border-border/40 bg-muted/10 p-3">
-      <div className="mb-2 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.08em] text-muted-foreground">
-        <span>Panel layout · {slotCount} slots</span>
-        <span>Odd ← · → Even</span>
-      </div>
-      <div className="grid grid-cols-2 gap-1.5">
-        <div className="flex flex-col gap-1">
-          {left.map((cell, idx) => (
-            <Cell
-              // biome-ignore lint/suspicious/noArrayIndexKey: stable position-based render
-              key={`l-${idx}`}
-              cell={cell}
-              align="left"
-              onCircuitClick={onCircuitClick}
-            />
-          ))}
+    <div className="space-y-2">
+      <div className="rounded-md border border-border/40 bg-muted/10 p-3">
+        <div className="mb-2 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.08em] text-muted-foreground">
+          <span>
+            Panel layout · {slotCount} slots
+            {explicitSlotCount == null && " (inferred)"}
+          </span>
+          <span>Odd ← · → Even</span>
         </div>
-        <div className="flex flex-col gap-1">
-          {right.map((cell, idx) => (
-            <Cell
-              // biome-ignore lint/suspicious/noArrayIndexKey: stable position-based render
-              key={`r-${idx}`}
-              cell={cell}
-              align="right"
-              onCircuitClick={onCircuitClick}
-            />
-          ))}
+        <div className="grid grid-cols-2 gap-1.5">
+          <div className="flex flex-col gap-1">
+            {left.map((cell, idx) => (
+              <Cell
+                // biome-ignore lint/suspicious/noArrayIndexKey: stable position-based render
+                key={`l-${idx}`}
+                cell={cell}
+                align="left"
+                onCircuitClick={onCircuitClick}
+              />
+            ))}
+          </div>
+          <div className="flex flex-col gap-1">
+            {right.map((cell, idx) => (
+              <Cell
+                // biome-ignore lint/suspicious/noArrayIndexKey: stable position-based render
+                key={`r-${idx}`}
+                cell={cell}
+                align="right"
+                onCircuitClick={onCircuitClick}
+              />
+            ))}
+          </div>
         </div>
       </div>
+      {warnings.length > 0 && (
+        <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3">
+          <div className="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-destructive">
+            <span aria-hidden>⚠</span>
+            Slot conflicts ({warnings.length})
+          </div>
+          <ul className="space-y-1 text-[11px] text-foreground/80">
+            {warnings.map((w) => (
+              <li key={`${w.slot}-${w.circuitIds.join(",")}`} className="leading-snug">
+                {w.message}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -188,15 +266,21 @@ function Cell({
     " / ",
   );
   const isTandem = cell.circuits.length > 1;
+  const hasCollision = (cell.collidesWith?.length ?? 0) > 0;
 
   return (
     <div className={cn("relative w-full", heightClass)}>
       <div
         className={cn(
-          "absolute z-10 flex items-center font-mono text-[10px] tabular-nums text-muted-foreground",
+          "absolute z-10 flex items-center gap-1 font-mono text-[10px] tabular-nums text-muted-foreground",
           align === "left" ? "left-1 top-1" : "right-1 top-1",
         )}
       >
+        {hasCollision && (
+          <span className="text-destructive" role="img" aria-label="Slot conflict">
+            ⚠
+          </span>
+        )}
         {occupiedSlots}
       </div>
       <div className="flex h-full w-full flex-col gap-0.5">
@@ -206,6 +290,7 @@ function Cell({
             circuit={c}
             align={align}
             tandem={isTandem}
+            collision={hasCollision}
             onClick={onCircuitClick}
           />
         ))}
@@ -218,11 +303,13 @@ function Breaker({
   circuit,
   align,
   tandem,
+  collision,
   onClick,
 }: {
   circuit: ElectricalCircuit;
   align: "left" | "right";
   tandem: boolean;
+  collision?: boolean;
   onClick?: (circuit: ElectricalCircuit) => void;
 }) {
   const isProtected = circuit.breakerType && PROTECTED_TYPES.includes(circuit.breakerType);
@@ -231,9 +318,11 @@ function Breaker({
     <div
       className={cn(
         "flex h-full w-full items-center rounded-sm border px-2 transition-colors",
-        isProtected
-          ? "border-primary/40 bg-primary/8 hover:bg-primary/12"
-          : "border-border/60 bg-card hover:bg-accent/40",
+        collision
+          ? "border-destructive/60 bg-destructive/10 hover:bg-destructive/15"
+          : isProtected
+            ? "border-primary/40 bg-primary/8 hover:bg-primary/12"
+            : "border-border/60 bg-card hover:bg-accent/40",
         align === "right" && "flex-row-reverse text-right",
         // Reserve space at the top for the slot number in non-tandem cells.
         // For tandems we shrink the inner padding because the row is half-height.

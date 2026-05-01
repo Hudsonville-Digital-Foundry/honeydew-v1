@@ -18,7 +18,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@honeydew/ui";
-import { Pencil, Trash2, X } from "lucide-react";
+import { GripVertical, Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { EditableField } from "@/components/editable-field";
 import { MSym } from "@/components/msym";
@@ -234,6 +234,24 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
                 />
               </MetaField>
 
+              <MetaField label="Slot count">
+                <EditableField
+                  value={panel.slotCount != null ? String(panel.slotCount) : null}
+                  onSave={(v) => {
+                    const trimmed = v.trim();
+                    if (!trimmed) {
+                      handlePanelPatch({ slotCount: null });
+                      return;
+                    }
+                    const n = Number(trimmed);
+                    if (Number.isFinite(n) && n > 0 && n <= 200) {
+                      handlePanelPatch({ slotCount: Math.round(n) });
+                    }
+                  }}
+                  placeholder="e.g. 40 (auto if blank)"
+                />
+              </MetaField>
+
               <MetaField label="Manufacturer">
                 <EditableField
                   value={panel.manufacturer}
@@ -323,40 +341,52 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
               ) : circuitView === "layout" ? (
                 <PanelLayout
                   circuits={sortedCircuits}
+                  slotCount={panel.slotCount ?? undefined}
                   onCircuitClick={(c) => {
                     setCircuitView("list");
                     setEditingCircuitId(c.id);
                   }}
                 />
               ) : (
-                <div className="divide-y divide-border/30 rounded-md border border-border/30">
-                  {sortedCircuits.map((c) => (
-                    <CircuitRow
-                      key={c.id}
-                      circuit={c}
-                      editing={editingCircuitId === c.id}
-                      onEdit={() => setEditingCircuitId(c.id)}
-                      onCancelEdit={() => setEditingCircuitId(null)}
-                      onSave={async (patch) => {
+                <CircuitList
+                  circuits={sortedCircuits}
+                  editingCircuitId={editingCircuitId}
+                  onEdit={(c) => setEditingCircuitId(c.id)}
+                  onCancelEdit={() => setEditingCircuitId(null)}
+                  onSave={async (c, patch) => {
+                    await updateCircuit.mutateAsync({
+                      panelId: panel.id,
+                      id: c.id,
+                      ...patch,
+                    });
+                    setEditingCircuitId(null);
+                  }}
+                  onDelete={(c) => {
+                    setPending({
+                      title: "Delete circuit?",
+                      description: `"${c.label}" will be removed from the panel.`,
+                      onConfirm: async () => {
+                        await deleteCircuit.mutateAsync({ panelId: panel.id, id: c.id });
+                      },
+                    });
+                  }}
+                  onReorder={async (newOrder) => {
+                    // Persist whichever sortOrder values changed. Send patches
+                    // sequentially — the optimistic update in
+                    // useUpdateMaintenanceItem-style hooks handles batches
+                    // fine, and circuit lists are typically <50 items.
+                    for (let i = 0; i < newOrder.length; i += 1) {
+                      const c = newOrder[i];
+                      if (c.sortOrder !== i) {
                         await updateCircuit.mutateAsync({
                           panelId: panel.id,
                           id: c.id,
-                          ...patch,
+                          sortOrder: i,
                         });
-                        setEditingCircuitId(null);
-                      }}
-                      onDelete={() => {
-                        setPending({
-                          title: "Delete circuit?",
-                          description: `"${c.label}" will be removed from the panel.`,
-                          onConfirm: async () => {
-                            await deleteCircuit.mutateAsync({ panelId: panel.id, id: c.id });
-                          },
-                        });
-                      }}
-                    />
-                  ))}
-                </div>
+                      }
+                    }
+                  }}
+                />
               )}
 
               {/* Add-circuit form */}
@@ -485,9 +515,94 @@ type CircuitPatch = {
   notes?: string;
 };
 
+/**
+ * Wrapper that owns drag state for the circuit list. Native HTML5 DnD —
+ * no library — keeps the bundle lean for what is realistically a 1-2-step
+ * reorder operation (most edits don't need to move a row across 30 slots).
+ */
+function CircuitList({
+  circuits,
+  editingCircuitId,
+  onEdit,
+  onCancelEdit,
+  onSave,
+  onDelete,
+  onReorder,
+}: {
+  circuits: ElectricalCircuit[];
+  editingCircuitId: string | null;
+  onEdit: (c: ElectricalCircuit) => void;
+  onCancelEdit: () => void;
+  onSave: (c: ElectricalCircuit, patch: CircuitPatch) => Promise<void>;
+  onDelete: (c: ElectricalCircuit) => void;
+  onReorder: (newOrder: ElectricalCircuit[]) => Promise<void>;
+}) {
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null);
+  // Local copy lets the row positions update immediately while the
+  // server-side PATCHes complete in the background.
+  const [optimistic, setOptimistic] = useState<ElectricalCircuit[] | null>(null);
+
+  const ordered = optimistic ?? circuits;
+
+  function handleDrop(targetId: string) {
+    if (!draggingId || draggingId === targetId) {
+      setDraggingId(null);
+      setDropTargetId(null);
+      return;
+    }
+    const fromIdx = ordered.findIndex((c) => c.id === draggingId);
+    const toIdx = ordered.findIndex((c) => c.id === targetId);
+    if (fromIdx === -1 || toIdx === -1) return;
+    const next = [...ordered];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+    setOptimistic(next);
+    setDraggingId(null);
+    setDropTargetId(null);
+    onReorder(next).finally(() => setOptimistic(null));
+  }
+
+  return (
+    <div className="divide-y divide-border/30 rounded-md border border-border/30">
+      {ordered.map((c) => (
+        <CircuitRow
+          key={c.id}
+          circuit={c}
+          editing={editingCircuitId === c.id}
+          dragging={draggingId === c.id}
+          dropTarget={dropTargetId === c.id && draggingId !== null && draggingId !== c.id}
+          onDragStart={() => setDraggingId(c.id)}
+          onDragOver={(e) => {
+            if (draggingId && draggingId !== c.id) {
+              e.preventDefault();
+              setDropTargetId(c.id);
+            }
+          }}
+          onDrop={() => handleDrop(c.id)}
+          onDragEnd={() => {
+            setDraggingId(null);
+            setDropTargetId(null);
+          }}
+          onEdit={() => onEdit(c)}
+          onCancelEdit={onCancelEdit}
+          onSave={(patch) => onSave(c, patch)}
+          onDelete={() => onDelete(c)}
+        />
+      ))}
+    </div>
+  );
+}
+
 function CircuitRow({
   circuit,
   editing,
+  dragging,
+  dropTarget,
+  onDragStart,
+  onDragOver,
+  onDrop,
+  onDragEnd,
   onEdit,
   onCancelEdit,
   onSave,
@@ -495,6 +610,12 @@ function CircuitRow({
 }: {
   circuit: ElectricalCircuit;
   editing: boolean;
+  dragging?: boolean;
+  dropTarget?: boolean;
+  onDragStart?: () => void;
+  onDragOver?: (e: React.DragEvent) => void;
+  onDrop?: () => void;
+  onDragEnd?: () => void;
   onEdit: () => void;
   onCancelEdit: () => void;
   onSave: (patch: CircuitPatch) => Promise<void>;
@@ -601,7 +722,40 @@ function CircuitRow({
       : "muted";
 
   return (
-    <div className="group flex items-center gap-3 px-3 py-2 text-sm">
+    // biome-ignore lint/a11y/noStaticElementInteractions: row-level drag handlers — keyboard reorder is a documented future enhancement
+    <div
+      className={cn(
+        "group flex items-center gap-3 px-3 py-2 text-sm transition-colors",
+        dragging && "opacity-40",
+        dropTarget && "bg-accent/40",
+      )}
+      draggable={!editing}
+      onDragStart={(e) => {
+        if (editing) {
+          e.preventDefault();
+          return;
+        }
+        e.dataTransfer.effectAllowed = "move";
+        onDragStart?.();
+      }}
+      onDragOver={onDragOver}
+      onDrop={(e) => {
+        e.preventDefault();
+        onDrop?.();
+      }}
+      onDragEnd={onDragEnd}
+    >
+      <button
+        type="button"
+        aria-label="Drag to reorder"
+        className="-ml-1 shrink-0 cursor-grab text-muted-foreground/40 hover:text-muted-foreground active:cursor-grabbing"
+        // The handle is a button for keyboard accessibility, but DnD is mouse-
+        // driven for now. Keyboard reorder via arrow keys is a future
+        // enhancement (DVFLW-312 follow-up).
+        onClick={(e) => e.preventDefault()}
+      >
+        <GripVertical className="h-3.5 w-3.5" />
+      </button>
       <div className="w-10 shrink-0 font-mono text-[11px] text-muted-foreground">
         {circuit.slotNumber ?? "—"}
       </div>

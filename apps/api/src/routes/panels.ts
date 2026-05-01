@@ -23,6 +23,7 @@ const PanelSchema = z
     location: z.string().nullable(),
     panelType: PanelTypeEnum.nullable(),
     serviceSize: z.number().int().nullable(),
+    slotCount: z.number().int().nullable(),
     manufacturer: z.string().nullable(),
     modelNumber: z.string().nullable(),
     installDate: z.string().nullable(),
@@ -45,6 +46,13 @@ const CreatePanelSchema = z.object({
     .number()
     .int()
     .positive()
+    .nullish()
+    .transform((v) => v ?? undefined),
+  slotCount: z
+    .number()
+    .int()
+    .positive()
+    .max(200)
     .nullish()
     .transform((v) => v ?? undefined),
   manufacturer: z

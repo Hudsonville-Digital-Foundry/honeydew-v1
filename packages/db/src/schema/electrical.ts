@@ -20,6 +20,10 @@ export const electricalPanels = sqliteTable("electrical_panels", {
     enum: ["main", "subpanel", "transfer_switch", "other"],
   }),
   serviceSize: integer("service_size"),
+  // Explicit slot count for the panel layout (typically 12, 20, 24, 30, 40, 42).
+  // Null means "infer from circuits" — preserved for orgs that didn't fill it
+  // in. The UI prefers the explicit value when set.
+  slotCount: integer("slot_count"),
   manufacturer: text("manufacturer"),
   modelNumber: text("model_number"),
   installDate: integer("install_date", { mode: "timestamp" }),

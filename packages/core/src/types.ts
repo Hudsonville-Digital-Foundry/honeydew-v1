@@ -290,6 +290,7 @@ export interface ElectricalPanel {
   location: string | null;
   panelType: PanelType | null;
   serviceSize: number | null;
+  slotCount: number | null;
   manufacturer: string | null;
   modelNumber: string | null;
   installDate: Date | null;
