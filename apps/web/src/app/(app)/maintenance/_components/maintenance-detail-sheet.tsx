@@ -17,6 +17,7 @@ import {
   useUnlinkDocument,
   useUpdateMaintenanceItem,
 } from "@/lib/hooks";
+import { memberLabel, useOrgMembers } from "@/lib/hooks/org-members";
 import { useDb } from "@/lib/providers/home-provider";
 import { CompletionRow } from "./completion-row";
 import { formatDueDate, formatIntervalLabel } from "./relative-date";
@@ -46,6 +47,9 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
   const linkedInventoryItem = item.inventoryItemId
     ? inventoryItems.find((i) => i.id === item.inventoryItemId)
     : null;
+
+  const { data: members = [] } = useOrgMembers();
+  const assignedMember = item.assignedTo ? members.find((m) => m.userId === item.assignedTo) : null;
 
   const intervalLabel = formatIntervalLabel(item.intervalType, item.intervalValue, item.season);
   const dueDateLabel = formatDueDate(item.nextDueAt);
@@ -107,6 +111,14 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
                 })}
               </Badge>
             )}
+            {item.category && (
+              <Badge variant="secondary" className="capitalize">
+                {item.category}
+              </Badge>
+            )}
+            {assignedMember && (
+              <Badge variant="outline">Assigned to {memberLabel(assignedMember)}</Badge>
+            )}
           </div>
 
           <EditableField
@@ -115,6 +127,53 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
             placeholder="Notes, if you want them."
             type="textarea"
           />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor={`cat-${item.id}`}
+                className="text-xs font-medium tracking-[0.02em] text-muted-foreground"
+              >
+                Category
+              </label>
+              <input
+                id={`cat-${item.id}`}
+                type="text"
+                defaultValue={item.category ?? ""}
+                placeholder="e.g. hvac"
+                onBlur={(e) => {
+                  const next = e.currentTarget.value.trim() || null;
+                  if (next !== (item.category ?? null)) {
+                    updateItem.mutate({ id: item.id, category: next });
+                  }
+                }}
+                className="w-full border-0 border-b border-border/40 bg-transparent px-0 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor={`assignee-${item.id}`}
+                className="text-xs font-medium tracking-[0.02em] text-muted-foreground"
+              >
+                Assigned to
+              </label>
+              <select
+                id={`assignee-${item.id}`}
+                value={item.assignedTo ?? ""}
+                onChange={(e) =>
+                  updateItem.mutate({ id: item.id, assignedTo: e.target.value || null })
+                }
+                className="w-full border-0 border-b border-border/40 bg-transparent px-0 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none"
+              >
+                <option value="">Unassigned</option>
+                {members.map((m) => (
+                  <option key={m.userId} value={m.userId}>
+                    {memberLabel(m)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
 
           <div className="flex justify-end">
             <button

@@ -6,8 +6,16 @@ import { cn } from "@honeydew/ui";
 import { CheckCircle2, Circle } from "lucide-react";
 import { useState } from "react";
 import { useLogMaintenanceCompletion, useUpdateMaintenanceItem } from "@/lib/hooks";
+import { memberLabel, useOrgMembers } from "@/lib/hooks/org-members";
 import { useDb } from "@/lib/providers/home-provider";
 import { formatDueDate, formatIntervalLabel } from "./relative-date";
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 type Props = {
   item: MaintenanceItem;
@@ -19,7 +27,10 @@ export function MaintenanceItemRow({ item, isOverdue, onClick }: Props) {
   const { homeId } = useDb();
   const updateItem = useUpdateMaintenanceItem(homeId);
   const logCompletion = useLogMaintenanceCompletion(homeId);
+  const { data: members = [] } = useOrgMembers();
   const [completing, setCompleting] = useState(false);
+  const assignedMember = item.assignedTo ? members.find((m) => m.userId === item.assignedTo) : null;
+  const assigneeLabel = assignedMember ? memberLabel(assignedMember) : null;
 
   async function handleComplete(e: React.MouseEvent) {
     e.stopPropagation();
@@ -78,16 +89,29 @@ export function MaintenanceItemRow({ item, isOverdue, onClick }: Props) {
             {dueDateLabel}
           </span>
         </div>
-        {item.description && (
-          <p className="mt-1 text-sm font-light leading-snug text-muted-foreground">
-            {item.description}
-          </p>
+        {(item.description || item.category) && (
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-light leading-snug text-muted-foreground">
+            {item.category && (
+              <span className="rounded-full border border-border/50 bg-background/40 px-2 py-0.5 text-[11px] uppercase tracking-wide text-muted-foreground capitalize">
+                {item.category}
+              </span>
+            )}
+            {item.description && <span className="min-w-0">{item.description}</span>}
+          </div>
         )}
       </div>
 
-      <span className="mt-0.5 shrink-0 text-xs font-light text-muted-foreground">
-        {intervalLabel}
-      </span>
+      <div className="mt-0.5 flex shrink-0 items-center gap-2">
+        {assigneeLabel && (
+          <span
+            className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-muted text-[10px] font-medium uppercase text-muted-foreground"
+            title={`Assigned to ${assigneeLabel}`}
+          >
+            {initials(assigneeLabel)}
+          </span>
+        )}
+        <span className="text-xs font-light text-muted-foreground">{intervalLabel}</span>
+      </div>
     </div>
   );
 }

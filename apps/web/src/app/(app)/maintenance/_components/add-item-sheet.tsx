@@ -14,7 +14,21 @@ import {
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useCreateMaintenanceItem, useInventoryItems } from "@/lib/hooks";
+import { memberLabel, useOrgMembers } from "@/lib/hooks/org-members";
 import { useDb } from "@/lib/providers/home-provider";
+
+// Common operation buckets surfaced as suggested categories. The DB column is
+// free text — these are presets to encourage consistency without locking it
+// down. Care plan installs already populate values from this list.
+const CATEGORY_OPTIONS = [
+  "water",
+  "fertilize",
+  "service",
+  "hvac",
+  "exterior",
+  "interior",
+  "other",
+] as const;
 
 const INTERVAL_OPTIONS: { label: string; type: IntervalType; value: number }[] = [
   { label: "Monthly", type: "months", value: 1 },
@@ -48,6 +62,7 @@ export function AddItemSheet({ open: openProp, onOpenChange, hideTrigger }: Prop
   const { homeId } = useDb();
   const createItem = useCreateMaintenanceItem(homeId);
   const { data: inventoryItems = [] } = useInventoryItems(homeId);
+  const { data: members = [] } = useOrgMembers();
   const [internalOpen, setInternalOpen] = useState(false);
   const open = openProp ?? internalOpen;
   const setOpen = onOpenChange ?? setInternalOpen;
@@ -55,6 +70,8 @@ export function AddItemSheet({ open: openProp, onOpenChange, hideTrigger }: Prop
   const [description, setDescription] = useState("");
   const [intervalKey, setIntervalKey] = useState("Monthly");
   const [inventoryItemId, setInventoryItemId] = useState<string | null>(null);
+  const [category, setCategory] = useState<string>("");
+  const [assignedTo, setAssignedTo] = useState<string | null>(null);
 
   const selectedInterval =
     INTERVAL_OPTIONS.find((o) => o.label === intervalKey) ?? INTERVAL_OPTIONS[0];
@@ -77,11 +94,15 @@ export function AddItemSheet({ open: openProp, onOpenChange, hideTrigger }: Prop
       season,
       nextDueAt: nextDue ?? undefined,
       inventoryItemId: inventoryItemId ?? undefined,
+      category: category.trim() || undefined,
+      assignedTo: assignedTo ?? undefined,
     });
     setTitle("");
     setDescription("");
     setIntervalKey("Monthly");
     setInventoryItemId(null);
+    setCategory("");
+    setAssignedTo(null);
     setOpen(false);
   }
 
@@ -176,6 +197,51 @@ export function AddItemSheet({ open: openProp, onOpenChange, hideTrigger }: Prop
                 <option key={inv.id} value={inv.id}>
                   {inv.name}
                   {inv.manufacturer ? ` — ${inv.manufacturer}` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="category"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
+              Category
+            </label>
+            <input
+              id="category"
+              type="text"
+              list="maintenance-category-presets"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              placeholder="Optional — e.g. hvac, exterior, water"
+              className={ghostInputClass}
+            />
+            <datalist id="maintenance-category-presets">
+              {CATEGORY_OPTIONS.map((opt) => (
+                <option key={opt} value={opt} />
+              ))}
+            </datalist>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="assigned-to"
+              className="text-xs font-medium text-muted-foreground tracking-[0.02em]"
+            >
+              Assigned to
+            </label>
+            <select
+              id="assigned-to"
+              value={assignedTo ?? ""}
+              onChange={(e) => setAssignedTo(e.target.value || null)}
+              className={ghostInputClass}
+            >
+              <option value="">No one in particular</option>
+              {members.map((m) => (
+                <option key={m.userId} value={m.userId}>
+                  {memberLabel(m)}
                 </option>
               ))}
             </select>

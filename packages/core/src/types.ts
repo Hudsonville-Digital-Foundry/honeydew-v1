@@ -147,6 +147,9 @@ export interface MaintenanceItem {
   lastCompletedAt: Date | null;
   nextDueAt: Date | null;
   inventoryItemId: string | null;
+  category: string | null;
+  assignedTo: string | null;
+  contractorId: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
