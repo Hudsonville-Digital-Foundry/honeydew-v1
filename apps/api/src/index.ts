@@ -5,6 +5,7 @@ import { createAuth } from "./auth";
 import { ApiError } from "./lib/errors";
 import { authRateLimitMiddleware, rateLimitMiddleware } from "./lib/rate-limit";
 import { authMiddleware } from "./middleware/auth";
+import activityRouter from "./routes/activity";
 import avRouter from "./routes/av";
 import billingRouter from "./routes/billing";
 import carePlansRouter from "./routes/care-plans";
@@ -112,6 +113,7 @@ app.route("/", controlRouter);
 app.route("/", projectsRouter);
 app.route("/", notificationsRouter);
 app.route("/", carePlansRouter);
+app.route("/", activityRouter);
 app.route("/", uploadsRouter);
 app.route("/", billingRouter);
 

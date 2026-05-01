@@ -115,10 +115,7 @@ export function ActivityStream({ homeId }: { homeId: string }) {
           <MSym name="history" size={16} className="text-muted-foreground" />
           <span className="text-sm text-foreground">Recent activity</span>
         </div>
-        <Link
-          href="/maintenance/history"
-          className="text-[11px] text-muted-foreground/80 hover:text-primary"
-        >
+        <Link href="/activity" className="text-[11px] text-muted-foreground/80 hover:text-primary">
           Full log →
         </Link>
       </div>
