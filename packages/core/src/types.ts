@@ -372,6 +372,27 @@ export interface ControlSystem {
   updatedAt: Date;
 }
 
+export interface ControlKeypadButton {
+  button: string;
+  action: string;
+}
+
+export interface ControlKeypad {
+  id: string;
+  controlSystemId: string;
+  homeId: string;
+  name: string;
+  roomId: string | null;
+  location: string | null;
+  manufacturer: string | null;
+  modelNumber: string | null;
+  /** Parsed from the JSON `buttons` column. Empty array if unset. */
+  buttons: ControlKeypadButton[];
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 // ─── Projects ────────────────────────────────────────────────────────────────
 
 export interface Project {

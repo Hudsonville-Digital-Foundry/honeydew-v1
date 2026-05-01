@@ -7,6 +7,7 @@ export * from "./control";
 export * from "./documents";
 export * from "./homes";
 export * from "./inventory";
+export * from "./keypads";
 export * from "./maintenance";
 export * from "./network";
 export * from "./notifications";

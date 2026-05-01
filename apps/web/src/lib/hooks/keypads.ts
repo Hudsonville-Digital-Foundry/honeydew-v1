@@ -1,0 +1,56 @@
+"use client";
+
+import type { ControlKeypad, ControlKeypadButton } from "@honeydew/core";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiClient } from "@/lib/api";
+
+export const keypadsKey = (homeId: string) => ["keypads", homeId] as const;
+
+export function useKeypads(homeId: string) {
+  return useQuery({
+    queryKey: keypadsKey(homeId),
+    queryFn: () => apiClient.get<ControlKeypad[]>(`/v1/homes/${homeId}/keypads`),
+    enabled: Boolean(homeId),
+  });
+}
+
+export type CreateKeypadInput = {
+  controlSystemId: string;
+  name: string;
+  roomId?: string | null;
+  location?: string;
+  manufacturer?: string;
+  modelNumber?: string;
+  buttons?: ControlKeypadButton[];
+  notes?: string;
+};
+
+export function useCreateKeypad(homeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateKeypadInput) =>
+      apiClient.post<ControlKeypad>(`/v1/homes/${homeId}/keypads`, input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keypadsKey(homeId) }),
+  });
+}
+
+export type UpdateKeypadInput = { id: string } & Partial<
+  Omit<CreateKeypadInput, "controlSystemId">
+>;
+
+export function useUpdateKeypad(homeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...patch }: UpdateKeypadInput) =>
+      apiClient.patch<ControlKeypad>(`/v1/homes/${homeId}/keypads/${id}`, patch),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keypadsKey(homeId) }),
+  });
+}
+
+export function useDeleteKeypad(homeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiClient.delete(`/v1/homes/${homeId}/keypads/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keypadsKey(homeId) }),
+  });
+}

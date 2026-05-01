@@ -37,6 +37,7 @@ const CABLE_TYPE_LABELS: Record<CableType, string> = {
   fiber_multimode: "Fiber (multimode)",
   fiber_singlemode: "Fiber (singlemode)",
   speaker_wire: "Speaker wire",
+  hdmi: "HDMI",
   other: "Other",
 };
 

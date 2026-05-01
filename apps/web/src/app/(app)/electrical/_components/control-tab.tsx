@@ -27,6 +27,7 @@ import {
   useUpdateControlSystem,
 } from "@/lib/hooks";
 import { useHomeContext } from "@/lib/providers/home-provider";
+import { KeypadsSection } from "./keypads-section";
 
 const PLATFORM_LABELS: Record<ControlPlatform, string> = {
   control4: "Control4",
@@ -283,6 +284,9 @@ export function ControlTab() {
                       />
                     </MetaField>
                   </div>
+                </div>
+                <div className="mt-5 border-t border-border/30 pt-4">
+                  <KeypadsSection controlSystemId={s.id} />
                 </div>
               </KodamaCard>
             );

@@ -196,6 +196,7 @@ export const CABLE_TYPES = [
   "fiber_multimode",
   "fiber_singlemode",
   "speaker_wire",
+  "hdmi",
   "other",
 ] as const;
 export type CableType = (typeof CABLE_TYPES)[number];

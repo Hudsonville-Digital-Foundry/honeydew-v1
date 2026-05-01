@@ -20,6 +20,7 @@ const CableTypeEnum = z.enum([
   "fiber_multimode",
   "fiber_singlemode",
   "speaker_wire",
+  "hdmi",
   "other",
 ]);
 

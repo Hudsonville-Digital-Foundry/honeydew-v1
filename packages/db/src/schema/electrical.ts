@@ -104,6 +104,7 @@ export const lvRuns = sqliteTable("lv_runs", {
       "fiber_multimode",
       "fiber_singlemode",
       "speaker_wire",
+      "hdmi",
       "other",
     ],
   }).notNull(),
@@ -188,6 +189,42 @@ export const controlSystems = sqliteTable("control_systems", {
     .$onUpdate(() => new Date()),
 });
 
+// ─── Control keypads ─────────────────────────────────────────────────────
+
+/**
+ * Wall-mounted keypads that talk to a control system (Lutron, Control4,
+ * Loxone, etc.). Each keypad belongs to one control system and has a
+ * freeform set of button assignments stored as JSON — the actual button
+ * count varies wildly by manufacturer (1, 2, 4, 6, 8, 10), so a fixed
+ * column shape would be wrong.
+ */
+export const controlKeypads = sqliteTable("control_keypads", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  controlSystemId: text("control_system_id")
+    .notNull()
+    .references(() => controlSystems.id, { onDelete: "cascade" }),
+  homeId: text("home_id")
+    .notNull()
+    .references(() => homes.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  roomId: text("room_id").references(() => rooms.id, { onDelete: "set null" }),
+  location: text("location"),
+  manufacturer: text("manufacturer"),
+  modelNumber: text("model_number"),
+  /** JSON: Array<{ button: string; action: string }>. Validated at the API edge. */
+  buttons: text("buttons"),
+  notes: text("notes"),
+  createdAt: integer("created_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date())
+    .$onUpdate(() => new Date()),
+});
+
 // ─── Relations ───────────────────────────────────────────────────────────
 
 export const electricalPanelsRelations = relations(electricalPanels, ({ one, many }) => ({
@@ -227,10 +264,20 @@ export const avSpeakersRelations = relations(avSpeakers, ({ one }) => ({
   room: one(rooms, { fields: [avSpeakers.roomId], references: [rooms.id] }),
 }));
 
-export const controlSystemsRelations = relations(controlSystems, ({ one }) => ({
+export const controlSystemsRelations = relations(controlSystems, ({ one, many }) => ({
   home: one(homes, { fields: [controlSystems.homeId], references: [homes.id] }),
   contractor: one(contractors, {
     fields: [controlSystems.contractorId],
     references: [contractors.id],
   }),
+  keypads: many(controlKeypads),
+}));
+
+export const controlKeypadsRelations = relations(controlKeypads, ({ one }) => ({
+  controlSystem: one(controlSystems, {
+    fields: [controlKeypads.controlSystemId],
+    references: [controlSystems.id],
+  }),
+  home: one(homes, { fields: [controlKeypads.homeId], references: [homes.id] }),
+  room: one(rooms, { fields: [controlKeypads.roomId], references: [rooms.id] }),
 }));
