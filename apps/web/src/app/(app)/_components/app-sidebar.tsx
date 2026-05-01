@@ -11,9 +11,9 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { HomeAvatar } from "@/components/home-avatar";
 import { MSym } from "@/components/msym";
 import { Wordmark } from "@/components/wordmark";
-import { HomeAvatar } from "@/components/home-avatar";
 import { signOut } from "@/lib/auth-client";
 import { useHome, useHomes } from "@/lib/hooks";
 import { useSubscription } from "@/lib/hooks/billing";
@@ -34,6 +34,7 @@ const LIBRARY_ITEMS = [
   { href: "/documents", icon: "folder", label: "Documents" },
   { href: "/contractors", icon: "handyman", label: "Contractors" },
   { href: "/electrical", icon: "electric_bolt", label: "Electrical" },
+  { href: "/plumbing", icon: "water_drop", label: "Plumbing" },
   { href: "/repairs", icon: "build", label: "Repairs" },
 ];
 

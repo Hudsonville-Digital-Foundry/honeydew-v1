@@ -6,6 +6,7 @@ import type {
   ControlPlatform,
   CoolingType,
   DocumentCategory,
+  FixtureType,
   HarvestUnit,
   HeatingType,
   HomeType,
@@ -13,6 +14,7 @@ import type {
   InventoryCategory,
   InventoryCondition,
   PanelType,
+  PlumbingEquipmentType,
   Priority,
   ProjectLinkEntityType,
   ProjectPhaseStatus,
@@ -20,6 +22,7 @@ import type {
   ProjectType,
   RoofType,
   Season,
+  ShutoffType,
   SpeakerMountType,
   TaskStatus,
 } from "./enums";
@@ -485,4 +488,51 @@ export interface SyncPullResponse {
 export interface SyncPushRequest {
   mutations: SyncMutation[];
   clientId: string;
+}
+
+// ─── Plumbing ────────────────────────────────────────────────────────────────
+
+export interface PlumbingShutoff {
+  id: string;
+  homeId: string;
+  name: string;
+  shutoffType: ShutoffType;
+  location: string | null;
+  roomId: string | null;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface PlumbingFixture {
+  id: string;
+  homeId: string;
+  name: string;
+  fixtureType: FixtureType;
+  roomId: string | null;
+  manufacturer: string | null;
+  modelNumber: string | null;
+  finish: string | null;
+  installDate: Date | null;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface PlumbingEquipment {
+  id: string;
+  homeId: string;
+  name: string;
+  equipmentType: PlumbingEquipmentType;
+  location: string | null;
+  roomId: string | null;
+  manufacturer: string | null;
+  modelNumber: string | null;
+  serialNumber: string | null;
+  installDate: Date | null;
+  capacity: string | null;
+  serviceNotes: string | null;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
 }

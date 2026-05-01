@@ -223,6 +223,45 @@ export const CONTROL_PLATFORMS = [
 ] as const;
 export type ControlPlatform = (typeof CONTROL_PLATFORMS)[number];
 
+// ─── Plumbing ────────────────────────────────────────────────────────────
+
+export const SHUTOFF_TYPES = [
+  "main",
+  "branch",
+  "fixture",
+  "irrigation",
+  "outdoor",
+  "other",
+] as const;
+export type ShutoffType = (typeof SHUTOFF_TYPES)[number];
+
+export const FIXTURE_TYPES = [
+  "faucet",
+  "toilet",
+  "shower",
+  "tub",
+  "sink",
+  "bidet",
+  "hose_bib",
+  "drinking_fountain",
+  "other",
+] as const;
+export type FixtureType = (typeof FIXTURE_TYPES)[number];
+
+export const PLUMBING_EQUIPMENT_TYPES = [
+  "water_heater",
+  "tankless_water_heater",
+  "water_softener",
+  "whole_house_filter",
+  "well_pump",
+  "sump_pump",
+  "expansion_tank",
+  "recirculation_pump",
+  "pressure_tank",
+  "other",
+] as const;
+export type PlumbingEquipmentType = (typeof PLUMBING_EQUIPMENT_TYPES)[number];
+
 export const PROJECT_STATUSES = [
   "reported",
   "planning",

@@ -11,6 +11,7 @@ export * from "./maintenance";
 export * from "./notifications";
 export * from "./org-billing";
 export * from "./plants";
+export * from "./plumbing";
 export * from "./projects";
 export * from "./rooms";
 export * from "./tasks";

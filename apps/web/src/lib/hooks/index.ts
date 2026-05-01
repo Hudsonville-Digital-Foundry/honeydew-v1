@@ -14,6 +14,7 @@ export * from "./notifications";
 export * from "./onboarding";
 export * from "./panels";
 export * from "./plants";
+export * from "./plumbing";
 export * from "./projects";
 export * from "./report-links";
 export * from "./rooms";

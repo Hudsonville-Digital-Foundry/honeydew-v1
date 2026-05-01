@@ -71,6 +71,13 @@
       "when": 1777673696918,
       "tag": "0009_steep_thor",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1777675362198,
+      "tag": "0010_reflective_praxagora",
+      "breakpoints": true
     }
   ]
 }
