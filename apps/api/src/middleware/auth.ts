@@ -40,6 +40,11 @@ export const authMiddleware = createMiddleware<AppEnv>(async (c, next) => {
   if (c.req.method === "GET" && c.req.path.startsWith("/v1/uploads/home-image/")) {
     return next();
   }
+  // Public marketing endpoint — needs to be cache-friendly and reachable
+  // anonymously so the pricing page can render the live founder counter.
+  if (c.req.method === "GET" && c.req.path === "/v1/billing/founder-spots") {
+    return next();
+  }
 
   // Trusted-service path: mcp worker has already validated an OAuth token.
   const mcpAuth = c.req.header("x-honeydew-mcp-auth");

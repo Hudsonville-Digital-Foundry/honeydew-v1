@@ -71,36 +71,48 @@ export const homeAccountSection = {
 } as const;
 
 export const pricing = {
-  headline: "Simple, honest pricing.",
-  subhead: "One home. One record.",
+  eyebrow: "Pricing",
+  headline: "One household. Two ways to pay.",
+  subhead: "Seven-day free trial. Cancel anytime. No credit card to start.",
   tiers: [
     {
-      name: "Honeydew",
-      tagline: "Everything you need to get started.",
-      price: "$0",
+      slug: "family_monthly" as const,
+      name: "Family Monthly",
+      tagline: "Everything Honeydew does, billed monthly.",
+      price: "$5",
+      priceSuffix: "/ mo",
+      footnote: "Billed monthly. Cancel anytime.",
       features: [
-        "Tasks, maintenance, and reminders",
-        "Home record (1 home)",
-        "Document storage (1GB)",
+        "Multiple homes",
+        "Up to 6 household members",
+        "Full document vault (50 GB)",
+        "Home transfer at resale",
+        "Priority reminders (push + email)",
       ],
-      cta: { label: "Get started", href: "/signup", variant: "outline" as const },
+      cta: { label: "Start 7-day trial", href: "/signup" },
       recommended: false,
     },
     {
-      name: "Honeydew Family",
-      tagline: "For households that move together.",
-      price: "$8",
-      priceSuffix: "/mo",
+      slug: "family_annual" as const,
+      name: "Family Annual",
+      tagline: "Everything Honeydew does, one month free.",
+      price: "$55",
+      priceSuffix: "/ yr",
+      footnote: "$4.58/mo when paid annually.",
       features: [
-        "Up to 6 household members",
-        "Full home record",
-        "Document storage (50GB)",
-        "Home transfer at resale",
+        "Everything in Family Monthly",
+        "One month free vs. monthly",
+        "Lock in pricing for the year",
       ],
-      cta: { label: "Get started", href: "/signup", variant: "filled" as const },
+      cta: { label: "Start 7-day trial", href: "/signup" },
       recommended: true,
     },
   ],
+  founder: {
+    eyebrow: "Founder pricing",
+    headlineTemplate: "First {cap} customers — lifetime pricing.",
+    body: "$3/mo or $33/yr, locked in for the life of your account. Once these spots are gone, they're gone.",
+  },
 } as const;
 
 export const finalCta = {

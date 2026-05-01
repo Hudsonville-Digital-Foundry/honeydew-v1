@@ -58,6 +58,22 @@ const SubscriptionResponse = z
 
 const FOUNDER_CAP = 50;
 
+async function countFounderSpotsAvailable(
+  db: ReturnType<typeof getDb>,
+): Promise<{ available: number; cap: number }> {
+  const [row] = await db
+    .select({ n: count() })
+    .from(schema.orgBilling)
+    .where(
+      and(
+        eq(schema.orgBilling.isFounder, true),
+        inArray(schema.orgBilling.status, ["trialing", "active", "past_due"]),
+      ),
+    );
+  const taken = row?.n ?? 0;
+  return { available: Math.max(0, FOUNDER_CAP - taken), cap: FOUNDER_CAP };
+}
+
 router.openapi(
   createRoute({
     method: "get",
@@ -110,17 +126,7 @@ router.openapi(
     // Founder spots remaining — counted against any org_billing row that has
     // is_founder=1 and a still-effective sub (trialing/active/past_due). Once
     // a founder row drops to canceled/free, it frees up the spot.
-    const [founderRow] = await db
-      .select({ n: count() })
-      .from(schema.orgBilling)
-      .where(
-        and(
-          eq(schema.orgBilling.isFounder, true),
-          inArray(schema.orgBilling.status, ["trialing", "active", "past_due"]),
-        ),
-      );
-    const founderTaken = founderRow?.n ?? 0;
-    const founderSpotsAvailable = Math.max(0, FOUNDER_CAP - founderTaken);
+    const { available: founderSpotsAvailable } = await countFounderSpotsAvailable(db);
 
     // Compute current usage so the household page can render in one round trip.
     const [homesRow] = await db
@@ -206,6 +212,39 @@ router.openapi(
       usage,
       hasBillingPortal: Boolean(billing.polarCustomerId),
     });
+  },
+);
+
+// ─── Public founder counter ──────────────────────────────────────────────
+
+const FounderSpotsResponse = z
+  .object({
+    available: z.number().int().min(0),
+    cap: z.number().int().min(0),
+  })
+  .openapi("FounderSpots");
+
+router.openapi(
+  createRoute({
+    method: "get",
+    path: "/v1/billing/founder-spots",
+    tags: ["Billing"],
+    summary:
+      "Public — remaining founder cohort spots. No auth, cache-friendly. Marketing pricing page reads this to drive scarcity copy.",
+    responses: {
+      200: {
+        description: "OK",
+        content: { "application/json": { schema: FounderSpotsResponse } },
+      },
+    },
+  }),
+  async (c) => {
+    const db = getDb(c.env.DB);
+    const { available, cap } = await countFounderSpotsAvailable(db);
+    // Cache for 60s — marketing copy doesn't need second-level accuracy and
+    // this endpoint is unauthenticated, so worth being friendly to scrapers.
+    c.header("Cache-Control", "public, max-age=60, s-maxage=60");
+    return c.json({ available, cap });
   },
 );
 
