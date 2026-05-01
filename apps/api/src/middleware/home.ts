@@ -15,6 +15,12 @@ import type { AppEnv } from "../types";
  * the MCP trust-header path (where there's no session cookie or bearer
  * token, just the resolved userId).
  *
+ * Both lookups are memoized in per-isolate maps with a short TTL. A single
+ * dashboard load typically fans out to 8-10 entity calls in the same
+ * isolate; without caching that's 8-10× the DB roundtrips for an
+ * effectively-immutable mapping. With the cache the first call pays, the
+ * rest are pure memory hits.
+ *
  * Assumes `authMiddleware` has already run and set `userId`.
  */
 export const homeMiddleware = createMiddleware<AppEnv>(async (c, next) => {
@@ -24,23 +30,33 @@ export const homeMiddleware = createMiddleware<AppEnv>(async (c, next) => {
   const userId = c.get("userId");
   const db = getDb(c.env.DB);
 
-  const [home] = await db
-    .select({ organizationId: schema.homes.organizationId })
-    .from(schema.homes)
-    .where(eq(schema.homes.id, homeId))
-    .limit(1);
-  if (!home) throw notFound("Home");
+  let organizationId = getCachedHomeOrg(homeId);
+  if (!organizationId) {
+    const [home] = await db
+      .select({ organizationId: schema.homes.organizationId })
+      .from(schema.homes)
+      .where(eq(schema.homes.id, homeId))
+      .limit(1);
+    if (!home) throw notFound("Home");
+    organizationId = home.organizationId;
+    setCachedHomeOrg(homeId, organizationId);
+  }
 
-  const [me] = await db
-    .select({ role: schema.member.role })
-    .from(schema.member)
-    .where(
-      and(eq(schema.member.organizationId, home.organizationId), eq(schema.member.userId, userId)),
-    )
-    .limit(1);
-  if (!me) throw forbidden("Not a member of this home");
+  let role = getCachedMemberRole(organizationId, userId);
+  if (!role) {
+    const [me] = await db
+      .select({ role: schema.member.role })
+      .from(schema.member)
+      .where(
+        and(eq(schema.member.organizationId, organizationId), eq(schema.member.userId, userId)),
+      )
+      .limit(1);
+    if (!me) throw forbidden("Not a member of this home");
+    role = me.role;
+    setCachedMemberRole(organizationId, userId, role);
+  }
 
-  c.set("userRole", normalizeRole(me.role));
+  c.set("userRole", normalizeRole(role));
   return next();
 });
 
@@ -59,4 +75,88 @@ function normalizeRole(role: string): "owner" | "member" | "guest" {
 /** Helper — throws unless the current context has the owner role. */
 export function requireOwner(role: "owner" | "member" | "guest"): void {
   if (role !== "owner") throw forbidden("Owner role required");
+}
+
+// ─── Per-isolate membership cache ────────────────────────────────────────
+//
+// Workers isolates are reused across requests at the same colo, so a module-
+// level Map persists between calls until the isolate is evicted. We use it
+// to absorb dashboard fan-out: the first /v1/homes/{id}/* call hits D1, the
+// next 7-10 in the same isolate read from memory.
+//
+// 60s TTL — long enough to cover a dashboard burst, short enough that role
+// changes (member → admin, etc.) and home transfers propagate within a
+// minute even if the user keeps the page open.
+//
+// Negative results are NOT cached: a 404 home or non-member is rare and
+// caching them risks pinning a stale denial after the underlying state
+// changes.
+
+const HOME_ORG_TTL_MS = 60_000;
+const MEMBER_ROLE_TTL_MS = 60_000;
+const MAX_CACHE_ENTRIES = 1000; // cheap eviction guardrail
+
+type Cached<T> = { value: T; expiresAt: number };
+
+const homeOrgCache = new Map<string, Cached<string>>();
+const memberRoleCache = new Map<string, Cached<string>>();
+
+function getCachedHomeOrg(homeId: string): string | null {
+  const hit = homeOrgCache.get(homeId);
+  if (!hit) return null;
+  if (hit.expiresAt < Date.now()) {
+    homeOrgCache.delete(homeId);
+    return null;
+  }
+  return hit.value;
+}
+
+function setCachedHomeOrg(homeId: string, organizationId: string): void {
+  if (homeOrgCache.size >= MAX_CACHE_ENTRIES) homeOrgCache.clear();
+  homeOrgCache.set(homeId, {
+    value: organizationId,
+    expiresAt: Date.now() + HOME_ORG_TTL_MS,
+  });
+}
+
+function memberCacheKey(organizationId: string, userId: string): string {
+  return `${organizationId}:${userId}`;
+}
+
+function getCachedMemberRole(organizationId: string, userId: string): string | null {
+  const hit = memberRoleCache.get(memberCacheKey(organizationId, userId));
+  if (!hit) return null;
+  if (hit.expiresAt < Date.now()) {
+    memberRoleCache.delete(memberCacheKey(organizationId, userId));
+    return null;
+  }
+  return hit.value;
+}
+
+function setCachedMemberRole(organizationId: string, userId: string, role: string): void {
+  if (memberRoleCache.size >= MAX_CACHE_ENTRIES) memberRoleCache.clear();
+  memberRoleCache.set(memberCacheKey(organizationId, userId), {
+    value: role,
+    expiresAt: Date.now() + MEMBER_ROLE_TTL_MS,
+  });
+}
+
+/**
+ * Test/admin hook to invalidate cache entries — exported so future role-
+ * change endpoints (member promote/demote, home transfer) can punch through
+ * the TTL window. Not currently called from runtime code.
+ */
+export function invalidateMembershipCache(opts: {
+  homeId?: string;
+  organizationId?: string;
+  userId?: string;
+}): void {
+  if (opts.homeId) homeOrgCache.delete(opts.homeId);
+  if (opts.organizationId && opts.userId) {
+    memberRoleCache.delete(memberCacheKey(opts.organizationId, opts.userId));
+  } else if (opts.organizationId) {
+    for (const key of memberRoleCache.keys()) {
+      if (key.startsWith(`${opts.organizationId}:`)) memberRoleCache.delete(key);
+    }
+  }
 }
