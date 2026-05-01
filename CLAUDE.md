@@ -269,9 +269,27 @@ Two queues split by latency profile:
 
 Message schema lives in `apps/notifications/src/queue-messages.ts` as a versioned discriminated union (`{ v: 1; kind: ...; payload: ... }`). Bump `CURRENT_SCHEMA_VERSION` when changing a payload shape non-additively — older queued messages are dropped with a structured warn log instead of crashing the consumer.
 
-PR1 relies on Cloudflare Queues' default retry behavior (3 attempts, exponential backoff). PR2 (DVFLW-315) adds explicit `max_retries`, dead-letter queues, and a `notification_failure` table.
+Retry policy: transactional queue gets 5 attempts (magic-link / invite — worth pushing harder), bulk gets 3. Both route to a shared DLQ (`honeydew-notifications-dlq`) on exhaustion. The DLQ consumer writes a row to `notification_failures` with the full payload + attempt count for inspection and replay.
 
 `enqueue()` for in-app notification rows is a separate code path (single DB write, no external dependency) and stays synchronous — the queue is only for external email sends.
+
+#### DLQ runbook
+
+When messages land in the DLQ (`notification_failures` table), the typical workflow:
+
+```bash
+# Inspect the recent failures
+bunx wrangler d1 execute honeydew-db --remote --command \
+  "SELECT id, queue_name, kind, attempts, failed_at, replayed_at FROM notification_failures ORDER BY failed_at DESC LIMIT 20;"
+
+# Pull the full payload for one row to decide replay vs. discard
+bunx wrangler d1 execute honeydew-db --remote --command \
+  "SELECT payload FROM notification_failures WHERE id = '<id>';"
+```
+
+To replay: re-enqueue the parsed payload to the original queue (`queue_name`) using a one-off worker invocation or the dashboard, then mark `replayed_at = now`. To discard: delete the row (or leave it for audit).
+
+Cloudflare doesn't surface the originating error message to the DLQ batch, so `last_error` is intentionally null on automatic captures — diagnose via the Workers logs at the time `failed_at` was recorded.
 
 Templates live in `packages/email/src/templates/` (React Email). The `renderEmail(name, props)` helper returns `{ subject, html, text }` — HTML via `@react-email/render`, plaintext via the same helper with `{ plainText: true }`.
 

@@ -1,14 +1,16 @@
+import * as schema from "@honeydew/db";
 import { renderEmail } from "@honeydew/email";
+import { getDb } from "./db";
 import { sendDigestEmail, sendRendered } from "./email";
 import { CURRENT_SCHEMA_VERSION, type NotificationQueueMessage } from "./queue-messages";
 import type { Env } from "./types";
 
+export const DLQ_NAME = "honeydew-notifications-dlq";
+
 /**
  * Process one queue message. Throws on transient failure so the platform
- * retries; throws-then-acks would lose the message. PR2 (DVFLW-315) adds the
- * explicit retry/DLQ policy and dead-letter handling — this PR1 implementation
- * relies on Cloudflare Queues' default retry behavior (3 attempts, exponential
- * backoff) so no message is silently dropped while we ship the producer side.
+ * retries; on retry exhaustion the platform routes to the DLQ where
+ * recordDeadLetter() persists the message for inspection.
  */
 export async function processQueueMessage(
   env: Env,
@@ -86,4 +88,44 @@ export async function processQueueMessage(
       return;
     }
   }
+}
+
+/**
+ * Persist a poison message after retries are exhausted. The DLQ consumer
+ * calls this for every message that lands in `honeydew-notifications-dlq`.
+ *
+ * The full payload is stored as JSON so an operator can inspect, replay
+ * (re-enqueue to the original queue), or discard. Replay procedure is in
+ * CLAUDE.md.
+ */
+export async function recordDeadLetter(
+  env: Env,
+  rawBody: unknown,
+  attempts: number,
+): Promise<void> {
+  const body = rawBody as Partial<NotificationQueueMessage> | null;
+  const kind =
+    body && typeof body === "object" && typeof body.kind === "string" ? body.kind : "unknown";
+  const schemaVersion = body && typeof body === "object" && typeof body.v === "number" ? body.v : 0;
+  // We can't recover the originating queue name from the DLQ batch (Cloudflare
+  // doesn't surface it), so derive from kind: only digest_home was bulk.
+  const queueName =
+    kind === "digest_home" ? "honeydew-notifications-bulk" : "honeydew-notifications-transactional";
+
+  let payloadJson: string;
+  try {
+    payloadJson = JSON.stringify(body);
+  } catch {
+    payloadJson = JSON.stringify({ unserializable: String(body) });
+  }
+
+  const db = getDb(env.DB);
+  await db.insert(schema.notificationFailures).values({
+    queueName,
+    kind,
+    schemaVersion,
+    payload: payloadJson,
+    attempts,
+    lastError: null, // Cloudflare doesn't surface the last error to the DLQ.
+  });
 }

@@ -78,3 +78,30 @@ export const notificationsRelations = relations(notifications, ({ one }) => ({
 export const pushSubscriptionsRelations = relations(pushSubscriptions, ({ one }) => ({
   user: one(user, { fields: [pushSubscriptions.userId], references: [user.id] }),
 }));
+
+/**
+ * Dead-letter capture for the notifications queue. A row is written when a
+ * queue message exceeds its retry budget — the consumer's DLQ handler stores
+ * the kind, full payload, and last error so an operator can inspect, replay,
+ * or discard. See `apps/notifications/src/queue.ts` for the producer side and
+ * the runbook in CLAUDE.md for replay procedure.
+ */
+export const notificationFailures = sqliteTable(
+  "notification_failures",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    queueName: text("queue_name").notNull(),
+    kind: text("kind").notNull(),
+    schemaVersion: integer("schema_version").notNull(),
+    payload: text("payload").notNull(),
+    attempts: integer("attempts").notNull(),
+    lastError: text("last_error"),
+    failedAt: integer("failed_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    replayedAt: integer("replayed_at", { mode: "timestamp" }),
+  },
+  (table) => [index("notification_failures_failed_idx").on(table.failedAt)],
+);

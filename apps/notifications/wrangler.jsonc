@@ -25,11 +25,17 @@
     }
   ],
 
-  // Two queues split by latency profile. Both are produced and consumed by
-  // this same worker — RPC entrypoints enqueue, the queue() handler renders
-  // + sends via the existing send helpers. PR1 (DVFLW-314) wires producers
-  // and a basic consumer; PR2 (DVFLW-315) adds explicit retry policy + DLQs
-  // + structured logging.
+  // Two queues split by latency profile, plus a shared DLQ for both. All are
+  // produced and consumed by this same worker — RPC entrypoints enqueue, the
+  // queue() handler renders + sends via the existing send helpers. PR1
+  // (DVFLW-314) wired producers + a basic consumer; PR2 (DVFLW-315) adds
+  // explicit retry policy, DLQ wiring, and DLQ persistence to a
+  // notification_failures table for inspection + replay.
+  //
+  // Retry budget: 5 attempts on transactional (magic-link / invite — worth
+  // pushing harder before declaring dead), 3 on bulk (digest fan-out — one
+  // failed home shouldn't block the queue forever). Cloudflare's default
+  // exponential backoff applies.
   "queues": {
     "producers": [
       {
@@ -45,12 +51,22 @@
       {
         "queue": "honeydew-notifications-transactional",
         "max_batch_size": 5,
-        "max_batch_timeout": 2
+        "max_batch_timeout": 2,
+        "max_retries": 5,
+        "dead_letter_queue": "honeydew-notifications-dlq"
       },
       {
         "queue": "honeydew-notifications-bulk",
         "max_batch_size": 25,
-        "max_batch_timeout": 10
+        "max_batch_timeout": 10,
+        "max_retries": 3,
+        "dead_letter_queue": "honeydew-notifications-dlq"
+      },
+      {
+        "queue": "honeydew-notifications-dlq",
+        "max_batch_size": 10,
+        "max_batch_timeout": 30,
+        "max_retries": 1
       }
     ]
   },

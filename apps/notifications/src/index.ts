@@ -7,7 +7,7 @@ import { getDb } from "./db";
 import { isLocalInboxEnabled, mountDevInbox } from "./dev-inbox";
 import { buildAllDigests } from "./digest";
 import { enqueue } from "./enqueue";
-import { processQueueMessage } from "./queue";
+import { DLQ_NAME, processQueueMessage, recordDeadLetter } from "./queue";
 import { CURRENT_SCHEMA_VERSION, type NotificationQueueMessage } from "./queue-messages";
 import { runTrialExpiry } from "./trial-expiry";
 import type {
@@ -282,23 +282,66 @@ export class NotificationsService extends WorkerEntrypoint<Env> {
   }
 
   /**
-   * Cloudflare Queues consumer entrypoint. Both queues route here; we
-   * dispatch by `kind`. PR2 (DVFLW-315) layers structured retry/DLQ logic
-   * on top of this — for PR1 we lean on the platform's default retry
-   * behavior so no message is silently lost while we ship the producer side.
+   * Cloudflare Queues consumer entrypoint. Three queues route here:
+   * transactional + bulk both run `processQueueMessage`; the DLQ runs
+   * `recordDeadLetter` to persist poison messages to `notification_failures`
+   * for later inspection and replay.
+   *
+   * Structured logs are emitted for every outcome (success / retry / DLQ
+   * captured) so the prod observability dashboard can chart queue health
+   * without a separate metrics layer.
    */
   override async queue(batch: MessageBatch<NotificationQueueMessage>): Promise<void> {
+    if (batch.queue === DLQ_NAME) {
+      for (const message of batch.messages) {
+        try {
+          await recordDeadLetter(this.env, message.body, message.attempts);
+          console.warn(
+            JSON.stringify({
+              event: "queue.dlq.captured",
+              kind: (message.body as { kind?: string })?.kind ?? "unknown",
+              attempts: message.attempts,
+            }),
+          );
+          message.ack();
+        } catch (err) {
+          // If we can't even persist the DLQ row, retry once (max_retries=1
+          // on the DLQ) so a transient D1 blip doesn't lose the failure
+          // record entirely.
+          const msg = err instanceof Error ? err.message : String(err);
+          console.error(
+            JSON.stringify({
+              event: "queue.dlq.persist_failed",
+              error: msg,
+            }),
+          );
+          message.retry();
+        }
+      }
+      return;
+    }
+
     for (const message of batch.messages) {
+      const kind = (message.body as { kind?: string })?.kind ?? "unknown";
       try {
         await processQueueMessage(this.env, message.body);
+        console.log(
+          JSON.stringify({
+            event: "queue.message.sent",
+            queue: batch.queue,
+            kind,
+            attempts: message.attempts,
+          }),
+        );
         message.ack();
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         console.error(
           JSON.stringify({
             event: "queue.message.failed",
-            kind: (message.body as { kind?: string }).kind ?? "unknown",
-            attempt: message.attempts,
+            queue: batch.queue,
+            kind,
+            attempts: message.attempts,
             error: msg,
           }),
         );
