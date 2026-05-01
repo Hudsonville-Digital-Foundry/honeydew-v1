@@ -256,6 +256,23 @@ await env.NOTIFICATIONS.sendEmail({ to, subject, html, text });
 await env.NOTIFICATIONS.enqueue({ userId, category, title, body, link });
 ```
 
+#### Queue architecture
+
+Email sends are routed through Cloudflare Queues (DVFLW-289 PR1). The RPC entrypoints above are **producers** — they enqueue a typed message and return immediately. The notifications worker is also the consumer, dispatching by message `kind` to the existing `sendRendered` / `sendDigestEmail` helpers.
+
+Two queues split by latency profile:
+
+| Queue | Binding | Used for |
+|---|---|---|
+| `honeydew-notifications-transactional` | `NOTIFICATIONS_TRANSACTIONAL` | magic links, password resets, org invitations, raw email sends |
+| `honeydew-notifications-bulk` | `NOTIFICATIONS_BULK` | per-home digest fan-out |
+
+Message schema lives in `apps/notifications/src/queue-messages.ts` as a versioned discriminated union (`{ v: 1; kind: ...; payload: ... }`). Bump `CURRENT_SCHEMA_VERSION` when changing a payload shape non-additively — older queued messages are dropped with a structured warn log instead of crashing the consumer.
+
+PR1 relies on Cloudflare Queues' default retry behavior (3 attempts, exponential backoff). PR2 (DVFLW-315) adds explicit `max_retries`, dead-letter queues, and a `notification_failure` table.
+
+`enqueue()` for in-app notification rows is a separate code path (single DB write, no external dependency) and stays synchronous — the queue is only for external email sends.
+
 Templates live in `packages/email/src/templates/` (React Email). The `renderEmail(name, props)` helper returns `{ subject, html, text }` — HTML via `@react-email/render`, plaintext via the same helper with `{ plainText: true }`.
 
 Sender for all transactional mail is `noreply@honeydewdone.app` (enforced by `allowed_sender_addresses` in `apps/notifications/wrangler.jsonc`).

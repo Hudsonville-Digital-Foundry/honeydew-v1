@@ -1,14 +1,14 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import * as schema from "@honeydew/db";
-import { renderEmail } from "@honeydew/email";
 import { eq, lt } from "drizzle-orm";
 import { Hono } from "hono";
 import type { EnqueueInput, SenderResult } from "./channels";
 import { getDb } from "./db";
 import { isLocalInboxEnabled, mountDevInbox } from "./dev-inbox";
 import { buildAllDigests } from "./digest";
-import { sendDigestEmail, sendRendered } from "./email";
 import { enqueue } from "./enqueue";
+import { processQueueMessage } from "./queue";
+import { CURRENT_SCHEMA_VERSION, type NotificationQueueMessage } from "./queue-messages";
 import { runTrialExpiry } from "./trial-expiry";
 import type {
   Env,
@@ -82,23 +82,33 @@ async function runDigest(env: Env): Promise<SendDigestRunResult> {
 
   console.log(`[notifications] Built ${digests.length} digests, skipped ${skipped}`);
 
-  let totalSent = 0;
+  let enqueued = 0;
   const allErrors: string[] = [];
 
   for (const digest of digests) {
-    const { sent, errors } = await sendDigestEmail(env, digest);
-    totalSent += sent;
-    if (errors.length > 0) {
+    // Hand the per-home digest send off to the bulk queue. If one home stalls
+    // or fails, the others still go out — vs. the old serial loop where one
+    // bad home held up the rest.
+    try {
+      await env.NOTIFICATIONS_BULK.send({
+        v: CURRENT_SCHEMA_VERSION,
+        kind: "digest_home",
+        payload: digest,
+      });
+      enqueued += 1;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
       console.error(
-        `[notifications] Errors for home ${digest.home.id} (${digest.home.name}):`,
-        errors,
+        `[notifications] digest enqueue failed for home ${digest.home.id} (${digest.home.name}):`,
+        msg,
       );
-      allErrors.push(...errors);
+      allErrors.push(`enqueue ${digest.home.id}: ${msg}`);
     }
 
-    // Best-effort in-app row per recipient (respects each user's prefs).
-    // userId comes from the org->member->user join in buildAllDigests, so the
-    // notification can never land on a foreign user even if emails collide.
+    // In-app rows still happen synchronously — they're a single DB write per
+    // recipient with no external dependency, so queue overhead would be pure
+    // cost. userId comes from the org->member->user join in buildAllDigests,
+    // so the notification can never land on a foreign user.
     for (const recipient of digest.members) {
       await enqueue(env, {
         userId: recipient.userId,
@@ -108,7 +118,7 @@ async function runDigest(env: Env): Promise<SendDigestRunResult> {
         body: `${digest.openTasks.length} open tasks · ${digest.dueThisWeek.length} due this week`,
         link: "/",
       }).catch((err) => {
-        console.error("[notifications] digest enqueue failed:", err);
+        console.error("[notifications] digest in-app enqueue failed:", err);
       });
     }
   }
@@ -116,7 +126,10 @@ async function runDigest(env: Env): Promise<SendDigestRunResult> {
   return {
     homesProcessed: digests.length,
     homesSkipped: skipped,
-    emailsSent: totalSent,
+    // Field name preserved for caller compatibility, but it now reflects
+    // *enqueued* per-home messages, not delivered emails. Actual email
+    // delivery happens asynchronously in the queue consumer.
+    emailsSent: enqueued,
     errors: allErrors,
     timestamp: new Date().toISOString(),
   };
@@ -201,53 +214,34 @@ export class NotificationsService extends WorkerEntrypoint<Env> {
   }
 
   async sendMagicLink(input: SendMagicLinkInput): Promise<{ ok: true }> {
-    const rendered = await renderEmail("magicLink", {
-      email: input.email,
-      url: input.url,
-      expiresIn: input.expiresIn,
-    });
-    await sendRendered(this.env, {
-      to: input.email,
-      subject: rendered.subject,
-      html: rendered.html,
-      text: rendered.text,
+    await this.env.NOTIFICATIONS_TRANSACTIONAL.send({
+      v: CURRENT_SCHEMA_VERSION,
+      kind: "magic_link",
+      payload: input,
     });
     return { ok: true };
   }
 
   async sendPasswordReset(input: SendPasswordResetInput): Promise<{ ok: true }> {
-    const rendered = await renderEmail("passwordReset", {
-      email: input.email,
-      url: input.url,
-      expiresIn: input.expiresIn,
-    });
-    await sendRendered(this.env, {
-      to: input.email,
-      subject: rendered.subject,
-      html: rendered.html,
-      text: rendered.text,
+    await this.env.NOTIFICATIONS_TRANSACTIONAL.send({
+      v: CURRENT_SCHEMA_VERSION,
+      kind: "password_reset",
+      payload: input,
     });
     return { ok: true };
   }
 
   async sendOrgInvitation(input: SendOrgInvitationInput): Promise<{ ok: true }> {
-    const rendered = await renderEmail("orgInvitation", {
-      inviterName: input.inviterName,
-      inviterEmail: input.inviterEmail,
-      organizationName: input.organizationName,
-      inviteUrl: input.inviteUrl,
-      expiresAt: input.expiresAt,
-      role: input.role,
-    });
-    await sendRendered(this.env, {
-      to: input.to,
-      subject: rendered.subject,
-      html: rendered.html,
-      text: rendered.text,
+    await this.env.NOTIFICATIONS_TRANSACTIONAL.send({
+      v: CURRENT_SCHEMA_VERSION,
+      kind: "org_invitation",
+      payload: input,
     });
 
-    // Best-effort in-app row when the invitee already has an account. New users
-    // won't get one here — they'll see the invite via the acceptance link.
+    // In-app row stays synchronous — it's a single DB write with no external
+    // dependency, so queue overhead would be pure cost. Best-effort: only
+    // fires when the invitee already has an account; new users see the
+    // invite via the acceptance link.
     const db = getDb(this.env.DB);
     const [existingUser] = await db
       .select({ id: schema.user.id })
@@ -263,7 +257,7 @@ export class NotificationsService extends WorkerEntrypoint<Env> {
         body: "Open the invite to accept and join the household.",
         link: input.inviteUrl,
       }).catch((err) => {
-        console.error("[notifications] invitation enqueue failed:", err);
+        console.error("[notifications] invitation in-app enqueue failed:", err);
       });
     }
 
@@ -279,8 +273,38 @@ export class NotificationsService extends WorkerEntrypoint<Env> {
   }
 
   async sendEmail(input: SendEmailInput): Promise<{ ok: true }> {
-    await sendRendered(this.env, input);
+    await this.env.NOTIFICATIONS_TRANSACTIONAL.send({
+      v: CURRENT_SCHEMA_VERSION,
+      kind: "raw_email",
+      payload: input,
+    });
     return { ok: true };
+  }
+
+  /**
+   * Cloudflare Queues consumer entrypoint. Both queues route here; we
+   * dispatch by `kind`. PR2 (DVFLW-315) layers structured retry/DLQ logic
+   * on top of this — for PR1 we lean on the platform's default retry
+   * behavior so no message is silently lost while we ship the producer side.
+   */
+  override async queue(batch: MessageBatch<NotificationQueueMessage>): Promise<void> {
+    for (const message of batch.messages) {
+      try {
+        await processQueueMessage(this.env, message.body);
+        message.ack();
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.error(
+          JSON.stringify({
+            event: "queue.message.failed",
+            kind: (message.body as { kind?: string }).kind ?? "unknown",
+            attempt: message.attempts,
+            error: msg,
+          }),
+        );
+        message.retry();
+      }
+    }
   }
 
   async enqueue(input: EnqueueInput): Promise<SenderResult[]> {

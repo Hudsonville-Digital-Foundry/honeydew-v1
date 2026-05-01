@@ -1,3 +1,5 @@
+import type { NotificationQueueMessage } from "./queue-messages";
+
 export type Env = {
   DB: D1Database;
   EMAIL: SendEmail;
@@ -8,6 +10,10 @@ export type Env = {
   VAPID_PRIVATE_KEY?: string;
   /** mailto:... subject for VAPID, identifies the sender to push services. */
   VAPID_SUBJECT?: string;
+  /** Time-sensitive sends (magic links, invites, password resets, raw email). */
+  NOTIFICATIONS_TRANSACTIONAL: Queue<NotificationQueueMessage>;
+  /** Per-home digest fan-out and other broadcast-style sends. */
+  NOTIFICATIONS_BULK: Queue<NotificationQueueMessage>;
 };
 
 export type HomeDigest = {

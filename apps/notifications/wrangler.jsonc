@@ -25,6 +25,36 @@
     }
   ],
 
+  // Two queues split by latency profile. Both are produced and consumed by
+  // this same worker — RPC entrypoints enqueue, the queue() handler renders
+  // + sends via the existing send helpers. PR1 (DVFLW-314) wires producers
+  // and a basic consumer; PR2 (DVFLW-315) adds explicit retry policy + DLQs
+  // + structured logging.
+  "queues": {
+    "producers": [
+      {
+        "queue": "honeydew-notifications-transactional",
+        "binding": "NOTIFICATIONS_TRANSACTIONAL"
+      },
+      {
+        "queue": "honeydew-notifications-bulk",
+        "binding": "NOTIFICATIONS_BULK"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "honeydew-notifications-transactional",
+        "max_batch_size": 5,
+        "max_batch_timeout": 2
+      },
+      {
+        "queue": "honeydew-notifications-bulk",
+        "max_batch_size": 25,
+        "max_batch_timeout": 10
+      }
+    ]
+  },
+
   "triggers": {
     // 08:00 UTC Mon — weekly digest. 09:00 UTC daily — trial-expiry sweep.
     // The scheduled handler dispatches by cron string.
