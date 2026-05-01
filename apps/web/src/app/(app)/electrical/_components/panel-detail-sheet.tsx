@@ -32,6 +32,7 @@ import {
   useUpdateCircuit,
   useUpdatePanel,
 } from "@/lib/hooks";
+import { toastError } from "@/lib/toasts";
 import { PanelLayout } from "./panel-layout";
 
 const PANEL_TYPE_LABELS: Record<PanelType, string> = {
@@ -371,19 +372,27 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
                     });
                   }}
                   onReorder={async (newOrder) => {
-                    // Persist whichever sortOrder values changed. Send patches
-                    // sequentially — the optimistic update in
-                    // useUpdateMaintenanceItem-style hooks handles batches
-                    // fine, and circuit lists are typically <50 items.
-                    for (let i = 0; i < newOrder.length; i += 1) {
-                      const c = newOrder[i];
-                      if (c.sortOrder !== i) {
-                        await updateCircuit.mutateAsync({
+                    // Persist whichever sortOrder values changed in parallel
+                    // — D1 has no transaction benefit from serializing.
+                    // If any PATCH fails, surface the error so the optimistic
+                    // state can roll back; partial application is worse than
+                    // none.
+                    const patches = newOrder
+                      .map((c, i) => (c.sortOrder !== i ? { id: c.id, sortOrder: i } : null))
+                      .filter((p): p is { id: string; sortOrder: number } => p !== null);
+                    if (patches.length === 0) return;
+                    const results = await Promise.allSettled(
+                      patches.map((p) =>
+                        updateCircuit.mutateAsync({
                           panelId: panel.id,
-                          id: c.id,
-                          sortOrder: i,
-                        });
-                      }
+                          id: p.id,
+                          sortOrder: p.sortOrder,
+                        }),
+                      ),
+                    );
+                    const firstFailure = results.find((r) => r.status === "rejected");
+                    if (firstFailure) {
+                      throw firstFailure.status === "rejected" ? firstFailure.reason : null;
                     }
                   }}
                 />
@@ -560,7 +569,20 @@ function CircuitList({
     setOptimistic(next);
     setDraggingId(null);
     setDropTargetId(null);
-    onReorder(next).finally(() => setOptimistic(null));
+    onReorder(next)
+      .then(() => {
+        // Server caught up — drop the optimistic copy and let React Query's
+        // refetched values render.
+        setOptimistic(null);
+      })
+      .catch((err) => {
+        // Roll back: drop the optimistic state so the row order falls back to
+        // the prop-driven `circuits` array (which React Query will refetch
+        // to reflect whichever server-side writes did succeed).
+        const message = err instanceof Error ? err.message : "Couldn't save the new order.";
+        toastError("Couldn't reorder circuits", new Error(message));
+        setOptimistic(null);
+      });
   }
 
   return (

@@ -1,6 +1,6 @@
 import * as schema from "@honeydew/db";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "../lib/db";
 import { homeMiddleware } from "../middleware/home";
 import type { AppEnv } from "../types";
@@ -78,9 +78,9 @@ router.openapi(
     const { limit } = c.req.valid("query");
     const db = getDb(c.env.DB);
 
-    // All sources fan out in parallel — D1 has no transaction cost benefit
-    // from serializing them, and Cloudflare's connection model handles the
-    // concurrency without ceremony.
+    // First wave: fan out the eight entity SELECTs in parallel. D1 has no
+    // transaction cost benefit from serializing them, and Cloudflare's
+    // connection model handles the concurrency without ceremony.
     const [
       taskRows,
       maintCompletionRows,
@@ -90,8 +90,6 @@ router.openapi(
       documentRows,
       plantRows,
       harvestRows,
-      maintItemMap,
-      plantNameMap,
     ] = await Promise.all([
       db
         .select({
@@ -175,19 +173,31 @@ router.openapi(
         .where(eq(schema.plants.homeId, homeId))
         .orderBy(desc(schema.harvests.harvestedAt))
         .limit(limit),
-      // Lookup maps so the merger can hydrate display titles in one pass.
-      db
-        .select({ id: schema.maintenanceItems.id, title: schema.maintenanceItems.title })
-        .from(schema.maintenanceItems)
-        .where(eq(schema.maintenanceItems.homeId, homeId)),
-      db
-        .select({ id: schema.plants.id, name: schema.plants.name })
-        .from(schema.plants)
-        .where(eq(schema.plants.homeId, homeId)),
     ]);
 
-    const maintTitleById = new Map(maintItemMap.map((m) => [m.id, m.title]));
-    const plantNameById = new Map(plantNameMap.map((p) => [p.id, p.name]));
+    // Second wave: fetch only the names of items actually referenced by the
+    // first-wave rows so the merger can hydrate display titles. Bounded by N
+    // (typically <= limit) instead of "every maintenance_item / plant for the
+    // home" — the latter is unbounded and slow on large homes.
+    const referencedMaintItemIds = Array.from(new Set(maintCompletionRows.map((c) => c.itemId)));
+    const referencedPlantIds = Array.from(new Set(harvestRows.map((h) => h.plantId)));
+    const [maintItemRows, harvestPlantRows] = await Promise.all([
+      referencedMaintItemIds.length === 0
+        ? Promise.resolve([] as { id: string; title: string }[])
+        : db
+            .select({ id: schema.maintenanceItems.id, title: schema.maintenanceItems.title })
+            .from(schema.maintenanceItems)
+            .where(inArray(schema.maintenanceItems.id, referencedMaintItemIds)),
+      referencedPlantIds.length === 0
+        ? Promise.resolve([] as { id: string; name: string }[])
+        : db
+            .select({ id: schema.plants.id, name: schema.plants.name })
+            .from(schema.plants)
+            .where(inArray(schema.plants.id, referencedPlantIds)),
+    ]);
+
+    const maintTitleById = new Map(maintItemRows.map((m) => [m.id, m.title]));
+    const plantNameById = new Map(harvestPlantRows.map((p) => [p.id, p.name]));
 
     type Event = z.infer<typeof ActivityEventSchema> & { _ts: number };
     const events: Event[] = [];
@@ -292,7 +302,13 @@ router.openapi(
       });
     }
 
-    events.sort((a, b) => b._ts - a._ts);
+    // Tiebreaker on id keeps ordering deterministic when two events share a
+    // timestamp — important for stable client-side dedup if/when this ever
+    // grows pagination support.
+    events.sort((a, b) => {
+      if (b._ts !== a._ts) return b._ts - a._ts;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    });
     const result = events.slice(0, limit).map(({ _ts, ...rest }) => rest);
     return c.json(result);
   },

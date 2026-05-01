@@ -307,11 +307,22 @@ export class NotificationsService extends WorkerEntrypoint<Env> {
         } catch (err) {
           // If we can't even persist the DLQ row, retry once (max_retries=1
           // on the DLQ) so a transient D1 blip doesn't lose the failure
-          // record entirely.
+          // record entirely. After that retry the message is gone — log the
+          // raw body + attempts here so a poison-and-unpersistable message
+          // still leaves a forensic trail.
           const msg = err instanceof Error ? err.message : String(err);
+          let bodyPreview: string;
+          try {
+            bodyPreview = JSON.stringify(message.body).slice(0, 2000);
+          } catch {
+            bodyPreview = String(message.body).slice(0, 2000);
+          }
           console.error(
             JSON.stringify({
               event: "queue.dlq.persist_failed",
+              attempts: message.attempts,
+              kind: (message.body as { kind?: string })?.kind ?? "unknown",
+              bodyPreview,
               error: msg,
             }),
           );
