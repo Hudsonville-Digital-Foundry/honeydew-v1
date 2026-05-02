@@ -11,6 +11,7 @@ import {
   useCreateFixture,
   useDeleteFixture,
   useFixtures,
+  useLastSavedRef,
   useRooms,
   useUpdateFixture,
 } from "@/lib/hooks";
@@ -201,6 +202,14 @@ function FixtureRow({
 }) {
   const { homeId } = useHomeContext();
   const update = useUpdateFixture(homeId);
+  // See useLastSavedRef for the silent-data-loss scenario this guards
+  // against (DVFLW-319).
+  const nameRef = useLastSavedRef(fixture.name);
+  const manufacturerRef = useLastSavedRef(fixture.manufacturer);
+  const modelNumberRef = useLastSavedRef(fixture.modelNumber);
+  const finishRef = useLastSavedRef(fixture.finish);
+  const installDateRef = useLastSavedRef(fixture.installDate);
+  const notesRef = useLastSavedRef(fixture.notes);
 
   return (
     <KodamaCard className="p-4">
@@ -209,7 +218,7 @@ function FixtureRow({
           defaultValue={fixture.name}
           onBlur={(e) => {
             const v = e.currentTarget.value.trim();
-            if (v && v !== fixture.name) update.mutate({ id: fixture.id, name: v });
+            if (v && v !== nameRef.current) update.mutate({ id: fixture.id, name: v });
           }}
           className="flex-1 border-0 bg-transparent px-0 py-0 font-serif text-base text-foreground focus:outline-none"
         />
@@ -260,7 +269,7 @@ function FixtureRow({
             defaultValue={fixture.manufacturer ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (fixture.manufacturer ?? ""))
+              if (v !== (manufacturerRef.current ?? ""))
                 update.mutate({ id: fixture.id, manufacturer: v || null });
             }}
             placeholder="e.g. Kohler"
@@ -272,7 +281,7 @@ function FixtureRow({
             defaultValue={fixture.modelNumber ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (fixture.modelNumber ?? ""))
+              if (v !== (modelNumberRef.current ?? ""))
                 update.mutate({ id: fixture.id, modelNumber: v || null });
             }}
             placeholder="Model number"
@@ -284,7 +293,7 @@ function FixtureRow({
             defaultValue={fixture.finish ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (fixture.finish ?? ""))
+              if (v !== (finishRef.current ?? ""))
                 update.mutate({ id: fixture.id, finish: v || null });
             }}
             placeholder="e.g. Brushed nickel"
@@ -298,7 +307,7 @@ function FixtureRow({
             onBlur={(e) => {
               const v = e.currentTarget.value;
               if (!v) {
-                if (fixture.installDate) update.mutate({ id: fixture.id, installDate: null });
+                if (installDateRef.current) update.mutate({ id: fixture.id, installDate: null });
                 return;
               }
               const parsed = new Date(v);
@@ -314,7 +323,8 @@ function FixtureRow({
             defaultValue={fixture.notes ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (fixture.notes ?? "")) update.mutate({ id: fixture.id, notes: v || null });
+              if (v !== (notesRef.current ?? ""))
+                update.mutate({ id: fixture.id, notes: v || null });
             }}
             placeholder="Optional"
             className={ghostInputClass}

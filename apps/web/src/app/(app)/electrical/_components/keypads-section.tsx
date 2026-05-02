@@ -8,6 +8,7 @@ import {
   useCreateKeypad,
   useDeleteKeypad,
   useKeypads,
+  useLastSavedRef,
   useRooms,
   useUpdateKeypad,
 } from "@/lib/hooks";
@@ -163,6 +164,14 @@ function KeypadMetaForm({
   rooms: { id: string; name: string }[];
   updateKeypad: ReturnType<typeof useUpdateKeypad>;
 }) {
+  // See useLastSavedRef for the silent-data-loss scenario this guards
+  // against (DVFLW-319).
+  const nameRef = useLastSavedRef(keypad.name);
+  const locationRef = useLastSavedRef(keypad.location);
+  const manufacturerRef = useLastSavedRef(keypad.manufacturer);
+  const modelNumberRef = useLastSavedRef(keypad.modelNumber);
+  const notesRef = useLastSavedRef(keypad.notes);
+
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <Field label="Name">
@@ -170,7 +179,7 @@ function KeypadMetaForm({
           defaultValue={keypad.name}
           onBlur={(e) => {
             const v = e.currentTarget.value.trim();
-            if (v && v !== keypad.name) updateKeypad.mutate({ id: keypad.id, name: v });
+            if (v && v !== nameRef.current) updateKeypad.mutate({ id: keypad.id, name: v });
           }}
           className={ghostInputClass}
         />
@@ -194,7 +203,8 @@ function KeypadMetaForm({
           defaultValue={keypad.location ?? ""}
           onBlur={(e) => {
             const v = e.currentTarget.value.trim();
-            if (v !== (keypad.location ?? "")) updateKeypad.mutate({ id: keypad.id, location: v });
+            if (v !== (locationRef.current ?? ""))
+              updateKeypad.mutate({ id: keypad.id, location: v });
           }}
           placeholder="e.g. By back door"
           className={ghostInputClass}
@@ -205,7 +215,7 @@ function KeypadMetaForm({
           defaultValue={keypad.manufacturer ?? ""}
           onBlur={(e) => {
             const v = e.currentTarget.value.trim();
-            if (v !== (keypad.manufacturer ?? ""))
+            if (v !== (manufacturerRef.current ?? ""))
               updateKeypad.mutate({ id: keypad.id, manufacturer: v });
           }}
           placeholder="e.g. Lutron"
@@ -217,7 +227,7 @@ function KeypadMetaForm({
           defaultValue={keypad.modelNumber ?? ""}
           onBlur={(e) => {
             const v = e.currentTarget.value.trim();
-            if (v !== (keypad.modelNumber ?? ""))
+            if (v !== (modelNumberRef.current ?? ""))
               updateKeypad.mutate({ id: keypad.id, modelNumber: v });
           }}
           placeholder="e.g. RRD-W6BRL"
@@ -229,7 +239,7 @@ function KeypadMetaForm({
           defaultValue={keypad.notes ?? ""}
           onBlur={(e) => {
             const v = e.currentTarget.value.trim();
-            if (v !== (keypad.notes ?? "")) updateKeypad.mutate({ id: keypad.id, notes: v });
+            if (v !== (notesRef.current ?? "")) updateKeypad.mutate({ id: keypad.id, notes: v });
           }}
           placeholder="Optional"
           className={ghostInputClass}

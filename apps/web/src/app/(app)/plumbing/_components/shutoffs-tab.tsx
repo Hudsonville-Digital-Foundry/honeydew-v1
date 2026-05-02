@@ -10,6 +10,7 @@ import { MSym } from "@/components/msym";
 import {
   useCreateShutoff,
   useDeleteShutoff,
+  useLastSavedRef,
   useRooms,
   useShutoffs,
   useUpdateShutoff,
@@ -183,6 +184,12 @@ function ShutoffRow({
 }) {
   const { homeId } = useHomeContext();
   const update = useUpdateShutoff(homeId);
+  // See useLastSavedRef for the silent-data-loss scenario this guards
+  // against (DVFLW-319). Compare against the latest server value, not the
+  // closure-captured prop.
+  const nameRef = useLastSavedRef(shutoff.name);
+  const locationRef = useLastSavedRef(shutoff.location);
+  const notesRef = useLastSavedRef(shutoff.notes);
 
   return (
     <KodamaCard className="p-4">
@@ -191,7 +198,7 @@ function ShutoffRow({
           defaultValue={shutoff.name}
           onBlur={(e) => {
             const v = e.currentTarget.value.trim();
-            if (v && v !== shutoff.name) update.mutate({ id: shutoff.id, name: v });
+            if (v && v !== nameRef.current) update.mutate({ id: shutoff.id, name: v });
           }}
           className="flex-1 border-0 bg-transparent px-0 py-0 font-serif text-base text-foreground focus:outline-none"
         />
@@ -242,7 +249,7 @@ function ShutoffRow({
             defaultValue={shutoff.location ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (shutoff.location ?? ""))
+              if (v !== (locationRef.current ?? ""))
                 update.mutate({ id: shutoff.id, location: v || null });
             }}
             placeholder="e.g. Basement, NW corner near meter"
@@ -254,7 +261,8 @@ function ShutoffRow({
             defaultValue={shutoff.notes ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (shutoff.notes ?? "")) update.mutate({ id: shutoff.id, notes: v || null });
+              if (v !== (notesRef.current ?? ""))
+                update.mutate({ id: shutoff.id, notes: v || null });
             }}
             placeholder="Optional"
             className={ghostInputClass}

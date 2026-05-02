@@ -19,4 +19,5 @@ export * from "./projects";
 export * from "./report-links";
 export * from "./rooms";
 export * from "./tasks";
+export * from "./use-last-saved-ref";
 export * from "./warranties";

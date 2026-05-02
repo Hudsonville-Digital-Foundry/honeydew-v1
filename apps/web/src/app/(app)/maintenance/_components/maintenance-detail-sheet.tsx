@@ -13,6 +13,7 @@ import {
   useEntityContractors,
   useEntityDocuments,
   useInventoryItems,
+  useLastSavedRef,
   useUnlinkContractor,
   useUnlinkDocument,
   useUpdateMaintenanceItem,
@@ -50,6 +51,11 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
 
   const { data: members = [] } = useOrgMembers();
   const assignedMember = item.assignedTo ? members.find((m) => m.userId === item.assignedTo) : null;
+
+  // Inline-edit safety — see useLastSavedRef (DVFLW-319). EditableField has
+  // its own state-isolated edit-mode pattern and doesn't need this; the raw
+  // category onBlur below does.
+  const categoryRef = useLastSavedRef(item.category);
 
   const intervalLabel = formatIntervalLabel(item.intervalType, item.intervalValue, item.season);
   const dueDateLabel = formatDueDate(item.nextDueAt);
@@ -143,7 +149,7 @@ export function MaintenanceDetailSheet({ item, open, onOpenChange }: Props) {
                 placeholder="e.g. hvac"
                 onBlur={(e) => {
                   const next = e.currentTarget.value.trim() || null;
-                  if (next !== (item.category ?? null)) {
+                  if (next !== (categoryRef.current ?? null)) {
                     updateItem.mutate({ id: item.id, category: next });
                   }
                 }}

@@ -10,6 +10,7 @@ import { MSym } from "@/components/msym";
 import {
   useCreatePlumbingEquipment,
   useDeletePlumbingEquipment,
+  useLastSavedRef,
   usePlumbingEquipment,
   useRooms,
   useUpdatePlumbingEquipment,
@@ -195,6 +196,17 @@ function EquipmentCard({
 }) {
   const { homeId } = useHomeContext();
   const update = useUpdatePlumbingEquipment(homeId);
+  // See useLastSavedRef for the silent-data-loss scenario this guards
+  // against (DVFLW-319).
+  const nameRef = useLastSavedRef(item.name);
+  const locationRef = useLastSavedRef(item.location);
+  const manufacturerRef = useLastSavedRef(item.manufacturer);
+  const modelNumberRef = useLastSavedRef(item.modelNumber);
+  const serialNumberRef = useLastSavedRef(item.serialNumber);
+  const capacityRef = useLastSavedRef(item.capacity);
+  const installDateRef = useLastSavedRef(item.installDate);
+  const serviceNotesRef = useLastSavedRef(item.serviceNotes);
+  const notesRef = useLastSavedRef(item.notes);
 
   return (
     <KodamaCard className="p-5">
@@ -203,7 +215,7 @@ function EquipmentCard({
           defaultValue={item.name}
           onBlur={(e) => {
             const v = e.currentTarget.value.trim();
-            if (v && v !== item.name) update.mutate({ id: item.id, name: v });
+            if (v && v !== nameRef.current) update.mutate({ id: item.id, name: v });
           }}
           className="flex-1 border-0 bg-transparent px-0 py-0 font-serif text-lg text-foreground focus:outline-none"
         />
@@ -257,7 +269,8 @@ function EquipmentCard({
             defaultValue={item.location ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (item.location ?? "")) update.mutate({ id: item.id, location: v || null });
+              if (v !== (locationRef.current ?? ""))
+                update.mutate({ id: item.id, location: v || null });
             }}
             placeholder="e.g. Mechanical room, NW corner"
             className={ghostInputClass}
@@ -268,7 +281,7 @@ function EquipmentCard({
             defaultValue={item.manufacturer ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (item.manufacturer ?? ""))
+              if (v !== (manufacturerRef.current ?? ""))
                 update.mutate({ id: item.id, manufacturer: v || null });
             }}
             placeholder="e.g. Rheem"
@@ -280,7 +293,7 @@ function EquipmentCard({
             defaultValue={item.modelNumber ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (item.modelNumber ?? ""))
+              if (v !== (modelNumberRef.current ?? ""))
                 update.mutate({ id: item.id, modelNumber: v || null });
             }}
             placeholder="Model number"
@@ -292,7 +305,7 @@ function EquipmentCard({
             defaultValue={item.serialNumber ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (item.serialNumber ?? ""))
+              if (v !== (serialNumberRef.current ?? ""))
                 update.mutate({ id: item.id, serialNumber: v || null });
             }}
             placeholder="Optional"
@@ -304,7 +317,8 @@ function EquipmentCard({
             defaultValue={item.capacity ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (item.capacity ?? "")) update.mutate({ id: item.id, capacity: v || null });
+              if (v !== (capacityRef.current ?? ""))
+                update.mutate({ id: item.id, capacity: v || null });
             }}
             placeholder="e.g. 50 gal, 11 GPM, 32K grain"
             className={ghostInputClass}
@@ -317,7 +331,7 @@ function EquipmentCard({
             onBlur={(e) => {
               const v = e.currentTarget.value;
               if (!v) {
-                if (item.installDate) update.mutate({ id: item.id, installDate: null });
+                if (installDateRef.current) update.mutate({ id: item.id, installDate: null });
                 return;
               }
               const parsed = new Date(v);
@@ -333,7 +347,7 @@ function EquipmentCard({
             defaultValue={item.serviceNotes ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (item.serviceNotes ?? ""))
+              if (v !== (serviceNotesRef.current ?? ""))
                 update.mutate({ id: item.id, serviceNotes: v || null });
             }}
             rows={2}
@@ -346,7 +360,7 @@ function EquipmentCard({
             defaultValue={item.notes ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (item.notes ?? "")) update.mutate({ id: item.id, notes: v || null });
+              if (v !== (notesRef.current ?? "")) update.mutate({ id: item.id, notes: v || null });
             }}
             placeholder="Optional"
             className={ghostInputClass}
