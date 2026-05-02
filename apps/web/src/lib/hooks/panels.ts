@@ -3,6 +3,7 @@
 import type { ElectricalCircuit, ElectricalPanel } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
+import { toastError } from "@/lib/toasts";
 
 export const panelsKey = (homeId: string) => ["panels", homeId] as const;
 export const panelKey = (homeId: string, id: string) => ["panels", homeId, id] as const;
@@ -27,6 +28,7 @@ export function useCreatePanel(homeId: string) {
     mutationFn: (input: CreatePanelInput) =>
       apiClient.post<ElectricalPanel>(`/v1/homes/${homeId}/panels`, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: panelsKey(homeId) }),
+    onError: (err) => toastError("Couldn't add panel", err),
   });
 }
 
@@ -47,6 +49,7 @@ export function useUpdatePanel(homeId: string) {
       );
       qc.invalidateQueries({ queryKey: panelsKey(homeId) });
     },
+    onError: (err) => toastError("Couldn't update panel", err),
   });
 }
 
@@ -55,6 +58,7 @@ export function useDeletePanel(homeId: string) {
   return useMutation({
     mutationFn: (id: string) => apiClient.delete(`/v1/homes/${homeId}/panels/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: panelsKey(homeId) }),
+    onError: (err) => toastError("Couldn't delete panel", err),
   });
 }
 
@@ -90,6 +94,7 @@ export function useCreateCircuit(homeId: string) {
       apiClient.post<ElectricalCircuit>(`/v1/homes/${homeId}/panels/${panelId}/circuits`, body),
     onSuccess: (_c, vars) =>
       qc.invalidateQueries({ queryKey: panelCircuitsKey(homeId, vars.panelId) }),
+    onError: (err) => toastError("Couldn't add circuit", err),
   });
 }
 
@@ -108,6 +113,7 @@ export function useUpdateCircuit(homeId: string) {
       ),
     onSuccess: (_c, vars) =>
       qc.invalidateQueries({ queryKey: panelCircuitsKey(homeId, vars.panelId) }),
+    onError: (err) => toastError("Couldn't update circuit", err),
   });
 }
 
@@ -118,5 +124,6 @@ export function useDeleteCircuit(homeId: string) {
       apiClient.delete(`/v1/homes/${homeId}/panels/${panelId}/circuits/${id}`),
     onSuccess: (_v, vars) =>
       qc.invalidateQueries({ queryKey: panelCircuitsKey(homeId, vars.panelId) }),
+    onError: (err) => toastError("Couldn't delete circuit", err),
   });
 }

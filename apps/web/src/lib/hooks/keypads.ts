@@ -3,6 +3,7 @@
 import type { ControlKeypad, ControlKeypadButton } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
+import { toastError } from "@/lib/toasts";
 
 export const keypadsKey = (homeId: string) => ["keypads", homeId] as const;
 
@@ -31,6 +32,7 @@ export function useCreateKeypad(homeId: string) {
     mutationFn: (input: CreateKeypadInput) =>
       apiClient.post<ControlKeypad>(`/v1/homes/${homeId}/keypads`, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: keypadsKey(homeId) }),
+    onError: (err) => toastError("Couldn't add keypad", err),
   });
 }
 
@@ -44,6 +46,7 @@ export function useUpdateKeypad(homeId: string) {
     mutationFn: ({ id, ...patch }: UpdateKeypadInput) =>
       apiClient.patch<ControlKeypad>(`/v1/homes/${homeId}/keypads/${id}`, patch),
     onSuccess: () => qc.invalidateQueries({ queryKey: keypadsKey(homeId) }),
+    onError: (err) => toastError("Couldn't update keypad", err),
   });
 }
 
@@ -52,5 +55,6 @@ export function useDeleteKeypad(homeId: string) {
   return useMutation({
     mutationFn: (id: string) => apiClient.delete(`/v1/homes/${homeId}/keypads/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: keypadsKey(homeId) }),
+    onError: (err) => toastError("Couldn't delete keypad", err),
   });
 }
