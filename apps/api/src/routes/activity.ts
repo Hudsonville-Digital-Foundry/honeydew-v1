@@ -78,6 +78,15 @@ router.openapi(
     const { limit } = c.req.valid("query");
     const db = getDb(c.env.DB);
 
+    // Guests are blocked from /v1/homes/{id}/inventory* and /documents*
+    // (DVFLW-323) — but the activity feed crosses entities, so without
+    // skipping those sources here a guest could enumerate every inventory
+    // item name and every document filename via the timeline. Empty the
+    // two source rows for guests; the rest stays visible.
+    const isGuest = c.get("userRole") === "guest";
+    const emptyInventory: { id: string; name: string; createdAt: Date }[] = [];
+    const emptyDocuments: { id: string; name: string; createdAt: Date }[] = [];
+
     // First wave: fan out the eight entity SELECTs in parallel. D1 has no
     // transaction cost benefit from serializing them, and Cloudflare's
     // connection model handles the concurrency without ceremony.
@@ -128,26 +137,30 @@ router.openapi(
         .where(eq(schema.warranties.homeId, homeId))
         .orderBy(desc(schema.warranties.createdAt))
         .limit(limit),
-      db
-        .select({
-          id: schema.inventoryItems.id,
-          name: schema.inventoryItems.name,
-          createdAt: schema.inventoryItems.createdAt,
-        })
-        .from(schema.inventoryItems)
-        .where(eq(schema.inventoryItems.homeId, homeId))
-        .orderBy(desc(schema.inventoryItems.createdAt))
-        .limit(limit),
-      db
-        .select({
-          id: schema.documents.id,
-          name: schema.documents.name,
-          createdAt: schema.documents.createdAt,
-        })
-        .from(schema.documents)
-        .where(eq(schema.documents.homeId, homeId))
-        .orderBy(desc(schema.documents.createdAt))
-        .limit(limit),
+      isGuest
+        ? Promise.resolve(emptyInventory)
+        : db
+            .select({
+              id: schema.inventoryItems.id,
+              name: schema.inventoryItems.name,
+              createdAt: schema.inventoryItems.createdAt,
+            })
+            .from(schema.inventoryItems)
+            .where(eq(schema.inventoryItems.homeId, homeId))
+            .orderBy(desc(schema.inventoryItems.createdAt))
+            .limit(limit),
+      isGuest
+        ? Promise.resolve(emptyDocuments)
+        : db
+            .select({
+              id: schema.documents.id,
+              name: schema.documents.name,
+              createdAt: schema.documents.createdAt,
+            })
+            .from(schema.documents)
+            .where(eq(schema.documents.homeId, homeId))
+            .orderBy(desc(schema.documents.createdAt))
+            .limit(limit),
       db
         .select({
           id: schema.plants.id,
