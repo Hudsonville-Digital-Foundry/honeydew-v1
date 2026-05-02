@@ -257,7 +257,7 @@ function EquipmentCard({
             defaultValue={item.location ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (item.location ?? "")) update.mutate({ id: item.id, location: v });
+              if (v !== (item.location ?? "")) update.mutate({ id: item.id, location: v || null });
             }}
             placeholder="e.g. Mechanical room, NW corner"
             className={ghostInputClass}
@@ -268,7 +268,8 @@ function EquipmentCard({
             defaultValue={item.manufacturer ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (item.manufacturer ?? "")) update.mutate({ id: item.id, manufacturer: v });
+              if (v !== (item.manufacturer ?? ""))
+                update.mutate({ id: item.id, manufacturer: v || null });
             }}
             placeholder="e.g. Rheem"
             className={ghostInputClass}
@@ -279,7 +280,8 @@ function EquipmentCard({
             defaultValue={item.modelNumber ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (item.modelNumber ?? "")) update.mutate({ id: item.id, modelNumber: v });
+              if (v !== (item.modelNumber ?? ""))
+                update.mutate({ id: item.id, modelNumber: v || null });
             }}
             placeholder="Model number"
             className={ghostInputClass}
@@ -290,7 +292,8 @@ function EquipmentCard({
             defaultValue={item.serialNumber ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (item.serialNumber ?? "")) update.mutate({ id: item.id, serialNumber: v });
+              if (v !== (item.serialNumber ?? ""))
+                update.mutate({ id: item.id, serialNumber: v || null });
             }}
             placeholder="Optional"
             className={ghostInputClass}
@@ -301,7 +304,7 @@ function EquipmentCard({
             defaultValue={item.capacity ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (item.capacity ?? "")) update.mutate({ id: item.id, capacity: v });
+              if (v !== (item.capacity ?? "")) update.mutate({ id: item.id, capacity: v || null });
             }}
             placeholder="e.g. 50 gal, 11 GPM, 32K grain"
             className={ghostInputClass}
@@ -313,7 +316,10 @@ function EquipmentCard({
             defaultValue={toDateInputValue(item.installDate)}
             onBlur={(e) => {
               const v = e.currentTarget.value;
-              if (!v) return;
+              if (!v) {
+                if (item.installDate) update.mutate({ id: item.id, installDate: null });
+                return;
+              }
               const parsed = new Date(v);
               if (!Number.isNaN(parsed.getTime())) {
                 update.mutate({ id: item.id, installDate: parsed });
@@ -327,7 +333,8 @@ function EquipmentCard({
             defaultValue={item.serviceNotes ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (item.serviceNotes ?? "")) update.mutate({ id: item.id, serviceNotes: v });
+              if (v !== (item.serviceNotes ?? ""))
+                update.mutate({ id: item.id, serviceNotes: v || null });
             }}
             rows={2}
             placeholder="Anode rod replaced 2024, salt refilled monthly, etc."
@@ -339,7 +346,7 @@ function EquipmentCard({
             defaultValue={item.notes ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (item.notes ?? "")) update.mutate({ id: item.id, notes: v });
+              if (v !== (item.notes ?? "")) update.mutate({ id: item.id, notes: v || null });
             }}
             placeholder="Optional"
             className={ghostInputClass}

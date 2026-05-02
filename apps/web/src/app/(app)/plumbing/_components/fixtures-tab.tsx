@@ -261,7 +261,7 @@ function FixtureRow({
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
               if (v !== (fixture.manufacturer ?? ""))
-                update.mutate({ id: fixture.id, manufacturer: v });
+                update.mutate({ id: fixture.id, manufacturer: v || null });
             }}
             placeholder="e.g. Kohler"
             className={ghostInputClass}
@@ -273,7 +273,7 @@ function FixtureRow({
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
               if (v !== (fixture.modelNumber ?? ""))
-                update.mutate({ id: fixture.id, modelNumber: v });
+                update.mutate({ id: fixture.id, modelNumber: v || null });
             }}
             placeholder="Model number"
             className={ghostInputClass}
@@ -284,7 +284,8 @@ function FixtureRow({
             defaultValue={fixture.finish ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (fixture.finish ?? "")) update.mutate({ id: fixture.id, finish: v });
+              if (v !== (fixture.finish ?? ""))
+                update.mutate({ id: fixture.id, finish: v || null });
             }}
             placeholder="e.g. Brushed nickel"
             className={ghostInputClass}
@@ -296,7 +297,10 @@ function FixtureRow({
             defaultValue={toDateInputValue(fixture.installDate)}
             onBlur={(e) => {
               const v = e.currentTarget.value;
-              if (!v) return;
+              if (!v) {
+                if (fixture.installDate) update.mutate({ id: fixture.id, installDate: null });
+                return;
+              }
               const parsed = new Date(v);
               if (!Number.isNaN(parsed.getTime())) {
                 update.mutate({ id: fixture.id, installDate: parsed });
@@ -310,7 +314,7 @@ function FixtureRow({
             defaultValue={fixture.notes ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (fixture.notes ?? "")) update.mutate({ id: fixture.id, notes: v });
+              if (v !== (fixture.notes ?? "")) update.mutate({ id: fixture.id, notes: v || null });
             }}
             placeholder="Optional"
             className={ghostInputClass}

@@ -57,20 +57,15 @@ const ShutoffSchema = z
   })
   .openapi("PlumbingShutoff");
 
+// Nullable text columns: `null` clears the column, `undefined` is omitted
+// (no-op patch). The earlier `?? undefined` collapse silently turned every
+// "clear" into a no-op and led to mixed `""` / `NULL` rows in storage.
 const CreateShutoffSchema = z.object({
   name: z.string().min(1).max(200),
   shutoffType: ShutoffTypeEnum,
-  location: z
-    .string()
-    .max(200)
-    .nullish()
-    .transform((v) => v ?? undefined),
+  location: z.string().max(200).nullable().optional(),
   roomId: z.string().nullable().optional(),
-  notes: z
-    .string()
-    .max(5000)
-    .nullish()
-    .transform((v) => v ?? undefined),
+  notes: z.string().max(5000).nullable().optional(),
 });
 const UpdateShutoffSchema = CreateShutoffSchema.partial();
 
@@ -213,30 +208,11 @@ const CreateFixtureSchema = z.object({
   name: z.string().min(1).max(200),
   fixtureType: FixtureTypeEnum,
   roomId: z.string().nullable().optional(),
-  manufacturer: z
-    .string()
-    .max(200)
-    .nullish()
-    .transform((v) => v ?? undefined),
-  modelNumber: z
-    .string()
-    .max(200)
-    .nullish()
-    .transform((v) => v ?? undefined),
-  finish: z
-    .string()
-    .max(100)
-    .nullish()
-    .transform((v) => v ?? undefined),
-  installDate: z.coerce
-    .date()
-    .nullish()
-    .transform((v) => v ?? undefined),
-  notes: z
-    .string()
-    .max(5000)
-    .nullish()
-    .transform((v) => v ?? undefined),
+  manufacturer: z.string().max(200).nullable().optional(),
+  modelNumber: z.string().max(200).nullable().optional(),
+  finish: z.string().max(100).nullable().optional(),
+  installDate: z.coerce.date().nullable().optional(),
+  notes: z.string().max(5000).nullable().optional(),
 });
 const UpdateFixtureSchema = CreateFixtureSchema.partial();
 
@@ -381,46 +357,15 @@ const EquipmentSchema = z
 const CreateEquipmentSchema = z.object({
   name: z.string().min(1).max(200),
   equipmentType: EquipmentTypeEnum,
-  location: z
-    .string()
-    .max(200)
-    .nullish()
-    .transform((v) => v ?? undefined),
+  location: z.string().max(200).nullable().optional(),
   roomId: z.string().nullable().optional(),
-  manufacturer: z
-    .string()
-    .max(200)
-    .nullish()
-    .transform((v) => v ?? undefined),
-  modelNumber: z
-    .string()
-    .max(200)
-    .nullish()
-    .transform((v) => v ?? undefined),
-  serialNumber: z
-    .string()
-    .max(200)
-    .nullish()
-    .transform((v) => v ?? undefined),
-  installDate: z.coerce
-    .date()
-    .nullish()
-    .transform((v) => v ?? undefined),
-  capacity: z
-    .string()
-    .max(100)
-    .nullish()
-    .transform((v) => v ?? undefined),
-  serviceNotes: z
-    .string()
-    .max(5000)
-    .nullish()
-    .transform((v) => v ?? undefined),
-  notes: z
-    .string()
-    .max(5000)
-    .nullish()
-    .transform((v) => v ?? undefined),
+  manufacturer: z.string().max(200).nullable().optional(),
+  modelNumber: z.string().max(200).nullable().optional(),
+  serialNumber: z.string().max(200).nullable().optional(),
+  installDate: z.coerce.date().nullable().optional(),
+  capacity: z.string().max(100).nullable().optional(),
+  serviceNotes: z.string().max(5000).nullable().optional(),
+  notes: z.string().max(5000).nullable().optional(),
 });
 const UpdateEquipmentSchema = CreateEquipmentSchema.partial();
 

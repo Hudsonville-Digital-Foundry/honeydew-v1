@@ -242,7 +242,8 @@ function ShutoffRow({
             defaultValue={shutoff.location ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (shutoff.location ?? "")) update.mutate({ id: shutoff.id, location: v });
+              if (v !== (shutoff.location ?? ""))
+                update.mutate({ id: shutoff.id, location: v || null });
             }}
             placeholder="e.g. Basement, NW corner near meter"
             className={ghostInputClass}
@@ -253,7 +254,7 @@ function ShutoffRow({
             defaultValue={shutoff.notes ?? ""}
             onBlur={(e) => {
               const v = e.currentTarget.value.trim();
-              if (v !== (shutoff.notes ?? "")) update.mutate({ id: shutoff.id, notes: v });
+              if (v !== (shutoff.notes ?? "")) update.mutate({ id: shutoff.id, notes: v || null });
             }}
             placeholder="Optional"
             className={ghostInputClass}

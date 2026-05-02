@@ -10,6 +10,7 @@ import type {
 } from "@honeydew/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
+import { toastError } from "@/lib/toasts";
 
 // ─── Shutoffs ────────────────────────────────────────────────────────────
 
@@ -26,9 +27,11 @@ export function useShutoffs(homeId: string) {
 export type CreateShutoffInput = {
   name: string;
   shutoffType: ShutoffType;
-  location?: string;
+  // Nullable text fields accept null to clear the column. Sending undefined
+  // (omitting the key) leaves the existing value untouched on PATCH.
+  location?: string | null;
   roomId?: string | null;
-  notes?: string;
+  notes?: string | null;
 };
 
 export function useCreateShutoff(homeId: string) {
@@ -37,6 +40,7 @@ export function useCreateShutoff(homeId: string) {
     mutationFn: (input: CreateShutoffInput) =>
       apiClient.post<PlumbingShutoff>(`/v1/homes/${homeId}/plumbing/shutoffs`, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: shutoffsKey(homeId) }),
+    onError: (err) => toastError("Couldn't add shutoff", err),
   });
 }
 
@@ -48,6 +52,7 @@ export function useUpdateShutoff(homeId: string) {
     mutationFn: ({ id, ...patch }: UpdateShutoffInput) =>
       apiClient.patch<PlumbingShutoff>(`/v1/homes/${homeId}/plumbing/shutoffs/${id}`, patch),
     onSuccess: () => qc.invalidateQueries({ queryKey: shutoffsKey(homeId) }),
+    onError: (err) => toastError("Couldn't update shutoff", err),
   });
 }
 
@@ -56,6 +61,7 @@ export function useDeleteShutoff(homeId: string) {
   return useMutation({
     mutationFn: (id: string) => apiClient.delete(`/v1/homes/${homeId}/plumbing/shutoffs/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: shutoffsKey(homeId) }),
+    onError: (err) => toastError("Couldn't delete shutoff", err),
   });
 }
 
@@ -75,11 +81,11 @@ export type CreateFixtureInput = {
   name: string;
   fixtureType: FixtureType;
   roomId?: string | null;
-  manufacturer?: string;
-  modelNumber?: string;
-  finish?: string;
-  installDate?: Date;
-  notes?: string;
+  manufacturer?: string | null;
+  modelNumber?: string | null;
+  finish?: string | null;
+  installDate?: Date | null;
+  notes?: string | null;
 };
 
 export function useCreateFixture(homeId: string) {
@@ -88,6 +94,7 @@ export function useCreateFixture(homeId: string) {
     mutationFn: (input: CreateFixtureInput) =>
       apiClient.post<PlumbingFixture>(`/v1/homes/${homeId}/plumbing/fixtures`, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: fixturesKey(homeId) }),
+    onError: (err) => toastError("Couldn't add fixture", err),
   });
 }
 
@@ -99,6 +106,7 @@ export function useUpdateFixture(homeId: string) {
     mutationFn: ({ id, ...patch }: UpdateFixtureInput) =>
       apiClient.patch<PlumbingFixture>(`/v1/homes/${homeId}/plumbing/fixtures/${id}`, patch),
     onSuccess: () => qc.invalidateQueries({ queryKey: fixturesKey(homeId) }),
+    onError: (err) => toastError("Couldn't update fixture", err),
   });
 }
 
@@ -107,6 +115,7 @@ export function useDeleteFixture(homeId: string) {
   return useMutation({
     mutationFn: (id: string) => apiClient.delete(`/v1/homes/${homeId}/plumbing/fixtures/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: fixturesKey(homeId) }),
+    onError: (err) => toastError("Couldn't delete fixture", err),
   });
 }
 
@@ -125,15 +134,15 @@ export function usePlumbingEquipment(homeId: string) {
 export type CreatePlumbingEquipmentInput = {
   name: string;
   equipmentType: PlumbingEquipmentType;
-  location?: string;
+  location?: string | null;
   roomId?: string | null;
-  manufacturer?: string;
-  modelNumber?: string;
-  serialNumber?: string;
-  installDate?: Date;
-  capacity?: string;
-  serviceNotes?: string;
-  notes?: string;
+  manufacturer?: string | null;
+  modelNumber?: string | null;
+  serialNumber?: string | null;
+  installDate?: Date | null;
+  capacity?: string | null;
+  serviceNotes?: string | null;
+  notes?: string | null;
 };
 
 export function useCreatePlumbingEquipment(homeId: string) {
@@ -142,6 +151,7 @@ export function useCreatePlumbingEquipment(homeId: string) {
     mutationFn: (input: CreatePlumbingEquipmentInput) =>
       apiClient.post<PlumbingEquipment>(`/v1/homes/${homeId}/plumbing/equipment`, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: equipmentKey(homeId) }),
+    onError: (err) => toastError("Couldn't add equipment", err),
   });
 }
 
@@ -153,6 +163,7 @@ export function useUpdatePlumbingEquipment(homeId: string) {
     mutationFn: ({ id, ...patch }: UpdatePlumbingEquipmentInput) =>
       apiClient.patch<PlumbingEquipment>(`/v1/homes/${homeId}/plumbing/equipment/${id}`, patch),
     onSuccess: () => qc.invalidateQueries({ queryKey: equipmentKey(homeId) }),
+    onError: (err) => toastError("Couldn't update equipment", err),
   });
 }
 
@@ -161,5 +172,6 @@ export function useDeletePlumbingEquipment(homeId: string) {
   return useMutation({
     mutationFn: (id: string) => apiClient.delete(`/v1/homes/${homeId}/plumbing/equipment/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: equipmentKey(homeId) }),
+    onError: (err) => toastError("Couldn't delete equipment", err),
   });
 }
