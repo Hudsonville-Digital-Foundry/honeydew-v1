@@ -294,7 +294,10 @@ router.openapi(
 
     // Resolve active org (same logic as the read endpoint).
     const memberOrgs = await db
-      .select({ organizationId: schema.member.organizationId })
+      .select({
+        organizationId: schema.member.organizationId,
+        role: schema.member.role,
+      })
       .from(schema.member)
       .where(eq(schema.member.userId, userId));
     if (memberOrgs.length === 0) {
@@ -309,6 +312,14 @@ router.openapi(
       .limit(1);
     const candidate = sessionRow?.activeOrganizationId ?? null;
     const organizationId = candidate && orgIds.includes(candidate) ? candidate : orgIds[0];
+
+    // Guests can't initiate checkout — billing is an owner/admin/member
+    // concern. Without this, a tenant could accidentally create a Polar
+    // subscription thinking they were paying for the home.
+    const callerRole = memberOrgs.find((m) => m.organizationId === organizationId)?.role;
+    if (callerRole === "guest") {
+      throw new ApiError(403, "FORBIDDEN", "Guest accounts cannot manage billing");
+    }
 
     // Founder gating — race-safe enough for a 50-spot cohort.
     if (isFounderPlan(plan)) {
@@ -409,7 +420,10 @@ router.openapi(
 
     // Resolve active org (same logic as the read endpoint).
     const memberOrgs = await db
-      .select({ organizationId: schema.member.organizationId })
+      .select({
+        organizationId: schema.member.organizationId,
+        role: schema.member.role,
+      })
       .from(schema.member)
       .where(eq(schema.member.userId, userId));
     if (memberOrgs.length === 0) {
@@ -424,6 +438,13 @@ router.openapi(
       .limit(1);
     const candidate = sessionRow?.activeOrganizationId ?? null;
     const organizationId = candidate && orgIds.includes(candidate) ? candidate : orgIds[0];
+
+    // Same guest gate as checkout — read-only role can't open the portal
+    // either (which would let them cancel the host's subscription).
+    const callerRole = memberOrgs.find((m) => m.organizationId === organizationId)?.role;
+    if (callerRole === "guest") {
+      throw new ApiError(403, "FORBIDDEN", "Guest accounts cannot manage billing");
+    }
 
     const [billing] = await db
       .select({ polarCustomerId: schema.orgBilling.polarCustomerId })

@@ -20,6 +20,7 @@ import { bearer, magicLink, mcp, organization } from "better-auth/plugins";
 import { and, count, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
+import { invalidateMembershipCache } from "./middleware/home";
 import type { NotificationsServiceRpc } from "./types";
 
 const PROD_BASE_URL = "https://api.honeydewdone.app";
@@ -239,7 +240,28 @@ export function createAuth(env: AuthEnv | D1Database) {
           return tier === "free" ? 1 : 100;
         },
         organizationHooks: {
-          beforeCreateInvitation: async ({ organization }) => {
+          beforeCreateInvitation: async ({ organization, inviter }) => {
+            // Defense-in-depth: even though the access-control config gives
+            // guests no `invitation: ["create"]` permission, this guard
+            // explicitly rejects guest inviters so a Better Auth typing /
+            // enforcement gap can't silently allow privilege escalation.
+            const [inviterMembership] = await db
+              .select({ role: schema.member.role })
+              .from(schema.member)
+              .where(
+                and(
+                  eq(schema.member.organizationId, organization.id),
+                  eq(schema.member.userId, inviter.id),
+                ),
+              )
+              .limit(1);
+            if (inviterMembership?.role === "guest") {
+              throw APIError.from("FORBIDDEN", {
+                message: "Guest accounts cannot invite other members.",
+                code: "FORBIDDEN",
+              } as { code: string; message: string } & Record<string, unknown>);
+            }
+
             const [billingRow] = await db
               .select({
                 status: schema.orgBilling.status,
@@ -275,6 +297,64 @@ export function createAuth(env: AuthEnv | D1Database) {
                 code: "FREE_TIER_LIMIT",
               } as { code: string; message: string } & Record<string, unknown>);
             }
+          },
+          // Same defense-in-depth for role mutations: a guest must not be
+          // able to promote themselves (or anyone else) to owner. The empty
+          // `ac` for guest *should* prevent this; the explicit guard makes
+          // it impossible regardless of access-control config drift.
+          beforeUpdateMemberRole: async ({ organization, user }) => {
+            const [actor] = await db
+              .select({ role: schema.member.role })
+              .from(schema.member)
+              .where(
+                and(
+                  eq(schema.member.organizationId, organization.id),
+                  eq(schema.member.userId, user.id),
+                ),
+              )
+              .limit(1);
+            if (actor?.role === "guest") {
+              throw APIError.from("FORBIDDEN", {
+                message: "Guest accounts cannot change member roles.",
+                code: "FORBIDDEN",
+              } as { code: string; message: string } & Record<string, unknown>);
+            }
+          },
+          beforeRemoveMember: async ({ organization, user }) => {
+            const [actor] = await db
+              .select({ role: schema.member.role })
+              .from(schema.member)
+              .where(
+                and(
+                  eq(schema.member.organizationId, organization.id),
+                  eq(schema.member.userId, user.id),
+                ),
+              )
+              .limit(1);
+            if (actor?.role === "guest") {
+              throw APIError.from("FORBIDDEN", {
+                message: "Guest accounts cannot remove members.",
+                code: "FORBIDDEN",
+              } as { code: string; message: string } & Record<string, unknown>);
+            }
+          },
+          // Cache invalidation hooks. The per-isolate membership cache in
+          // homeMiddleware (DVFLW-290) holds role for 60s — without these
+          // hooks, a demote (e.g. admin → guest) leaves the demoted user
+          // with full write access for up to 60s on every isolate they hit.
+          // Same for removals: a removed member could keep mutating until
+          // the cache expires.
+          afterUpdateMemberRole: async ({ organization, member }) => {
+            invalidateMembershipCache({
+              organizationId: organization.id,
+              userId: member.userId,
+            });
+          },
+          afterRemoveMember: async ({ organization, member }) => {
+            invalidateMembershipCache({
+              organizationId: organization.id,
+              userId: member.userId,
+            });
           },
         },
         sendInvitationEmail: async (data) => {

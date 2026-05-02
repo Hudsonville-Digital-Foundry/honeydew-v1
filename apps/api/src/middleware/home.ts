@@ -153,9 +153,12 @@ function setCachedMemberRole(organizationId: string, userId: string, role: strin
 }
 
 /**
- * Test/admin hook to invalidate cache entries — exported so future role-
- * change endpoints (member promote/demote, home transfer) can punch through
- * the TTL window. Not currently called from runtime code.
+ * Invalidate cache entries — wired into Better Auth's
+ * afterUpdateMemberRole / afterRemoveMember hooks (apps/api/src/auth.ts)
+ * so a demote or removal punches through the 60s TTL window immediately.
+ * Without this, a guest just promoted to admin would still be blocked from
+ * writes for up to a minute on every isolate they hit (and worse, an
+ * admin demoted to guest would keep their write access for that window).
  */
 export function invalidateMembershipCache(opts: {
   homeId?: string;
