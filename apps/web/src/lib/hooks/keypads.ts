@@ -48,13 +48,37 @@ export type UpdateKeypadInput = { id: string } & Partial<
   Omit<CreateKeypadInput, "controlSystemId">
 >;
 
+// Predicate matching every keypads query for this home — both the global
+// list ["keypads", homeId] and any scoped ["keypads", homeId, controlSystemId]
+// caches that DVFLW-318 introduced. Used so optimistic mutations update
+// every active cache without needing to know the controlSystemId.
+const matchHomeKeypads = (homeId: string) => (query: { queryKey: readonly unknown[] }) =>
+  query.queryKey[0] === "keypads" && query.queryKey[1] === homeId;
+
 export function useUpdateKeypad(homeId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, ...patch }: UpdateKeypadInput) =>
       apiClient.patch<ControlKeypad>(`/v1/homes/${homeId}/keypads/${id}`, patch),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keypadsKey(homeId) }),
-    onError: (err) => toastError("Couldn't update keypad", err),
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ predicate: matchHomeKeypads(homeId) });
+      const snapshots = qc.getQueriesData<ControlKeypad[]>({
+        predicate: matchHomeKeypads(homeId),
+      });
+      qc.setQueriesData<ControlKeypad[]>({ predicate: matchHomeKeypads(homeId) }, (old) =>
+        old?.map((k) =>
+          k.id === vars.id ? ({ ...k, ...vars, updatedAt: new Date() } as ControlKeypad) : k,
+        ),
+      );
+      return { snapshots };
+    },
+    onError: (err, _vars, ctx) => {
+      ctx?.snapshots.forEach(([key, data]) => {
+        qc.setQueryData(key, data);
+      });
+      toastError("Couldn't update keypad", err);
+    },
+    onSettled: () => qc.invalidateQueries({ predicate: matchHomeKeypads(homeId) }),
   });
 }
 
@@ -62,7 +86,22 @@ export function useDeleteKeypad(homeId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => apiClient.delete(`/v1/homes/${homeId}/keypads/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keypadsKey(homeId) }),
-    onError: (err) => toastError("Couldn't delete keypad", err),
+    onMutate: async (id) => {
+      await qc.cancelQueries({ predicate: matchHomeKeypads(homeId) });
+      const snapshots = qc.getQueriesData<ControlKeypad[]>({
+        predicate: matchHomeKeypads(homeId),
+      });
+      qc.setQueriesData<ControlKeypad[]>({ predicate: matchHomeKeypads(homeId) }, (old) =>
+        old?.filter((k) => k.id !== id),
+      );
+      return { snapshots };
+    },
+    onError: (err, _id, ctx) => {
+      ctx?.snapshots.forEach(([key, data]) => {
+        qc.setQueryData(key, data);
+      });
+      toastError("Couldn't delete keypad", err);
+    },
+    onSettled: () => qc.invalidateQueries({ predicate: matchHomeKeypads(homeId) }),
   });
 }
