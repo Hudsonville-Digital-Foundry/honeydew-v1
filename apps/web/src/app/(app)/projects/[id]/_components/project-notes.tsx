@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useUpdateProject } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 
@@ -14,13 +14,22 @@ export function ProjectNotes({
   const { homeId } = useDb();
   const update = useUpdateProject(homeId, projectId);
   const [notes, setNotes] = useState(initialNotes ?? "");
+  // Tracks the prop value last reflected into local state. The naive
+  // `setNotes(initialNotes ?? "")` resync stomps in-progress typing whenever
+  // a sibling refetch lands while the user is mid-edit (DVFLW-326). Same
+  // root cause as DVFLW-319: blindly trusting the latest prop. The guard
+  // below only adopts a new prop value when local state still matches the
+  // previously-known prop — i.e., the user has no pending edits.
+  const lastInitialRef = useRef(initialNotes ?? "");
 
   useEffect(() => {
-    setNotes(initialNotes ?? "");
+    const next = initialNotes ?? "";
+    setNotes((cur) => (cur === lastInitialRef.current ? next : cur));
+    lastInitialRef.current = next;
   }, [initialNotes]);
 
   function onBlur() {
-    if (notes === (initialNotes ?? "")) return;
+    if (notes === lastInitialRef.current) return;
     update.mutate({ notes: notes.trim() ? notes : null });
   }
 
