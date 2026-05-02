@@ -85,6 +85,9 @@ const UpdateKeypadSchema = CreateKeypadSchema.partial().omit({ controlSystemId: 
 
 const HomeIdParams = z.object({ homeId: z.string() });
 const HomeIdWithIdParams = z.object({ homeId: z.string(), id: z.string() });
+const ListQuerySchema = z.object({
+  controlSystemId: z.string().min(1).optional(),
+});
 
 /**
  * Hydrate the JSON `buttons` column into a typed array. Defensive: a row
@@ -121,9 +124,11 @@ router.openapi(
     method: "get",
     path: "/v1/homes/{homeId}/keypads",
     tags: ["Electrical"],
-    summary: "List all control-system keypads in the home.",
+    summary: "List control-system keypads in the home.",
+    description:
+      "Optionally filter by `controlSystemId` so a ControlSystem card only fetches its own keypads instead of the whole home's set.",
     security: [{ bearerAuth: [] }],
-    request: { params: HomeIdParams },
+    request: { params: HomeIdParams, query: ListQuerySchema },
     responses: {
       200: {
         description: "OK",
@@ -135,11 +140,18 @@ router.openapi(
   }),
   async (c) => {
     const { homeId } = c.req.valid("param");
+    const { controlSystemId } = c.req.valid("query");
     const db = getDb(c.env.DB);
+    const where = controlSystemId
+      ? and(
+          eq(schema.controlKeypads.homeId, homeId),
+          eq(schema.controlKeypads.controlSystemId, controlSystemId),
+        )
+      : eq(schema.controlKeypads.homeId, homeId);
     const rows = await db
       .select()
       .from(schema.controlKeypads)
-      .where(eq(schema.controlKeypads.homeId, homeId))
+      .where(where)
       .orderBy(desc(schema.controlKeypads.createdAt));
     return c.json(rows.map(rowToResponse));
   },

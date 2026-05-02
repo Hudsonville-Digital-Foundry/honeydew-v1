@@ -5,12 +5,20 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 import { toastError } from "@/lib/toasts";
 
-export const keypadsKey = (homeId: string) => ["keypads", homeId] as const;
+export const keypadsKey = (homeId: string, controlSystemId?: string) =>
+  controlSystemId
+    ? (["keypads", homeId, controlSystemId] as const)
+    : (["keypads", homeId] as const);
 
-export function useKeypads(homeId: string) {
+export function useKeypads(homeId: string, controlSystemId?: string) {
   return useQuery({
-    queryKey: keypadsKey(homeId),
-    queryFn: () => apiClient.get<ControlKeypad[]>(`/v1/homes/${homeId}/keypads`),
+    queryKey: keypadsKey(homeId, controlSystemId),
+    queryFn: () => {
+      const url = controlSystemId
+        ? `/v1/homes/${homeId}/keypads?controlSystemId=${encodeURIComponent(controlSystemId)}`
+        : `/v1/homes/${homeId}/keypads`;
+      return apiClient.get<ControlKeypad[]>(url);
+    },
     enabled: Boolean(homeId),
   });
 }

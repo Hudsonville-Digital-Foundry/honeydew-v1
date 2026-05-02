@@ -28,8 +28,7 @@ type Props = {
  */
 export function KeypadsSection({ controlSystemId }: Props) {
   const { homeId } = useHomeContext();
-  const { data: allKeypads = [], isLoading } = useKeypads(homeId);
-  const keypads = allKeypads.filter((k) => k.controlSystemId === controlSystemId);
+  const { data: keypads = [], isLoading } = useKeypads(homeId, controlSystemId);
 
   const [adding, setAdding] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
