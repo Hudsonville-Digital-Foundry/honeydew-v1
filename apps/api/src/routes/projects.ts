@@ -260,7 +260,14 @@ router.openapi(
       .orderBy(desc(schema.projects.updatedAt));
 
     const summaries = await buildProjectSummaries(db, rows);
-    return c.json(summaries);
+    // Zero out financial roll-ups for guests — every dollar amount on a
+    // project is owner-private. Project metadata (name, status, phase
+    // counts) stays visible so a guest can still see what's in flight.
+    const scrubbed =
+      c.get("userRole") === "guest"
+        ? summaries.map((s) => ({ ...s, budgetCents: 0, spentCents: 0 }))
+        : summaries;
+    return c.json(scrubbed);
   },
 );
 
@@ -313,7 +320,11 @@ router.openapi(
       .orderBy(desc(schema.projects.updatedAt));
 
     const summaries = await buildProjectSummaries(db, rows);
-    return c.json(summaries);
+    const scrubbed =
+      c.get("userRole") === "guest"
+        ? summaries.map((s) => ({ ...s, budgetCents: 0, spentCents: 0 }))
+        : summaries;
+    return c.json(scrubbed);
   },
 );
 
@@ -432,19 +443,28 @@ router.openapi(
       .from(schema.projectLinks)
       .where(eq(schema.projectLinks.projectId, id));
 
+    const isGuest = c.get("userRole") === "guest";
+
     const phasesWithSpent = phases.map((ph) => {
       const phaseExpenses = expenses.filter((e) => e.phaseId === ph.id);
-      const spentCents =
-        phaseExpenses.length > 0
+      const spentCents = isGuest
+        ? 0
+        : phaseExpenses.length > 0
           ? phaseExpenses.reduce((s, e) => s + e.amountCents, 0)
           : (ph.spentOverrideCents ?? 0);
-      return { ...ser(ph), spentCents };
+      // budgetCents on the phase row is also financial — null it for guests
+      // so even the "planned spend" line stays owner-private.
+      const phaseSer = ser(ph);
+      if (isGuest) phaseSer.budgetCents = null;
+      return { ...phaseSer, spentCents };
     });
 
     return c.json({
       project: ser(project),
       phases: phasesWithSpent,
-      expenses: serMany(expenses),
+      // Empty expenses list for guests — every field on a project_expense
+      // row is financial detail.
+      expenses: isGuest ? [] : serMany(expenses),
       links: serMany(links),
     });
   },

@@ -199,7 +199,13 @@ router.openapi(
       .from(schema.maintenanceCompletions)
       .where(eq(schema.maintenanceCompletions.homeId, homeId))
       .orderBy(desc(schema.maintenanceCompletions.completedAt));
-    return c.json(serMany(rows));
+    // Strip the cost field for guests — completions are visible to them
+    // (so they know what's been done and when), but the dollar amount is
+    // owner-private. The schema column allows null, so the scrubbed shape
+    // is API-compatible.
+    const isGuest = c.get("userRole") === "guest";
+    const scrubbed = isGuest ? rows.map((r) => ({ ...r, cost: null })) : rows;
+    return c.json(serMany(scrubbed));
   },
 );
 

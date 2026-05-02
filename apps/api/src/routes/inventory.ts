@@ -3,12 +3,15 @@ import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb, ser, serMany } from "../lib/db";
 import { notFound } from "../lib/errors";
-import { homeMiddleware } from "../middleware/home";
+import { guestBlockedMiddleware, homeMiddleware } from "../middleware/home";
 import type { AppEnv } from "../types";
 
 const router = new OpenAPIHono<AppEnv>();
-router.use("/v1/homes/:homeId/inventory", homeMiddleware);
-router.use("/v1/homes/:homeId/inventory/*", homeMiddleware);
+// Inventory contains purchase prices, model numbers tied to ownership, and
+// other financial detail. Guests are blocked from the entire entity even
+// for reads — the sidebar already hides this section for them.
+router.use("/v1/homes/:homeId/inventory", homeMiddleware, guestBlockedMiddleware);
+router.use("/v1/homes/:homeId/inventory/*", homeMiddleware, guestBlockedMiddleware);
 
 const CategoryEnum = z.enum([
   "hvac",

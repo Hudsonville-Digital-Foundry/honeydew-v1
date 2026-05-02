@@ -14,21 +14,30 @@ import {
   safeContentDisposition,
   validateUpload,
 } from "../lib/upload-safety";
-import { homeMiddleware } from "../middleware/home";
+import { guestBlockedMiddleware, homeMiddleware } from "../middleware/home";
 import type { AppEnv } from "../types";
 
 const router = new OpenAPIHono<AppEnv>();
-router.use("/v1/homes/:homeId/documents", homeMiddleware);
-router.use("/v1/homes/:homeId/documents/*", homeMiddleware);
-router.use("/v1/homes/:homeId/tasks/:id/documents", homeMiddleware);
-router.use("/v1/homes/:homeId/inventory/:id/documents", homeMiddleware);
-router.use("/v1/homes/:homeId/maintenance/:id/documents", homeMiddleware);
-router.use("/v1/homes/:homeId/contractors/:id/documents", homeMiddleware);
-router.use("/v1/homes/:homeId/plants/:id/documents", homeMiddleware);
-router.use("/v1/homes/:homeId/panels/:id/documents", homeMiddleware);
-router.use("/v1/homes/:homeId/cabinets/:id/documents", homeMiddleware);
-router.use("/v1/homes/:homeId/av/zones/:id/documents", homeMiddleware);
-router.use("/v1/homes/:homeId/control-systems/:id/documents", homeMiddleware);
+// Documents may include mortgage paperwork, insurance, leases, and other
+// owner-private files. Guests don't get to enumerate or download any of
+// them — including documents nested under other entity routes (a guest
+// hitting GET /v1/homes/.../inventory/{id}/documents would otherwise list
+// everything attached to that item). The sidebar entry is also hidden.
+router.use("/v1/homes/:homeId/documents", homeMiddleware, guestBlockedMiddleware);
+router.use("/v1/homes/:homeId/documents/*", homeMiddleware, guestBlockedMiddleware);
+router.use("/v1/homes/:homeId/tasks/:id/documents", homeMiddleware, guestBlockedMiddleware);
+router.use("/v1/homes/:homeId/inventory/:id/documents", homeMiddleware, guestBlockedMiddleware);
+router.use("/v1/homes/:homeId/maintenance/:id/documents", homeMiddleware, guestBlockedMiddleware);
+router.use("/v1/homes/:homeId/contractors/:id/documents", homeMiddleware, guestBlockedMiddleware);
+router.use("/v1/homes/:homeId/plants/:id/documents", homeMiddleware, guestBlockedMiddleware);
+router.use("/v1/homes/:homeId/panels/:id/documents", homeMiddleware, guestBlockedMiddleware);
+router.use("/v1/homes/:homeId/cabinets/:id/documents", homeMiddleware, guestBlockedMiddleware);
+router.use("/v1/homes/:homeId/av/zones/:id/documents", homeMiddleware, guestBlockedMiddleware);
+router.use(
+  "/v1/homes/:homeId/control-systems/:id/documents",
+  homeMiddleware,
+  guestBlockedMiddleware,
+);
 
 const CategoryEnum = z.enum([
   "warranty",

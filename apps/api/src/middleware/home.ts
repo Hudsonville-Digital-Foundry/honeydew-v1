@@ -88,6 +88,29 @@ export function requireOwner(role: "owner" | "member" | "guest"): void {
   if (role !== "owner") throw forbidden("Owner role required");
 }
 
+/**
+ * Reject guests entirely from a route. Use for entire entity types whose
+ * data is sensitive enough that a guest shouldn't see *any* of it
+ * (inventory item details, documents). For partial exposure (e.g. hide a
+ * cost field but keep the rest), scrub at the per-route serializer instead.
+ */
+export function requireNonGuest(role: "owner" | "member" | "guest"): void {
+  if (role === "guest") {
+    throw forbidden("Guest accounts don't have access to this section");
+  }
+}
+
+/**
+ * Hono middleware that blocks guests from an entire router/sub-route. Apply
+ * after `homeMiddleware` so `userRole` is set. Used for entity types whose
+ * sidebar entry is `guestHidden` — without this, a guest typing the URL
+ * directly would still get a populated response.
+ */
+export const guestBlockedMiddleware = createMiddleware<AppEnv>(async (c, next) => {
+  requireNonGuest(c.get("userRole"));
+  return next();
+});
+
 // ─── Per-isolate membership cache ────────────────────────────────────────
 //
 // Workers isolates are reused across requests at the same colo, so a module-
