@@ -63,10 +63,10 @@ export function MembersSection() {
     try {
       await toastPromise(
         (async () => {
-          // Better Auth's TS type restricts role to owner/member/admin but
-          // the runtime accepts any string; "guest" is our canonical
-          // read-only role and the API normalizes it. Cast through until
-          // Better Auth's plugin types support custom roles.
+          // The server registers "guest" as a custom org role (see
+          // packages/core/src/auth-roles.ts), but Better Auth's client
+          // plugin types don't pick it up through the loose ac cast.
+          // Cast scoped to the call site so callers see the widened role.
           const res = await organization.inviteMember({
             email: target,
             role: inviteRole as "member" | "admin",

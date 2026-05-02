@@ -117,6 +117,7 @@
       "name": "@honeydew/core",
       "version": "0.0.0",
       "dependencies": {
+        "better-auth": "^1.6.8",
         "zod": "^3.24.0",
       },
       "devDependencies": {

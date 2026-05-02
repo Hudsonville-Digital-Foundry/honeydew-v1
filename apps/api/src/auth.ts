@@ -1,11 +1,13 @@
 import { apiKey } from "@better-auth/api-key";
 import {
+  ac,
   BILLING_PLAN_SLUGS,
   type BillingPlanSlug,
   deriveSubscriptionTier,
   isFounderPlan,
   mapPolarSubscriptionStatus,
   type OrgBillingStatus,
+  orgRoles,
   POLAR_PRODUCT_ENV_KEYS,
 } from "@honeydew/core";
 import * as schema from "@honeydew/db";
@@ -212,6 +214,14 @@ export function createAuth(env: AuthEnv | D1Database) {
         },
       }),
       organization({
+        // Custom access-control + roles. The `guest` role is the new
+        // read-only tier added for tenants and other people who need to
+        // see the home but shouldn't change anything. Read-only enforcement
+        // for guests lives in `apps/api/src/middleware/home.ts`; this
+        // registration is what makes `inviteMember({ role: "guest" })`
+        // type-safe and stored verbatim.
+        ac,
+        roles: orgRoles,
         allowUserToCreateOrganization: true,
         membershipLimit: async (_user, organization) => {
           const [row] = await db
