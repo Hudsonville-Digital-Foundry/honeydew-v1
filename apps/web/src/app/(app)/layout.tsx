@@ -11,7 +11,7 @@ import { AppShell } from "./_components/app-shell";
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, organizationId, homeId } = await requireAuth();
+  const { user, organizationId, homeId, role } = await requireAuth();
 
   let home: Home | null = null;
   try {
@@ -30,6 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         userName={user.name}
         userImage={user.image}
         climateZone={home?.climateZone ?? null}
+        role={role}
       >
         <link
           rel="stylesheet"

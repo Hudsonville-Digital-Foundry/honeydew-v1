@@ -48,6 +48,10 @@ export function MembersSection() {
 
   const [showForm, setShowForm] = useState(false);
   const [email, setEmail] = useState("");
+  // "member" / "admin" / "guest" — guest is a read-only role useful for
+  // tenants, in-laws-with-the-key, etc. who need shutoff + contractor info
+  // but not financial detail.
+  const [inviteRole, setInviteRole] = useState<"member" | "admin" | "guest">("member");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -59,9 +63,13 @@ export function MembersSection() {
     try {
       await toastPromise(
         (async () => {
+          // Better Auth's TS type restricts role to owner/member/admin but
+          // the runtime accepts any string; "guest" is our canonical
+          // read-only role and the API normalizes it. Cast through until
+          // Better Auth's plugin types support custom roles.
           const res = await organization.inviteMember({
             email: target,
-            role: "member",
+            role: inviteRole as "member" | "admin",
             organizationId,
           });
           if (res.error) {
@@ -77,6 +85,7 @@ export function MembersSection() {
         },
       );
       setEmail("");
+      setInviteRole("member");
       setShowForm(false);
       qc.invalidateQueries({ queryKey: fullOrgKey(organizationId) });
     } catch (err) {
@@ -92,13 +101,15 @@ export function MembersSection() {
   // email and role, refreshing the expiry as a side effect.
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editEmail, setEditEmail] = useState("");
-  const [editRole, setEditRole] = useState<"member" | "admin">("member");
+  const [editRole, setEditRole] = useState<"member" | "admin" | "guest">("member");
   const [editSubmitting, setEditSubmitting] = useState(false);
 
   function startEdit(invite: Invitation) {
     setEditingId(invite.id);
     setEditEmail(invite.email);
-    setEditRole(invite.role === "admin" ? "admin" : "member");
+    if (invite.role === "admin") setEditRole("admin");
+    else if (invite.role === "guest") setEditRole("guest");
+    else setEditRole("member");
     setError(null);
   }
 
@@ -119,15 +130,13 @@ export function MembersSection() {
       await toastPromise(
         (async () => {
           const cancel = await organization.cancelInvitation({ invitationId: invite.id });
-          if (cancel.error)
-            throw new Error(cancel.error.message ?? "Could not refresh invite.");
+          if (cancel.error) throw new Error(cancel.error.message ?? "Could not refresh invite.");
           const created = await organization.inviteMember({
             email: targetEmail,
-            role: editRole,
+            role: editRole as "member" | "admin",
             organizationId,
           });
-          if (created.error)
-            throw new Error(created.error.message ?? "Could not refresh invite.");
+          if (created.error) throw new Error(created.error.message ?? "Could not refresh invite.");
           return created.data;
         })(),
         {
@@ -240,11 +249,12 @@ export function MembersSection() {
                     </div>
                     <select
                       value={editRole}
-                      onChange={(e) => setEditRole(e.target.value as "member" | "admin")}
+                      onChange={(e) => setEditRole(e.target.value as "member" | "admin" | "guest")}
                       className="shrink-0 rounded-md border border-border bg-transparent px-2 py-1 text-xs capitalize"
                     >
                       <option value="member">member</option>
                       <option value="admin">admin</option>
+                      <option value="guest">guest (read-only)</option>
                     </select>
                     <Button
                       variant="anchor"
@@ -268,9 +278,7 @@ export function MembersSection() {
                 ) : (
                   <>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-normal text-foreground truncate">
-                        {invite.email}
-                      </p>
+                      <p className="text-sm font-normal text-foreground truncate">{invite.email}</p>
                       <p className="text-xs font-light text-muted-foreground">Invite pending</p>
                     </div>
                     <span className="shrink-0 text-xs font-light text-muted-foreground capitalize">
@@ -318,11 +326,26 @@ export function MembersSection() {
               placeholder="partner@example.com"
               className="flex-1 border-0 border-b-2 border-border bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
             />
+            <select
+              value={inviteRole}
+              onChange={(e) => setInviteRole(e.target.value as "member" | "admin" | "guest")}
+              aria-label="Member role"
+              className="shrink-0 rounded-md border border-border bg-transparent px-2 py-2 text-xs capitalize"
+            >
+              <option value="member">Member</option>
+              <option value="admin">Admin</option>
+              <option value="guest">Guest (read-only)</option>
+            </select>
             <Button variant="anchor" size="pill-sm" type="submit" disabled={submitting}>
               <Send className="mr-1 h-3 w-3" />
               Send
             </Button>
           </div>
+          <p className="mt-2 text-xs font-light text-muted-foreground">
+            <strong className="font-medium">Guest</strong> can view rooms, contractors, and shutoffs
+            — perfect for tenants or anyone who just needs the basics. They can't change anything or
+            see financial detail.
+          </p>
           {error && <p className="mt-2 text-xs text-red-500">{error}</p>}
         </form>
       )}

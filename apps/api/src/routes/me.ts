@@ -41,6 +41,10 @@ router.openapi(
                   id: z.string(),
                   name: z.string(),
                   slug: z.string().nullable(),
+                  // The caller's role in this org (normalized: owner /
+                  // member / guest). Guests have read-only access to all
+                  // homes under the org.
+                  role: z.enum(["owner", "member", "guest"]),
                 }),
               ),
               activeOrganizationId: z.string().nullable(),
@@ -73,10 +77,17 @@ router.openapi(
         id: schema.organization.id,
         name: schema.organization.name,
         slug: schema.organization.slug,
+        role: schema.member.role,
       })
       .from(schema.organization)
       .innerJoin(schema.member, eq(schema.member.organizationId, schema.organization.id))
       .where(eq(schema.member.userId, userId));
+
+    function normalizeRole(role: string): "owner" | "member" | "guest" {
+      if (role === "owner" || role === "admin") return "owner";
+      if (role === "guest") return "guest";
+      return "member";
+    }
 
     const [userRow] = await db
       .select({ name: schema.user.name, image: schema.user.image })
@@ -121,7 +132,12 @@ router.openapi(
         name: userRow.name ?? null,
         image: userRow.image ?? null,
       },
-      organizations: orgs.map((o) => ({ id: o.id, name: o.name, slug: o.slug ?? null })),
+      organizations: orgs.map((o) => ({
+        id: o.id,
+        name: o.name,
+        slug: o.slug ?? null,
+        role: normalizeRole(o.role),
+      })),
       activeOrganizationId,
       homes,
       defaultHomeId: settings?.defaultHomeId ?? null,

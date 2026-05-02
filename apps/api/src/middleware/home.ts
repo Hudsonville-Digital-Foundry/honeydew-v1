@@ -56,7 +56,18 @@ export const homeMiddleware = createMiddleware<AppEnv>(async (c, next) => {
     setCachedMemberRole(organizationId, userId, role);
   }
 
-  c.set("userRole", normalizeRole(role));
+  const normalizedRole = normalizeRole(role);
+  c.set("userRole", normalizedRole);
+
+  // Guest role is read-only across the home scope. Anything that mutates
+  // home data is blocked at the entry point so individual routes don't have
+  // to remember the gate. Read-only actions that happen to be POSTs (none
+  // currently exist under /v1/homes/:homeId/*) would need an explicit
+  // exception path here — none today; will revisit if/when one shows up.
+  if (normalizedRole === "guest" && c.req.method !== "GET" && c.req.method !== "HEAD") {
+    throw forbidden("Guest accounts have read-only access to this home");
+  }
+
   return next();
 });
 

@@ -3,9 +3,11 @@ import { ApiError } from "./api/errors";
 import { serverApi } from "./api/server";
 import { getHomeCookie } from "./home-cookie";
 
+export type MemberRole = "owner" | "member" | "guest";
+
 type MeContext = {
   user: { id: string; email: string; name: string | null; image: string | null };
-  organizations: { id: string; name: string; slug: string | null }[];
+  organizations: { id: string; name: string; slug: string | null; role: MemberRole }[];
   activeOrganizationId: string | null;
   homes: { id: string; organizationId: string; name: string; address: string | null }[];
   defaultHomeId: string | null;
@@ -15,6 +17,8 @@ export type AuthContext = {
   user: { id: string; email: string; name: string | null; image: string | null };
   organizationId: string;
   homeId: string;
+  /** The caller's role in the active home's organization. Guests are read-only. */
+  role: MemberRole;
 };
 
 /**
@@ -76,10 +80,14 @@ export async function requireAuth(): Promise<AuthContext> {
 
   if (!home) redirect("/onboarding");
 
+  const activeOrg = ctx.organizations.find((o) => o.id === home.organizationId);
+  const role: MemberRole = activeOrg?.role ?? "member";
+
   return {
     user: ctx.user,
     organizationId: home.organizationId,
     homeId: home.id,
+    role,
   };
 }
 

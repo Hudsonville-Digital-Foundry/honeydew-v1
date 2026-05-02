@@ -2,6 +2,8 @@
 
 import { createContext, useContext } from "react";
 
+export type MemberRole = "owner" | "member" | "guest";
+
 type HomeContextValue = {
   homeId: string;
   organizationId: string;
@@ -10,6 +12,12 @@ type HomeContextValue = {
   userName: string | null;
   userImage: string | null;
   climateZone: string | null;
+  /**
+   * The caller's role in the active home's organization. Guests are
+   * read-only — the API enforces this at the homeMiddleware boundary; the
+   * UI uses it to hide write-only surfaces and add a "Guest" badge.
+   */
+  role: MemberRole;
 };
 
 const HomeContext = createContext<HomeContextValue | null>(null);
@@ -31,6 +39,7 @@ export function HomeProvider({
   userName,
   userImage,
   climateZone,
+  role,
   children,
 }: HomeContextValue & { children: React.ReactNode }) {
   return (
@@ -43,6 +52,7 @@ export function HomeProvider({
         userName,
         userImage,
         climateZone,
+        role,
       }}
     >
       {children}

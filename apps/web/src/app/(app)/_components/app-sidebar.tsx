@@ -30,12 +30,16 @@ const PRIMARY_ITEMS = [
 ];
 
 const LIBRARY_ITEMS = [
-  { href: "/inventory", icon: "inventory_2", label: "Inventory" },
-  { href: "/documents", icon: "folder", label: "Documents" },
+  // `guestHidden` flags items that contain financially sensitive metadata
+  // (purchase prices, warranty values, model numbers tied to ownership).
+  // The owner can still link individual records into a guest-visible page
+  // (a contractor, a manual) — we just don't surface the full lists.
+  { href: "/inventory", icon: "inventory_2", label: "Inventory", guestHidden: true },
+  { href: "/documents", icon: "folder", label: "Documents", guestHidden: true },
   { href: "/contractors", icon: "handyman", label: "Contractors" },
   { href: "/electrical", icon: "electric_bolt", label: "Electrical" },
   { href: "/plumbing", icon: "water_drop", label: "Plumbing" },
-  { href: "/repairs", icon: "build", label: "Repairs" },
+  { href: "/repairs", icon: "build", label: "Repairs", guestHidden: true },
 ];
 
 function HomeSwitcher({ activeHomeId }: { activeHomeId: string }) {
@@ -256,9 +260,20 @@ function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+function GuestBanner() {
+  return (
+    <div className="mb-3 flex items-center gap-2 rounded-md border border-primary/40 bg-primary/8 px-2.5 py-1.5 text-[11px] text-primary">
+      <MSym name="visibility" size={12} />
+      <span className="flex-1">Guest view — read-only</span>
+    </div>
+  );
+}
+
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const { homeId } = useHomeContext();
+  const { homeId, role } = useHomeContext();
   const pathname = usePathname();
+  const isGuest = role === "guest";
+  const libraryItems = isGuest ? LIBRARY_ITEMS.filter((it) => !it.guestHidden) : LIBRARY_ITEMS;
 
   return (
     <>
@@ -267,6 +282,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </Link>
 
       <HomeSwitcher activeHomeId={homeId} />
+
+      {isGuest && <GuestBanner />}
 
       <nav className="flex-1 space-y-0.5">
         {PRIMARY_ITEMS.map((it) => (
@@ -283,7 +300,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <div className="mt-5 mb-1 px-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70">
           Library
         </div>
-        {LIBRARY_ITEMS.map((it) => (
+        {libraryItems.map((it) => (
           <NavLink
             key={it.href}
             href={it.href}
@@ -305,8 +322,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
  * HomeSwitcher, settings, and the premium-preview card.
  */
 export function MoreSheetContent({ onNavigate }: { onNavigate?: () => void }) {
-  const { homeId } = useHomeContext();
+  const { homeId, role } = useHomeContext();
   const pathname = usePathname();
+  const isGuest = role === "guest";
+  const libraryItems = isGuest ? LIBRARY_ITEMS.filter((it) => !it.guestHidden) : LIBRARY_ITEMS;
 
   return (
     <>
@@ -316,8 +335,10 @@ export function MoreSheetContent({ onNavigate }: { onNavigate?: () => void }) {
 
       <HomeSwitcher activeHomeId={homeId} />
 
+      {isGuest && <GuestBanner />}
+
       <nav className="flex-1 space-y-0.5">
-        {[...PRIMARY_ITEMS, ...LIBRARY_ITEMS].map((it) => (
+        {[...PRIMARY_ITEMS, ...libraryItems].map((it) => (
           <NavLink
             key={it.href}
             href={it.href}
