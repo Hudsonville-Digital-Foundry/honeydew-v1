@@ -83,6 +83,7 @@ const CompletionSchema = z
     cost: z.number().int().nullable(),
     contractorId: z.string().nullable(),
     notes: z.string().nullable(),
+    redactedFinancials: z.boolean().optional(),
   })
   .openapi("MaintenanceCompletion");
 
@@ -202,10 +203,15 @@ router.openapi(
     // Strip the cost field for guests — completions are visible to them
     // (so they know what's been done and when), but the dollar amount is
     // owner-private. The schema column allows null, so the scrubbed shape
-    // is API-compatible.
+    // is API-compatible. The `redactedFinancials` flag lets the UI
+    // distinguish "no cost recorded" from "redacted for guests"
+    // (DVFLW-325).
     const isGuest = c.get("userRole") === "guest";
-    const scrubbed = isGuest ? rows.map((r) => ({ ...r, cost: null })) : rows;
-    return c.json(serMany(scrubbed));
+    if (isGuest) {
+      const scrubbed = rows.map((r) => ({ ...r, cost: null }));
+      return c.json(serMany(scrubbed).map((r) => ({ ...r, redactedFinancials: true as const })));
+    }
+    return c.json(serMany(rows));
   },
 );
 

@@ -166,6 +166,12 @@ export interface MaintenanceCompletion {
   cost: number | null;
   contractorId: string | null;
   notes: string | null;
+  /**
+   * Set to `true` for guest viewers — `cost` is forced to `null` regardless
+   * of the underlying value. Lets the UI distinguish "no cost recorded"
+   * from "redacted because you're a guest" (DVFLW-325).
+   */
+  redactedFinancials?: boolean;
 }
 
 // ─── Plants ──────────────────────────────────────────────────────────────────
@@ -458,6 +464,12 @@ export interface ProjectSummary {
   budgetCents: number;
   spentCents: number;
   linkCounts: { task: number; contractor: number; document: number; inventory_item: number };
+  /**
+   * Set to `true` for guest viewers — `budgetCents` and `spentCents` are
+   * forced to `0` regardless of the actual values. Lets the UI render
+   * "Hidden — owner only" instead of a misleading $0 (DVFLW-325).
+   */
+  redactedFinancials?: boolean;
 }
 
 /** Full denormalized shape for the detail page. */
@@ -466,6 +478,12 @@ export interface ProjectFull {
   phases: Array<ProjectPhase & { spentCents: number }>;
   expenses: ProjectExpense[];
   links: ProjectLink[];
+  /**
+   * Set to `true` for guest viewers — every dollar field on this response
+   * has been zeroed/nulled or the array emptied. Lets the UI render a
+   * "Hidden" state for budgets and expenses (DVFLW-325).
+   */
+  redactedFinancials?: boolean;
 }
 
 // ─── Sync ────────────────────────────────────────────────────────────────────

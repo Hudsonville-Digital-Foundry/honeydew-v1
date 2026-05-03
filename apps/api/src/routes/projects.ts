@@ -98,6 +98,7 @@ const ProjectSummarySchema = z
       document: z.number().int(),
       inventory_item: z.number().int(),
     }),
+    redactedFinancials: z.boolean().optional(),
   })
   .openapi("ProjectSummary");
 
@@ -107,6 +108,7 @@ const ProjectFullSchema = z
     phases: z.array(PhaseSchema.extend({ spentCents: z.number().int() })),
     expenses: z.array(ExpenseSchema),
     links: z.array(LinkSchema),
+    redactedFinancials: z.boolean().optional(),
   })
   .openapi("ProjectFull");
 
@@ -263,9 +265,16 @@ router.openapi(
     // Zero out financial roll-ups for guests — every dollar amount on a
     // project is owner-private. Project metadata (name, status, phase
     // counts) stays visible so a guest can still see what's in flight.
+    // The `redactedFinancials` flag lets the UI render "Hidden — owner
+    // only" instead of a misleading $0 (DVFLW-325).
     const scrubbed =
       c.get("userRole") === "guest"
-        ? summaries.map((s) => ({ ...s, budgetCents: 0, spentCents: 0 }))
+        ? summaries.map((s) => ({
+            ...s,
+            budgetCents: 0,
+            spentCents: 0,
+            redactedFinancials: true,
+          }))
         : summaries;
     return c.json(scrubbed);
   },
@@ -322,7 +331,12 @@ router.openapi(
     const summaries = await buildProjectSummaries(db, rows);
     const scrubbed =
       c.get("userRole") === "guest"
-        ? summaries.map((s) => ({ ...s, budgetCents: 0, spentCents: 0 }))
+        ? summaries.map((s) => ({
+            ...s,
+            budgetCents: 0,
+            spentCents: 0,
+            redactedFinancials: true,
+          }))
         : summaries;
     return c.json(scrubbed);
   },
@@ -466,6 +480,9 @@ router.openapi(
       // row is financial detail.
       expenses: isGuest ? [] : serMany(expenses),
       links: serMany(links),
+      // Explicit signal so the UI can render a "Hidden — owner only" state
+      // instead of a misleading $0/empty list (DVFLW-325).
+      ...(isGuest ? { redactedFinancials: true as const } : {}),
     });
   },
 );
