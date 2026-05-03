@@ -48,10 +48,14 @@ export function MembersSection() {
 
   const [showForm, setShowForm] = useState(false);
   const [email, setEmail] = useState("");
-  // "member" / "admin" / "guest" — guest is a read-only role useful for
-  // tenants, in-laws-with-the-key, etc. who need shutoff + contractor info
-  // but not financial detail.
-  const [inviteRole, setInviteRole] = useState<"member" | "admin" | "guest">("member");
+  // "member" / "guest" — guest is a read-only role for tenants,
+  // in-laws-with-the-key, etc. who need shutoff + contractor info but not
+  // financial detail. Admin is intentionally not exposed: the API squashes
+  // admin → owner, so an "admin" invitee would silently get full owner
+  // powers (delete home, billing, transfer ownership). Existing admin
+  // members keep working via that squash; we just don't grant the role
+  // through the UI anymore. (DVFLW-324)
+  const [inviteRole, setInviteRole] = useState<"member" | "guest">("member");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -101,15 +105,15 @@ export function MembersSection() {
   // email and role, refreshing the expiry as a side effect.
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editEmail, setEditEmail] = useState("");
-  const [editRole, setEditRole] = useState<"member" | "admin" | "guest">("member");
+  const [editRole, setEditRole] = useState<"member" | "guest">("member");
   const [editSubmitting, setEditSubmitting] = useState(false);
 
   function startEdit(invite: Invitation) {
     setEditingId(invite.id);
     setEditEmail(invite.email);
-    if (invite.role === "admin") setEditRole("admin");
-    else if (invite.role === "guest") setEditRole("guest");
-    else setEditRole("member");
+    // Pre-fill member for any non-guest role (including legacy "admin"
+    // invites) — the UI only offers member / guest now (DVFLW-324).
+    setEditRole(invite.role === "guest" ? "guest" : "member");
     setError(null);
   }
 
@@ -249,11 +253,10 @@ export function MembersSection() {
                     </div>
                     <select
                       value={editRole}
-                      onChange={(e) => setEditRole(e.target.value as "member" | "admin" | "guest")}
+                      onChange={(e) => setEditRole(e.target.value as "member" | "guest")}
                       className="shrink-0 rounded-md border border-border bg-transparent px-2 py-1 text-xs capitalize"
                     >
                       <option value="member">member</option>
-                      <option value="admin">admin</option>
                       <option value="guest">guest (read-only)</option>
                     </select>
                     <Button
@@ -328,12 +331,11 @@ export function MembersSection() {
             />
             <select
               value={inviteRole}
-              onChange={(e) => setInviteRole(e.target.value as "member" | "admin" | "guest")}
+              onChange={(e) => setInviteRole(e.target.value as "member" | "guest")}
               aria-label="Member role"
               className="shrink-0 rounded-md border border-border bg-transparent px-2 py-2 text-xs capitalize"
             >
               <option value="member">Member</option>
-              <option value="admin">Admin</option>
               <option value="guest">Guest (read-only)</option>
             </select>
             <Button variant="anchor" size="pill-sm" type="submit" disabled={submitting}>
