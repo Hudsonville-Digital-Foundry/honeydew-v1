@@ -349,13 +349,14 @@ router.openapi(
 // ─── Reorder (transactional bulk PATCH) ────────────────────────────────────
 
 const ReorderSchema = z.object({
-  // Each entry assigns the absolute sortOrder for one circuit. Caller is
-  // expected to send all rows in the panel — partial reorders work but
-  // omitted rows keep their existing sortOrder, which can produce ties.
+  // Caller MUST send the full set of circuits in the panel — see the
+  // permutation check in the handler. The 100-entry cap is well above any
+  // realistic panel (residential mains top out around 40 slots); larger
+  // bodies are almost certainly a buggy or malicious caller.
   order: z
-    .array(z.object({ id: z.string(), sortOrder: z.number().int() }))
+    .array(z.object({ id: z.string(), sortOrder: z.number().int().min(0) }))
     .min(1)
-    .max(500),
+    .max(100),
 });
 
 router.openapi(
@@ -405,24 +406,44 @@ router.openapi(
       seen.add(entry.id);
     }
 
-    // Verify every targeted circuit belongs to this panel + home before
-    // any write. Without this check, a forged ID could update a circuit
-    // in another panel that the caller wouldn't otherwise have access to.
-    const ids = order.map((o) => o.id);
-    const validIds = new Set<string>();
-    for (const slice of chunk(ids, D1_PARAM_CHUNK)) {
-      const rows = await db
-        .select({ id: schema.electricalCircuits.id })
-        .from(schema.electricalCircuits)
-        .where(
-          and(
-            inArray(schema.electricalCircuits.id, slice),
-            eq(schema.electricalCircuits.panelId, id),
-            eq(schema.electricalCircuits.homeId, homeId),
-          ),
+    // Validate sortOrders are a permutation of [0..n-1]. Anything else
+    // (gaps, duplicate positions, out-of-range values) is either a buggy
+    // client or a forging attempt, and would leave stable-sort ties.
+    const sortOrders = order.map((o) => o.sortOrder).sort((a, b) => a - b);
+    for (let i = 0; i < sortOrders.length; i++) {
+      if (sortOrders[i] !== i) {
+        throw new ApiError(
+          422,
+          "VALIDATION_ERROR",
+          `sortOrder values must be a permutation of [0..${order.length - 1}]`,
+          { receivedSortOrders: order.map((o) => o.sortOrder) },
         );
-      for (const r of rows) validIds.add(r.id);
+      }
     }
+
+    // Verify every targeted circuit belongs to this panel + home AND that
+    // the caller sent every circuit in the panel. The full-set requirement
+    // prevents a 1-entry reorder from being used to push another circuit's
+    // stable position around without naming it.
+    const ids = order.map((o) => o.id);
+    const panelCircuitRows = await db
+      .select({ id: schema.electricalCircuits.id })
+      .from(schema.electricalCircuits)
+      .where(
+        and(
+          eq(schema.electricalCircuits.panelId, id),
+          eq(schema.electricalCircuits.homeId, homeId),
+        ),
+      );
+    if (panelCircuitRows.length !== order.length) {
+      throw new ApiError(
+        422,
+        "VALIDATION_ERROR",
+        `Reorder must cover every circuit in the panel (got ${order.length}, expected ${panelCircuitRows.length})`,
+        { panelCircuitCount: panelCircuitRows.length, suppliedCount: order.length },
+      );
+    }
+    const validIds = new Set(panelCircuitRows.map((r) => r.id));
     const missing = ids.filter((cid) => !validIds.has(cid));
     if (missing.length > 0) {
       throw new ApiError(

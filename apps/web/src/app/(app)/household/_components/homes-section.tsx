@@ -43,6 +43,9 @@ export function HomesSection() {
       (m) => m.userId === userId,
     )?.role ?? null;
   // Match the API's normalizeRole — both owner and admin can manage homes.
+  // Legacy admins keep these powers; the invite UI no longer creates new
+  // admins (DVFLW-324). If we ever differentiate admin from owner (path 2
+  // in DVFLW-324), this gate splits and home delete becomes owner-only.
   const canDelete = myRole === "owner" || myRole === "admin";
 
   const orgHomes = (homes ?? []).filter((h) => h.organizationId === organizationId);

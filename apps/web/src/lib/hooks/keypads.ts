@@ -10,6 +10,14 @@ export const keypadsKey = (homeId: string, controlSystemId?: string) =>
     ? (["keypads", homeId, controlSystemId] as const)
     : (["keypads", homeId] as const);
 
+// Predicate matching every keypads query for this home — both the global
+// list ["keypads", homeId] and any scoped ["keypads", homeId, controlSystemId]
+// caches that DVFLW-318 introduced. All mutations invalidate via this
+// predicate so a future caller adding another scoped key shape stays
+// covered without further plumbing.
+const matchHomeKeypads = (homeId: string) => (query: { queryKey: readonly unknown[] }) =>
+  query.queryKey[0] === "keypads" && query.queryKey[1] === homeId;
+
 export function useKeypads(homeId: string, controlSystemId?: string) {
   return useQuery({
     queryKey: keypadsKey(homeId, controlSystemId),
@@ -39,7 +47,7 @@ export function useCreateKeypad(homeId: string) {
   return useMutation({
     mutationFn: (input: CreateKeypadInput) =>
       apiClient.post<ControlKeypad>(`/v1/homes/${homeId}/keypads`, input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keypadsKey(homeId) }),
+    onSuccess: () => qc.invalidateQueries({ predicate: matchHomeKeypads(homeId) }),
     onError: (err) => toastError("Couldn't add keypad", err),
   });
 }
@@ -47,13 +55,6 @@ export function useCreateKeypad(homeId: string) {
 export type UpdateKeypadInput = { id: string } & Partial<
   Omit<CreateKeypadInput, "controlSystemId">
 >;
-
-// Predicate matching every keypads query for this home — both the global
-// list ["keypads", homeId] and any scoped ["keypads", homeId, controlSystemId]
-// caches that DVFLW-318 introduced. Used so optimistic mutations update
-// every active cache without needing to know the controlSystemId.
-const matchHomeKeypads = (homeId: string) => (query: { queryKey: readonly unknown[] }) =>
-  query.queryKey[0] === "keypads" && query.queryKey[1] === homeId;
 
 export function useUpdateKeypad(homeId: string) {
   const qc = useQueryClient();
