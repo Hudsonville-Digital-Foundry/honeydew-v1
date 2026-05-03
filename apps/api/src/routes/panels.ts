@@ -346,6 +346,123 @@ router.openapi(
   },
 );
 
+// ─── Reorder (transactional bulk PATCH) ────────────────────────────────────
+
+const ReorderSchema = z.object({
+  // Each entry assigns the absolute sortOrder for one circuit. Caller is
+  // expected to send all rows in the panel — partial reorders work but
+  // omitted rows keep their existing sortOrder, which can produce ties.
+  order: z
+    .array(z.object({ id: z.string(), sortOrder: z.number().int() }))
+    .min(1)
+    .max(500),
+});
+
+router.openapi(
+  createRoute({
+    method: "post",
+    path: "/v1/homes/{homeId}/panels/{id}/circuits/reorder",
+    tags: ["Electrical"],
+    summary: "Reorder circuits in a panel atomically.",
+    description:
+      "Replaces sortOrder for every supplied circuit in a single D1 batch — either every row updates or none, eliminating the partial-application risk of parallel PATCHes (DVFLW-317).",
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: HomeIdWithIdParams,
+      body: { content: { "application/json": { schema: ReorderSchema } } },
+    },
+    responses: {
+      200: {
+        content: { "application/json": { schema: z.array(CircuitSchema) } },
+        description: "OK",
+      },
+      401: { description: "Unauthorized" },
+      403: { description: "Forbidden" },
+      404: { description: "Panel or circuit not found" },
+      422: { description: "Validation error" },
+    },
+  }),
+  async (c) => {
+    const { homeId, id } = c.req.valid("param");
+    const { order } = c.req.valid("json");
+    const db = getDb(c.env.DB);
+    const [panel] = await db
+      .select()
+      .from(schema.electricalPanels)
+      .where(and(eq(schema.electricalPanels.id, id), eq(schema.electricalPanels.homeId, homeId)))
+      .limit(1);
+    if (!panel) throw notFound("Panel");
+
+    // Reject duplicates up front — two rows with the same ID would let the
+    // caller silently set conflicting values.
+    const seen = new Set<string>();
+    for (const entry of order) {
+      if (seen.has(entry.id)) {
+        throw new ApiError(422, "VALIDATION_ERROR", `Duplicate circuit ID: ${entry.id}`, {
+          duplicateId: entry.id,
+        });
+      }
+      seen.add(entry.id);
+    }
+
+    // Verify every targeted circuit belongs to this panel + home before
+    // any write. Without this check, a forged ID could update a circuit
+    // in another panel that the caller wouldn't otherwise have access to.
+    const ids = order.map((o) => o.id);
+    const validIds = new Set<string>();
+    for (const slice of chunk(ids, D1_PARAM_CHUNK)) {
+      const rows = await db
+        .select({ id: schema.electricalCircuits.id })
+        .from(schema.electricalCircuits)
+        .where(
+          and(
+            inArray(schema.electricalCircuits.id, slice),
+            eq(schema.electricalCircuits.panelId, id),
+            eq(schema.electricalCircuits.homeId, homeId),
+          ),
+        );
+      for (const r of rows) validIds.add(r.id);
+    }
+    const missing = ids.filter((cid) => !validIds.has(cid));
+    if (missing.length > 0) {
+      throw new ApiError(
+        422,
+        "VALIDATION_ERROR",
+        `Some circuit IDs don't belong to this panel: ${missing.join(", ")}`,
+        { invalidIds: missing },
+      );
+    }
+
+    // db.batch serializes the UPDATE statements as a single SQLite
+    // transaction inside D1's runtime — atomic across the whole reorder.
+    const statements = order.map((o) =>
+      db
+        .update(schema.electricalCircuits)
+        .set({ sortOrder: o.sortOrder })
+        .where(
+          and(
+            eq(schema.electricalCircuits.id, o.id),
+            eq(schema.electricalCircuits.panelId, id),
+            eq(schema.electricalCircuits.homeId, homeId),
+          ),
+        ),
+    );
+    await db.batch(statements as [(typeof statements)[number], ...typeof statements]);
+
+    const rows = await db
+      .select()
+      .from(schema.electricalCircuits)
+      .where(
+        and(
+          eq(schema.electricalCircuits.panelId, id),
+          eq(schema.electricalCircuits.homeId, homeId),
+        ),
+      )
+      .orderBy(asc(schema.electricalCircuits.sortOrder), asc(schema.electricalCircuits.createdAt));
+    return c.json(await hydrateRoomIds(db, rows));
+  },
+);
+
 router.openapi(
   createRoute({
     method: "post",

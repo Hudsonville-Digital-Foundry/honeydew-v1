@@ -33,6 +33,7 @@ import {
   useDeleteCircuit,
   useDeletePanel,
   usePanelCircuits,
+  useReorderCircuits,
   useRooms,
   useUpdateCircuit,
   useUpdatePanel,
@@ -78,6 +79,7 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
   const createCircuit = useCreateCircuit(homeId);
   const updateCircuit = useUpdateCircuit(homeId);
   const deleteCircuit = useDeleteCircuit(homeId);
+  const reorderCircuits = useReorderCircuits(homeId);
 
   const [editingCircuitId, setEditingCircuitId] = useState<string | null>(null);
   const [circuitView, setCircuitView] = useState<"list" | "layout">("list");
@@ -369,28 +371,15 @@ export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
                     });
                   }}
                   onReorder={async (newOrder) => {
-                    // Persist whichever sortOrder values changed in parallel
-                    // — D1 has no transaction benefit from serializing.
-                    // If any PATCH fails, surface the error so the optimistic
-                    // state can roll back; partial application is worse than
-                    // none.
-                    const patches = newOrder
-                      .map((c, i) => (c.sortOrder !== i ? { id: c.id, sortOrder: i } : null))
-                      .filter((p): p is { id: string; sortOrder: number } => p !== null);
-                    if (patches.length === 0) return;
-                    const results = await Promise.allSettled(
-                      patches.map((p) =>
-                        updateCircuit.mutateAsync({
-                          panelId: panel.id,
-                          id: p.id,
-                          sortOrder: p.sortOrder,
-                        }),
-                      ),
-                    );
-                    const firstFailure = results.find((r) => r.status === "rejected");
-                    if (firstFailure) {
-                      throw firstFailure.status === "rejected" ? firstFailure.reason : null;
-                    }
+                    // Single transactional bulk endpoint — D1 batch updates
+                    // every sortOrder atomically, so the server can never
+                    // end up half-applied (DVFLW-317). Send the full order
+                    // (not just the diff) so the server has authoritative
+                    // positions; the endpoint accepts up to 500 entries
+                    // per call which is well above any realistic panel.
+                    const order = newOrder.map((c, i) => ({ id: c.id, sortOrder: i }));
+                    if (order.length === 0) return;
+                    await reorderCircuits.mutateAsync({ panelId: panel.id, order });
                   }}
                 />
               )}

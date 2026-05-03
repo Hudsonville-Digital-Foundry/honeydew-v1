@@ -127,3 +127,27 @@ export function useDeleteCircuit(homeId: string) {
     onError: (err) => toastError("Couldn't delete circuit", err),
   });
 }
+
+export type ReorderCircuitsInput = {
+  panelId: string;
+  order: { id: string; sortOrder: number }[];
+};
+
+/**
+ * Bulk-reorder a panel's circuits via the transactional endpoint
+ * (DVFLW-317). Replaces the prior `Promise.allSettled` of parallel PATCHes
+ * which could leave the server in a half-applied state on partial failure.
+ */
+export function useReorderCircuits(homeId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ panelId, order }: ReorderCircuitsInput) =>
+      apiClient.post<ElectricalCircuit[]>(
+        `/v1/homes/${homeId}/panels/${panelId}/circuits/reorder`,
+        { order },
+      ),
+    onSuccess: (_c, vars) =>
+      qc.invalidateQueries({ queryKey: panelCircuitsKey(homeId, vars.panelId) }),
+    onError: (err) => toastError("Couldn't reorder circuits", err),
+  });
+}
