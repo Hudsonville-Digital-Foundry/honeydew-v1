@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { KodamaCard } from "@/components/kodama-card";
 import { MSym } from "@/components/msym";
 import { useProjects, useRepairs } from "@/lib/hooks";
+import { projectHref } from "@/lib/project-href";
 import { useDb } from "@/lib/providers/home-provider";
 
 function fmtMoney(cents: number): string {
@@ -101,7 +102,7 @@ function ActiveRow({ summary }: { summary: ProjectSummary }) {
 
   return (
     <Link
-      href={`/projects/${project.id}`}
+      href={projectHref(project)}
       className="block rounded-md border border-border/30 bg-background/60 p-4 transition-colors hover:bg-background"
     >
       <div className="flex items-center justify-between">

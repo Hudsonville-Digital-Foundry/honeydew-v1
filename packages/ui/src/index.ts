@@ -72,6 +72,10 @@ export {
 } from "./components/sheet";
 export { Skeleton } from "./components/skeleton";
 export { Toaster } from "./components/sonner";
+// Re-export `toast` so app code imports the same sonner module instance the
+// `<Toaster>` was registered against. Importing `sonner` directly from app
+// packages resolves to a separate hoisted copy and the toasts silently no-op.
+export { toast } from "sonner";
 export { Switch } from "./components/switch";
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/tabs";
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./components/tooltip";

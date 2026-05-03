@@ -3,21 +3,24 @@
 import type { ProjectExpense } from "@honeydew/core";
 import { Button, PageHeader } from "@honeydew/ui";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { useState } from "react";
 import { useProject } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 import { EditPhaseSheet } from "./_components/edit-phase-sheet";
 import { ExpenseSheet } from "./_components/expense-sheet";
+import { LinksSection } from "./_components/links-section";
 import { PhasePanel } from "./_components/phase-panel";
 import { PhaseTimeline } from "./_components/phase-timeline";
 import { ProjectNotes } from "./_components/project-notes";
-import { ProjectStatusPill } from "./_components/project-status-pill";
+import { ProjectStatusMenu } from "./_components/project-status-menu";
 
 export default function ProjectDetailPage() {
   const { homeId } = useDb();
   const params = useParams<{ id: string }>();
   const id = params.id;
+  const pathname = usePathname();
+  const isRepairRoute = pathname.startsWith("/repairs/");
   const { data, isLoading } = useProject(homeId, id);
 
   const phases = data?.phases ?? [];
@@ -31,6 +34,9 @@ export default function ProjectDetailPage() {
   >(null);
   const [editPhaseId, setEditPhaseId] = useState<string | null>(null);
 
+  const backHref = isRepairRoute ? "/repairs" : "/projects";
+  const backLabel = isRepairRoute ? "← Repairs" : "← Projects";
+
   if (isLoading || !data) {
     return (
       <div>
@@ -38,7 +44,7 @@ export default function ProjectDetailPage() {
           title="Loading…"
           actions={
             <Button asChild variant="whisper" size="pill-sm">
-              <Link href="/projects">← Projects</Link>
+              <Link href={backHref}>{backLabel}</Link>
             </Button>
           }
         />
@@ -48,34 +54,33 @@ export default function ProjectDetailPage() {
 
   const { project } = data;
   const activePhase = activePhaseId ? phases.find((p) => p.id === activePhaseId) : null;
-  const isRepair = project.type === "repair";
-  const backHref = isRepair ? "/repairs" : "/projects";
-  const backLabel = isRepair ? "← Repairs" : "← Projects";
 
   return (
     <div>
       <PageHeader
         title={project.name}
         description={project.description ?? undefined}
-        meta={<ProjectStatusPill status={project.status} />}
+        meta={<ProjectStatusMenu projectId={project.id} status={project.status} />}
         actions={
-          <Button asChild variant="whisper" size="pill-sm">
-            <Link href={backHref}>{backLabel}</Link>
-          </Button>
+          <>
+            <Button variant="whisper" size="pill-sm" onClick={() => setEditPhaseId("__new__")}>
+              + Add phase
+            </Button>
+            <Button asChild variant="whisper" size="pill-sm">
+              <Link href={backHref}>{backLabel}</Link>
+            </Button>
+          </>
         }
       />
 
-      <section className="mb-8 rounded-2xl bg-card p-6 shadow-sm">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
+      {phases.length > 0 && (
+        <section className="mb-8 rounded-2xl bg-card p-6 shadow-sm">
+          <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
             Phases
           </h2>
-          <Button variant="whisper" size="pill-sm" onClick={() => setEditPhaseId("__new__")}>
-            + Add phase
-          </Button>
-        </div>
-        <PhaseTimeline phases={phases} selectedId={activePhaseId} onSelect={setSelectedPhaseId} />
-      </section>
+          <PhaseTimeline phases={phases} selectedId={activePhaseId} onSelect={setSelectedPhaseId} />
+        </section>
+      )}
 
       {activePhase && (
         <section className="mb-8 rounded-2xl bg-card p-6 shadow-sm">
@@ -90,6 +95,15 @@ export default function ProjectDetailPage() {
           />
         </section>
       )}
+
+      <section className="mb-8 rounded-2xl bg-card p-6 shadow-sm">
+        <LinksSection
+          projectId={id}
+          phaseId={null}
+          links={data.links}
+          tabs={["contractor", "document"]}
+        />
+      </section>
 
       <section className="mb-8">
         <ProjectNotes projectId={project.id} initialNotes={project.notes} />

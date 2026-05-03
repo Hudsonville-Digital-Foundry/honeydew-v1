@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useContractors, useCreateLink, useDocuments, useTasks } from "@/lib/hooks";
 import { useDb } from "@/lib/providers/home-provider";
 
-const TABS: { type: ProjectLinkEntityType; label: string }[] = [
+const ALL_TABS: { type: ProjectLinkEntityType; label: string }[] = [
   { type: "task", label: "Tasks" },
   { type: "contractor", label: "Contractors" },
   { type: "document", label: "Documents" },
@@ -18,16 +18,19 @@ export function LinkEntitySheet({
   open,
   onOpenChange,
   excludeIds,
+  tabs,
 }: {
   projectId: string;
   phaseId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   excludeIds: { task: Set<string>; contractor: Set<string>; document: Set<string> };
+  tabs?: ProjectLinkEntityType[];
 }) {
   const { homeId } = useDb();
   const create = useCreateLink(homeId, projectId);
-  const [tab, setTab] = useState<ProjectLinkEntityType>("task");
+  const visibleTabs = tabs ? ALL_TABS.filter((t) => tabs.includes(t.type)) : ALL_TABS;
+  const [tab, setTab] = useState<ProjectLinkEntityType>(visibleTabs[0]?.type ?? "task");
 
   const { data: tasks = [] } = useTasks(homeId);
   const { data: contractors = [] } = useContractors(homeId);
@@ -55,7 +58,7 @@ export function LinkEntitySheet({
           <SheetTitle>Link to project</SheetTitle>
         </SheetHeader>
         <div className="mt-6 flex gap-1">
-          {TABS.map((t) => (
+          {visibleTabs.map((t) => (
             <button
               key={t.type}
               type="button"

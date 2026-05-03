@@ -27,7 +27,7 @@ export function projectsToDocs(summaries: ProjectSummary[]): IndexDoc[] {
         ? `${STATUS_LABEL[s.project.status]} · target ${target}`
         : STATUS_LABEL[s.project.status],
       body: s.project.description ?? undefined,
-      href: `/projects/${s.project.id}`,
+      href: s.project.type === "repair" ? `/repairs/${s.project.id}` : `/projects/${s.project.id}`,
       icon: "architecture",
     };
   });

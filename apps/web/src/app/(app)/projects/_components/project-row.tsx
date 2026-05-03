@@ -1,5 +1,6 @@
 import type { ProjectSummary } from "@honeydew/core";
 import Link from "next/link";
+import { projectHref } from "@/lib/project-href";
 
 const STATUS_LABELS: Record<ProjectSummary["project"]["status"], string> = {
   reported: "Reported",
@@ -27,7 +28,7 @@ export function ProjectRow({ summary }: { summary: ProjectSummary }) {
 
   return (
     <Link
-      href={`/projects/${project.id}`}
+      href={projectHref(project)}
       className="block border-b border-border/15 px-5 py-4 last:border-b-0 hover:bg-accent/30 transition-colors"
     >
       <div className="flex items-start justify-between gap-4">

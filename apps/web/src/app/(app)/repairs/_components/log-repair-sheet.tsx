@@ -43,7 +43,7 @@ export function LogRepairSheet() {
     setDescription("");
     setMarkFixed(false);
     setOpen(false);
-    router.push(`/projects/${result.id}`);
+    router.push(`/repairs/${result.id}`);
   }
 
   return (

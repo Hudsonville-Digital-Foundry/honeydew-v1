@@ -1,4 +1,4 @@
-import { toast } from "sonner";
+import { toast } from "@honeydew/ui";
 
 export function toastSuccess(message: string) {
   toast.success(message);

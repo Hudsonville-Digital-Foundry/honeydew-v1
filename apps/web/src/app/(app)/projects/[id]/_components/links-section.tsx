@@ -1,6 +1,6 @@
 "use client";
 
-import type { ProjectLink } from "@honeydew/core";
+import type { ProjectLink, ProjectLinkEntityType } from "@honeydew/core";
 import { Button } from "@honeydew/ui";
 import { useState } from "react";
 import { MSym } from "@/components/msym";
@@ -12,10 +12,12 @@ export function LinksSection({
   projectId,
   phaseId,
   links,
+  tabs,
 }: {
   projectId: string;
   phaseId: string | null;
   links: ProjectLink[];
+  tabs?: ProjectLinkEntityType[];
 }) {
   const { homeId } = useDb();
   const { data: tasks = [] } = useTasks(homeId);
@@ -25,7 +27,11 @@ export function LinksSection({
 
   const [open, setOpen] = useState(false);
 
-  const phaseLinks = links.filter((l) => (phaseId ? l.phaseId === phaseId : l.phaseId === null));
+  const phaseLinks = links.filter((l) => {
+    const matchesPhase = phaseId ? l.phaseId === phaseId : l.phaseId === null;
+    if (!matchesPhase) return false;
+    return tabs ? tabs.includes(l.entityType) : true;
+  });
 
   function labelFor(l: ProjectLink): string {
     if (l.entityType === "task") return tasks.find((t) => t.id === l.entityId)?.title ?? "(task)";
@@ -91,6 +97,7 @@ export function LinksSection({
         open={open}
         onOpenChange={setOpen}
         excludeIds={excludeIds}
+        tabs={tabs}
       />
     </div>
   );

@@ -344,7 +344,7 @@ export default function InventoryDetailPage({ params }: { params: Promise<{ id: 
               {linkedRepairs.map((s, idx) => (
                 <Link
                   key={s.project.id}
-                  href={`/projects/${s.project.id}`}
+                  href={`/repairs/${s.project.id}`}
                   className={`flex items-center justify-between py-3.5 transition-colors hover:text-primary ${
                     idx < linkedRepairs.length - 1 ? "border-b border-border/50" : ""
                   }`}

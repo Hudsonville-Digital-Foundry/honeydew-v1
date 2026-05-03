@@ -24,7 +24,6 @@ const PRIMARY_ITEMS = [
   { href: "/dashboard", icon: "dashboard", label: "Dashboard" },
   { href: "/tasks", icon: "checklist", label: "Tasks" },
   { href: "/maintenance", icon: "build_circle", label: "Maintenance" },
-  { href: "/care-plans", icon: "assignment", label: "Care Plans" },
   { href: "/plants", icon: "local_florist", label: "Plants" },
   { href: "/projects", icon: "engineering", label: "Projects" },
 ];
@@ -34,6 +33,7 @@ const LIBRARY_ITEMS = [
   // (purchase prices, warranty values, model numbers tied to ownership).
   // The owner can still link individual records into a guest-visible page
   // (a contractor, a manual) — we just don't surface the full lists.
+  { href: "/care-plans", icon: "assignment", label: "Care Plans" },
   { href: "/inventory", icon: "inventory_2", label: "Inventory", guestHidden: true },
   { href: "/documents", icon: "folder", label: "Documents", guestHidden: true },
   { href: "/contractors", icon: "handyman", label: "Contractors" },
@@ -41,6 +41,10 @@ const LIBRARY_ITEMS = [
   { href: "/plumbing", icon: "water_drop", label: "Plumbing" },
   { href: "/repairs", icon: "build", label: "Repairs", guestHidden: true },
 ];
+
+function isActive(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 function HomeSwitcher({ activeHomeId }: { activeHomeId: string }) {
   const router = useRouter();
@@ -150,31 +154,44 @@ function initialsOf(name: string | null, email: string): string {
   return (first + second).toUpperCase() || "?";
 }
 
-function PlanPill() {
+function SubscriptionBlock({ onNavigate }: { onNavigate?: () => void }) {
   const { data: sub } = useSubscription();
   if (!sub) return null;
-  const tone =
-    sub.status === "past_due"
-      ? "border-destructive/40 bg-destructive/10 text-destructive"
-      : sub.status === "active"
-        ? "border-primary/40 bg-primary/10 text-primary"
-        : "border-border/40 bg-muted text-muted-foreground";
+  const isPastDue = sub.status === "past_due";
+  const tone = isPastDue
+    ? "text-destructive"
+    : sub.status === "active"
+      ? "text-primary"
+      : "text-muted-foreground";
+  const containerBorder = isPastDue
+    ? "border-destructive/40 bg-destructive/5"
+    : "border-border/30 bg-card";
   const label =
     sub.status === "trialing"
       ? "Trial"
-      : sub.status === "past_due"
+      : isPastDue
         ? "Past due"
         : sub.status === "active"
           ? sub.isFounder
             ? "Founder"
             : "Family"
           : "Free";
+  const sublabel = isPastDue ? "Update payment" : "Manage subscription";
   return (
-    <span
-      className={`mt-0.5 inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] uppercase tracking-wide ${tone}`}
+    <Link
+      href="/household"
+      onClick={onNavigate}
+      className={`mb-2 flex w-full items-center gap-3 rounded-md border px-3 py-2 text-left shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] hover:bg-accent ${containerBorder}`}
     >
-      {label}
-    </span>
+      <span className={`flex size-8 shrink-0 items-center justify-center rounded-full bg-muted ${tone}`}>
+        <MSym name="workspace_premium" size={16} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className={`truncate text-sm ${tone}`}>{label}</div>
+        <div className="truncate text-[11px] text-muted-foreground">{sublabel}</div>
+      </div>
+      <MSym name="chevron_right" size={14} className="text-muted-foreground" />
+    </Link>
   );
 }
 
@@ -208,7 +225,6 @@ function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm text-foreground">{display}</div>
             <div className="truncate text-[11px] text-muted-foreground">{userEmail}</div>
-            <PlanPill />
           </div>
           <MSym name="unfold_more" size={14} className="text-muted-foreground" />
         </button>
@@ -255,6 +271,7 @@ function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
 function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="mt-6">
+      <SubscriptionBlock onNavigate={onNavigate} />
       <UserMenu onNavigate={onNavigate} />
     </div>
   );
@@ -292,7 +309,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             href={it.href}
             icon={it.icon}
             label={it.label}
-            active={pathname.startsWith(it.href)}
+            active={isActive(pathname, it.href)}
             onNavigate={onNavigate}
           />
         ))}
@@ -306,7 +323,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             href={it.href}
             icon={it.icon}
             label={it.label}
-            active={pathname.startsWith(it.href)}
+            active={isActive(pathname, it.href)}
             onNavigate={onNavigate}
           />
         ))}
@@ -344,7 +361,7 @@ export function MoreSheetContent({ onNavigate }: { onNavigate?: () => void }) {
             href={it.href}
             icon={it.icon}
             label={it.label}
-            active={pathname.startsWith(it.href)}
+            active={isActive(pathname, it.href)}
             onNavigate={onNavigate}
           />
         ))}

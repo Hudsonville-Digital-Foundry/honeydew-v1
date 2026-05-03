@@ -101,6 +101,7 @@ export function useUpdateProject(homeId: string, id: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: projectsKey(homeId) });
       qc.invalidateQueries({ queryKey: projectKey(homeId, id) });
+      toastSuccess("Saved");
     },
     onError: onProjectMutationError("save project"),
   });
