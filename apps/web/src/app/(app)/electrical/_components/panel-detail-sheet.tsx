@@ -21,6 +21,11 @@ import {
 import { GripVertical, Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { EditableField } from "@/components/editable-field";
+import {
+  ghostInputClassThick as ghostInputClass,
+  Field as MetaField,
+  toDateInputValue,
+} from "@/components/forms";
 import { MSym } from "@/components/msym";
 import { DesignTag } from "@/components/tag";
 import {
@@ -59,23 +64,11 @@ const POLES_LABELS: Record<BreakerPoles, string> = {
 
 const PROTECTED_BREAKER_TYPES: BreakerType[] = ["gfci", "afci", "dual_function"];
 
-const ghostInputClass =
-  "w-full border-0 border-b-2 border-border/40 bg-transparent px-0 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors";
-
 type Props = {
   panel: ElectricalPanel;
   onClose: () => void;
   homeId: string;
 };
-
-function toDateInputValue(d: Date | null): string {
-  if (!d) return "";
-  const date = new Date(d);
-  const yyyy = date.getFullYear();
-  const mm = String(date.getMonth() + 1).padStart(2, "0");
-  const dd = String(date.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-}
 
 export function PanelDetailSheet({ panel, onClose, homeId }: Props) {
   const updatePanel = useUpdatePanel(homeId);
@@ -554,17 +547,6 @@ function RoomChips({
           </button>
         );
       })}
-    </div>
-  );
-}
-
-function MetaField({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
-        {label}
-      </span>
-      {children}
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { CONTROL_PLATFORMS } from "@honeydew/core";
 import {
   Button,
   ConfirmDialog,
-  cn,
   Sheet,
   SheetContent,
   SheetHeader,
@@ -16,6 +15,7 @@ import {
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { EditableField } from "@/components/editable-field";
+import { ghostInputClassThick as ghostInputClass, Field as MetaField } from "@/components/forms";
 import { KodamaCard } from "@/components/kodama-card";
 import { MSym } from "@/components/msym";
 import { DesignTag } from "@/components/tag";
@@ -43,9 +43,6 @@ const PLATFORM_LABELS: Record<ControlPlatform, string> = {
 function platformTone(p: ControlPlatform): "primary" | "muted" {
   return p === "other" ? "muted" : "primary";
 }
-
-const ghostInputClass =
-  "w-full border-0 border-b-2 border-border/40 bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors";
 
 const SKELETON_KEYS = ["s1", "s2"] as const;
 
@@ -302,17 +299,6 @@ export function ControlTab() {
           await pending?.onConfirm();
         }}
       />
-    </div>
-  );
-}
-
-function MetaField({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className={cn("flex flex-col gap-1")}>
-      <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
-        {label}
-      </span>
-      {children}
     </div>
   );
 }

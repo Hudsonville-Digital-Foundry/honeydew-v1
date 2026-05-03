@@ -15,6 +15,7 @@ import {
 import { Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { EditableField } from "@/components/editable-field";
+import { ghostInputClassThick as ghostInputClass, Field as MetaField } from "@/components/forms";
 import { MSym } from "@/components/msym";
 import { DesignTag } from "@/components/tag";
 import {
@@ -44,9 +45,6 @@ const CABLE_TYPE_LABELS: Record<CableType, string> = {
 function cableTypeTone(t: CableType): "primary" | "muted" {
   return t.startsWith("cat") || t.startsWith("fiber") ? "primary" : "muted";
 }
-
-const ghostInputClass =
-  "w-full border-0 border-b-2 border-border/40 bg-transparent px-0 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors";
 
 type Props = {
   cabinet: LvCabinet;
@@ -328,17 +326,6 @@ export function CabinetDetailSheet({ cabinet, onClose, homeId }: Props) {
         }}
       />
     </>
-  );
-}
-
-function MetaField({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
-        {label}
-      </span>
-      {children}
-    </div>
   );
 }
 

@@ -5,6 +5,13 @@ import { PLUMBING_EQUIPMENT_TYPES } from "@honeydew/core";
 import { Button, ConfirmDialog, Skeleton } from "@honeydew/ui";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
+import {
+  Field,
+  ghostInputClass,
+  ghostInputClassThick,
+  humanLabel,
+  toDateInputValue,
+} from "@/components/forms";
 import { KodamaCard } from "@/components/kodama-card";
 import { MSym } from "@/components/msym";
 import {
@@ -16,13 +23,6 @@ import {
   useUpdatePlumbingEquipment,
 } from "@/lib/hooks";
 import { useHomeContext } from "@/lib/providers/home-provider";
-import {
-  Field,
-  ghostInputClass,
-  ghostInputClassThick,
-  humanLabel,
-  toDateInputValue,
-} from "./shared";
 
 const SKELETON_KEYS = ["s1", "s2"] as const;
 
