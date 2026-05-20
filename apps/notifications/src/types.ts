@@ -32,6 +32,18 @@ export type HomeDigest = {
   seasonalTasks: { title: string; description: string }[];
 };
 
+/** Per-home content without the recipient list — used inside a UserDigest. */
+export type HomeDigestContent = Omit<HomeDigest, "members">;
+
+/**
+ * One weekly digest per recipient, bundling every home they're a member of.
+ * Replaces the old per-home fan-out so a user in N homes gets 1 email, not N.
+ */
+export type UserDigest = {
+  recipient: { userId: string; email: string; name: string };
+  homes: HomeDigestContent[];
+};
+
 export type SendEmailInput = {
   to: string | { email: string; name?: string };
   subject: string;

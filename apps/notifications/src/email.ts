@@ -1,6 +1,6 @@
 import { renderEmail } from "@honeydew/email";
 import { captureLocalMail, isLocalInboxEnabled } from "./dev-inbox";
-import type { Env, HomeDigest, SendEmailInput } from "./types";
+import type { Env, SendEmailInput, UserDigest } from "./types";
 
 const FROM_EMAIL = "noreply@honeydewdone.app";
 const FROM_NAME = "Honeydew";
@@ -37,37 +37,27 @@ export async function sendRendered(env: Env, input: SendEmailInput): Promise<voi
 
 export async function sendDigestEmail(
   env: Env,
-  digest: HomeDigest,
+  digest: UserDigest,
 ): Promise<{ sent: number; errors: string[] }> {
-  const rendered = await renderEmail("weeklyDigest", {
-    home: digest.home,
-    overdue: digest.overdue,
-    dueThisWeek: digest.dueThisWeek,
-    openTasks: digest.openTasks,
-    recentCompletions: digest.recentCompletions,
-    expiringWarranties: digest.expiringWarranties,
-    seasonalTasks: digest.seasonalTasks,
-    stats: digest.stats,
-  });
-
-  let sent = 0;
-  const errors: string[] = [];
-
-  for (const member of digest.members) {
-    if (!member.email) continue;
-    try {
-      await sendRendered(env, {
-        to: { email: member.email, name: member.name },
-        subject: rendered.subject,
-        html: rendered.html,
-        text: rendered.text,
-      });
-      sent++;
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      errors.push(`Failed to send to ${member.email}: ${message}`);
-    }
+  if (!digest.recipient.email || digest.homes.length === 0) {
+    return { sent: 0, errors: [] };
   }
 
-  return { sent, errors };
+  const rendered = await renderEmail("weeklyDigest", {
+    recipientName: digest.recipient.name,
+    homes: digest.homes,
+  });
+
+  try {
+    await sendRendered(env, {
+      to: { email: digest.recipient.email, name: digest.recipient.name },
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+    return { sent: 1, errors: [] };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return { sent: 0, errors: [`Failed to send to ${digest.recipient.email}: ${message}`] };
+  }
 }

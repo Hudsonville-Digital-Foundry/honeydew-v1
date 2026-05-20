@@ -12,7 +12,7 @@ import {
 } from "@honeydew/db";
 import { and, count, eq, gte, inArray, isNotNull, lt, lte } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import type { Env, HomeDigest } from "./types";
+import type { Env, HomeDigest, HomeDigestContent, UserDigest } from "./types";
 
 const DAY_NAMES = [
   "Sunday",
@@ -216,4 +216,68 @@ export async function buildAllDigests(
   }
 
   return { digests, skipped };
+}
+
+/**
+ * Pivot the per-home digests by recipient so each user gets a single email
+ * bundling every home they belong to. A user in N homes used to get N emails;
+ * after this they get one with N labeled sections.
+ */
+export function groupDigestsByUser(digests: HomeDigest[]): UserDigest[] {
+  const byUser = new Map<string, UserDigest>();
+
+  for (const digest of digests) {
+    const content: HomeDigestContent = {
+      home: digest.home,
+      overdue: digest.overdue,
+      dueThisWeek: digest.dueThisWeek,
+      openTasks: digest.openTasks,
+      recentCompletions: digest.recentCompletions,
+      expiringWarranties: digest.expiringWarranties,
+      stats: digest.stats,
+      seasonalTasks: digest.seasonalTasks,
+    };
+
+    let recipientCount = 0;
+    for (const member of digest.members) {
+      if (!member.email) continue;
+      recipientCount += 1;
+      const existing = byUser.get(member.userId);
+      if (existing) {
+        existing.homes.push(content);
+      } else {
+        byUser.set(member.userId, {
+          recipient: { userId: member.userId, email: member.email, name: member.name },
+          homes: [content],
+        });
+      }
+    }
+
+    if (recipientCount === 0) {
+      // Home has digest-worthy content but no emailable members — the digest
+      // is built and then dropped. Visible via a structured log so it can be
+      // alerted on (likely indicates a stale member row or missing user.email).
+      console.warn(
+        JSON.stringify({
+          event: "digest.home.no_recipients",
+          homeId: digest.home.id,
+          homeName: digest.home.name,
+          memberCount: digest.members.length,
+        }),
+      );
+    }
+  }
+
+  return Array.from(byUser.values());
+}
+
+export async function buildUserDigests(
+  env: Env,
+): Promise<{ userDigests: UserDigest[]; homesProcessed: number; homesSkipped: number }> {
+  const { digests, skipped } = await buildAllDigests(env);
+  return {
+    userDigests: groupDigestsByUser(digests),
+    homesProcessed: digests.length,
+    homesSkipped: skipped,
+  };
 }

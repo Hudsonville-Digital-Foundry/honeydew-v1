@@ -5,7 +5,7 @@ import { Hono } from "hono";
 import type { EnqueueInput, SenderResult } from "./channels";
 import { getDb } from "./db";
 import { isLocalInboxEnabled, mountDevInbox } from "./dev-inbox";
-import { buildAllDigests } from "./digest";
+import { buildAllDigests, groupDigestsByUser } from "./digest";
 import { enqueue } from "./enqueue";
 import { DLQ_NAME, processQueueMessage, recordDeadLetter } from "./queue";
 import { CURRENT_SCHEMA_VERSION, type NotificationQueueMessage } from "./queue-messages";
@@ -79,36 +79,39 @@ async function runDigest(env: Env): Promise<SendDigestRunResult> {
   await pruneStaleAuthRows(env);
 
   const { digests, skipped } = await buildAllDigests(env);
+  const userDigests = groupDigestsByUser(digests);
 
-  console.log(`[notifications] Built ${digests.length} digests, skipped ${skipped}`);
+  console.log(
+    `[notifications] Built ${digests.length} home digests → ${userDigests.length} user digests, skipped ${skipped}`,
+  );
 
   let enqueued = 0;
   const allErrors: string[] = [];
 
-  for (const digest of digests) {
-    // Hand the per-home digest send off to the bulk queue. If one home stalls
-    // or fails, the others still go out — vs. the old serial loop where one
-    // bad home held up the rest.
+  for (const userDigest of userDigests) {
+    // One queue message per recipient — each carries every home that user
+    // belongs to, so we send a single consolidated email instead of N.
     try {
       await env.NOTIFICATIONS_BULK.send({
         v: CURRENT_SCHEMA_VERSION,
-        kind: "digest_home",
-        payload: digest,
+        kind: "digest_user",
+        payload: userDigest,
       });
       enqueued += 1;
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       console.error(
-        `[notifications] digest enqueue failed for home ${digest.home.id} (${digest.home.name}):`,
+        `[notifications] digest enqueue failed for user ${userDigest.recipient.userId} (${userDigest.recipient.email}):`,
         msg,
       );
-      allErrors.push(`enqueue ${digest.home.id}: ${msg}`);
+      allErrors.push(`enqueue ${userDigest.recipient.userId}: ${msg}`);
     }
+  }
 
-    // In-app rows still happen synchronously — they're a single DB write per
-    // recipient with no external dependency, so queue overhead would be pure
-    // cost. userId comes from the org->member->user join in buildAllDigests,
-    // so the notification can never land on a foreign user.
+  // In-app rows still go per-home so the user sees one entry per home in the
+  // in-app feed (the email rolls them up; the in-app feed shouldn't). Single
+  // DB write per row with no external dependency, so this stays synchronous.
+  for (const digest of digests) {
     for (const recipient of digest.members) {
       await enqueue(env, {
         userId: recipient.userId,
@@ -126,9 +129,8 @@ async function runDigest(env: Env): Promise<SendDigestRunResult> {
   return {
     homesProcessed: digests.length,
     homesSkipped: skipped,
-    // Field name preserved for caller compatibility, but it now reflects
-    // *enqueued* per-home messages, not delivered emails. Actual email
-    // delivery happens asynchronously in the queue consumer.
+    // emailsSent reflects *enqueued* user-level digests (one per recipient).
+    // Actual delivery happens asynchronously in the queue consumer.
     emailsSent: enqueued,
     errors: allErrors,
     timestamp: new Date().toISOString(),

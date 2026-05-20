@@ -76,16 +76,20 @@ export async function processQueueMessage(
       await sendRendered(env, message.payload);
       return;
     }
-    case "digest_home": {
-      // sendDigestEmail does its own per-recipient try/catch so a single bad
-      // address doesn't fail the whole digest. We only throw if the whole
-      // batch failed (errors === recipients), so the platform retries the
-      // entire home rather than re-sending to recipients who already got it.
+    case "digest_user": {
       const result = await sendDigestEmail(env, message.payload);
       if (result.sent === 0 && result.errors.length > 0) {
-        throw new Error(`digest_home all-recipient failure: ${result.errors.join("; ")}`);
+        throw new Error(`digest_user send failure: ${result.errors.join("; ")}`);
       }
       return;
+    }
+    default: {
+      // Unknown kind — could be an in-flight message from a prior schema
+      // (e.g. `digest_home` left over from a deploy). Throw so the platform
+      // retries to exhaustion and DLQs the payload for inspection/replay,
+      // rather than silently ack'ing and losing the data.
+      const unknownKind = (message as { kind?: string }).kind ?? "unknown";
+      throw new Error(`queue.message.unknown_kind: ${unknownKind}`);
     }
   }
 }
@@ -108,9 +112,13 @@ export async function recordDeadLetter(
     body && typeof body === "object" && typeof body.kind === "string" ? body.kind : "unknown";
   const schemaVersion = body && typeof body === "object" && typeof body.v === "number" ? body.v : 0;
   // We can't recover the originating queue name from the DLQ batch (Cloudflare
-  // doesn't surface it), so derive from kind: only digest_home was bulk.
-  const queueName =
-    kind === "digest_home" ? "honeydew-notifications-bulk" : "honeydew-notifications-transactional";
+  // doesn't surface it), so derive from kind. `digest_home` is the legacy
+  // (pre-consolidation) kind — still mapped to bulk so any DLQ'd leftovers
+  // replay to the correct queue.
+  const bulkKinds = new Set(["digest_user", "digest_home"]);
+  const queueName = bulkKinds.has(kind)
+    ? "honeydew-notifications-bulk"
+    : "honeydew-notifications-transactional";
 
   let payloadJson: string;
   try {

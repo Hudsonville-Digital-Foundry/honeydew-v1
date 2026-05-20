@@ -3,9 +3,8 @@ import { BrandedButton } from "../components/branded-button";
 import { Layout } from "../components/layout";
 import { APP_URL, brand } from "../theme";
 
-export type WeeklyDigestEmailProps = {
+export type WeeklyDigestHome = {
   home: { id: string; name: string };
-  recipientName?: string;
   overdue: { title: string; daysOverdue: number }[];
   dueThisWeek: { title: string; dueDay: string }[];
   openTasks: { title: string; dueLabel: string | null }[];
@@ -19,8 +18,17 @@ export type WeeklyDigestEmailProps = {
   };
 };
 
-export const weeklyDigestSubject = (props: WeeklyDigestEmailProps) =>
-  `Your home this week — ${props.home.name}`;
+export type WeeklyDigestEmailProps = {
+  recipientName?: string;
+  homes: WeeklyDigestHome[];
+};
+
+export const weeklyDigestSubject = (props: WeeklyDigestEmailProps) => {
+  if (props.homes.length === 1) {
+    return `Your home this week — ${props.homes[0].home.name}`;
+  }
+  return `Your homes this week (${props.homes.length})`;
+};
 
 const sectionTitleStyle = (color: string) => ({
   margin: "0 0 10px 0",
@@ -62,7 +70,7 @@ function asDate(value: Date | string): Date {
   return value instanceof Date ? value : new Date(value);
 }
 
-export function WeeklyDigestEmail(props: WeeklyDigestEmailProps) {
+function HomeBlock({ home: h, multi }: { home: WeeklyDigestHome; multi: boolean }) {
   const {
     home,
     overdue,
@@ -72,38 +80,40 @@ export function WeeklyDigestEmail(props: WeeklyDigestEmailProps) {
     expiringWarranties,
     seasonalTasks,
     stats,
-  } = props;
+  } = h;
 
   return (
-    <Layout
-      preview={`Your home this week — ${home.name}`}
-      footerNote={`You're receiving this because you're a member of ${home.name} on Honeydew.`}
-    >
-      <Heading
-        style={{
-          margin: "0 0 24px 0",
-          fontSize: 28,
-          fontWeight: 300,
-          color: brand.text,
-          lineHeight: 1.2,
-        }}
-      >
-        Your home this week.
-      </Heading>
-      <Hr
-        style={{
-          border: "none",
-          borderTop: `1px solid ${brand.border}`,
-          margin: "0 0 24px 0",
-        }}
-      />
+    <Section style={{ paddingBottom: multi ? 32 : 0 }}>
+      {multi ? (
+        <>
+          <Heading
+            as="h2"
+            style={{
+              margin: "0 0 12px 0",
+              fontSize: 20,
+              fontWeight: 500,
+              color: brand.text,
+              lineHeight: 1.2,
+            }}
+          >
+            {home.name}
+          </Heading>
+          <Hr
+            style={{
+              border: "none",
+              borderTop: `1px solid ${brand.border}`,
+              margin: "0 0 20px 0",
+            }}
+          />
+        </>
+      ) : null}
 
       {overdue.length > 0 ? (
         <Section style={{ paddingBottom: 24 }}>
           <Text style={sectionTitleStyle(brand.destructive)}>Overdue</Text>
           {overdue.map((item) => (
             <ItemRow
-              key={`overdue-${item.title}`}
+              key={`overdue-${home.id}-${item.title}`}
               left={item.title}
               right={`${item.daysOverdue}d overdue`}
               leftColor={brand.destructive}
@@ -116,7 +126,11 @@ export function WeeklyDigestEmail(props: WeeklyDigestEmailProps) {
         <Section style={{ paddingBottom: 24 }}>
           <Text style={sectionTitleStyle(brand.primary)}>Due this week</Text>
           {dueThisWeek.map((item) => (
-            <ItemRow key={`due-${item.title}`} left={item.title} right={item.dueDay} />
+            <ItemRow
+              key={`due-${home.id}-${item.title}`}
+              left={item.title}
+              right={item.dueDay}
+            />
           ))}
         </Section>
       ) : null}
@@ -125,7 +139,11 @@ export function WeeklyDigestEmail(props: WeeklyDigestEmailProps) {
         <Section style={{ paddingBottom: 24 }}>
           <Text style={sectionTitleStyle(brand.primary)}>Open tasks</Text>
           {openTasks.map((item) => (
-            <ItemRow key={`task-${item.title}`} left={item.title} right={item.dueLabel ?? ""} />
+            <ItemRow
+              key={`task-${home.id}-${item.title}`}
+              left={item.title}
+              right={item.dueLabel ?? ""}
+            />
           ))}
         </Section>
       ) : null}
@@ -135,7 +153,7 @@ export function WeeklyDigestEmail(props: WeeklyDigestEmailProps) {
           <Text style={sectionTitleStyle(brand.success)}>Last week</Text>
           {recentCompletions.map((item) => (
             <ItemRow
-              key={`done-${item.title}`}
+              key={`done-${home.id}-${item.title}`}
               left={`✓  ${item.title}`}
               right={asDate(item.completedAt).toLocaleDateString("en-US", {
                 month: "short",
@@ -152,7 +170,7 @@ export function WeeklyDigestEmail(props: WeeklyDigestEmailProps) {
           <Text style={sectionTitleStyle(brand.primary)}>Warranties</Text>
           {expiringWarranties.map((w) => (
             <ItemRow
-              key={`warr-${w.itemName}-${w.warrantyName}`}
+              key={`warr-${home.id}-${w.itemName}-${w.warrantyName}`}
               left={`${w.itemName} — ${w.warrantyName}`}
               right={
                 w.daysUntil < 0
@@ -168,7 +186,7 @@ export function WeeklyDigestEmail(props: WeeklyDigestEmailProps) {
         <Section style={{ paddingBottom: 24 }}>
           <Text style={sectionTitleStyle(brand.success)}>This season</Text>
           {seasonalTasks.map((t) => (
-            <Section key={`season-${t.title}`} style={{ paddingBottom: 8 }}>
+            <Section key={`season-${home.id}-${t.title}`} style={{ paddingBottom: 8 }}>
               <Text
                 style={{
                   margin: 0,
@@ -196,7 +214,7 @@ export function WeeklyDigestEmail(props: WeeklyDigestEmailProps) {
 
       <Text
         style={{
-          margin: "0 0 24px 0",
+          margin: "0 0 8px 0",
           fontSize: 13,
           color: brand.textMuted,
         }}
@@ -204,8 +222,46 @@ export function WeeklyDigestEmail(props: WeeklyDigestEmailProps) {
         {stats.inventoryCount} inventory items · {stats.maintenanceCount} maintenance schedules ·{" "}
         {stats.documentCount} documents
       </Text>
+    </Section>
+  );
+}
 
-      <Section style={{ paddingBottom: 8 }}>
+export function WeeklyDigestEmail(props: WeeklyDigestEmailProps) {
+  const { homes } = props;
+  const multi = homes.length > 1;
+  const headline = multi ? "Your homes this week." : "Your home this week.";
+  const homeNames = homes.map((h) => h.home.name).join(", ");
+  const preview = multi ? `Your week across ${homes.length} homes` : `Your home this week — ${homeNames}`;
+  const footerNote = multi
+    ? `You're receiving this because you're a member of ${homes.length} homes on Honeydew.`
+    : `You're receiving this because you're a member of ${homeNames} on Honeydew.`;
+
+  return (
+    <Layout preview={preview} footerNote={footerNote}>
+      <Heading
+        style={{
+          margin: "0 0 24px 0",
+          fontSize: 28,
+          fontWeight: 300,
+          color: brand.text,
+          lineHeight: 1.2,
+        }}
+      >
+        {headline}
+      </Heading>
+      <Hr
+        style={{
+          border: "none",
+          borderTop: `1px solid ${brand.border}`,
+          margin: "0 0 24px 0",
+        }}
+      />
+
+      {homes.map((h) => (
+        <HomeBlock key={`home-${h.home.id}`} home={h} multi={multi} />
+      ))}
+
+      <Section style={{ paddingTop: 8, paddingBottom: 8 }}>
         <BrandedButton href={`${APP_URL}/dashboard`}>View your home →</BrandedButton>
       </Section>
     </Layout>
