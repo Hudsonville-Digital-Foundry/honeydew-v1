@@ -1,20 +1,27 @@
-import type { McpSession as BetterAuthMcpSession } from "better-auth/plugins/mcp/client";
-
 export type Env = {
   /** Service binding to the api worker (apps/api). */
   API: Fetcher;
-  /** Better Auth base URL on the api worker, used by the mcp client to validate tokens. */
+  /**
+   * Public URL of the api worker (the OAuth issuer). Used to fetch the JWKS
+   * and as the expected `iss` claim on incoming JWTs.
+   * Production: https://api.honeydewdone.app
+   * Local dev:  http://localhost:8787 (set via .dev.vars)
+   */
   AUTH_URL: string;
   /**
    * Shared secret with the api worker — sent as `X-Honeydew-MCP-Auth` so the
-   * api side can trust the resolved user we forward instead of validating the
-   * OAuth token itself (which Better Auth's getSession doesn't accept).
+   * api side can trust the resolved user we forward (the mcp worker has
+   * already verified the OAuth JWT locally).
    * Set via `wrangler secret put MCP_SERVICE_SECRET` from apps/mcp.
    */
   MCP_SERVICE_SECRET?: string;
 };
 
-export type McpSession = BetterAuthMcpSession;
+/** Verified JWT payload from the OAuth provider's access token. */
+export type McpSession = {
+  userId: string;
+  scopes: string[];
+};
 
 export type ToolCtx = {
   env: Env;

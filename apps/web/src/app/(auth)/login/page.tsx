@@ -21,7 +21,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       const v = pickString(value);
       if (v !== undefined) qs.set(key, v);
     }
-    target = `${apiOrigin}/api/auth/mcp/authorize?${qs.toString()}`;
+    target = `${apiOrigin}/api/auth/oauth2/authorize?${qs.toString()}`;
   } else {
     const redirectParam = pickString(params.redirect);
     if (redirectParam?.startsWith("/")) target = redirectParam;

@@ -27,17 +27,21 @@ async function request<T>(
   path: string,
   init: { method?: string; body?: unknown } = {},
 ): Promise<T> {
-  const headers = new Headers({ "Content-Type": "application/json" });
-
-  if (ctx.env.MCP_SERVICE_SECRET) {
-    headers.set("x-honeydew-mcp-auth", ctx.env.MCP_SERVICE_SECRET);
-    headers.set("x-honeydew-mcp-user", ctx.session.userId);
-  } else {
-    // Best-effort fallback — only useful for endpoints that accept the
-    // OAuth token directly (currently none; api worker uses Better Auth
-    // session tokens). Will 401 in practice.
-    headers.set("Authorization", `Bearer ${ctx.bearer}`);
+  if (!ctx.env.MCP_SERVICE_SECRET) {
+    // Fail loudly. The previous Authorization-fallback only ever surfaced
+    // as a confusing 401 from the api worker because Better Auth's
+    // `getSession` doesn't accept JWT access tokens. Making this an
+    // explicit failure here means the operator sees the real misconfig
+    // (missing shared secret) instead of chasing an MCP auth red herring.
+    throw new ApiError(
+      500,
+      "MCP_SERVICE_SECRET is not configured. Set it as a worker secret (apps/mcp) so the mcp→api service binding can authenticate.",
+    );
   }
+
+  const headers = new Headers({ "Content-Type": "application/json" });
+  headers.set("x-honeydew-mcp-auth", ctx.env.MCP_SERVICE_SECRET);
+  headers.set("x-honeydew-mcp-user", ctx.session.userId);
 
   const url = `http://internal${path}`;
   const res = await ctx.env.API.fetch(

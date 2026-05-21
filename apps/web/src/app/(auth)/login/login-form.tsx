@@ -22,14 +22,14 @@ export default function LoginForm() {
   function getRedirect() {
     const params = new URLSearchParams(window.location.search);
 
-    // OAuth bounce: if Better Auth's MCP plugin redirected here with OAuth
+    // OAuth bounce: if the OAuth Provider plugin redirected here with OAuth
     // params (response_type, client_id, redirect_uri, code_challenge…),
     // resume the flow by sending the authenticated user back to the api
-    // worker's /api/auth/mcp/authorize. Better Auth picks up the cookie it
-    // set earlier and completes the consent + code issuance.
+    // worker's /api/auth/oauth2/authorize. Better Auth picks up the cookie
+    // it set earlier and continues the consent + code issuance.
     if (params.has("response_type") && params.has("client_id")) {
       const apiOrigin = process.env.NEXT_PUBLIC_API_URL ?? "https://api.honeydewdone.app";
-      return `${apiOrigin}/api/auth/mcp/authorize?${params.toString()}`;
+      return `${apiOrigin}/api/auth/oauth2/authorize?${params.toString()}`;
     }
 
     const path = params.get("redirect") ?? "/dashboard";

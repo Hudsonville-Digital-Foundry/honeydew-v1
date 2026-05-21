@@ -1,6 +1,8 @@
-import { createMcpAuthClient } from "better-auth/plugins/mcp/client";
+import { oauthProviderResourceClient } from "@better-auth/oauth-provider/resource-client";
+import { createAuthClient } from "better-auth/client";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { decodeJwt } from "jose";
 import { callTool, listToolDescriptors } from "./tools";
 import type { Env, McpSession, ToolCtx } from "./types";
 
@@ -22,6 +24,37 @@ type JsonRpcResponse = {
 };
 
 const app = new Hono<{ Bindings: Env }>();
+
+/**
+ * Strip the `/api/auth` suffix from AUTH_URL to get the issuer that Better
+ * Auth's oauth-provider plugin advertises (its baseURL is the worker root,
+ * not the auth handler mount point). Asserts AUTH_URL is well-formed so we
+ * fail fast rather than silently misverify tokens.
+ */
+function issuerFromAuthUrl(authUrl: string): string {
+  if (!/\/api\/auth\/?$/.test(authUrl)) {
+    throw new Error(
+      `AUTH_URL must end with /api/auth, got: ${authUrl}. Fix wrangler.jsonc / .dev.vars.`,
+    );
+  }
+  return authUrl.replace(/\/api\/auth\/?$/, "");
+}
+
+// Module-level cache for the resource-verifier auth client. `createAuthClient`
+// is stateless aside from the JWKS keyset that `verifyAccessToken` lazily
+// builds; reusing the instance across requests lets jose's createLocalJWKSet
+// reuse the fetched keys instead of re-fetching every JWT verify.
+//
+// Keyed by AUTH_URL so a local dev worker and a deployed prod worker that
+// happen to share an isolate (in tests, say) don't cross-contaminate keys.
+function createVerifierClient() {
+  return createAuthClient({ plugins: [oauthProviderResourceClient()] });
+}
+type VerifierClient = ReturnType<typeof createVerifierClient>;
+const verifierCache = new Map<
+  string,
+  { client: VerifierClient; issuer: string; jwksUrl: string }
+>();
 
 app.use(
   "*",
@@ -45,72 +78,128 @@ app.get("/", (c) =>
   }),
 );
 
-// Mirror the OAuth discovery metadata at the canonical paths so MCP clients
-// that look here directly (rather than parsing WWW-Authenticate after a 401)
-// can find the authorization server. Per Better Auth's docs, exposing a copy
-// at the resource origin sidesteps CORS issues with .well-known on the auth
-// origin.
-app.get("/.well-known/oauth-protected-resource", async (c) => {
-  const upstream = await fetch(`${c.env.AUTH_URL}/.well-known/oauth-protected-resource`);
-  if (!upstream.ok) {
-    return new Response(upstream.body, {
-      status: upstream.status,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-  // Rewrite `resource` to point at this worker (the actual MCP endpoint),
-  // not the api worker that issued the metadata. Per RFC 9728, `resource`
-  // is the URL of the protected resource being accessed.
-  const data = (await upstream.json()) as { resource?: string; [k: string]: unknown };
+// RFC 9728 protected-resource metadata. Authorization servers don't typically
+// publish this themselves — the resource owner (this worker) does, advertising
+// the api worker as its authorization server.
+app.get("/.well-known/oauth-protected-resource", (c) => {
   const origin = new URL(c.req.url).origin;
-  return Response.json({ ...data, resource: origin });
-});
-
-app.get("/.well-known/oauth-authorization-server", async (c) => {
-  const upstream = await fetch(`${c.env.AUTH_URL}/.well-known/oauth-authorization-server`);
-  return new Response(upstream.body, {
-    status: upstream.status,
-    headers: { "Content-Type": "application/json" },
+  return c.json({
+    resource: origin,
+    authorization_servers: [issuerFromAuthUrl(c.env.AUTH_URL)],
+    bearer_methods_supported: ["header"],
+    scopes_supported: ["openid", "profile", "email", "offline_access"],
   });
 });
 
-// Bind the mcp auth client lazily per-request — env isn't available at module init.
-// `resource` is the MCP server origin (this worker), which goes into the
-// resource_metadata URL on the WWW-Authenticate header. Per RFC 9728 the
-// resource has to match the origin the client is calling, so we derive it
-// from the inbound request rather than baking it in.
-function makeAuth(env: Env, resource: string) {
-  return createMcpAuthClient({ authURL: env.AUTH_URL, resource });
+// Build (or reuse) the resource-verifier client. The verifier hits
+// ${AUTH_URL}/jwks for the public keys and validates `iss` + `aud` locally —
+// no callback per tool invocation. The jwks_uri here matches what Better
+// Auth's oauthProviderAuthServerMetadata emits in discovery (verified in the
+// plugin source: ${baseURL}${jwksPath ?? "/jwks"}, where baseURL includes
+// /api/auth).
+function buildVerifier(env: Env) {
+  const cached = verifierCache.get(env.AUTH_URL);
+  if (cached) return cached;
+  const entry = {
+    client: createVerifierClient(),
+    issuer: issuerFromAuthUrl(env.AUTH_URL),
+    jwksUrl: `${env.AUTH_URL}/jwks`,
+  };
+  verifierCache.set(env.AUTH_URL, entry);
+  return entry;
+}
+
+async function verifyBearer(
+  env: Env,
+  bearer: string | undefined,
+  resource: string,
+): Promise<McpSession | null> {
+  if (!bearer) return null;
+  const { client, issuer, jwksUrl } = buildVerifier(env);
+  try {
+    const payload = await client.verifyAccessToken(bearer, {
+      verifyOptions: {
+        issuer,
+        audience: resource,
+      },
+      jwksUrl,
+    });
+    // TEMPORARY (post-OAuth-rework): log issued-token claims so we can confirm
+    // Claude.ai is getting the right `aud` from the api worker. Remove after
+    // one successful end-to-end auth flow.
+    console.info("[mcp] bearer verify ok", {
+      iss: payload.iss,
+      aud: payload.aud,
+      exp: payload.exp,
+      expectedAudience: resource,
+    });
+    const sub = typeof payload.sub === "string" ? payload.sub : null;
+    if (!sub) return null;
+    const scopeRaw = (payload as { scope?: unknown }).scope;
+    const scopes =
+      typeof scopeRaw === "string"
+        ? scopeRaw.split(" ").filter(Boolean)
+        : Array.isArray(scopeRaw)
+          ? (scopeRaw.filter((s) => typeof s === "string") as string[])
+          : [];
+    return { userId: sub, scopes };
+  } catch (err) {
+    // Never log the token itself. Log the error class plus the unverified
+    // claims (decoded but not validated) so a `aud` mismatch is diagnosable
+    // from prod logs without trusting the token's signature.
+    let unverifiedClaims: { iss?: unknown; aud?: unknown; exp?: unknown } = {};
+    try {
+      const decoded = decodeJwt(bearer);
+      unverifiedClaims = { iss: decoded.iss, aud: decoded.aud, exp: decoded.exp };
+    } catch {
+      // not a JWT or malformed — leave claims empty
+    }
+    console.info("[mcp] bearer verify failed", {
+      name: err instanceof Error ? err.name : "unknown",
+      expectedIssuer: issuer,
+      expectedAudience: resource,
+      unverifiedClaims,
+    });
+    return null;
+  }
+}
+
+function unauthorized(resource: string): Response {
+  // RFC 9728: point Claude.ai's MCP client at the resource-metadata doc on
+  // a 401 so it can complete the discovery dance.
+  const wwwAuth = `Bearer resource_metadata="${resource}/.well-known/oauth-protected-resource"`;
+  return new Response("Unauthorized", {
+    status: 401,
+    headers: { "WWW-Authenticate": wwwAuth },
+  });
 }
 
 app.post("/", async (c) => {
-  const auth = makeAuth(c.env, new URL(c.req.url).origin);
-  const handler = auth.handler(async (req, session: McpSession) => {
-    const bearer = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-    const ctx: ToolCtx = { env: c.env, session, bearer };
+  const resource = new URL(c.req.url).origin;
+  const bearer = (c.req.header("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const session = await verifyBearer(c.env, bearer || undefined, resource);
+  if (!session) return unauthorized(resource);
 
-    let body: JsonRpcRequest | JsonRpcRequest[];
-    try {
-      body = (await req.json()) as JsonRpcRequest | JsonRpcRequest[];
-    } catch {
-      return jsonRpcError(null, -32700, "Parse error");
-    }
+  const ctx: ToolCtx = { env: c.env, session, bearer };
 
-    // Spec allows a JSON-RPC batch as an array. Handle both shapes.
-    const requests = Array.isArray(body) ? body : [body];
-    const responses: JsonRpcResponse[] = [];
-    for (const req of requests) {
-      const result = await dispatch(req, ctx);
-      if (result) responses.push(result);
-    }
+  let body: JsonRpcRequest | JsonRpcRequest[];
+  try {
+    body = (await c.req.json()) as JsonRpcRequest | JsonRpcRequest[];
+  } catch {
+    return Response.json(errorResponse(null, -32700, "Parse error"), { status: 200 });
+  }
 
-    if (responses.length === 0) {
-      // All entries were notifications — nothing to respond with.
-      return new Response(null, { status: 202 });
-    }
-    return Response.json(Array.isArray(body) ? responses : responses[0]);
-  });
-  return handler(c.req.raw);
+  const requests = Array.isArray(body) ? body : [body];
+  const responses: JsonRpcResponse[] = [];
+  for (const req of requests) {
+    const result = await dispatch(req, ctx);
+    if (result) responses.push(result);
+  }
+
+  if (responses.length === 0) {
+    return new Response(null, { status: 202 });
+  }
+  return Response.json(Array.isArray(body) ? responses : responses[0]);
 });
 
 // Streamable HTTP without sessions: DELETE on the resource is not used.
@@ -138,7 +227,7 @@ async function dispatch(req: JsonRpcRequest, ctx: ToolCtx): Promise<JsonRpcRespo
         };
       case "notifications/initialized":
       case "notifications/cancelled":
-        return null; // no-op, no response body
+        return null;
       case "ping":
         return { jsonrpc: "2.0", id, result: {} };
       case "tools/list":
@@ -160,10 +249,6 @@ async function dispatch(req: JsonRpcRequest, ctx: ToolCtx): Promise<JsonRpcRespo
 
 function errorResponse(id: number | string | null, code: number, message: string): JsonRpcResponse {
   return { jsonrpc: "2.0", id, error: { code, message } };
-}
-
-function jsonRpcError(id: number | string | null, code: number, message: string): Response {
-  return Response.json(errorResponse(id, code, message), { status: 200 });
 }
 
 export default app;

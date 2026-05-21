@@ -1,3 +1,7 @@
+import {
+  oauthProviderAuthServerMetadata,
+  oauthProviderOpenIdConfigMetadata,
+} from "@better-auth/oauth-provider";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { apiReference } from "@scalar/hono-api-reference";
 import { cors } from "hono/cors";
@@ -41,13 +45,17 @@ app.use(
   cors({ origin: "*", allowMethods: ["GET", "OPTIONS"], allowHeaders: ["Content-Type"] }),
 );
 app.use(
-  "/api/auth/mcp/*",
+  "/api/auth/oauth2/*",
   cors({
     origin: "*",
     allowMethods: ["GET", "POST", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
     exposeHeaders: ["WWW-Authenticate"],
   }),
+);
+app.use(
+  "/api/auth/jwks",
+  cors({ origin: "*", allowMethods: ["GET", "OPTIONS"], allowHeaders: ["Content-Type"] }),
 );
 
 app.use(
@@ -72,30 +80,73 @@ app.use("/v1/*", rateLimitMiddleware);
 app.use("/api/auth/*", authRateLimitMiddleware);
 app.on(["GET", "POST"], "/api/auth/*", async (c) => {
   const auth = createAuth(c.env);
+
+  // Default `resource` for OAuth authorize/token requests.
+  //
+  // Better Auth's oauth-provider only mints a JWT access token when the
+  // request carries a `resource` parameter (RFC 8707) that matches a
+  // configured `validAudience`. Claude.ai's MCP client does not send
+  // `resource`, so without this shim the api worker would issue an opaque
+  // token whose `aud` defaults to the issuer — and the mcp worker, which
+  // verifies `aud === <mcp origin>`, would reject every call.
+  //
+  // We inject the mcp worker origin as the default resource. This is safe
+  // because (a) the only public OAuth clients we expect are MCP clients and
+  // (b) `validAudiences` still enforces the allow-list — a malicious client
+  // can't broaden the audience beyond what we've whitelisted.
+  const url = new URL(c.req.raw.url);
+  const needsResourceDefault =
+    url.pathname === "/api/auth/oauth2/authorize" ||
+    url.pathname === "/api/auth/oauth2/token";
+  if (needsResourceDefault) {
+    const mcpOrigin =
+      url.hostname === "api.honeydewdone.app"
+        ? "https://mcp.honeydewdone.app"
+        : "http://localhost:8789";
+
+    if (c.req.method === "GET") {
+      if (!url.searchParams.has("resource")) {
+        url.searchParams.set("resource", mcpOrigin);
+        const patched = new Request(url.toString(), c.req.raw);
+        return auth.handler(patched);
+      }
+    } else if (c.req.method === "POST") {
+      const ct = c.req.header("content-type") ?? "";
+      if (ct.includes("application/x-www-form-urlencoded")) {
+        const text = await c.req.raw.clone().text();
+        const params = new URLSearchParams(text);
+        if (!params.has("resource")) {
+          params.set("resource", mcpOrigin);
+          const patched = new Request(url.toString(), {
+            method: "POST",
+            headers: c.req.raw.headers,
+            body: params.toString(),
+          });
+          return auth.handler(patched);
+        }
+      }
+    }
+  }
+
   return auth.handler(c.req.raw);
 });
 
-// OAuth 2.1 / RFC 8414: clients discover the authorization server's metadata
-// at `${issuer}/.well-known/oauth-authorization-server`. Better Auth's MCP
-// plugin advertises the worker root as the issuer (i.e. `api.honeydewdone.app`,
-// not `.../api/auth`), so MCP clients fetch the well-known at the root. Better
-// Auth itself only serves it under `/api/auth/`, so we forward.
-//
-// Same pattern for `/.well-known/oauth-protected-resource` (RFC 9728).
+// OAuth 2.1 / OIDC discovery at the worker root (RFC 8414 / OIDC Discovery).
+// MCP clients (Claude.ai, etc.) advertise the api worker as the issuer, so
+// they fetch the well-known docs here. `oauthProviderAuthServerMetadata` and
+// `oauthProviderOpenIdConfigMetadata` are Better Auth-provided helpers that
+// render the metadata from the auth instance's configured endpoints.
 app.on(["GET", "OPTIONS"], "/.well-known/oauth-authorization-server", async (c) => {
   const auth = createAuth(c.env);
-  const url = new URL(c.req.url);
-  const forwarded = new URL(c.req.url);
-  forwarded.pathname = `/api/auth${url.pathname}`;
-  return auth.handler(new Request(forwarded, c.req.raw));
+  return oauthProviderAuthServerMetadata(auth)(c.req.raw);
 });
-app.on(["GET", "OPTIONS"], "/.well-known/oauth-protected-resource", async (c) => {
+app.on(["GET", "OPTIONS"], "/.well-known/openid-configuration", async (c) => {
   const auth = createAuth(c.env);
-  const url = new URL(c.req.url);
-  const forwarded = new URL(c.req.url);
-  forwarded.pathname = `/api/auth${url.pathname}`;
-  return auth.handler(new Request(forwarded, c.req.raw));
+  return oauthProviderOpenIdConfigMetadata(auth)(c.req.raw);
 });
+// RFC 9728 protected-resource metadata is served by the mcp worker itself
+// (the resource origin), since the metadata identifies *that* worker as the
+// protected resource. No proxy here.
 
 app.route("/", homesRouter);
 app.route("/", roomsRouter);

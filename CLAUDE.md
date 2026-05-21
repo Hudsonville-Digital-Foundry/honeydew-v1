@@ -130,7 +130,7 @@ packages/
 - **TanStack Query** for data fetching/caching in the web app
 - **Drizzle ORM** with SQLite dialect (targeting Cloudflare D1)
 - **Hono + @hono/zod-openapi** on Cloudflare Workers for the api
-- **Better Auth** with `magicLink`, `apiKey`, `bearer`, `organization`, and `mcp` plugins (the `mcp` plugin makes the api worker an OAuth 2.1 provider for the mcp worker)
+- **Better Auth** with `magicLink`, `apiKey`, `bearer`, `organization`, `jwt`, and `@better-auth/oauth-provider` plugins (the OAuth Provider plugin makes the api worker an OAuth 2.1 + OIDC + PKCE provider for the mcp worker; JWTs are signed via the `jwt` plugin and validated locally on the mcp side against `/api/auth/jwks`)
 - **OpenNext** for deploying Next.js to Cloudflare Workers
 - **Service binding** from web → api (no public api calls from server components)
 - **shadcn/ui** with `new-york` style, components live in `packages/ui/`
@@ -232,13 +232,14 @@ bunx wrangler d1 migrations apply honeydew-db --remote
 
 ### MCP server
 
-The mcp worker (`apps/mcp`) exposes a Streamable HTTP MCP endpoint at the root (`POST mcp.honeydewdone.app/`) and proxies the OAuth discovery routes (`/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`) from Better Auth on the api worker.
+The mcp worker (`apps/mcp`) exposes a Streamable HTTP MCP endpoint at the root (`POST mcp.honeydewdone.app/`) and serves `/.well-known/oauth-protected-resource` itself (RFC 9728 — the resource publishes its own metadata pointing at the authorization server). OAuth/OIDC discovery (`/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`) lives on the api worker root, rendered by Better Auth's `oauthProviderAuthServerMetadata` / `oauthProviderOpenIdConfigMetadata` helpers.
 
-- **Auth**: Better Auth's `mcp` plugin in `apps/api/src/auth.ts` makes the api worker an OAuth 2.1 + PKCE provider. The mcp worker validates incoming Bearer tokens via `createMcpAuthClient({ authURL })` (HTTP call back to `/api/auth`).
-- **OAuth discovery**: Better Auth advertises the worker root as the issuer, so the api worker also serves `/.well-known/oauth-authorization-server` and `/.well-known/oauth-protected-resource` at the root (forwarding to the auth handler) so RFC 8414 / 9728 lookups resolve.
-- **Tool invocations**: After auth, each tool forwards the original Bearer token through to the api worker over the `API` service binding. The api worker authenticates the request with the same Better Auth instance, so tools never re-implement permission checks.
+- **Auth**: `@better-auth/oauth-provider` in `apps/api/src/auth.ts` makes the api worker an OAuth 2.1 + OIDC + PKCE provider. Endpoints live under `/api/auth/oauth2/*` (`authorize`, `token`, `register`, `consent`, `introspect`, `revoke`, `userinfo`). The `jwt()` plugin signs access tokens with a key published at `/api/auth/jwks`. `validAudiences` includes the mcp worker origin so issued JWTs carry the correct `aud`.
+- **Token validation**: The mcp worker uses `oauthProviderResourceClient.verifyAccessToken` to validate JWTs **locally** against the JWKS — no HTTP callback per tool call. It checks `iss` (api worker), `aud` (mcp worker origin), and signature.
+- **Service-trust forwarding**: After validating the JWT, the mcp worker forwards `X-Honeydew-MCP-Auth` (shared secret `MCP_SERVICE_SECRET`) + `X-Honeydew-MCP-User` (the `sub` claim) to the api worker over the `API` service binding. The api worker's `authMiddleware` short-circuits Better Auth when both headers match and acts as the named user. Tools never re-implement permission checks.
+- **Consent**: First-time authorizations land on `${webOrigin}/consent` (`apps/web/src/app/(auth)/consent/page.tsx`), which POSTs to `/api/auth/oauth2/consent` and follows the returned `redirect_uri`.
 - **Tool surface** (~50 tools): full CRUD for rooms, inventory, tasks, maintenance, plants, contractors, warranties, projects, panels; circuits CRUD nested under panels; list/delete documents; care-plan reads; report-link create/list/revoke; home read/update; default-home setting. See `apps/mcp/src/tools.ts` — entities that follow the standard `/v1/homes/{homeId}/{entity}/{id}` pattern use the `crud()` factory.
-- **Local dev**: `apps/mcp/.dev.vars` sets `AUTH_URL=http://localhost:8787/api/auth`. With api + mcp workers running, `curl -X POST http://localhost:8789/ -d '{"jsonrpc":"2.0","id":1,"method":"initialize"}'` returns a 401 with `WWW-Authenticate`.
+- **Local dev**: `apps/mcp/.dev.vars` sets `AUTH_URL=http://localhost:8787/api/auth`. With api + mcp workers running, `curl -X POST http://localhost:8789/ -d '{"jsonrpc":"2.0","id":1,"method":"initialize"}'` returns a 401 with `WWW-Authenticate: Bearer resource_metadata="…"`.
 
 Connector setup for Claude.ai (after deploy):
 - Connector URL: `https://mcp.honeydewdone.app`

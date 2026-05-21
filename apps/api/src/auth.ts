@@ -1,4 +1,5 @@
 import { apiKey } from "@better-auth/api-key";
+import { oauthProvider } from "@better-auth/oauth-provider";
 import {
   ac,
   BILLING_PLAN_SLUGS,
@@ -16,7 +17,7 @@ import { Polar } from "@polar-sh/sdk";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
-import { bearer, magicLink, mcp, organization } from "better-auth/plugins";
+import { bearer, jwt, magicLink, organization } from "better-auth/plugins";
 import { and, count, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
@@ -390,19 +391,38 @@ export function createAuth(env: AuthEnv | D1Database) {
         },
       }),
       apiKey(),
-      // OAuth 2.1 + PKCE provider for MCP clients. Discovery routes:
-      //   /.well-known/oauth-authorization-server
-      //   /.well-known/oauth-protected-resource
-      // Authorization endpoints live under /api/auth/mcp/*. The mcp worker
-      // validates Bearer tokens by calling back through this instance.
+      // JWT plugin issues asymmetrically-signed JWT access tokens for the
+      // OAuth provider below; the mcp worker verifies them locally against
+      // the JWKS at /api/auth/jwks (no callback per request).
+      jwt(),
+      // OAuth 2.1 + PKCE provider for MCP clients. Replaces the legacy
+      // `mcp` plugin. Endpoints live under /api/auth/oauth2/*:
+      //   POST /api/auth/oauth2/register    (RFC 7591 dynamic registration)
+      //   GET  /api/auth/oauth2/authorize
+      //   POST /api/auth/oauth2/token
+      //   POST /api/auth/oauth2/introspect
+      //   POST /api/auth/oauth2/revoke
+      // Discovery is served at the root of the issuer (api worker) via the
+      // helpers re-exported into apps/api/src/index.ts.
       //
-      // `resource` advertises the actual MCP server origin in the
-      // protected-resource metadata. Per RFC 9728 strict validation (which
-      // Claude Code's MCP SDK enforces), the `resource` value must match the
-      // origin the client is calling — that's the mcp worker, not this api.
-      mcp({
+      // `validAudiences` is the allow-list of audiences clients may request
+      // via the RFC 8707 `resource` parameter. Claude.ai's MCP client doesn't
+      // pass `resource`, so we inject the mcp origin as a default in
+      // apps/api/src/index.ts — without it the plugin would mint an opaque
+      // (non-JWT) token whose `aud` defaults to the issuer, and the mcp
+      // worker's `verifyAccessToken({ audience: <mcp origin> })` would reject
+      // every call. Keep baseURL in the list so first-party api callers can
+      // still scope a token to the api worker if we ever expose that flow.
+      oauthProvider({
         loginPage: `${webOrigin}/login`,
-        resource: isProd ? PROD_MCP_ORIGIN : "http://localhost:8789",
+        consentPage: `${webOrigin}/consent`,
+        // Public MCP clients (Claude.ai, Cursor, etc.) need to register
+        // themselves without any prior credential. The Better Auth team will
+        // tighten this once the MCP spec finalizes client registration; until
+        // then, this matches the previous mcp() plugin's behavior.
+        allowDynamicClientRegistration: true,
+        allowUnauthenticatedClientRegistration: true,
+        validAudiences: [baseURL, isProd ? PROD_MCP_ORIGIN : "http://localhost:8789"],
       }),
       ...buildPolarPlugin(resolved, webOrigin),
     ],

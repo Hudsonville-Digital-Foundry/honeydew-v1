@@ -22,13 +22,15 @@ import type { AppEnv } from "../types";
  *   for the same reason — the URL is rendered in <img src> from any context
  *
  * MCP service trust:
- *   Better Auth's `mcp` plugin issues OAuth access tokens that `getSession()`
- *   doesn't validate (different format from session bearer tokens). The mcp
- *   worker validates those tokens itself, then forwards requests with two
- *   headers: `X-Honeydew-MCP-Auth: <MCP_SERVICE_SECRET>` (proves the call
- *   originates from our trusted service binding) and `X-Honeydew-MCP-User:
- *   <userId>` (the resolved user id). When both match, we skip Better Auth
- *   and act as the named user.
+ *   Better Auth's `@better-auth/oauth-provider` plugin issues asymmetrically-
+ *   signed JWT access tokens that `getSession()` doesn't validate (different
+ *   format from session bearer tokens). The mcp worker validates those tokens
+ *   itself against the JWKS published at /api/auth/jwks, then forwards the
+ *   request via service binding with two headers:
+ *     X-Honeydew-MCP-Auth: <MCP_SERVICE_SECRET>  — proves the call
+ *       originated from our trusted service binding.
+ *     X-Honeydew-MCP-User: <userId>              — the verified `sub`.
+ *   When both match, we skip Better Auth and act as the named user.
  */
 export const authMiddleware = createMiddleware<AppEnv>(async (c, next) => {
   if (c.req.path.startsWith("/v1/report/")) {
