@@ -8,25 +8,33 @@ const API_ORIGIN = process.env.NEXT_PUBLIC_API_URL ?? "https://api.honeydewdone.
 /**
  * Consent form for the OAuth Provider plugin (Better Auth).
  *
- * Contract (verified against @better-auth/oauth-provider source):
+ * Contract (verified against @better-auth/oauth-provider/dist/client.mjs +
+ * dist/index.mjs):
  *   POST /api/auth/oauth2/consent
- *     body  { accept: boolean, scope?: string }
- *     reply { redirect: true, url: string }    (sent as JSON because we set
- *                                                Accept: application/json)
+ *     body  { accept: boolean, oauth_query: string, scope?: string }
+ *     reply { redirect: true, url: string }
  *
- * CSRF / state binding is handled server-side, not by us:
- *   - The plugin holds the original /oauth2/authorize query in a
- *     server-side, signed `oAuthState` keyed off the session cookie.
- *   - sessionMiddleware on the consent endpoint requires that same cookie,
- *     so a cross-site form post without the cookie is rejected.
- *   - There is no `code` or `consent_challenge` token to bind here — the
- *     redirect URL the plugin returns already contains the issued
- *     authorization code bound to the verified session + client.
+ * `oauth_query` is the *signed prefix* of the authorize URL's query — all
+ * params up to and including `sig=...`. The plugin's `oauthProviderClient`
+ * fetch hook builds it by walking URLSearchParams entries until it hits the
+ * sig param. The server uses it to recover the original authorize request
+ * (client_id, redirect_uri, scope, code_challenge, state, etc.) plus its
+ * HMAC signature so consent can't be forged for a different request.
  *
- * We deliberately only send `{ accept }`. We do NOT forward
- * window.location.search; the plugin reads from the signed server-side
- * state, not the body.
+ * Session cookie still required — `sessionMiddleware` rejects unauthenticated
+ * POSTs.
  */
+function buildSignedOAuthQuery(search: string): string | undefined {
+  const params = new URLSearchParams(search);
+  if (!params.has("sig")) return undefined;
+  const signed = new URLSearchParams();
+  for (const [key, value] of params.entries()) {
+    signed.append(key, value);
+    if (key === "sig") break;
+  }
+  return signed.toString();
+}
+
 export default function ConsentForm() {
   const [loading, setLoading] = useState<"accept" | "deny" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +43,10 @@ export default function ConsentForm() {
     setError(null);
     setLoading(accept ? "accept" : "deny");
     try {
+      const oauthQuery = buildSignedOAuthQuery(window.location.search);
+      if (!oauthQuery) {
+        throw new Error("Missing OAuth request signature — open the consent screen from your client.");
+      }
       const res = await fetch(`${API_ORIGIN}/api/auth/oauth2/consent`, {
         method: "POST",
         credentials: "include",
@@ -42,7 +54,7 @@ export default function ConsentForm() {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify({ accept }),
+        body: JSON.stringify({ accept, oauth_query: oauthQuery }),
       });
       const data = (await res.json().catch(() => null)) as
         | { redirect?: boolean; url?: string }
