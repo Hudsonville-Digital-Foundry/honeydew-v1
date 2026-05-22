@@ -394,7 +394,15 @@ export function createAuth(env: AuthEnv | D1Database) {
       // JWT plugin issues asymmetrically-signed JWT access tokens for the
       // OAuth provider below; the mcp worker verifies them locally against
       // the JWKS at /api/auth/jwks (no callback per request).
-      jwt(),
+      //
+      // Use RS256 (RSA + SHA-256) instead of the plugin's default EdDSA.
+      // Claude.ai's MCP client (and most OAuth clients) universally supports
+      // RS256; EdDSA support is newer and inconsistent — when we shipped on
+      // EdDSA, Claude received a valid token but never forwarded it to the
+      // mcp worker, almost certainly because it couldn't verify the alg.
+      jwt({
+        jwks: { keyPairConfig: { alg: "RS256", modulusLength: 2048 } },
+      }),
       // OAuth 2.1 + PKCE provider for MCP clients. Replaces the legacy
       // `mcp` plugin. Endpoints live under /api/auth/oauth2/*:
       //   POST /api/auth/oauth2/register    (RFC 7591 dynamic registration)
