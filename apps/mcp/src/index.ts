@@ -195,7 +195,16 @@ function unauthorized(resource: string): Response {
 
 app.post("/", async (c) => {
   const resource = new URL(c.req.url).origin;
-  const bearer = (c.req.header("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const authHeader = c.req.header("authorization") ?? "";
+  const bearer = authHeader.replace(/^Bearer\s+/i, "");
+  // TEMPORARY: log every POST / to disambiguate "no bearer present" (initial
+  // discovery probe) from "bearer present but invalid". Helps confirm whether
+  // Claude.ai is actually forwarding the token to the resource.
+  console.info("[mcp] POST /", {
+    hasAuth: !!authHeader,
+    authPrefix: authHeader ? authHeader.slice(0, 12) : null,
+    bearerLength: bearer.length,
+  });
   const session = await verifyBearer(c.env, bearer || undefined, resource);
   if (!session) return unauthorized(resource);
 
