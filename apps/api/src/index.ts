@@ -89,6 +89,20 @@ async function rewriteAccessTokenTyp(response: Response, env: AppEnv["Bindings"]
     const privateKey = await importJWK(privateJwk, "RS256");
     const payload = decodeJwt(accessToken);
 
+    // Strip the auto-added userinfo URL from `aud`. Better Auth's plugin
+    // appends `<baseURL>/oauth2/userinfo` to the audience whenever the
+    // openid scope is requested, but the MCP authorization spec wants `aud`
+    // to identify ONLY the resource server. Strict clients (Claude.ai)
+    // reject tokens whose audience includes URLs they don't recognize as
+    // their target resource.
+    if (Array.isArray(payload.aud)) {
+      const userinfoSuffix = "/oauth2/userinfo";
+      const filtered = (payload.aud as string[]).filter(
+        (a) => typeof a === "string" && !a.endsWith(userinfoSuffix),
+      );
+      payload.aud = filtered.length === 1 ? filtered[0] : filtered;
+    }
+
     const newToken = await new SignJWT(payload)
       .setProtectedHeader({ alg: "RS256", kid: header.kid, typ: "at+jwt" })
       .sign(privateKey);
