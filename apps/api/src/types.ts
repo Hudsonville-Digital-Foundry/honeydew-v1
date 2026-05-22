@@ -56,6 +56,8 @@ export interface Env {
   NOTIFICATIONS: Fetcher & NotificationsServiceRpc;
   /** Public URL of this worker. Defaults to production if unset. */
   BETTER_AUTH_URL?: string;
+  /** Better Auth signing secret (set via `wrangler secret put BETTER_AUTH_SECRET`). */
+  BETTER_AUTH_SECRET?: string;
   /** Public URL of the web app, added to trustedOrigins. */
   WEB_ORIGIN?: string;
   /**

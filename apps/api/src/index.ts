@@ -2,9 +2,14 @@ import {
   oauthProviderAuthServerMetadata,
   oauthProviderOpenIdConfigMetadata,
 } from "@better-auth/oauth-provider";
+import * as schema from "@honeydew/db";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { apiReference } from "@scalar/hono-api-reference";
+import { symmetricDecrypt } from "better-auth/crypto";
+import { desc, eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/d1";
 import { cors } from "hono/cors";
+import { decodeJwt, decodeProtectedHeader, importJWK, SignJWT } from "jose";
 import { createAuth } from "./auth";
 import { ApiError } from "./lib/errors";
 import { authRateLimitMiddleware, rateLimitMiddleware } from "./lib/rate-limit";
@@ -33,6 +38,79 @@ import tasksRouter from "./routes/tasks";
 import uploadsRouter from "./routes/uploads";
 import warrantiesRouter from "./routes/warranties";
 import type { AppEnv } from "./types";
+
+/**
+ * Re-sign the OAuth access_token in a /token response with `typ: "at+jwt"`
+ * in the protected header (RFC 9068 + MCP authorization spec). Better Auth's
+ * plugin signer omits typ; strict clients (Claude.ai) reject tokens lacking
+ * it. We pull the same private key from the D1 jwks table, decrypt with
+ * BETTER_AUTH_SECRET, and re-sign with jose.
+ *
+ * Safe no-op if anything looks off — falls through to the original response
+ * so a rewrite bug can't take the token endpoint down.
+ */
+async function rewriteAccessTokenTyp(response: Response, env: AppEnv["Bindings"]): Promise<Response> {
+  try {
+    const ct = response.headers.get("content-type") ?? "";
+    if (!ct.includes("json")) return response;
+
+    const body = (await response.clone().json()) as Record<string, unknown>;
+    const accessToken = body.access_token;
+    if (typeof accessToken !== "string") return response;
+
+    const header = decodeProtectedHeader(accessToken) as Record<string, unknown>;
+    if (header.typ === "at+jwt") return response;
+    if (typeof header.kid !== "string" || header.alg !== "RS256") return response;
+
+    const db = drizzle(env.DB);
+    const [keyRow] = await db
+      .select()
+      .from(schema.jwks)
+      .where(eq(schema.jwks.id, header.kid))
+      .limit(1);
+    if (!keyRow) {
+      console.warn("[oauth-typ-rewrite] no jwks row for kid", { kid: header.kid });
+      return response;
+    }
+
+    // The plugin stores the private JWK encrypted unless explicitly disabled.
+    // Try decrypt first; fall back to raw (in case encryption was disabled).
+    let privateJwk: Record<string, unknown>;
+    try {
+      const decrypted = await symmetricDecrypt({
+        key: env.BETTER_AUTH_SECRET ?? "",
+        data: JSON.parse(keyRow.privateKey),
+      });
+      privateJwk = JSON.parse(decrypted);
+    } catch {
+      privateJwk = JSON.parse(keyRow.privateKey);
+    }
+
+    const privateKey = await importJWK(privateJwk, "RS256");
+    const payload = decodeJwt(accessToken);
+
+    const newToken = await new SignJWT(payload)
+      .setProtectedHeader({ alg: "RS256", kid: header.kid, typ: "at+jwt" })
+      .sign(privateKey);
+
+    body.access_token = newToken;
+
+    // Rebuild the response — preserve original headers, but drop
+    // Content-Length so the runtime recomputes for the new body bytes.
+    const headers = new Headers(response.headers);
+    headers.delete("content-length");
+    return new Response(JSON.stringify(body), {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  } catch (err) {
+    console.error("[oauth-typ-rewrite] failed, returning original response", {
+      err: err instanceof Error ? err.message : String(err),
+    });
+    return response;
+  }
+}
 
 const app = new OpenAPIHono<AppEnv>();
 
@@ -149,7 +227,17 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
     }
   }
 
-  const response = await auth.handler(patchedRequest ?? c.req.raw);
+  let response = await auth.handler(patchedRequest ?? c.req.raw);
+
+  // RFC 9068 compliance shim: rewrite the JWT header on OAuth access tokens
+  // so they carry `typ: "at+jwt"`. Better Auth's plugin signs JWTs with only
+  // {alg, kid} in the header; the MCP authorization spec (and RFC 9068)
+  // require `typ: "at+jwt"` for OAuth access tokens. Strict clients
+  // (Claude.ai) reject tokens without it and never forward the bearer to
+  // the resource server. We re-sign with the same private key from D1.
+  if (url.pathname === "/api/auth/oauth2/token" && response.ok) {
+    response = await rewriteAccessTokenTyp(response, c.env);
+  }
 
   // TEMPORARY (post-OAuth-rework debugging): log the response body of every
   // /oauth2/token response (and any non-2xx /oauth2/*) so we can see what

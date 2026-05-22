@@ -17,11 +17,9 @@ import { Polar } from "@polar-sh/sdk";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
-import { symmetricDecrypt } from "better-auth/crypto";
 import { bearer, jwt, magicLink, organization } from "better-auth/plugins";
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { importJWK, SignJWT } from "jose";
 
 import { invalidateMembershipCache } from "./middleware/home";
 import type { NotificationsServiceRpc } from "./types";
@@ -400,53 +398,14 @@ export function createAuth(env: AuthEnv | D1Database) {
       // Use RS256 instead of the plugin's default EdDSA — Claude.ai's MCP
       // client (and most OAuth clients) universally supports RS256.
       //
-      // `jwt.sign` is a custom signer because Better Auth's built-in signer
-      // doesn't set the `typ` header — but RFC 9068 (JWT Profile for OAuth
-      // 2.0 Access Tokens) REQUIRES access tokens to carry `typ: "at+jwt"`,
-      // and the MCP authorization spec inherits this. Without it, strict
-      // clients (Claude.ai) silently reject the token and refuse to forward
-      // the bearer to the resource server.
-      //
-      // We distinguish access tokens from id-tokens (and other internal
-      // JWTs) by payload shape: an OAuth access token has both `azp`
-      // (authorized party / client_id) and `scope`. Everything else gets
-      // the default `typ: "JWT"` header.
+      // The plugin's signer doesn't set `typ: "at+jwt"` on the JWT header,
+      // which RFC 9068 and the MCP authorization spec require for OAuth
+      // access tokens. We can't fix that here (the `jwt.sign` hook demands
+      // a remote-JWKS setup) — instead we intercept the /oauth2/token
+      // response in apps/api/src/index.ts and re-sign the access_token
+      // with the proper header using the same private key.
       jwt({
         jwks: { keyPairConfig: { alg: "RS256", modulusLength: 2048 } },
-        jwt: {
-          async sign(payload) {
-            const signerDb = drizzle(resolved.DB);
-            const [key] = await signerDb
-              .select()
-              .from(schema.jwks)
-              .orderBy(desc(schema.jwks.createdAt))
-              .limit(1);
-            if (!key) {
-              throw new Error(
-                "jwt.sign: no JWKS row found. Call /api/auth/token once to bootstrap, or seed the jwks table.",
-              );
-            }
-            // Decrypt the stored private key. Better Auth stores it
-            // encrypted with BETTER_AUTH_SECRET unless explicitly disabled.
-            const decrypted = await symmetricDecrypt({
-              key: resolved.BETTER_AUTH_SECRET ?? "",
-              data: JSON.parse(key.privateKey),
-            });
-            const privateJwk = JSON.parse(decrypted);
-            const privateKey = await importJWK(privateJwk, "RS256");
-
-            const isAccessToken =
-              typeof payload.azp === "string" && typeof payload.scope === "string";
-
-            return new SignJWT(payload)
-              .setProtectedHeader({
-                alg: "RS256",
-                kid: key.id,
-                ...(isAccessToken ? { typ: "at+jwt" } : {}),
-              })
-              .sign(privateKey);
-          },
-        },
       }),
       // OAuth 2.1 + PKCE provider for MCP clients. Replaces the legacy
       // `mcp` plugin. Endpoints live under /api/auth/oauth2/*:
