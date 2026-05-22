@@ -112,6 +112,13 @@ async function rewriteAccessTokenTyp(response: Response, env: AppEnv["Bindings"]
       payload.client_id = payload.azp;
     }
 
+    // RFC 9068 § 2.2 also requires `jti` (a unique token ID). Better Auth
+    // omits it. Generate a UUID — the value just needs to be unique per
+    // token, not deterministic.
+    if (!payload.jti) {
+      payload.jti = crypto.randomUUID();
+    }
+
     const newToken = await new SignJWT(payload)
       .setProtectedHeader({ alg: "RS256", kid: header.kid, typ: "at+jwt" })
       .sign(privateKey);
