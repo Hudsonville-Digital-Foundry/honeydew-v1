@@ -179,18 +179,37 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
 
   const response = await auth.handler(c.req.raw);
 
-  // TEMPORARY (post-OAuth-rework debugging): log the response body of any
-  // OAuth endpoint that returned a non-2xx so we can see what Claude.ai is
-  // actually getting back. Remove once the connector is verified working.
-  if (url.pathname.startsWith("/api/auth/oauth2/") && !response.ok) {
+  // TEMPORARY (post-OAuth-rework debugging): log the response body of every
+  // /oauth2/token response (and any non-2xx /oauth2/*) so we can see what
+  // Claude.ai is actually receiving. Token bodies contain secrets — strip
+  // them before logging. Remove once the connector is verified working.
+  const shouldLog =
+    url.pathname === "/api/auth/oauth2/token" ||
+    (url.pathname.startsWith("/api/auth/oauth2/") && !response.ok);
+  if (shouldLog) {
     try {
       const clone = response.clone();
       const ct = clone.headers.get("content-type") ?? "";
-      const body = ct.includes("json") ? await clone.text() : "(non-json body)";
+      const rawBody = ct.includes("json") ? await clone.text() : "(non-json body)";
+      let body = rawBody;
+      try {
+        const parsed = JSON.parse(rawBody) as Record<string, unknown>;
+        // Redact secrets but keep the shape so we can spot missing/extra fields.
+        for (const key of ["access_token", "refresh_token", "id_token"]) {
+          if (typeof parsed[key] === "string") {
+            const value = parsed[key] as string;
+            parsed[key] = `[redacted ${value.length} chars]`;
+          }
+        }
+        body = JSON.stringify(parsed);
+      } catch {
+        // not JSON — leave as-is, but truncate
+      }
       console.info("[oauth-debug]", {
         path: url.pathname,
         status: response.status,
-        body: body.slice(0, 500),
+        contentType: ct,
+        body: body.slice(0, 1000),
       });
     } catch (err) {
       console.info("[oauth-debug] could not read body", {
