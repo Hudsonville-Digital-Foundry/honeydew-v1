@@ -119,28 +119,14 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
         ? "https://mcp.honeydewdone.app"
         : "http://localhost:8789";
 
-    // Normalize the `resource` value: strip any trailing slash so it matches
-    // `validAudiences` exactly. Claude.ai sends `https://mcp.honeydewdone.app/`
-    // (with slash) on /authorize, which the plugin's checkResource() compares
-    // verbatim against validAudiences and rejects with `invalid_request` if
-    // not present. Normalizing here means we only need one form in the
-    // allow-list and the JWT's `aud` claim stays consistent.
-    const normalizeResource = (value: string): string => value.replace(/\/+$/, "");
-
+    // Only inject `resource` if Claude (or any client) didn't send one. We
+    // used to also strip trailing slashes to match validAudiences exactly,
+    // but that bit us: Claude expects the issued JWT's `aud` to match the
+    // resource value it sent verbatim (with slash). Now we leave the slash
+    // alone and accept both forms in validAudiences (see auth.ts).
     if (c.req.method === "GET") {
-      const existing = url.searchParams.get("resource");
-      let mutated = false;
-      if (existing === null) {
+      if (!url.searchParams.has("resource")) {
         url.searchParams.set("resource", mcpOrigin);
-        mutated = true;
-      } else {
-        const normalized = normalizeResource(existing);
-        if (normalized !== existing) {
-          url.searchParams.set("resource", normalized);
-          mutated = true;
-        }
-      }
-      if (mutated) {
         patchedRequest = new Request(url.toString(), c.req.raw);
       }
     } else if (c.req.method === "POST") {
@@ -148,22 +134,9 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
       if (ct.includes("application/x-www-form-urlencoded")) {
         const text = await c.req.raw.clone().text();
         const params = new URLSearchParams(text);
-        const existing = params.get("resource");
-        let mutated = false;
-        if (existing === null) {
+        if (!params.has("resource")) {
           params.set("resource", mcpOrigin);
-          mutated = true;
-        } else {
-          const normalized = normalizeResource(existing);
-          if (normalized !== existing) {
-            params.set("resource", normalized);
-            mutated = true;
-          }
-        }
-        if (mutated) {
           const newBody = params.toString();
-          // Strip Content-Length so the Request constructor recomputes it
-          // from the (possibly longer or shorter) rebuilt body.
           const patchedHeaders = new Headers(c.req.raw.headers);
           patchedHeaders.delete("content-length");
           patchedRequest = new Request(url.toString(), {

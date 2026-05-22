@@ -117,10 +117,16 @@ async function verifyBearer(
   if (!bearer) return null;
   const { client, issuer, jwksUrl } = buildVerifier(env);
   try {
+    // Accept both slash variants of the resource — Claude.ai includes the
+    // trailing slash in the `resource` parameter it sends to /authorize, so
+    // the issued JWT's `aud` carries the slash form. Passing both keeps the
+    // verifier tolerant of either form jose checks the JWT against any of
+    // the expected audiences.
+    const audienceOptions = [resource, `${resource}/`];
     const payload = await client.verifyAccessToken(bearer, {
       verifyOptions: {
         issuer,
-        audience: resource,
+        audience: audienceOptions,
       },
       jwksUrl,
     });

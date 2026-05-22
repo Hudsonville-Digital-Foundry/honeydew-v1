@@ -430,7 +430,15 @@ export function createAuth(env: AuthEnv | D1Database) {
         // then, this matches the previous mcp() plugin's behavior.
         allowDynamicClientRegistration: true,
         allowUnauthenticatedClientRegistration: true,
-        validAudiences: [baseURL, isProd ? PROD_MCP_ORIGIN : "http://localhost:8789"],
+        // Include both slash variants of the mcp origin — Claude.ai sends
+        // `resource=https://mcp.honeydewdone.app/` (with slash) and the
+        // plugin's checkResource() compares verbatim against this list. The
+        // issued JWT's `aud` echoes the request's `resource` exactly, so
+        // Claude's local audience validation also needs the slash form to
+        // match what it sent.
+        validAudiences: isProd
+          ? [baseURL, PROD_MCP_ORIGIN, `${PROD_MCP_ORIGIN}/`]
+          : [baseURL, "http://localhost:8789", "http://localhost:8789/"],
       }),
       ...buildPolarPlugin(resolved, webOrigin),
     ],
