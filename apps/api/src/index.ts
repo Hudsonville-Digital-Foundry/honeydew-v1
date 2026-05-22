@@ -180,8 +180,26 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
             return null;
           }
         };
+        const decodeHeader = (jwt: unknown): Record<string, unknown> | null => {
+          if (typeof jwt !== "string") return null;
+          const parts = jwt.split(".");
+          if (parts.length !== 3) return null;
+          try {
+            const json = atob(parts[0].replace(/-/g, "+").replace(/_/g, "/"));
+            return JSON.parse(json) as Record<string, unknown>;
+          } catch {
+            return null;
+          }
+        };
         accessClaims = decode(parsed.access_token);
         idClaims = decode(parsed.id_token);
+        const accessHeader = decodeHeader(parsed.access_token);
+        if (accessHeader) {
+          console.info("[oauth-debug-header]", {
+            path: url.pathname,
+            access_header: accessHeader,
+          });
+        }
         // Redact secrets but keep the shape so we can spot missing/extra fields.
         for (const key of ["access_token", "refresh_token", "id_token"]) {
           if (typeof parsed[key] === "string") {
