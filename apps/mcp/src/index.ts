@@ -92,8 +92,12 @@ app.get("/", (c) =>
 // before ever forwarding the bearer to this worker.
 app.get("/.well-known/oauth-protected-resource", (c) => {
   const origin = new URL(c.req.url).origin;
+  // `resource` must match what Claude.ai sends in the OAuth `resource`
+  // parameter AND what ends up in the JWT's `aud` claim — Claude validates
+  // by exact string equality. Claude composes `resource = origin + "/"` per
+  // RFC 8707 normalization, so we publish the slash form here too.
   return c.json({
-    resource: origin,
+    resource: `${origin}/`,
     authorization_servers: [c.env.AUTH_URL.replace(/\/$/, "")],
     bearer_methods_supported: ["header"],
     scopes_supported: ["openid", "profile", "email", "offline_access"],
