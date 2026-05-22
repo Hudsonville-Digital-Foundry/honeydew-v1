@@ -103,6 +103,15 @@ async function rewriteAccessTokenTyp(response: Response, env: AppEnv["Bindings"]
       payload.aud = filtered.length === 1 ? filtered[0] : filtered;
     }
 
+    // RFC 9068 § 2.2 requires `client_id` on JWT access tokens. Better Auth
+    // emits `azp` (OIDC's authorized-party claim) which carries the same
+    // client identifier value, but strict RFC 9068 validators look
+    // specifically for `client_id` and reject otherwise-valid tokens. Mirror
+    // azp into client_id when present.
+    if (typeof payload.azp === "string" && !payload.client_id) {
+      payload.client_id = payload.azp;
+    }
+
     const newToken = await new SignJWT(payload)
       .setProtectedHeader({ alg: "RS256", kid: header.kid, typ: "at+jwt" })
       .sign(privateKey);
