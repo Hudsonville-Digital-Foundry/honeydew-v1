@@ -131,10 +131,17 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
         const params = new URLSearchParams(text);
         if (!params.has("resource")) {
           params.set("resource", mcpOrigin);
+          const newBody = params.toString();
+          // Strip Content-Length from the original headers — the rebuilt body
+          // is longer (added `&resource=...`), and a stale Content-Length will
+          // either truncate the body or cause the runtime to reject. The
+          // Request constructor recomputes it from the body bytes.
+          const patchedHeaders = new Headers(c.req.raw.headers);
+          patchedHeaders.delete("content-length");
           const patched = new Request(url.toString(), {
             method: "POST",
-            headers: c.req.raw.headers,
-            body: params.toString(),
+            headers: patchedHeaders,
+            body: newBody,
           });
           return auth.handler(patched);
         }
