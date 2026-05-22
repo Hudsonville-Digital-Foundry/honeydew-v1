@@ -177,7 +177,31 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
     }
   }
 
-  return auth.handler(c.req.raw);
+  const response = await auth.handler(c.req.raw);
+
+  // TEMPORARY (post-OAuth-rework debugging): log the response body of any
+  // OAuth endpoint that returned a non-2xx so we can see what Claude.ai is
+  // actually getting back. Remove once the connector is verified working.
+  if (url.pathname.startsWith("/api/auth/oauth2/") && !response.ok) {
+    try {
+      const clone = response.clone();
+      const ct = clone.headers.get("content-type") ?? "";
+      const body = ct.includes("json") ? await clone.text() : "(non-json body)";
+      console.info("[oauth-debug]", {
+        path: url.pathname,
+        status: response.status,
+        body: body.slice(0, 500),
+      });
+    } catch (err) {
+      console.info("[oauth-debug] could not read body", {
+        path: url.pathname,
+        status: response.status,
+        err: err instanceof Error ? err.name : "unknown",
+      });
+    }
+  }
+
+  return response;
 });
 
 // OAuth 2.1 / OIDC discovery at the worker root (RFC 8414 / OIDC Discovery).
