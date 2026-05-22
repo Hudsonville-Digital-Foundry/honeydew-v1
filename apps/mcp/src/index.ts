@@ -67,9 +67,25 @@ app.use(
 );
 
 // MCP clients POST to the resource origin directly (mcp.honeydewdone.app).
-// GET responds with a small status payload so a curl to the root works as a
-// health check.
-app.get("/", (c) =>
+// Per the Streamable HTTP transport spec, GET on the MCP endpoint is the
+// SSE-upgrade path (server-initiated messages). We don't support server-
+// initiated streams, so respond with 405 + WWW-Authenticate (mirroring the
+// 401 path so clients get the same discovery hint regardless of method).
+// Returning a 200 health JSON here historically confused Claude.ai's
+// transport negotiation.
+app.get("/", (c) => {
+  const resource = new URL(c.req.url).origin;
+  return new Response("Method Not Allowed", {
+    status: 405,
+    headers: {
+      Allow: "POST",
+      "WWW-Authenticate": `Bearer resource_metadata="${resource}/.well-known/oauth-protected-resource"`,
+    },
+  });
+});
+
+// Plain status endpoint at a separate path so health checks still work.
+app.get("/healthz", (c) =>
   c.json({
     service: "honeydew-mcp",
     status: "ok",
