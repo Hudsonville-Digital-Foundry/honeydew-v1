@@ -44,6 +44,20 @@ app.use(
   "/.well-known/*",
   cors({ origin: "*", allowMethods: ["GET", "OPTIONS"], allowHeaders: ["Content-Type"] }),
 );
+// `/oauth2/consent` is hit by the web app's consent page (same-product
+// origin) with `credentials: "include"`, so it needs a non-wildcard origin
+// and explicit credentials echo. Browsers reject `Allow-Origin: *` together
+// with credentials, which is why the wildcard rule below can't cover it.
+// Mounted before the wildcard so this more-specific route wins.
+app.use(
+  "/api/auth/oauth2/consent",
+  cors({
+    origin: ["https://honeydewdone.app", "http://localhost:3000"],
+    credentials: true,
+    allowMethods: ["POST", "OPTIONS"],
+    allowHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 app.use(
   "/api/auth/oauth2/*",
   cors({
