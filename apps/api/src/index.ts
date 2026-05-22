@@ -109,6 +109,7 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
   // (b) `validAudiences` still enforces the allow-list — a malicious client
   // can't broaden the audience beyond what we've whitelisted.
   const url = new URL(c.req.raw.url);
+  let patchedRequest: Request | undefined;
   const isOAuthRequest =
     url.pathname === "/api/auth/oauth2/authorize" ||
     url.pathname === "/api/auth/oauth2/token";
@@ -140,8 +141,7 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
         }
       }
       if (mutated) {
-        const patched = new Request(url.toString(), c.req.raw);
-        return auth.handler(patched);
+        patchedRequest = new Request(url.toString(), c.req.raw);
       }
     } else if (c.req.method === "POST") {
       const ct = c.req.header("content-type") ?? "";
@@ -166,18 +166,17 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
           // from the (possibly longer or shorter) rebuilt body.
           const patchedHeaders = new Headers(c.req.raw.headers);
           patchedHeaders.delete("content-length");
-          const patched = new Request(url.toString(), {
+          patchedRequest = new Request(url.toString(), {
             method: "POST",
             headers: patchedHeaders,
             body: newBody,
           });
-          return auth.handler(patched);
         }
       }
     }
   }
 
-  const response = await auth.handler(c.req.raw);
+  const response = await auth.handler(patchedRequest ?? c.req.raw);
 
   // TEMPORARY (post-OAuth-rework debugging): log the response body of every
   // /oauth2/token response (and any non-2xx /oauth2/*) so we can see what
