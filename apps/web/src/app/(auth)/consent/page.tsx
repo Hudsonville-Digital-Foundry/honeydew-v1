@@ -1,7 +1,13 @@
 import { redirect } from "next/navigation";
+import { ApiError } from "@/lib/api/errors";
+import { serverApi } from "@/lib/api/server";
 import ConsentForm from "./consent-form";
 
 type SearchParams = Record<string, string | string[] | undefined>;
+
+type MeContext = {
+  user: { id: string; email: string; name: string | null; image: string | null };
+};
 
 function pickString(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -32,6 +38,25 @@ export default async function ConsentPage({
 
   const scopes = scope.split(" ").filter(Boolean);
 
+  // Surface the signed-in account so the user can verify they're authorizing
+  // from the right account before clicking Allow. The plugin enforces the
+  // session server-side; this is purely for display. If the lookup fails
+  // (network blip, expired session), we render without the email — the
+  // consent POST will still re-validate and fail safely if unauthenticated.
+  let signedInAs: { email: string; name: string | null } | null = null;
+  try {
+    const me = await serverApi.get<MeContext>("/v1/me/context");
+    signedInAs = { email: me.user.email, name: me.user.name };
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      // Plugin should have bounced through login, but in case it didn't:
+      // forward to login and let it round-trip back here with the same
+      // OAuth params preserved.
+      const next = "/consent?" + new URLSearchParams(params as Record<string, string>).toString();
+      redirect(`/login?next=${encodeURIComponent(next)}`);
+    }
+  }
+
   return (
     <div className="w-full max-w-md space-y-6 rounded-lg border border-border bg-card p-8 shadow-sm">
       <div>
@@ -40,6 +65,20 @@ export default async function ConsentPage({
           An application is requesting access to your Honeydew account.
         </p>
       </div>
+
+      {signedInAs ? (
+        <div className="rounded-md border border-border bg-muted/40 px-4 py-3">
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">
+            Signed in as
+          </p>
+          <p className="mt-1 text-sm font-medium">
+            {signedInAs.name ?? signedInAs.email}
+          </p>
+          {signedInAs.name ? (
+            <p className="text-xs text-muted-foreground">{signedInAs.email}</p>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="space-y-2">
         <p className="text-sm font-medium">Client</p>

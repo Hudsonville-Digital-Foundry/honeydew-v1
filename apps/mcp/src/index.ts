@@ -81,11 +81,20 @@ app.get("/", (c) =>
 // RFC 9728 protected-resource metadata. Authorization servers don't typically
 // publish this themselves — the resource owner (this worker) does, advertising
 // the api worker as its authorization server.
+//
+// `authorization_servers` is the FULL issuer URL including the `/api/auth`
+// path. Strict clients (Claude.ai) compose the OAuth discovery URL per
+// RFC 8414 § 3.1 by inserting `.well-known/oauth-authorization-server` after
+// the host: `https://<host>/.well-known/oauth-authorization-server/<path>`.
+// The api worker now serves discovery at that full path; advertising the
+// bare origin here led the strict client to fetch root discovery, see an
+// issuer with `/api/auth` in it, detect a URL mismatch, and reject the JWT
+// before ever forwarding the bearer to this worker.
 app.get("/.well-known/oauth-protected-resource", (c) => {
   const origin = new URL(c.req.url).origin;
   return c.json({
     resource: origin,
-    authorization_servers: [issuerFromAuthUrl(c.env.AUTH_URL)],
+    authorization_servers: [c.env.AUTH_URL.replace(/\/$/, "")],
     bearer_methods_supported: ["header"],
     scopes_supported: ["openid", "profile", "email", "offline_access"],
   });

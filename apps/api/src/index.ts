@@ -223,14 +223,36 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
 // they fetch the well-known docs here. `oauthProviderAuthServerMetadata` and
 // `oauthProviderOpenIdConfigMetadata` are Better Auth-provided helpers that
 // render the metadata from the auth instance's configured endpoints.
-app.on(["GET", "OPTIONS"], "/.well-known/oauth-authorization-server", async (c) => {
-  const auth = createAuth(c.env);
-  return oauthProviderAuthServerMetadata(auth)(c.req.raw);
-});
-app.on(["GET", "OPTIONS"], "/.well-known/openid-configuration", async (c) => {
-  const auth = createAuth(c.env);
-  return oauthProviderOpenIdConfigMetadata(auth)(c.req.raw);
-});
+//
+// We mount BOTH the root path and the `/api/auth`-suffixed path. RFC 8414 §
+// 3.1 says when the issuer URL has a path component (ours is
+// `https://api.honeydewdone.app/api/auth`), discovery MUST be at
+// `https://<host>/.well-known/oauth-authorization-server/<issuer-path>`, not
+// at root. Strict clients (Claude.ai) follow this rule and reject mismatched
+// issuer/discovery URLs. We keep the root path too so older / less strict
+// clients still resolve.
+app.on(
+  ["GET", "OPTIONS"],
+  [
+    "/.well-known/oauth-authorization-server",
+    "/.well-known/oauth-authorization-server/api/auth",
+  ],
+  async (c) => {
+    const auth = createAuth(c.env);
+    return oauthProviderAuthServerMetadata(auth)(c.req.raw);
+  },
+);
+app.on(
+  ["GET", "OPTIONS"],
+  [
+    "/.well-known/openid-configuration",
+    "/.well-known/openid-configuration/api/auth",
+  ],
+  async (c) => {
+    const auth = createAuth(c.env);
+    return oauthProviderOpenIdConfigMetadata(auth)(c.req.raw);
+  },
+);
 // RFC 9728 protected-resource metadata is served by the mcp worker itself
 // (the resource origin), since the metadata identifies *that* worker as the
 // protected resource. No proxy here.
