@@ -191,8 +191,24 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
       const ct = clone.headers.get("content-type") ?? "";
       const rawBody = ct.includes("json") ? await clone.text() : "(non-json body)";
       let body = rawBody;
+      let accessClaims: Record<string, unknown> | null = null;
+      let idClaims: Record<string, unknown> | null = null;
       try {
         const parsed = JSON.parse(rawBody) as Record<string, unknown>;
+        // Decode JWT payloads (no signature verify — diagnostic only).
+        const decode = (jwt: unknown): Record<string, unknown> | null => {
+          if (typeof jwt !== "string") return null;
+          const parts = jwt.split(".");
+          if (parts.length !== 3) return null;
+          try {
+            const json = atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"));
+            return JSON.parse(json) as Record<string, unknown>;
+          } catch {
+            return null;
+          }
+        };
+        accessClaims = decode(parsed.access_token);
+        idClaims = decode(parsed.id_token);
         // Redact secrets but keep the shape so we can spot missing/extra fields.
         for (const key of ["access_token", "refresh_token", "id_token"]) {
           if (typeof parsed[key] === "string") {
@@ -203,6 +219,13 @@ app.on(["GET", "POST"], "/api/auth/*", async (c) => {
         body = JSON.stringify(parsed);
       } catch {
         // not JSON — leave as-is, but truncate
+      }
+      if (accessClaims || idClaims) {
+        console.info("[oauth-debug-claims]", {
+          path: url.pathname,
+          access: accessClaims,
+          id: idClaims,
+        });
       }
       console.info("[oauth-debug]", {
         path: url.pathname,
