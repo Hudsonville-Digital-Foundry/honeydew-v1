@@ -110,7 +110,7 @@ export function ActivityStream({ homeId }: { homeId: string }) {
 
   return (
     <KodamaCard className="p-0">
-      <div className="flex items-center justify-between px-5 pt-5 pb-3">
+      <div className="flex items-center justify-between px-4 pt-4 pb-3 sm:px-5 sm:pt-5">
         <div className="flex items-center gap-2">
           <MSym name="history" size={16} className="text-muted-foreground" />
           <span className="text-sm text-foreground">Recent activity</span>
@@ -119,7 +119,7 @@ export function ActivityStream({ homeId }: { homeId: string }) {
           Full log →
         </Link>
       </div>
-      <div className="space-y-4 px-5 pb-5">
+      <div className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
         {entries.length === 0 ? (
           <div className="py-6 text-center text-sm text-muted-foreground">
             No activity yet — complete a task or maintenance item to start logging.

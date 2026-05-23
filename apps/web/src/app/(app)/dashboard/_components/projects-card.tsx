@@ -32,8 +32,8 @@ export function ProjectsCard() {
   return (
     <KodamaCard className="p-0">
       <Tabs defaultValue="projects">
-        <div className="flex items-center justify-between px-5 pt-5 pb-3">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-3 px-4 pt-4 pb-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:pt-5">
+          <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
             <MSym name="architecture" size={16} className="text-muted-foreground" />
             <TabsList>
               <TabsTrigger value="projects">
@@ -74,10 +74,10 @@ export function ProjectsCard() {
 function TabActionLink() {
   return (
     <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
-      <Link href="/projects" className="hover:text-foreground">
+      <Link href="/projects" className="whitespace-nowrap hover:text-foreground">
         New project →
       </Link>
-      <Link href="/repairs" className="hover:text-foreground">
+      <Link href="/repairs" className="whitespace-nowrap hover:text-foreground">
         Log a repair →
       </Link>
     </div>
@@ -86,7 +86,7 @@ function TabActionLink() {
 
 function List({ active, empty }: { active: ProjectSummary[]; empty: string }) {
   return (
-    <div className="space-y-4 px-5 pb-5">
+    <div className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
       {active.length === 0 ? (
         <p className="text-xs font-light text-muted-foreground">{empty}</p>
       ) : (
@@ -103,7 +103,7 @@ function ActiveRow({ summary }: { summary: ProjectSummary }) {
   return (
     <Link
       href={projectHref(project)}
-      className="block rounded-md border border-border/30 bg-background/60 p-4 transition-colors hover:bg-background"
+      className="block rounded-lg border border-border/60 bg-background/70 p-4 transition-colors hover:bg-secondary/60"
     >
       <div className="flex items-center justify-between">
         <div>

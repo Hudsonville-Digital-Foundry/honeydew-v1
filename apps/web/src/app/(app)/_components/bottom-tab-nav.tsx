@@ -32,7 +32,7 @@ export function BottomTabNav() {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border/40 bg-background/95 backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-card/95 shadow-[0_-12px_32px_-28px_rgba(22,48,42,0.65)] backdrop-blur lg:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       {TABS.map((tab) => {
@@ -43,8 +43,8 @@ export function BottomTabNav() {
             href={tab.href}
             className={
               active
-                ? "flex flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-mono uppercase tracking-widest text-foreground"
-                : "flex flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground"
+                ? "flex min-h-16 flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-semibold uppercase tracking-widest text-primary"
+                : "flex min-h-16 flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
             }
           >
             <MSym name={tab.icon} size={20} fill={active ? 1 : 0} />
@@ -58,8 +58,8 @@ export function BottomTabNav() {
             type="button"
             className={
               moreActive
-                ? "flex flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-mono uppercase tracking-widest text-foreground"
-                : "flex flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground"
+                ? "flex min-h-16 flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-semibold uppercase tracking-widest text-primary"
+                : "flex min-h-16 flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
             }
             aria-label="More"
           >
@@ -67,7 +67,10 @@ export function BottomTabNav() {
             <span>More</span>
           </button>
         </SheetTrigger>
-        <SheetContent side="left" className="border-r border-border/30 bg-sidebar p-0">
+        <SheetContent
+          side="left"
+          className="w-[min(22rem,88vw)] border-r border-sidebar-border bg-sidebar p-0"
+        >
           <div className="flex h-full flex-col px-3 py-5">
             <MoreSheetContent onNavigate={() => setMoreOpen(false)} />
           </div>

@@ -19,17 +19,21 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   return (
-    <div className={cn("mb-8", className)}>
+    <div className={cn("mb-6 sm:mb-8", className)}>
       {eyebrow && <div className="mb-3">{eyebrow}</div>}
-      <div className="flex min-h-[64px] items-start justify-between gap-4">
+      <div className="flex min-h-[56px] flex-col items-start justify-between gap-3 sm:flex-row sm:gap-4">
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-light tracking-[-0.02em] text-foreground">{title}</h1>
+          <h1 className="text-2xl font-medium text-foreground sm:text-3xl">{title}</h1>
           {description && (
-            <p className="mt-1 text-sm font-light text-muted-foreground">{description}</p>
+            <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{description}</p>
           )}
           {meta && <div className="mt-1">{meta}</div>}
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        {actions && (
+          <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
+            {actions}
+          </div>
+        )}
       </div>
     </div>
   );

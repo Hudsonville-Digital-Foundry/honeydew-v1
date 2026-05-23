@@ -70,10 +70,10 @@ export function WorkColumns({ homeId }: { homeId: string }) {
     .slice(0, 5);
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_1fr]">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.2fr_1fr]">
       {/* Open work */}
       <KodamaCard className="p-0">
-        <div className="flex items-center justify-between px-5 pt-5 pb-3">
+        <div className="flex items-center justify-between px-4 pt-4 pb-3 sm:px-5 sm:pt-5">
           <div className="flex items-center gap-2">
             <MSym name="checklist" size={16} className="text-muted-foreground" />
             <span className="text-sm text-foreground">Open work</span>
@@ -84,10 +84,10 @@ export function WorkColumns({ homeId }: { homeId: string }) {
           </Link>
         </div>
 
-        <div className="border-b border-border/20 px-5 pb-3">
+        <div className="border-b border-border/40 px-4 pb-3 sm:px-5">
           <form
             onSubmit={handleQuickAdd}
-            className="flex items-center gap-3 rounded-md border border-dashed border-border/50 px-3 py-2 text-sm text-muted-foreground focus-within:border-border focus-within:text-foreground"
+            className="flex min-h-11 items-center gap-3 rounded-lg border border-dashed border-border px-3 py-2 text-sm text-muted-foreground transition-colors focus-within:border-primary/45 focus-within:text-foreground"
           >
             <MSym name="add" size={16} />
             <input
@@ -103,7 +103,7 @@ export function WorkColumns({ homeId }: { homeId: string }) {
         </div>
 
         {firstOverdue && (
-          <div className="border-b border-border/20 bg-destructive/5 px-5 py-3">
+          <div className="border-b border-border/40 bg-destructive/5 px-4 py-3 sm:px-5">
             <div className="flex items-center gap-2 text-xs text-destructive">
               <MSym name="error" size={14} fill={1} />
               <span className="truncate">Overdue — {firstOverdue.title}</span>
@@ -117,7 +117,7 @@ export function WorkColumns({ homeId }: { homeId: string }) {
             No open tasks — you're caught up.
           </div>
         ) : (
-          <div className="divide-y divide-border/20 px-5">
+          <div className="divide-y divide-border/40 px-4 sm:px-5">
             {topTasks.map((t) => {
               const due = t.dueDate ? new Date(t.dueDate) : null;
               const dueLabel = due
@@ -160,7 +160,7 @@ export function WorkColumns({ homeId }: { homeId: string }) {
         )}
 
         {remainingCount > 0 && (
-          <div className="border-t border-border/20 px-5 py-3 text-center">
+          <div className="border-t border-border/40 px-4 py-3 text-center sm:px-5">
             <Link href="/tasks" className="text-[11px] text-muted-foreground hover:text-primary">
               + {remainingCount} more · open full list →
             </Link>
@@ -170,7 +170,7 @@ export function WorkColumns({ homeId }: { homeId: string }) {
 
       {/* Maintenance */}
       <KodamaCard className="p-0">
-        <div className="flex items-center justify-between px-5 pt-5 pb-3">
+        <div className="flex items-center justify-between px-4 pt-4 pb-3 sm:px-5 sm:pt-5">
           <div className="flex items-center gap-2">
             <MSym name="build_circle" size={16} className="text-muted-foreground" />
             <span className="text-sm text-foreground">Maintenance</span>
@@ -188,7 +188,7 @@ export function WorkColumns({ homeId }: { homeId: string }) {
             No maintenance scheduled yet.
           </div>
         ) : (
-          <div className="space-y-0 divide-y divide-border/20 px-5 pb-4">
+          <div className="space-y-0 divide-y divide-border/40 px-4 pb-4 sm:px-5">
             {sortedMaintenance.map((m) => {
               const due = m.nextDueAt ? new Date(m.nextDueAt) : null;
               const diff = due ? due.getTime() - now.getTime() : 0;

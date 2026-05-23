@@ -35,7 +35,7 @@ export function WelcomeCard({ homeId }: { homeId: string }) {
   const remaining = items.filter((i) => !i.done).length;
 
   return (
-    <KodamaCard className="relative p-5">
+    <KodamaCard className="relative p-4 sm:p-5">
       <button
         type="button"
         aria-label="Dismiss welcome card"
@@ -52,7 +52,9 @@ export function WelcomeCard({ homeId }: { homeId: string }) {
           Welcome — {remaining} thing{remaining === 1 ? "" : "s"} to set up
         </span>
       </div>
-      <h2 className="font-serif text-xl leading-tight text-foreground">Get your binder started.</h2>
+      <h2 className="font-serif text-xl font-medium leading-tight text-foreground">
+        Get your binder started.
+      </h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Five short steps to make this home actually useful.
       </p>

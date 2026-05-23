@@ -41,13 +41,20 @@ export default function LoginForm() {
     setError("");
     setLoading(true);
 
-    const { error } = await signIn.magicLink({
-      email,
-      callbackURL: getRedirect(),
-    });
-    if (error) {
-      console.error("[login] magic link send failed:", error);
-      setError(error.message ?? "We couldn't send the link. Try again?");
+    try {
+      const { error } = await signIn.magicLink({
+        email,
+        callbackURL: getRedirect(),
+      });
+      if (error) {
+        console.error("[login] magic link send failed:", error);
+        setError(error.message ?? "We couldn't send the link. Try again?");
+        setLoading(false);
+        return;
+      }
+    } catch (err) {
+      console.warn("[login] magic link send failed:", err);
+      setError("We couldn't reach Honeydew auth. Make sure the API worker is running.");
       setLoading(false);
       return;
     }
@@ -60,9 +67,16 @@ export default function LoginForm() {
     setError("");
     setLoading(true);
 
-    const { error } = await signIn.email({ email, password });
-    if (error) {
-      setError(error.message ?? "We couldn't sign you in. Try again?");
+    try {
+      const { error } = await signIn.email({ email, password });
+      if (error) {
+        setError(error.message ?? "We couldn't sign you in. Try again?");
+        setLoading(false);
+        return;
+      }
+    } catch (err) {
+      console.warn("[login] password sign-in failed:", err);
+      setError("We couldn't reach Honeydew auth. Make sure the API worker is running.");
       setLoading(false);
       return;
     }

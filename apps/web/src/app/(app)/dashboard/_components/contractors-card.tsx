@@ -31,7 +31,7 @@ export function ContractorsCard({ homeId }: { homeId: string }) {
 
   return (
     <KodamaCard className="p-0">
-      <div className="flex items-center justify-between px-5 pt-5 pb-3">
+      <div className="flex items-center justify-between px-4 pt-4 pb-3 sm:px-5 sm:pt-5">
         <div className="flex items-center gap-2">
           <MSym name="handyman" size={16} className="text-muted-foreground" />
           <span className="text-sm text-foreground">Contractors</span>
@@ -41,7 +41,7 @@ export function ContractorsCard({ homeId }: { homeId: string }) {
         </Link>
       </div>
       {rows.length === 0 ? (
-        <div className="px-5 pb-5 text-sm text-muted-foreground">
+        <div className="px-4 pb-4 text-sm text-muted-foreground sm:px-5 sm:pb-5">
           No contractors saved yet.{" "}
           <Link href="/contractors" className="text-primary hover:underline">
             Add one
@@ -49,14 +49,14 @@ export function ContractorsCard({ homeId }: { homeId: string }) {
           .
         </div>
       ) : (
-        <div className="divide-y divide-border/20 px-5 pb-4">
+        <div className="divide-y divide-border/40 px-4 pb-4 sm:px-5">
           {rows.map((c) => (
             <Link
               key={c.id}
               href="/contractors"
-              className="flex items-center gap-3 py-3 hover:bg-accent/40"
+              className="flex items-center gap-3 py-3 transition-colors hover:bg-secondary/60"
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-[11px] text-foreground">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-[11px] font-medium text-accent-foreground">
                 {initials(c.name)}
               </div>
               <div className="min-w-0 flex-1">
