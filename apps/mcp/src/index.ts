@@ -2,7 +2,6 @@ import { oauthProviderResourceClient } from "@better-auth/oauth-provider/resourc
 import { createAuthClient } from "better-auth/client";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { decodeJwt } from "jose";
 import { callTool, listToolDescriptors } from "./tools";
 import type { Env, McpSession, ToolCtx } from "./types";
 
@@ -159,15 +158,6 @@ async function verifyBearer(
       },
       jwksUrl,
     });
-    // TEMPORARY (post-OAuth-rework): log issued-token claims so we can confirm
-    // Claude.ai is getting the right `aud` from the api worker. Remove after
-    // one successful end-to-end auth flow.
-    console.info("[mcp] bearer verify ok", {
-      iss: payload.iss,
-      aud: payload.aud,
-      exp: payload.exp,
-      expectedAudience: resource,
-    });
     const sub = typeof payload.sub === "string" ? payload.sub : null;
     if (!sub) return null;
     const scopeRaw = (payload as { scope?: unknown }).scope;
@@ -179,21 +169,10 @@ async function verifyBearer(
           : [];
     return { userId: sub, scopes };
   } catch (err) {
-    // Never log the token itself. Log the error class plus the unverified
-    // claims (decoded but not validated) so a `aud` mismatch is diagnosable
-    // from prod logs without trusting the token's signature.
-    let unverifiedClaims: { iss?: unknown; aud?: unknown; exp?: unknown } = {};
-    try {
-      const decoded = decodeJwt(bearer);
-      unverifiedClaims = { iss: decoded.iss, aud: decoded.aud, exp: decoded.exp };
-    } catch {
-      // not a JWT or malformed — leave claims empty
-    }
+    // Log only the error class — never the token itself. Sufficient to
+    // distinguish expired tokens / audience mismatch / signature failure.
     console.info("[mcp] bearer verify failed", {
       name: err instanceof Error ? err.name : "unknown",
-      expectedIssuer: issuer,
-      expectedAudience: resource,
-      unverifiedClaims,
     });
     return null;
   }
@@ -211,16 +190,7 @@ function unauthorized(resource: string): Response {
 
 app.post("/", async (c) => {
   const resource = new URL(c.req.url).origin;
-  const authHeader = c.req.header("authorization") ?? "";
-  const bearer = authHeader.replace(/^Bearer\s+/i, "");
-  // TEMPORARY: log every POST / to disambiguate "no bearer present" (initial
-  // discovery probe) from "bearer present but invalid". Helps confirm whether
-  // Claude.ai is actually forwarding the token to the resource.
-  console.info("[mcp] POST /", {
-    hasAuth: !!authHeader,
-    authPrefix: authHeader ? authHeader.slice(0, 12) : null,
-    bearerLength: bearer.length,
-  });
+  const bearer = (c.req.header("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const session = await verifyBearer(c.env, bearer || undefined, resource);
   if (!session) return unauthorized(resource);
 
