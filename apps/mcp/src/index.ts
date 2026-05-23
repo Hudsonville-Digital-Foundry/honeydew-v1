@@ -94,6 +94,25 @@ app.get("/healthz", (c) =>
   }),
 );
 
+// Connector icon. Claude.ai (and other connector clients) probe favicon-like
+// paths at the resource origin to show a logo on their connector list. We
+// inline the brand mark from apps/web/src/app/icon.svg (kept identical here
+// so a single SVG drives both the web favicon and the connector icon). Both
+// /favicon.ico and /icon.svg resolve so clients that try either get the same
+// asset.
+const CONNECTOR_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="8" fill="#F4F6F3"/><circle cx="16" cy="16" r="11" fill="none" stroke="#7FB996" stroke-width="1" opacity="0.35"/><circle cx="16" cy="16" r="7" fill="none" stroke="#7FB996" stroke-width="1" opacity="0.55"/><circle cx="16" cy="16" r="3.2" fill="#7FB996"/></svg>`;
+
+const iconHandler = () =>
+  new Response(CONNECTOR_ICON_SVG, {
+    headers: {
+      "content-type": "image/svg+xml",
+      "cache-control": "public, max-age=86400, immutable",
+    },
+  });
+
+app.get("/favicon.ico", iconHandler);
+app.get("/icon.svg", iconHandler);
+
 // RFC 9728 protected-resource metadata. Authorization servers don't typically
 // publish this themselves — the resource owner (this worker) does, advertising
 // the api worker as its authorization server.
@@ -194,7 +213,7 @@ app.post("/", async (c) => {
   const session = await verifyBearer(c.env, bearer || undefined, resource);
   if (!session) return unauthorized(resource);
 
-  const ctx: ToolCtx = { env: c.env, session, bearer };
+  const ctx: ToolCtx = { env: c.env, session };
 
   let body: JsonRpcRequest | JsonRpcRequest[];
   try {

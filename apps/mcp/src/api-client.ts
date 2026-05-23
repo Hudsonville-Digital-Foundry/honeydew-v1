@@ -2,15 +2,16 @@ import type { ToolCtx } from "./types";
 
 /**
  * Call the api worker via service binding. Better Auth's `getSession` on the
- * api side doesn't recognize OAuth-issued tokens (different format from the
- * bearer plugin's session tokens), so we instead forward the userId we
- * resolved during the MCP-side OAuth validation and prove the request is
- * trusted with a shared secret. The api worker's authMiddleware looks for
- * these headers and short-circuits Better Auth.
+ * api side doesn't recognize OAuth-issued JWTs (the JWT access tokens we mint
+ * are not session tokens), so we instead forward the userId we resolved during
+ * the MCP-side OAuth validation and prove the request is trusted with a shared
+ * secret. The api worker's authMiddleware looks for these headers and short-
+ * circuits Better Auth.
  *
- * Falls back to forwarding the Bearer token if MCP_SERVICE_SECRET isn't set
- * (e.g. local dev with the example .dev.vars), so the worker still boots —
- * tool calls in that case will hit the api 401 path until the secret is set.
+ * Throws on missing `MCP_SERVICE_SECRET` rather than falling back to bearer
+ * forwarding — an earlier fallback caused confusing red-herring 401s from the
+ * api worker and risked re-introducing an unverified-bearer path. Operators
+ * who hit this exception see the real misconfig immediately.
  */
 export class ApiError extends Error {
   constructor(

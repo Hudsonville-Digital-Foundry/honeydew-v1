@@ -73,8 +73,12 @@ async function rewriteAccessTokenTyp(response: Response, env: AppEnv["Bindings"]
       return response;
     }
 
-    // The plugin stores the private JWK encrypted unless explicitly disabled.
-    // Try decrypt first; fall back to raw (in case encryption was disabled).
+    // The plugin stores the private JWK encrypted with BETTER_AUTH_SECRET
+    // unless `jwks.disablePrivateKeyEncryption` is set. Try decrypt first; if
+    // that fails AND the row parses cleanly as a JWK (i.e. encryption was
+    // intentionally disabled), use it directly. Otherwise log a distinct
+    // warning so a wrong/rotated secret doesn't silently turn the rewriter
+    // into a no-op forever.
     let privateJwk: Record<string, unknown>;
     try {
       const decrypted = await symmetricDecrypt({
@@ -82,8 +86,19 @@ async function rewriteAccessTokenTyp(response: Response, env: AppEnv["Bindings"]
         data: JSON.parse(keyRow.privateKey),
       });
       privateJwk = JSON.parse(decrypted);
-    } catch {
-      privateJwk = JSON.parse(keyRow.privateKey);
+    } catch (decryptErr) {
+      // Plaintext fallback path. A real JWK has `kty`; the encrypted envelope
+      // wouldn't.
+      const raw = JSON.parse(keyRow.privateKey) as Record<string, unknown>;
+      if (typeof raw.kty === "string") {
+        privateJwk = raw;
+      } else {
+        console.warn(
+          "[oauth-typ-rewrite] private key decrypt failed — check BETTER_AUTH_SECRET (wrong/rotated?). Falling back to original token.",
+          { name: decryptErr instanceof Error ? decryptErr.name : "unknown" },
+        );
+        return response;
+      }
     }
 
     const privateKey = await importJWK(privateJwk, "RS256");
@@ -124,11 +139,6 @@ async function rewriteAccessTokenTyp(response: Response, env: AppEnv["Bindings"]
       .sign(privateKey);
 
     body.access_token = newToken;
-
-    // Strip the non-standard `expires_at` field that Better Auth adds.
-    // RFC 6749 § 5.1 only defines expires_in (seconds until expiry); strict
-    // OAuth clients may reject responses with unknown fields.
-    delete body.expires_at;
 
     // Rebuild the response — preserve original headers, but drop
     // Content-Length so the runtime recomputes for the new body bytes.

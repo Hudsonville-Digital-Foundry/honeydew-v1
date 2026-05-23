@@ -26,8 +26,6 @@ export type McpSession = {
 export type ToolCtx = {
   env: Env;
   session: McpSession;
-  /** Bearer token to forward to api requests on the user's behalf. */
-  bearer: string;
 };
 
 export type ToolResult = {
