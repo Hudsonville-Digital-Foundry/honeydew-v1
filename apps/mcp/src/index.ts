@@ -25,9 +25,10 @@ type JsonRpcResponse = {
 const app = new Hono<{ Bindings: Env }>();
 
 /**
- * Strip the `/api/auth` suffix from AUTH_URL to get the issuer that Better
- * Auth's oauth-provider plugin advertises (its baseURL is the worker root,
- * not the auth handler mount point). Asserts AUTH_URL is well-formed so we
+ * The OAuth issuer is Better Auth's `baseURL` — which is the auth handler
+ * mount point including `/api/auth`, NOT the worker root. The discovery
+ * doc's `issuer` field matches this, and the JWT's `iss` claim matches this.
+ * Don't strip the `/api/auth` suffix. Asserts AUTH_URL is well-formed so we
  * fail fast rather than silently misverify tokens.
  */
 function issuerFromAuthUrl(authUrl: string): string {
@@ -36,7 +37,7 @@ function issuerFromAuthUrl(authUrl: string): string {
       `AUTH_URL must end with /api/auth, got: ${authUrl}. Fix wrangler.jsonc / .dev.vars.`,
     );
   }
-  return authUrl.replace(/\/api\/auth\/?$/, "");
+  return authUrl.replace(/\/$/, "");
 }
 
 // Module-level cache for the resource-verifier auth client. `createAuthClient`
