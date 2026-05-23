@@ -169,12 +169,11 @@ async function verifyBearer(
           ? (scopeRaw.filter((s) => typeof s === "string") as string[])
           : [];
     return { userId: sub, scopes };
-  } catch (err) {
-    // Log only the error class — never the token itself. Sufficient to
-    // distinguish expired tokens / audience mismatch / signature failure.
-    console.info("[mcp] bearer verify failed", {
-      name: err instanceof Error ? err.name : "unknown",
-    });
+  } catch {
+    // Invalid token (expired, audience mismatch, signature failure, etc.).
+    // Return null so the caller responds with 401 + WWW-Authenticate; no log
+    // because bad-bearer 401s are a normal occurrence (probes, expired
+    // sessions) and would dominate observability noise.
     return null;
   }
 }
