@@ -125,6 +125,11 @@ async function rewriteAccessTokenTyp(response: Response, env: AppEnv["Bindings"]
 
     body.access_token = newToken;
 
+    // Strip the non-standard `expires_at` field that Better Auth adds.
+    // RFC 6749 § 5.1 only defines expires_in (seconds until expiry); strict
+    // OAuth clients may reject responses with unknown fields.
+    delete body.expires_at;
+
     // Rebuild the response — preserve original headers, but drop
     // Content-Length so the runtime recomputes for the new body bytes.
     const headers = new Headers(response.headers);
