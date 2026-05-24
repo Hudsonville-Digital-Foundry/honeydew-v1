@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Merriweather, Source_Serif_4 } from "next/font/google";
+import { JetBrains_Mono, Manrope, Newsreader } from "next/font/google";
 import "./globals.css";
 
-const merriweather = Merriweather({
+const manrope = Manrope({
   subsets: ["latin"],
-  weight: ["300", "400", "700"],
-  variable: "--font-merriweather",
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-manrope",
   display: "swap",
 });
 
-const sourceSerif = Source_Serif_4({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-source-serif",
+  weight: ["300", "400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
   display: "swap",
 });
 
@@ -55,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${merriweather.variable} ${sourceSerif.variable} ${jetbrainsMono.variable}`}
+      className={`${manrope.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
     >
       <body>{children}</body>
     </html>

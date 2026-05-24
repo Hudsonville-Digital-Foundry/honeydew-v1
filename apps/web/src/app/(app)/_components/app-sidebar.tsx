@@ -68,7 +68,7 @@ function HomeSwitcher({ activeHomeId }: { activeHomeId: string }) {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="mb-5 flex w-full items-center gap-3 rounded-md border border-border/30 bg-card px-3 py-2 text-left shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] hover:bg-accent"
+            className="mb-4 flex w-full items-center gap-3 rounded-lg border border-sidebar-border bg-sidebar-accent/65 px-3 py-2 text-left shadow-sm transition-colors hover:bg-sidebar-accent"
           >
             {home ? (
               <HomeAvatar home={home} size={32} />
@@ -76,7 +76,9 @@ function HomeSwitcher({ activeHomeId }: { activeHomeId: string }) {
               <div className="h-8 w-8 shrink-0 rounded-md bg-muted" />
             )}
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm text-foreground">{home?.name ?? "Home"}</div>
+              <div className="truncate text-sm font-medium text-sidebar-foreground">
+                {home?.name ?? "Home"}
+              </div>
               <div className="truncate text-[11px] text-muted-foreground">
                 {home?.address ?? "—"}
               </div>
@@ -134,10 +136,11 @@ function NavLink({
     <Link
       href={href}
       onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
       className={
         active
-          ? "flex min-h-[44px] items-center gap-3 rounded-md bg-sidebar-accent px-3 py-2 text-sm text-foreground shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] transition-colors"
-          : "flex min-h-[44px] items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground"
+          ? "flex min-h-[42px] items-center gap-3 rounded-lg border border-primary/10 bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors"
+          : "flex min-h-[42px] items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
       }
     >
       <MSym name={icon} size={16} />
@@ -165,7 +168,7 @@ function SubscriptionBlock({ onNavigate }: { onNavigate?: () => void }) {
       : "text-muted-foreground";
   const containerBorder = isPastDue
     ? "border-destructive/40 bg-destructive/5"
-    : "border-border/30 bg-card";
+    : "border-sidebar-border bg-sidebar-accent/50";
   const label =
     sub.status === "trialing"
       ? "Trial"
@@ -181,9 +184,11 @@ function SubscriptionBlock({ onNavigate }: { onNavigate?: () => void }) {
     <Link
       href="/household"
       onClick={onNavigate}
-      className={`mb-2 flex w-full items-center gap-3 rounded-md border px-3 py-2 text-left shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] hover:bg-accent ${containerBorder}`}
+      className={`mb-2 flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left shadow-sm transition-colors hover:bg-sidebar-accent ${containerBorder}`}
     >
-      <span className={`flex size-8 shrink-0 items-center justify-center rounded-full bg-muted ${tone}`}>
+      <span
+        className={`flex size-8 shrink-0 items-center justify-center rounded-full bg-muted ${tone}`}
+      >
         <MSym name="workspace_premium" size={16} />
       </span>
       <div className="min-w-0 flex-1">
@@ -212,7 +217,7 @@ function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex w-full items-center gap-3 rounded-md border border-border/30 bg-card px-3 py-2 text-left shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] hover:bg-accent"
+          className="flex w-full items-center gap-3 rounded-lg border border-sidebar-border bg-sidebar-accent/50 px-3 py-2 text-left shadow-sm transition-colors hover:bg-sidebar-accent"
         >
           <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border/30 bg-muted text-[11px] font-medium text-muted-foreground">
             {userImage ? (
@@ -223,7 +228,7 @@ function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
             )}
           </span>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-sm text-foreground">{display}</div>
+            <div className="truncate text-sm font-medium text-sidebar-foreground">{display}</div>
             <div className="truncate text-[11px] text-muted-foreground">{userEmail}</div>
           </div>
           <MSym name="unfold_more" size={14} className="text-muted-foreground" />
@@ -279,7 +284,7 @@ function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
 
 function GuestBanner() {
   return (
-    <div className="mb-3 flex items-center gap-2 rounded-md border border-primary/40 bg-primary/8 px-2.5 py-1.5 text-[11px] text-primary">
+    <div className="mb-3 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/8 px-2.5 py-1.5 text-[11px] text-primary">
       <MSym name="visibility" size={12} />
       <span className="flex-1">Guest view — read-only</span>
     </div>
@@ -294,7 +299,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <>
-      <Link href="/dashboard" className="mb-6 flex items-center gap-2 px-2" onClick={onNavigate}>
+      <Link href="/dashboard" className="mb-5 flex items-center gap-2 px-2" onClick={onNavigate}>
         <Wordmark size="md" />
       </Link>
 
@@ -314,7 +319,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           />
         ))}
 
-        <div className="mt-5 mb-1 px-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70">
+        <div className="mt-5 mb-1 px-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
           Library
         </div>
         {libraryItems.map((it) => (
@@ -346,7 +351,7 @@ export function MoreSheetContent({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <>
-      <Link href="/dashboard" className="mb-6 flex items-center gap-2 px-2" onClick={onNavigate}>
+      <Link href="/dashboard" className="mb-5 flex items-center gap-2 px-2" onClick={onNavigate}>
         <Wordmark size="md" />
       </Link>
 
@@ -374,7 +379,7 @@ export function MoreSheetContent({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AppSidebar() {
   return (
-    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border/30 bg-sidebar px-3 py-5 md:flex">
+    <aside className="hidden h-screen w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-3 py-5 lg:flex">
       <SidebarContent />
     </aside>
   );

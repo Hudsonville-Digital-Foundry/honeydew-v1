@@ -3,12 +3,11 @@ import type * as React from "react";
 
 type Variant = "default" | "lifted" | "flat";
 
-const base = "bg-card border border-border/35 rounded-md";
+const base = "bg-card border border-border/60 rounded-lg";
 const shadows: Record<Variant, string> = {
-  default:
-    "shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.15),3px_2px_4px_-1px_hsl(88_22%_35%_/_0.15)]",
-  lifted: "shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.15),3px_4px_6px_-1px_hsl(88_22%_35%_/_0.15)]",
-  flat: "shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)]",
+  default: "shadow-sm",
+  lifted: "shadow-md",
+  flat: "shadow-none",
 };
 
 export function KodamaCard({

@@ -12,11 +12,11 @@ import { WorkColumns } from "./_components/work-columns";
 export default function DashboardPage() {
   const { homeId } = useHomeContext();
   return (
-    <div className="space-y-4">
+    <div className="mx-auto w-full max-w-[1180px] space-y-4 sm:space-y-5">
       <WelcomeCard homeId={homeId} />
       <TopStrip homeId={homeId} />
       <WorkColumns homeId={homeId} />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.3fr_1fr]">
         <ProjectsCard />
         <ContractorsCard homeId={homeId} />
       </div>

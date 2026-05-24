@@ -42,9 +42,9 @@ export function AppTopbar() {
 
   return (
     <>
-      <div className="sticky top-0 z-20 flex items-center justify-between border-b border-border/30 bg-background/85 px-4 py-3 backdrop-blur sm:px-6 sm:py-4 md:px-8">
+      <div className="z-20 flex shrink-0 items-center justify-between gap-3 border-b border-border bg-background/92 px-3 py-3 backdrop-blur sm:px-5 lg:px-7">
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
+          <div className="truncate text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
             <span className="md:inline">{home?.name ?? "Home"}</span>
             <span className="hidden md:inline"> · {weekday}</span>
           </div>
@@ -53,7 +53,7 @@ export function AppTopbar() {
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="hidden md:flex h-9 w-72 items-center gap-2 rounded-md border border-border/40 bg-card px-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className="hidden h-9 w-[min(22rem,34vw)] min-w-64 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm text-muted-foreground shadow-sm transition-colors hover:bg-secondary/70 hover:text-foreground md:flex"
           >
             <MSym name="search" size={16} />
             <span className="flex-1 text-left">Search tasks, inventory, docs…</span>
@@ -62,7 +62,7 @@ export function AppTopbar() {
           <NotificationsBell />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="sm" aria-label="Add something" className="h-9 px-3 sm:px-4">
+              <Button size="sm" aria-label="Add something" className="h-9 px-3 shadow-sm sm:px-4">
                 <MSym name="add" size={16} />
                 <span className="hidden sm:inline">New</span>
               </Button>

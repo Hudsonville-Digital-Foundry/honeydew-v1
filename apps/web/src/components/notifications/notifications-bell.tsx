@@ -53,7 +53,7 @@ export function NotificationsBell() {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border/40 bg-card shadow-[3px_3px_2px_0px_hsl(88_22%_35%_/_0.07)] hover:bg-accent"
+          className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card shadow-sm transition-colors hover:bg-secondary/70"
           aria-label={`Notifications${count > 0 ? ` (${count} unread)` : ""}`}
         >
           <MSym name="notifications" size={16} />

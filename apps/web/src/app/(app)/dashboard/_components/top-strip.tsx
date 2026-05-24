@@ -110,9 +110,9 @@ export function TopStrip({ homeId }: { homeId: string }) {
   const tagline = SEASONAL_TAGLINE[season];
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.4fr]">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_1.4fr]">
       {/* Pulse */}
-      <KodamaCard variant="lifted" className="p-5">
+      <KodamaCard variant="lifted" className="p-4 sm:p-5">
         <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
           <span aria-hidden className="home-pulse" /> Home pulse
         </div>
@@ -128,17 +128,19 @@ export function TopStrip({ homeId }: { homeId: string }) {
       </KodamaCard>
 
       {/* Today */}
-      <KodamaCard className="p-5">
+      <KodamaCard className="p-4 sm:p-5">
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-muted-foreground">
               <MSym name="wb_sunny" size={14} /> Today, {weekday} {monthName} {day}
             </div>
-            <div className="mt-1 font-serif text-2xl text-foreground">{tagline}</div>
+            <div className="mt-1 font-serif text-xl leading-tight text-foreground sm:text-2xl">
+              {tagline}
+            </div>
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-3 gap-3">
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-md border border-border/30 bg-background/60 p-3">
             <MSym name="event_available" size={16} className="text-muted-foreground" />
             <div className="mt-1 font-serif text-xl text-foreground">{openTasksCount}</div>

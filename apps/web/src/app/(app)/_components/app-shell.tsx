@@ -13,12 +13,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <SearchProvider homeId={homeId}>
       <SheetTriggerProvider>
-        <div className="flex min-h-screen">
+        <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
           <AppSidebar />
-          <main className="relative flex-1 overflow-x-hidden">
+          <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
             <TrialBanner />
             <AppTopbar />
-            <div className="p-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] sm:p-6 md:p-8 md:pb-8">
+            <div className="grain min-h-0 flex-1 overflow-auto p-3 pb-[calc(env(safe-area-inset-bottom)+6rem)] sm:p-5 lg:p-7 lg:pb-7 xl:p-8">
               {children}
             </div>
           </main>
