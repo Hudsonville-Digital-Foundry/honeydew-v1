@@ -4,10 +4,10 @@ import { serverApi } from "./api/server";
 
 function isLocalApiUnavailable(err: unknown): boolean {
   if (process.env.NODE_ENV !== "development") return false;
-  if (!(err instanceof TypeError)) return false;
-  if (err.message !== "fetch failed") return false;
-  const cause = err.cause as { code?: string } | undefined;
-  return cause?.code === "ECONNREFUSED";
+  const code =
+    (err as { code?: string } | null)?.code ??
+    ((err as { cause?: { code?: string } } | null)?.cause?.code);
+  return code === "ECONNREFUSED";
 }
 
 /**
